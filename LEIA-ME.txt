@@ -1,5 +1,13 @@
 ECO DO GRIMÓRIO — versão local
 
+COMO PROGRAMA (sem navegador)
+  1. Instale o Node.js (versão LTS) em https://nodejs.org  (só uma vez).
+  2. jogar_app.bat        Abre o jogo numa janela própria (na 1ª vez baixa o Electron, demora um pouco).
+  3. gerar_instalador.bat Cria o instalador .exe na pasta dist (atalho na área de trabalho e no menu Iniciar).
+  F11 = tela cheia · F12 = ferramentas de desenvolvedor.
+
+ECO DO GRIMÓRIO — versão local
+
 jogar.bat      Liga o jogo no seu PC (http://localhost:8080) e mostra o endereço para abrir no iPhone
                na mesma rede Wi-Fi. Também dá para abrir o index.html direto com dois cliques.
 construir.bat  Roda todos os scripts da pasta blender\ no seu Blender e atualiza a pasta models\.

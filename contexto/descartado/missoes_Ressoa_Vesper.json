@@ -1,0 +1,110 @@
+{
+  "_tipos_de_objetivo": {
+    "ir": "chegar a um local (alvo = id do local no mapa)",
+    "falar": "conversar com um personagem (alvo = id do NPC)",
+    "coletar": "pegar itens (alvo = id do item, qtd)",
+    "derrotar": "vencer inimigos (alvo = tipo de inimigo, qtd)",
+    "ativar": "usar um feitiço num objeto (alvo = id do objeto, feitico)"
+  },
+  "missoes": [
+    {
+      "id": "p0_noite_eclipse", "tipo": "principal", "ato": 0, "regiao": "torre_lio",
+      "titulo": "A Noite do Eclipse Mudo",
+      "intro": "Um silêncio pesado toma a torre. O Grimório treme na estante.",
+      "objetivos": [
+        { "tipo": "ir", "alvo": "estante_grimorio", "texto": "Vá até o Grimório" },
+        { "tipo": "coletar", "alvo": "pagina_faisca", "qtd": 1, "texto": "Pegue a página que restou" },
+        { "tipo": "derrotar", "alvo": "sombra_muda", "qtd": 3, "texto": "Expulse as sombras com Faísca" }
+      ],
+      "recompensa": { "feitico": "faisca" },
+      "proxima": "a1_sino_sem_voz"
+    },
+    {
+      "id": "a1_sino_sem_voz", "tipo": "principal", "ato": 1, "regiao": "vila_brumaria",
+      "titulo": "O Sino Sem Voz",
+      "intro": "Em Brumaria, ninguém lembra o próprio nome. O sino da praça está mudo.",
+      "objetivos": [
+        { "tipo": "falar", "alvo": "dona_brisa", "texto": "Fale com a padeira" },
+        { "tipo": "coletar", "alvo": "nome_perdido", "qtd": 3, "texto": "Recupere 3 nomes perdidos pela vila" },
+        { "tipo": "ativar", "alvo": "sino_praca", "feitico": "faisca", "texto": "Faça o sino tocar" },
+        { "tipo": "derrotar", "alvo": "guardiao_nevoa", "qtd": 1, "texto": "Derrote o Guardião da Névoa" }
+      ],
+      "recompensa": { "feitico": "luz", "vida_max": 1 },
+      "proxima": "a2_arvores_esquecidas"
+    },
+    {
+      "id": "a2_arvores_esquecidas", "tipo": "principal", "ato": 2, "regiao": "floresta_sussurrante",
+      "titulo": "Árvores que Esqueceram",
+      "intro": "A floresta anda. As árvores viraram sombras que não sabem mais criar raízes.",
+      "objetivos": [
+        { "tipo": "falar", "alvo": "tobi", "texto": "Encontre Tóbi, o lenhador" },
+        { "tipo": "ativar", "alvo": "trilha_oculta", "feitico": "luz", "texto": "Revele a trilha escondida" },
+        { "tipo": "ativar", "alvo": "arvore_mae", "feitico": "luz", "qtd": 4, "texto": "Acenda as 4 raízes da Árvore-Mãe" },
+        { "tipo": "derrotar", "alvo": "sombra_enraizada", "qtd": 1, "texto": "Liberte a Sombra Enraizada" }
+      ],
+      "recompensa": { "feitico": "vento", "mana_max": 1 },
+      "proxima": "a3_cancao_afogada"
+    },
+    {
+      "id": "a3_cancao_afogada", "tipo": "principal", "ato": 3, "regiao": "lago_vozes",
+      "titulo": "A Canção Afogada",
+      "intro": "O lago engoliu todas as canções. A ponte para a ilha afundou.",
+      "objetivos": [
+        { "tipo": "ativar", "alvo": "correntes_vento", "feitico": "vento", "qtd": 3, "texto": "Plane pelas correntes até as ilhotas" },
+        { "tipo": "coletar", "alvo": "nota_musical", "qtd": 5, "texto": "Recolha 5 notas da canção" },
+        { "tipo": "derrotar", "alvo": "serpente_eco", "qtd": 1, "texto": "Vença a Serpente de Eco" }
+      ],
+      "recompensa": { "feitico": "gelo", "vida_max": 1 },
+      "proxima": "a4_forja_fria"
+    },
+    {
+      "id": "a4_forja_fria", "tipo": "principal", "ato": 4, "regiao": "picos_cinza",
+      "titulo": "A Forja Fria",
+      "intro": "Nos Picos de Cinza, os ferreiros esqueceram o fogo.",
+      "objetivos": [
+        { "tipo": "falar", "alvo": "mestre_ferro", "texto": "Convença Mestre Ferro" },
+        { "tipo": "ativar", "alvo": "cascata_lava", "feitico": "gelo", "qtd": 2, "texto": "Congele as cascatas para subir" },
+        { "tipo": "ativar", "alvo": "fole_forja", "feitico": "vento", "texto": "Reacenda a forja" },
+        { "tipo": "derrotar", "alvo": "colosso_cinza", "qtd": 1, "texto": "Derrote o Colosso de Cinza" }
+      ],
+      "recompensa": { "feitico": "trovao", "mana_max": 1 },
+      "proxima": "f_torre_silencio"
+    },
+    {
+      "id": "f_torre_silencio", "tipo": "principal", "ato": 5, "regiao": "torre_silencio",
+      "titulo": "Quem Ninguém Lembra",
+      "intro": "Todas as páginas estão com você. Falta uma — em branco.",
+      "objetivos": [
+        { "tipo": "ativar", "alvo": "selos_torre", "feitico": "trovao", "qtd": 4, "texto": "Quebre os 4 selos da torre" },
+        { "tipo": "derrotar", "alvo": "silencio", "qtd": 1, "texto": "Enfrente o Silêncio" },
+        { "tipo": "escolha", "opcoes": ["selar", "lembrar"], "texto": "Escreva a última página" }
+      ],
+      "condicoes_final": { "lembrar": { "ecos_vesper_min": 8 } },
+      "recompensa": { "feitico": "eco" }
+    },
+
+    { "id": "s_pao_de_ontem", "tipo": "secundaria", "regiao": "vila_brumaria", "titulo": "O Pão de Ontem",
+      "intro": "Dona Brisa esqueceu a receita de sempre.",
+      "objetivos": [ { "tipo": "coletar", "alvo": "ingrediente", "qtd": 3, "texto": "Ache trigo, mel e fermento" } ],
+      "recompensa": { "eco_vesper": 1, "vida_max": 1 } },
+    { "id": "s_gato_do_relojoeiro", "tipo": "secundaria", "regiao": "vila_brumaria", "titulo": "Que Horas o Gato Vê?",
+      "intro": "O relojoeiro esqueceu onde deixou o gato — e o gato esqueceu dele.",
+      "objetivos": [ { "tipo": "ativar", "alvo": "esconderijo_gato", "feitico": "luz", "texto": "Ilumine os cantos escuros" } ],
+      "recompensa": { "eco_vesper": 1 } },
+    { "id": "s_aprendiz", "tipo": "secundaria", "regiao": "floresta_sussurrante", "titulo": "O Aprendiz",
+      "intro": "Tóbi quer aprender magia. Lio hesita — já teve uma aprendiz.",
+      "objetivos": [ { "tipo": "derrotar", "alvo": "sombra_muda", "qtd": 5, "texto": "Proteja Tóbi enquanto ele treina" } ],
+      "recompensa": { "eco_vesper": 2, "mana_max": 1 } },
+    { "id": "s_barqueiro", "tipo": "secundaria", "regiao": "lago_vozes", "titulo": "O Barqueiro Mudo",
+      "intro": "O barqueiro perdeu a voz para o lago.",
+      "objetivos": [ { "tipo": "ativar", "alvo": "barco_preso", "feitico": "gelo", "texto": "Solte o barco do gelo errado" } ],
+      "recompensa": { "eco_vesper": 1, "vida_max": 1 } },
+    { "id": "s_martelo", "tipo": "secundaria", "regiao": "picos_cinza", "titulo": "O Martelo do Pai",
+      "intro": "Mestre Ferro não lembra quem forjou seu martelo.",
+      "objetivos": [ { "tipo": "coletar", "alvo": "lasca_memoria", "qtd": 4, "texto": "Junte as lascas de memória" } ],
+      "recompensa": { "eco_vesper": 2 } }
+  ],
+  "coletaveis": {
+    "ecos_vesper": { "total": 12, "espalhados": { "torre_lio": 1, "vila_brumaria": 1, "floresta_sussurrante": 1, "lago_vozes": 1, "picos_cinza": 1, "torre_silencio": 0 }, "via_missoes": 7 }
+  }
+}

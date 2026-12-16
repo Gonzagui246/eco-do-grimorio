@@ -1,0 +1,7 @@
+node_modules/
+dist/
+electron/
+programa/
+*.blend1
+__pycache__/
+*.tmp

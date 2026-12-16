@@ -20,6 +20,9 @@ def M(name,h,rough=.8,em=None,es=0,metal=0):
 ROBE=M('Robe','#3550b0');ROBE2=M('RobeDark','#283c8c');CLOAK=M('Cloak','#a8323a');TRIM=M('Trim','#f0bf4c',.45,metal=.6)
 SKIN=M('Skin','#f3c49c',.65);SKIN2=M('SkinDark','#e0a47e',.7);HAIR=M('Hair','#f4f2ec',.9);HAIR2=M('HairDark','#d6d8d4',.9)
 LEATH=M('Leather','#6a3f22',.7);WOOD=M('Wood','#7a4c2a',.9);GOLD=M('Gold','#d9b25a',.3,metal=.9);GEM=M('Gem','#5fd3c0',.2,'#5fd3c0',1.5)
+# materiais próprios de cada equipamento (o jogo mostra/esconde por nome)
+COAT=M('CoatCloth','#a8323a');COATT=M('CoatTrim','#f0bf4c',.45,metal=.6);HAT=M('HatCloth','#283c8c');HATT=M('HatTrim','#f0bf4c',.45,metal=.6)
+BOOT=M('BootLeather','#6a3f22',.7);RINGG=M('RingGold','#d9b25a',.3,metal=.9);RINGE=M('RingGem','#5fd3c0',.2,'#5fd3c0',1.5);CLAW=M('StaffClaw','#7a4c2a',.9);SBAND=M('StaffBand','#d9b25a',.3,metal=.9)
 EYE=M('Eye','#e8efe9',.3);IRIS=M('Iris','#2a6fd0',.2);ORB=M('Orb','#ffcf6a',.2,'#ffc04a',4)
 PARTS=[]  # (obj, weightfn)
 def addpart(o,w):PARTS.append((o,w));return o
@@ -120,33 +123,33 @@ def wcloak(co):
         w['cape1']=w.get('cape1',0)+back*.8*(1-c2);w['cape2']=w.get('cape2',0)+back*.8*c2
     return w
 CA=-math.pi/2+.42;ARC=2*math.pi-.84
-addpart(lathe('Cloak',[(0.82,.0),(0.8,.1),(0.72,.5),(0.62,.95),(0.56,1.3),(0.54,1.52),(0.44,1.68),(0.3,1.76)],CLOAK,seg=48,a0=CA,arc=ARC,closed=False,
+addpart(lathe('Cloak',[(0.82,.0),(0.8,.1),(0.72,.5),(0.62,.95),(0.56,1.3),(0.54,1.52),(0.44,1.68),(0.3,1.76)],COAT,seg=48,a0=CA,arc=ARC,closed=False,
     fold=lambda th,z:.05*max(0,1-z/1.3)*math.sin(th*9)+.02,trim=lambda i,seg:i<3 or i>seg-4),wcloak)
-addpart(lathe('CloakHem',[(0.84,.0),(0.86,.05),(0.85,.12),(0.82,.13)],TRIM,seg=48,a0=CA,arc=ARC,closed=False,fold=lambda th,z:.05*math.sin(th*9)+.02),wcloak)
+addpart(lathe('CloakHem',[(0.84,.0),(0.86,.05),(0.85,.12),(0.82,.13)],COATT,seg=48,a0=CA,arc=ARC,closed=False,fold=lambda th,z:.05*math.sin(th*9)+.02),wcloak)
 # manto curto dos ombros (terceira camada)
-addpart(lathe('Mantle',[(0.2,1.86),(0.38,1.8),(0.5,1.66),(0.55,1.5),(0.54,1.44)],CLOAK,seg=40,fold=lambda th,z:.03*math.sin(th*8)*cl((1.7-z)/.3),
+addpart(lathe('Mantle',[(0.2,1.86),(0.38,1.8),(0.5,1.66),(0.55,1.5),(0.54,1.44)],COAT,seg=40,fold=lambda th,z:.03*math.sin(th*8)*cl((1.7-z)/.3),
     trim=lambda i,seg:False),rigid('chest'))
-addpart(lathe('MantleHem',[(0.54,1.48),(0.57,1.44),(0.54,1.41)],TRIM,seg=40,fold=lambda th,z:.03*math.sin(th*8)),rigid('chest'))
+addpart(lathe('MantleHem',[(0.54,1.48),(0.57,1.44),(0.54,1.41)],COATT,seg=40,fold=lambda th,z:.03*math.sin(th*8)),rigid('chest'))
 addpart(torus('Belt',LEATH,(0,0,1.18),.47,.06,seg=40),rigid('hips'))
 addpart(box('Buckle',GOLD,(0,-.53,1.18),(.16,.05,.13)),rigid('hips'))
 addpart(sphere('Pouch',LEATH,(-.36,-.33,1.05),.13,(1,.7,1.2)),rigid('hips'))
 for s,n in((1,'R'),(-1,'L')):
-    addpart(sphere('Boot'+n,LEATH,(s*.2,-.12,.08),.13,(1,1.7,.75)),rigid('leg.'+n))
+    addpart(sphere('Boot'+n,BOOT,(s*.2,-.12,.08),.13,(1,1.7,.75)),rigid('leg.'+n))
 # ---------- braços: manga interna + manga em sino + mão com dedos e anéis ----------
 for s,n in((1,'R'),(-1,'L')):
     h,t=BONES['upperarm.'+n];ft=BONES['forearm.'+n][1];hd=BONES['hand.'+n]
     addpart(tube('Sleeve'+n,[h,(h+t)/2,t],.17,.15,ROBE,10),rigid('upperarm.'+n))
     a=Vector(t);b=Vector(ft);d=(b-a)
-    pts=[a,a+d*.4,a+d*.8,a+d*1.0];addpart(tube('Bell'+n,pts,.16,.27,CLOAK,14),rigid('forearm.'+n))
-    addpart(torus('Cuff'+n,TRIM,tuple(a+d*.97),.26,.03,rot=(math.atan2(d.y,-d.z),0,0)),rigid('forearm.'+n))
+    pts=[a,a+d*.4,a+d*.8,a+d*1.0];addpart(tube('Bell'+n,pts,.16,.27,COAT,14),rigid('forearm.'+n))
+    addpart(torus('Cuff'+n,COATT,tuple(a+d*.97),.26,.03,rot=(math.atan2(d.y,-d.z),0,0)),rigid('forearm.'+n))
     hp=Vector(hd[0])+Vector((0,-.02,-.08))
     addpart(sphere('Palm'+n,SKIN,tuple(hp),.09,(1,.6,1.1)),rigid('hand.'+n))
     for k in range(4):
         fx=s*(-.045+k*.03);base=hp+Vector((fx,-.03,-.07))
         addpart(tube('Finger%s%d'%(n,k),[base,base+Vector((0,-.03,-.07)),base+Vector((0,-.06,-.12))],.02,.016,SKIN,6),rigid('hand.'+n))
     tb=hp+Vector((-s*.08,-.05,0));addpart(tube('Thumb'+n,[tb,tb+Vector((-s*.03,-.06,-.04))],.024,.018,SKIN,6),rigid('hand.'+n))
-    rp=hp+Vector((s*.015,-.05,-.1));addpart(torus('Ring'+n,GOLD,tuple(rp),.024,.008,rot=(math.pi/2,0,0),seg=12,ss=6),rigid('hand.'+n))
-    addpart(sphere('RingGem'+n,GEM,tuple(rp+Vector((0,-.02,0))),.014,seg=8,ring=6),rigid('hand.'+n))
+    rp=hp+Vector((s*.015,-.05,-.1));addpart(torus('Ring'+n,RINGG,tuple(rp),.024,.008,rot=(math.pi/2,0,0),seg=12,ss=6),rigid('hand.'+n))
+    addpart(sphere('RingGem'+n,RINGE,tuple(rp+Vector((0,-.02,0))),.014,seg=8,ring=6),rigid('hand.'+n))
 # ---------- cabeça ----------
 HC=Vector((0,0,2.0))
 def P(x,y,z):return tuple(HC+Vector((x,y,z)))
@@ -177,20 +180,20 @@ for k in range(26):  # barba em mechas, cai sobre o peito
     addpart(tube('Beard%d'%k,pts,.055,.012,HAIR if k%3 else HAIR2,6),wbeard)
 # ---------- chapéu de pano caído ----------
 def wh(co):return {'hat':1}
-addpart(lathe('Brim',[(0.3,.0),(0.5,-.02),(0.68,-.06),(0.8,-.13),(0.82,-.17)],ROBE2,seg=56,loc=tuple(HC+Vector((0,0,.2))),
+addpart(lathe('Brim',[(0.3,.0),(0.5,-.02),(0.68,-.06),(0.8,-.13),(0.82,-.17)],HAT,seg=56,loc=tuple(HC+Vector((0,0,.2))),
     fold=lambda th,z:.04*math.sin(th*5)+(-.03*max(0,-math.sin(th))*cl(-z/.15))),wh)
-addpart(lathe('HatBand',[(0.31,.0),(0.32,.08),(0.3,.1)],TRIM,seg=40,loc=tuple(HC+Vector((0,0,.2)))),wh)
-addpart(lathe('Crown',[(0.31,.08),(0.28,.3),(0.22,.5),(0.16,.62),(0,.66)],ROBE2,seg=40,loc=tuple(HC+Vector((0,0,.2))),fold=lambda th,z:.015*math.sin(th*6)),wh)
+addpart(lathe('HatBand',[(0.31,.0),(0.32,.08),(0.3,.1)],HATT,seg=40,loc=tuple(HC+Vector((0,0,.2)))),wh)
+addpart(lathe('Crown',[(0.31,.08),(0.28,.3),(0.22,.5),(0.16,.62),(0,.66)],HAT,seg=40,loc=tuple(HC+Vector((0,0,.2))),fold=lambda th,z:.015*math.sin(th*6)),wh)
 tp=Vector((0,0,2.75))
 def wtip(co):k=cl((co.z-2.78)/.2);return {'hat':1-k,'hatTip':k}
-addpart(tube('HatTip',[tp+Vector((0,0,-.05)),tp+Vector((0,.06,.18)),tp+Vector((0,.2,.34)),tp+Vector((0,.38,.4))],.16,.02,ROBE2,14),wtip)
+addpart(tube('HatTip',[tp+Vector((0,0,-.05)),tp+Vector((0,.06,.18)),tp+Vector((0,.2,.34)),tp+Vector((0,.38,.4))],.16,.02,HAT,14),wtip)
 # ---------- cajado retorcido com garra ----------
 sb=Vector((.7,-.28,-.1));pts=[sb+Vector((.015*math.sin(i*1.7),.015*math.cos(i*1.3),i*.2)) for i in range(12)]
 addpart(tube('Shaft',pts,.045,.035,WOOD,8),rigid('staff'))
 for k in range(4):
     a=k*math.pi/2+.4;b=Vector((.7,-.28,2.12))
-    addpart(tube('Claw%d'%k,[b,b+Vector((math.cos(a)*.12,math.sin(a)*.12,.1)),b+Vector((math.cos(a)*.1,math.sin(a)*.1,.25)),b+Vector((math.cos(a)*.03,math.sin(a)*.03,.33))],.025,.01,WOOD,6),rigid('staff'))
-addpart(torus('StaffBand',GOLD,(.7,-.28,2.05),.05,.018,seg=16,ss=6),rigid('staff'))
+    addpart(tube('Claw%d'%k,[b,b+Vector((math.cos(a)*.12,math.sin(a)*.12,.1)),b+Vector((math.cos(a)*.1,math.sin(a)*.1,.25)),b+Vector((math.cos(a)*.03,math.sin(a)*.03,.33))],.025,.01,CLAW,6),rigid('staff'))
+addpart(torus('StaffBand',SBAND,(.7,-.28,2.05),.05,.018,seg=16,ss=6),rigid('staff'))
 orb=sphere('Orb',ORB,(.7,-.28,2.3),.12,seg=20,ring=14)
 addpart(orb,rigid('orb'))
 # ---------- juntar e pesar ----------
