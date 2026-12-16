@@ -1,0 +1,15 @@
+ECO DO GRIMÓRIO — versão local
+
+jogar.bat      Liga o jogo no seu PC (http://localhost:8080) e mostra o endereço para abrir no iPhone
+               na mesma rede Wi-Fi. Também dá para abrir o index.html direto com dois cliques.
+construir.bat  Roda todos os scripts da pasta blender\ no seu Blender e atualiza a pasta models\.
+               Depois é só recarregar o jogo.
+
+Pastas
+  index.html   o jogo inteiro (three.js r128)
+  vendor\      three.min.js e GLTFLoader.js (funciona sem internet)
+  blender\     scripts que criam os modelos (mago.py → models\mago.glb, mago.js e blender\mago.blend)
+  models\      modelos gerados
+
+Progresso: fica salvo no navegador onde você joga (o save do jogo online não passa para cá).
+Para editar o mago à mão: abra blender\mago.blend no Blender. Rodar construir.bat recria o .blend a partir do script.
