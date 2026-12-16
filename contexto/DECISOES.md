@@ -62,12 +62,11 @@
 - **Botão ⚙ Baixa/Média/Alta** no topo da tela cheia e na aba Grimório (`GQ`, `applyGfx`, `cycleGfx`; salvo em `ecoGrimorio.gfx`). Baixa é o padrão no toque: sem sombras e sem pós-processamento. Resolução, sombras e efeitos mudam na hora; a quantidade de grama e árvores (`LOWQ`) só muda ao remontar a região ou reabrir o jogo.
 - `?q=baixa|media|alta` na URL tem prioridade sobre a escolha salva.
 - O jogo fica no repositório privado `Gonzagui246/eco-do-grimorio` (sem `node_modules`, `dist`, `electron` e `programa`) e é publicado no artifact com `index.html`, `models/*.js` e `vendor/`.
-- **Mago v3 (protótipo, 15/12/2026):** velho de barba, facetado, segundo a imagem em `contexto\referencias\`. O script fica em `blender\prototipo\` para o `construir.bat` não trocar o mago do jogo antes da aprovação.
+- **Mago v3 APROVADO e no jogo (15/12/2026):** velho de barba, facetado, segundo a imagem em `contexto\referencias\`. Script em `blender\mago.py`; a v2 está em `backup\2026-12-15_antes_mago_v3\`.
 
-## Próximos passos (para a conversa nova)
-1. **Colocar o mago v3 no jogo** (depois do ok do Guilherme): `blender --background --python blender\prototipo\mago_v3.py -- <pasta>` gera `mago_v3.glb`. Mover o script para `blender\mago.py`, gerar `models\mago.glb` e `models\mago.js` (`window.MAGO_GLB='<base64>'`) e publicar.
-   - As sombras pintadas são cor por vértice (`COLOR_0`). O `buildWizGLB` cria materiais próprios, então precisa passar `vertexColors:true`, senão elas somem.
-   - Normais são facetadas: o `skinOutline` empurra pela normal e pode abrir frestas no contorno; usar normais suavizadas só para ele.
-   - Os materiais `Coat*`, `Hat*`, `Boot*`, `Ring*`, `StaffClaw`, `StaffBand` já seguem o `applyLook`. O jogo troca o cristal por um próprio (raio .13).
-   - Prévias de conjurar, andar e cair conferidas no Blender; no jogo ainda não.
-2. **Cenário:** Guilherme achou menos bonito que antes; quer mais detalhes em arbustos e pedras. Baixa e Média (`LOWQ`) cortam bastante vegetação; rever essas quantidades.
+## Como o mago v3 entra no jogo
+- Sombras pintadas = cor por vértice (`paintFix`); contorno com normais suavizadas (`smoothN`); material Lambert, porque o toon estourava as cores e apagava as facetas.
+- Processo que funcionou: foto do modelo → Guilherme pinta por cima no Gemini → modelar a partir da pintura.
+
+## Próximo passo
+- **Cenário:** Guilherme achou menos bonito que antes; quer mais detalhes em arbustos e pedras. Baixa e Média (`LOWQ`) cortam bastante vegetação; rever essas quantidades.
