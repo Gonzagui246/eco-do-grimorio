@@ -62,3 +62,4 @@
 - **Botão ⚙ Baixa/Média/Alta** no topo da tela cheia e na aba Grimório (`GQ`, `applyGfx`, `cycleGfx`; salvo em `ecoGrimorio.gfx`). Baixa é o padrão no toque: sem sombras e sem pós-processamento. Resolução, sombras e efeitos mudam na hora; a quantidade de grama e árvores (`LOWQ`) só muda ao remontar a região ou reabrir o jogo.
 - `?q=baixa|media|alta` na URL tem prioridade sobre a escolha salva.
 - O jogo fica no repositório privado `Gonzagui246/eco-do-grimorio` (sem `node_modules`, `dist`, `electron` e `programa`) e é publicado no artifact com `index.html`, `models/*.js` e `vendor/`.
+- **Mago v3 (protótipo, 15/12/2026):** velho de barba, facetado, segundo a imagem em `contexto\referencias\`. O script fica em `blender\prototipo\` para o `construir.bat` não trocar o mago do jogo antes da aprovação.
