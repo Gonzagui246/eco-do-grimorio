@@ -19,7 +19,7 @@ def M(name,h,rough=.8,em=0,metal=0):
 ROBE=M('Robe','#3f57a6');COAT=M('CoatCloth','#ad2f38');COATD=M('CoatInner','#7a1f2b');COATB=M('CoatBlue','#3f57a6')
 CT=M('CoatTrim','#e2ac3a',.5);CT2=M('CoatTrimDark','#bd8227',.6);CR=M('CoatRune','#ffe08a',.5)
 HAT=M('HatCloth','#4560b4');HT=M('HatTrim','#e6b23e',.5)
-SKIN=M('Skin','#eab08c',.7);SKIN2=M('SkinDark','#e09a7c',.7);HAIR=M('Hair','#dfe2e3',.9);HAIR2=M('HairDark','#c3c9cf',.9)
+SKIN=M('Skin','#f0ba96',.7);SKIN2=M('SkinDark','#e09a7c',.7);HAIR=M('Hair','#dfe2e3',.9);HAIR2=M('HairDark','#c3c9cf',.9)
 EYE=M('Eye','#f4f4f2',.4);IRIS=M('Iris','#27407f',.3);LEATH=M('Leather','#6b4128',.8);GOLD=M('Gold','#e2ac3a',.45)
 BOOT=M('BootLeather','#57382a',.8);WOOD=M('Wood','#80522f',.9);CLAW=M('StaffClaw','#80522f',.9);WRAP=M('StaffBand','#b79a72',.9)
 STRAP=M('CoatStrap','#6b4128',.8);ORB=M('Orb','#ffdf9a',.2,.45);GLASS=M('PotionGlass','#9fd0e0',.2);LIQ=M('PotionGem','#ffd65a',.3,.8);PAPER=M('Paper','#e8d5a8',.9)
@@ -88,7 +88,7 @@ def bone(n,h,t,p=None):
     b=arm.edit_bones.new(n);b.head=h;b.tail=t
     if p:b.parent=arm.edit_bones[p]
     B[n]=(V(h),V(t))
-SH={'R':V((.42,.02,1.6)),'L':V((-.42,.02,1.6))};EL={'R':V((.62,.0,1.3)),'L':V((-.6,.0,1.28))};WR={'R':V((.53,-.36,1.2)),'L':V((-.72,-.14,1.0))}
+SH={'R':V((.4,.02,1.53)),'L':V((-.4,.02,1.53))};EL={'R':V((.62,.0,1.3)),'L':V((-.6,.0,1.28))};WR={'R':V((.53,-.36,1.2)),'L':V((-.72,-.14,1.0))}
 GRIP=V((.46,-.5,1.22));AX=V((.34,.14,1.2)).normalized()
 st=lambda z:GRIP+AX*((z-GRIP.z)/AX.z)   # ponto do cajado na altura z
 bone('root',(0,0,0),(0,0,.3));bone('hips',(0,0,.95),(0,0,1.15),'root');bone('spine',(0,0,1.15),(0,0,1.4),'hips');bone('chest',(0,0,1.4),(0,0,1.72),'spine')
@@ -158,21 +158,30 @@ KZ=(.1,.3,.55,.8,1.05,1.3,1.5,1.66);k0=lambda z:.12+.3*cl((z-.1)/1.5);k1=lambda 
 patch(KS,k0,k1,KZ,14,.03,COAT,wcape,.025,COATD);patch(KS,k0,k1,(.07,.17),14,.042,CT,wcape,.05)
 patch(KS,lambda z:k0(z)-.02,lambda z:k0(z)+.075,KZ,1,.045,CT,wcape,.05);patch(KS,lambda z:k1(z)-.075,lambda z:k1(z)+.02,KZ,1,.045,CT,wcape,.05)
 KF=lambda t,z,o:KS.pt(PI/2+t,z,o)
-tubez=[KF(-.75+i*.1875,1.6-.17*C((-.75+i*.1875)*1.9),.045) for i in range(9)];tube(tubez,.011,CT2,'chest',5)
+tubez=[KF(-.75+i*.1875,1.5-.14*C((-.75+i*.1875)*1.9),.045) for i in range(9)];tube(tubez,.011,CT2,'chest',5)
 for t in(-.5,0,.5):
-    c=KF(t,1.6-.17*C(t*1.9),.05);bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=0 or 1,radius=1);bmesh.ops.transform(bm,matrix=Matrix.Translation(c)@Matrix.Diagonal((.055,.03,.038,1)),verts=bm.verts);obj(bm,CT,'chest')
+    c=KF(t,1.5-.14*C(t*1.9),.05);bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=0 or 1,radius=1);bmesh.ops.transform(bm,matrix=Matrix.Translation(c)@Matrix.Diagonal((.055,.03,.038,1)),verts=bm.verts);obj(bm,CT,'chest')
 # gola drapeada, ombreiras azuis e broches
-for k,(o,zt,zb) in enumerate(((.1,1.83,1.58),(.075,1.86,1.68))):
-    GS=Surf([(.47+.02*(1-k),zb),(.38,(zt+zb)/2+.03),(.2,zt)],sy=.86)
-    op=.5-.12*k;patch(GS,lambda z:-PI/2+op*(1.3-(z-zb)/(zt-zb)*.5),lambda z:1.5*PI-op*(1.3-(z-zb)/(zt-zb)*.5),(zb,(zt+zb)/2+.03,zt),18,.05,COAT,'chest',.05)
-    if k==0:patch(GS,lambda z:-PI/2+op*(1.3-(z-zb)/(zt-zb)*.5),lambda z:1.5*PI-op*(1.3-(z-zb)/(zt-zb)*.5),(zb-.012,zb+.035),18,.066,CT,'chest',.07)
+def sheet(f,us,ks,off,mat,w,th):   # folha f(u,k,afastamento) com espessura
+    bm=bmesh.new();a,b=[[[bm.verts.new(f(u,k,o)) for u in us] for k in ks] for o in(off,off-th)];m,n=len(ks)-1,len(us)-1
+    for j in range(m):
+        for i in range(n):bm.faces.new((a[j][i],a[j][i+1],a[j+1][i+1],a[j+1][i]));bm.faces.new((b[j][i],b[j+1][i],b[j+1][i+1],b[j][i+1]))
+        bm.faces.new((a[j][0],a[j+1][0],b[j+1][0],b[j][0]));bm.faces.new((a[j][n],b[j][n],b[j+1][n],a[j+1][n]))
+    for i in range(n):bm.faces.new((a[0][i],b[0][i],b[0][i+1],a[0][i+1]));bm.faces.new((a[m][i],a[m][i+1],b[m][i+1],b[m][i]))
+    return obj(bm,mat,w)
+def gola(u,k,o):   # k=0 pescoço, k=1 borda; borda desce nos broches e nas costas, sobe nos ombros
+    t=-PI/2+.5+u*(2*PI-1.0);sd=abs(C(t))**1.3;fr=cl(-S(t));n=V((.19*C(t),.02+.19*S(t)*(1-.1*fr),1.86-.07*fr))
+    R=.44+.11*sd;e=V((R*C(t),R*.86*S(t),1.5+.12*sd));q=n.lerp(e,k)+V((0,0,.055*S(k*PI)*(.6+.6*sd)));d=V((C(t)*.6,S(t)*.75,.65)).normalized()
+    return q+d*(o+.012*C(u*2*PI*11+k*1.2)*S(min(1,k*1.1)*PI*.8))
+US=[i/34 for i in range(35)]
+sheet(gola,US,(0,.2,.42,.65,.85,1),.035,COAT,'chest',.05);sheet(gola,US,(.89,1.01),.047,CT,'chest',.07)
 for n,s in(('R',1),('L',-1)):
     AS=lambda t,k:V((s*(.3+.33*k),.02+C(t)*(.2+.05*k),1.72-.2*k*k-.02*k+S(t)*(.02+.13*(1-k*.3))-.04))
     def wsh(co,n=n):k=cl((abs(co.x)-.42)/.25)*.55;return {'chest':1-k,'upperarm.'+n:k}
     def cap(k0,k1,grow,m,thick=.02):
         bm=bmesh.new();rows=[]
         for g in(grow,grow-thick):
-            rows.append([[bm.verts.new(V((s*(.26+.37*k),.0+C(t)*(.21+.06*k+g),1.6-.16*k*k+S(t)*(.15-.0*k+g)+.0)) ) for t in [(-.18+1.36*i/8)*PI for i in range(9)]] for k in(k0,(k0+k1)/2,k1)])
+            rows.append([[bm.verts.new(V((s*(.26+.37*k),.0+C(t)*(.2+.045*k+g),1.53-.17*k*k+S(t)*(.125+.03*k+g))) ) for t in [(-.08+1.16*i/8)*PI for i in range(9)]] for k in(k0,(k0+k1)/2,k1)])
         a,b=rows
         for j in range(2):
             for i in range(8):bm.faces.new((a[j][i],a[j][i+1],a[j+1][i+1],a[j+1][i]));bm.faces.new((b[j][i],b[j+1][i],b[j+1][i+1],b[j][i+1]))
@@ -182,9 +191,9 @@ for n,s in(('R',1),('L',-1)):
             for j in range(2):bm.faces.new((a[j][i],a[j+1][i],b[j+1][i],b[j][i]))
         obj(bm,m,wsh)
     cap(0,.95,.03,COATB);cap(.86,1.02,.045,CT,.045)
-    cq=lambda t,k,g=.04:V((s*(.26+.37*k),C(t)*(.21+.06*k+g),1.6-.16*k*k+S(t)*(.15+g)))
+    cq=lambda t,k,g=.04:V((s*(.26+.37*k),C(t)*(.2+.045*k+g),1.53-.17*k*k+S(t)*(.125+.03*k+g)))
     lines([[cq(PI*(.95-.06*i),.55+.16*S(i*1.5)) for i in range(8)]],.008,CR,wsh)
-    c=CS.pt(CS.fx(s*.235,1.56),1.56,.1);tube([c,c+V((0,-.035,0))],[.07,.062],CT,'chest',8);tube([c+V((0,-.03,0)),c+V((0,-.055,0))],[.042,.03],HT,'chest',8)
+    c=CS.pt(CS.fx(s*.235,1.53),1.53,.12);tube([c,c+V((0,-.035,0))],[.07,.062],CT,'chest',8);tube([c+V((0,-.03,0)),c+V((0,-.055,0))],[.042,.03],HT,'chest',8)
     lines([[c+V((-s*.02,.02,-.05)),V((s*.1,-.42,1.4)),V((s*.02,-.4,1.3))]],.022,STRAP,'chest')
 # ---------- braços ----------
 for n,s in(('R',1),('L',-1)):
@@ -192,14 +201,14 @@ for n,s in(('R',1),('L',-1)):
     def warm(co,a=a,e=e,w=w,n=n):
         d=(w-e).normalized()-(a-e).normalized();t=cl((co-e).dot(d.normalized())/.16*.5+.5);return {'upperarm.'+n:1-t,'forearm.'+n:t}
     u=(w-e).normalized();P=[a+V((-s*.08,0,.02)),a,(a+e)/2,e+(a-e)*.15,e+u*.07,e+u*.2,w-u*.05]
-    tube(P,[.12,.155,.155,.145,.15,.175,.2],ROBE,warm,10,cap=False)
+    tube(P,[.1,.135,.145,.14,.15,.175,.2],ROBE,warm,10,cap=False)
     fa='forearm.'+n;tube([w-u*.17,w-u*.02],[.193,.232],COAT,fa,10,cap=False);tube([w-u*.03,w-u*.12],[.222,.07],COATD,fa,10)
     for d,r in((-.18,.205),(-.015,.238)):tube([w+u*(d-.018),w+u*(d+.018)],[r-.004,r+.006],CT,fa,10,cap=False)
     fr=frames([w-u*.12,w-u*.06]);lines([[fr[0][0]+u*(.028+.026*(i%2))+(fr[0][1]*C(i*PI/10)+fr[0][2]*S(i*PI/10))*(.216 if i%2 else .212) for i in range(21)]],.007,CR,fa)
     H='hand.'+n;k0h=len(PARTS);tube([w-u*.12,w+u*.04],[.055,.05],SKIN,H,7)
     if n=='L':
         h=w+u*.1;f=V((.15,-.25,-.95)).normalized();sd=V((.35,-.9,.3));sd=(sd-f*sd.dot(f)).normalized();lock([w,h,h+f*.05],[.045,.07,.06],[.035,.04,.035],u.cross(sd),SKIN,H)
-        for k in range(4):b=h+f*.04+sd*(.05-.033*k);L=(.1,.12,.115,.09)[k];tube([b,b+f*L*.55+V((.008,0,0)),b+f*L+V((.03,0,0))],[.021,.019,.012],SKIN,H,5)
+        for k in range(4):b=h+f*.04+sd*(.05-.033*k);L=(.1,.12,.115,.09)[k];tube([b,b+f*L*.55+V((.008,0,0)),b+f*L+V((.03,0,0))],[.025,.024,.016],SKIN,H,6)
         b=h+sd*.055;tube([b-f*.04,b+sd*.035+f*.02,b+sd*.04+f*.075],[.026,.023,.014],SKIN,H,5)
         b=h+f*.065+sd*.017;tube([b-f*.01,b+f*.01],.026,M('RingGold','#e2ac3a',.4),H,6)
     if n=='L':
@@ -207,10 +216,12 @@ for n,s in(('R',1),('L',-1)):
             for v in o.data.vertices:v.co=w+(v.co-w)*1.3
     else:
         x=AX.cross(V((0,-1,0))).normalized();y=AX.cross(x)
-        for k in range(4):   # dedos fechados no cajado
-            c=GRIP+AX*(.08-.052*k);tube([c+(x*C(t)+y*S(t))*(.062 if j else .075) for j,t in enumerate([(-.2+j*.33)*PI for j in range(6)])],[.031,.032,.032,.031,.029,.02],SKIN,H,5)
-        back=(w-GRIP).normalized();lock([GRIP+back*.07-AX*.09,GRIP+back*.075,GRIP+back*.07+AX*.085],[.066,.08,.06],[.045,.06,.045],back,SKIN,H)
-        tube([w,GRIP+back*.06],[.05,.055],SKIN,H,6);tube([GRIP+AX*.07+back*.05,GRIP+AX*.095-y*.05,GRIP+AX*.1-y*.055-back*.06],[.027,.025,.016],SKIN,H,5)
+        bk=(w-GRIP);bk=(bk-AX*bk.dot(AX)).normalized();b1=AX.cross(bk);b1=b1 if b1.y<0 else -b1
+        g=lambda t,r,h:GRIP+AX*h+(bk*C(t*PI)+b1*S(t*PI))*r
+        for k in range(4):   # quatro dedos em blocos, fechados no cajado
+            h=.078-.051*k;e=(.0,.012,.008,-.006)[k];tube([g(.02,.085,h),g(.3,.092+e,h),g(.62,.085+e,h),g(.95,.074,h),g(1.2,.062,h)],[.03,.033,.032,.029,.02],SKIN,H,6)
+        lock([GRIP+bk*.07-AX*.105,GRIP+bk*.085-AX*.04,GRIP+bk*.085+AX*.05,GRIP+bk*.07+AX*.11],[.06,.078,.078,.055],[.04,.055,.055,.04],bk,SKIN,H)
+        tube([w-u*.02,GRIP+bk*.1],[.058,.068],SKIN,H,7);tube([g(0,.08,.1),g(.28,.09,.128),g(.6,.08,.122),g(.8,.07,.11)],[.034,.034,.029,.018],SKIN,H,6)
 # ---------- botas e pés ----------
 for n,s in(('R',1),('L',-1)):
     for g,m in((0,SKIN2),(.018,BOOT)):loft([[V((s*.19+x*(wd+g),y,z)) for x,z in((-1,0),(1,0),(.85,h+g),(-.85,h+g))] for y,wd,h in((.12+g,.06,.12),(-.05,.085,.16),(-.28,.09,.1),(-.4-g,.055,.05))],m,'leg.'+n)
@@ -222,8 +233,8 @@ loft([[P(rx*C(2*PI*(i+.5)/14),cy+ry*S(2*PI*(i+.5)/14),z) for i in range(14)] for
 lock([P(-.15,-.185,.075),P(-.06,-.225,.07),P(0,-.232,.06),P(.06,-.225,.07),P(.15,-.185,.075)],[.03,.035,.03,.035,.03],[.02,.035,.03,.035,.02],(0,-1,0),SKIN,hd)   # testa
 loft([[P(-a,y0,z),P(0,y1,z),P(a,y0,z),P(0,-.15,z)] for z,a,y0,y1 in((.07,.026,-.225,-.255),(0,.042,-.225,-.305),(-.055,.07,-.215,-.355),(-.09,.05,-.215,-.325))],SKIN2,hd)   # nariz
 for s in(-1,1):
-    ell(P(s*.093,-.203,.018),(.046,.028,.03),EYE,hd,10,7);ell(P(s*.09,-.228,.018),(.019,.01,.022),IRIS,hd,8,6)
-    lock([P(s*.04,-.218,.035),P(s*.093,-.232,.046),P(s*.145,-.19,.03)],[.013,.016,.012],[.014,.016,.012],(0,-1,0),SKIN,hd)  # pálpebra
+    ell(P(s*.093,-.203,.018),(.042,.028,.024),EYE,hd,10,7);ell(P(s*.09,-.228,.018),(.019,.01,.019),IRIS,hd,8,6)
+    lock([P(s*.035,-.222,.037),P(s*.093,-.236,.049),P(s*.145,-.192,.034)],[.015,.018,.013],[.014,.016,.012],(0,-1,0),SKIN,hd)  # pálpebra
     lock([P(s*.045,-.205,-.015),P(s*.095,-.213,-.022),P(s*.145,-.18,-.01)],[.012,.013,.01],[.012,.014,.01],(0,-1,0),SKIN2,hd)
     lock([P(s*.03,-.245,.075),P(s*.085,-.257,.1),P(s*.14,-.225,.115),P(s*.185,-.17,.09)],[.018,.027,.025,.006],[.02,.026,.024,.008],(0,-1,.2),HAIR,hd)  # sobrancelha
     ell(P(s*.235,.0,.01),(.026,.045,.065),SKIN2,hd,7,6,(0,s*.2,0))
@@ -242,7 +253,7 @@ for s in(-1,1):   # bigode
     lock([P(s*.004,-.33,-.11),P(s*.07,-.37,-.12),P(s*.16,-.36,-.165),P(s*.25,-.32,-.245),P(s*.32,-.28,-.36)],[.03,.058,.062,.042,.004],[.05,.08,.08,.05,.004],(0,-1,.25),HAIR,hd)
 lock([P(-.045,-.25,-.15),P(0,-.262,-.153),P(.045,-.25,-.15)],[.008,.014,.008],[.01,.014,.01],(0,-1,0),SKIN2,hd)
 # ---------- chapéu ----------
-HZ=2.15
+HZ=2.125
 HP=[(.0,.262,0,0),(.1,.255,0,0),(.26,.215,0,.005),(.42,.168,.004,.012),(.54,.122,.018,.02),(.62,.085,.045,.03),(.675,.052,.09,.04),(.69,.02,.135,.045)]
 def hp(th,z,o=0):
     for (z0,r0,x0,y0),(z1,r1,x1,y1) in zip(HP,HP[1:]):
@@ -290,6 +301,25 @@ for o,wf in PARTS:
 body=[o for o,_ in PARTS if o is not orb];bpy.ops.object.select_all(action='DESELECT')
 for o in body:o.select_set(True)
 bpy.context.view_layer.objects.active=body[0];bpy.ops.object.join();BODY=bpy.context.active_object;BODY.name='WizardBody'
+from mathutils.bvhtree import BVHTree
+def pintar(o):
+    me=o.data;mn=[m.name for m in me.materials];eq=lambda p:mn[p.material_index].startswith(('Coat','Hat','Boot'))
+    vs=[v.co.copy() for v in me.vertices];full_=BVHTree.FromPolygons(vs,[list(p.vertices) for p in me.polygons]);base_=BVHTree.FromPolygons(vs,[list(p.vertices) for p in me.polygons if not eq(p)])
+    rays=[]
+    for i in range(22):z=1-(i+.5)/22;a=i*2.39996;q=math.sqrt(1-z*z);rays.append(V((q*C(a),q*S(a),z)))
+    at=me.color_attributes.new('Pintura','FLOAT_COLOR','CORNER');me.color_attributes.active_color=at
+    for p in me.polygons:
+        n=p.normal;m=mn[p.material_index];T=full_ if eq(p) else base_;Q=V((0,0,1)).rotation_difference(n);dirs=[Q@d for d in rays]
+        amp=.16 if 'Trim' in m or m=='Gold' else .05 if 'Skin' in m else .09;v=1+random.uniform(-amp,amp);v*=1+.10*n.z
+        for li in p.loop_indices:
+            c=vs[me.loops[li].vertex_index];o_=c.lerp(p.center,.2)+n*.008;k=0
+            for d in dirs:
+                h=T.ray_cast(o_,d,.32)
+                if h[0] is None:k+=1
+                else:k+=.75*(h[3]/.32)
+            ao=cl(k/len(dirs))**1.25;g=1-.22*cl((1.1-c.z)/1.0) if m in('Robe','CoatCloth','CoatBlue') else 1
+            f=v*g;sh=(.86,.68,.62) if 'Skin' in m else (.62,.65,.70) if 'Hair' in m else (.95,.95,.97) if m in('Eye','Iris') else (.72,.58,.45) if 'Trim' in m or 'Rune' in m else (.42,.30,.42);at.data[li].color=[cl((sh[j]+(1-sh[j])*ao)*f,0,1) for j in range(3)]+[1]
+pintar(BODY)
 for o in(BODY,orb):o.parent=RIG;m=o.modifiers.new('rig','ARMATURE');m.object=RIG
 # ---------- animações (rotações nos eixos do mundo: x<0 leva membros para a frente) ----------
 pb=RIG.pose.bones
@@ -315,6 +345,9 @@ act('die',{0:base,10:mix({'spine':(.3,0,0),'chest':(.25,0,0),'head':(.35,0,0),'r
 RIG.animation_data.action=bpy.data.actions['idle']
 for b in pb:b.rotation_quaternion=(1,0,0,0);b.location=(0,0,0)
 os.makedirs(OUT,exist_ok=True);bpy.ops.object.select_all(action='SELECT')
-bpy.ops.export_scene.gltf(filepath=os.path.join(OUT,'mago_v3.glb'),export_format='GLB',export_yup=True,export_animations=True,export_animation_mode='ACTIONS',export_skins=True,export_force_sampling=True)
+bpy.ops.export_scene.gltf(filepath=os.path.join(OUT,'mago_v3.glb'),export_format='GLB',export_yup=True,export_animations=True,export_animation_mode='ACTIONS',export_skins=True,export_vertex_color='ACTIVE',export_force_sampling=True)
+for m in BODY.data.materials:   # so para o render: cor lisa x pintura
+    t=m.node_tree;b=t.nodes['Principled BSDF'];a=t.nodes.new('ShaderNodeVertexColor');a.layer_name='Pintura';x=t.nodes.new('ShaderNodeVectorMath');x.operation='MULTIPLY'
+    x.inputs[0].default_value=tuple(b.inputs['Base Color'].default_value)[:3];t.links.new(a.outputs['Color'],x.inputs[1]);t.links.new(x.outputs[0],b.inputs['Base Color'])
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT,'mago_v3.blend'))
 print('OK mago v3:',len(BODY.data.polygons),'faces',round(os.path.getsize(os.path.join(OUT,'mago_v3.glb'))/1024),'KB')

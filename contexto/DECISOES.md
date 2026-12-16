@@ -63,3 +63,11 @@
 - `?q=baixa|media|alta` na URL tem prioridade sobre a escolha salva.
 - O jogo fica no repositório privado `Gonzagui246/eco-do-grimorio` (sem `node_modules`, `dist`, `electron` e `programa`) e é publicado no artifact com `index.html`, `models/*.js` e `vendor/`.
 - **Mago v3 (protótipo, 15/12/2026):** velho de barba, facetado, segundo a imagem em `contexto\referencias\`. O script fica em `blender\prototipo\` para o `construir.bat` não trocar o mago do jogo antes da aprovação.
+
+## Próximos passos (para a conversa nova)
+1. **Colocar o mago v3 no jogo** (depois do ok do Guilherme): `blender --background --python blender\prototipo\mago_v3.py -- <pasta>` gera `mago_v3.glb`. Mover o script para `blender\mago.py`, gerar `models\mago.glb` e `models\mago.js` (`window.MAGO_GLB='<base64>'`) e publicar.
+   - As sombras pintadas são cor por vértice (`COLOR_0`). O `buildWizGLB` cria materiais próprios, então precisa passar `vertexColors:true`, senão elas somem.
+   - Normais são facetadas: o `skinOutline` empurra pela normal e pode abrir frestas no contorno; usar normais suavizadas só para ele.
+   - Os materiais `Coat*`, `Hat*`, `Boot*`, `Ring*`, `StaffClaw`, `StaffBand` já seguem o `applyLook`. O jogo troca o cristal por um próprio (raio .13).
+   - Prévias de conjurar, andar e cair conferidas no Blender; no jogo ainda não.
+2. **Cenário:** Guilherme achou menos bonito que antes; quer mais detalhes em arbustos e pedras. Baixa e Média (`LOWQ`) cortam bastante vegetação; rever essas quantidades.

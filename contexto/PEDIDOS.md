@@ -21,4 +21,4 @@
 | 15/12/2026 | Instalar o Electron baixando pelo navegador (rede fraca) | feito: pasta electron\ + jogar_app.bat + montar_programa.bat (programa portátil) |
 | 15/12/2026 | Subir a versão do PC no link, com controle de gráficos, e manter o jogo no GitHub | feito |
 | 15/12/2026 | Cenário ficou menos bonito que antes (faltam detalhes em arbustos e pedras); trabalhar primeiro no protótipo do mago | mago: aguardando escolha do visual; cenário: depois do mago |
-| 15/12/2026 | Mago no estilo da imagem feita no Gemini (contexto\referencias\mago_referencia_guilherme.png) | protótipo em blender\prototipo\mago_v3.py; aguardando aprovação antes de entrar no jogo |
+| 15/12/2026 | Mago no estilo da imagem feita no Gemini (contexto\referencias\mago_referencia_guilherme.png) | rodada final feita (blender\prototipo\); falta Guilherme aprovar e colocar no jogo |
