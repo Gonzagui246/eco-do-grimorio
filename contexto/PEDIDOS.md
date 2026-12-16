@@ -20,3 +20,4 @@
 | 15/12/2026 | Mobs mais difíceis; magia não grudar no alvo; trilha sonora e efeitos ao conjurar; evolução e puzzles no estilo God of War antigo; continuar a mesma lógica nos próximos capítulos | feito no Capítulo I (capítulos II–V ainda por refazer) |
 | 15/12/2026 | Instalar o Electron baixando pelo navegador (rede fraca) | feito: pasta electron\ + jogar_app.bat + montar_programa.bat (programa portátil) |
 | 15/12/2026 | Subir a versão do PC no link, com controle de gráficos, e manter o jogo no GitHub | feito |
+| 15/12/2026 | Cenário ficou menos bonito que antes (faltam detalhes em arbustos e pedras); trabalhar primeiro no protótipo do mago | mago: aguardando escolha do visual; cenário: depois do mago |
