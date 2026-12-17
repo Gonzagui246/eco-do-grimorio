@@ -22,3 +22,4 @@
 | 15/12/2026 | Subir a versão do PC no link, com controle de gráficos, e manter o jogo no GitHub | feito |
 | 15/12/2026 | Cenário ficou menos bonito que antes (faltam detalhes em arbustos e pedras); trabalhar primeiro no protótipo do mago | mago: aguardando escolha do visual; cenário: depois do mago |
 | 15/12/2026 | Mago no estilo da imagem feita no Gemini (contexto\referencias\mago_referencia_guilherme.png) | feito: aprovado e no jogo |
+| 17/12/2026 | Tela cheia não abre no iPhone | feito: modo jogo ocupa a tela toda (visualViewport, safe areas, sem rolagem) quando não há Fullscreen API |

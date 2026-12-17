@@ -70,3 +70,5 @@
 
 ## Próximo passo
 - **Cenário:** Guilherme achou menos bonito que antes; quer mais detalhes em arbustos e pedras. Baixa e Média (`LOWQ`) cortam bastante vegetação; rever essas quantidades.
+
+- 17/12/2026: iPhone não tem Fullscreen API (e o jogo roda num iframe do Claude). Solução: body.gm usa --gw/--gh do visualViewport, trava a rolagem e mostra um aviso; tela cheia total no iPhone não é possível dentro do Claude.

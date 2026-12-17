@@ -147,7 +147,9 @@ main{padding:14px 0 40px}
 #ghud,#gtop,#camj,#gspells,#rot{display:none}
 #gfull{position:absolute;right:10px;top:44px;background:#000b;border:1px solid #ffffff40;border-radius:10px;padding:6px 12px;min-height:40px;font-weight:800}
 body.gm{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none}
+html.gmh,html.gmh body{overflow:hidden;overscroll-behavior:none;height:100%}
 body.gm .game{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;min-height:0;z-index:30;border:0;border-radius:0}
+body.gm .game{width:var(--gw,100vw);height:var(--gh,100dvh);touch-action:none}
 body.gm #ghud,body.gm #gtop,body.gm #gspells{display:flex}body.gm #camj,body.gm #joyz{display:block}body.gm #gfull,body.gm #ebag{display:none}
 body.gm .hud{left:50%;right:auto;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));flex-wrap:nowrap;white-space:nowrap}
 body.gm #tinfo{top:calc(44px + env(safe-area-inset-top));font-size:12px}
@@ -1818,8 +1820,13 @@ const cm=e=>{const r=camj.getBoundingClientRect();let x=(e.clientX-r.left-r.widt
 camj.addEventListener('pointerdown',e=>{e.preventDefault();cid=e.pointerId;try{camj.setPointerCapture(cid)}catch(_){}cm(e)});
 camj.addEventListener('pointermove',e=>{if(e.pointerId===cid)cm(e)});
 ['pointerup','pointercancel'].forEach(t=>camj.addEventListener(t,e=>{if(e.pointerId===cid){cid=null;camV={x:0,y:0};ck.style.transform=''}}));
-function setGM(on){document.body.classList.toggle('gm',on);const el=document.documentElement;
-if(on){show('aventura');try{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){const r=f.call(el);if(r&&r.catch)r.catch(()=>{})}}catch(_){}try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}
+function gmSize(){const v=window.visualViewport,r=document.documentElement.style;r.setProperty('--gw',Math.round(v?v.width:innerWidth)+'px');r.setProperty('--gh',Math.round(v?v.height:innerHeight)+'px')}
+if(window.visualViewport){visualViewport.addEventListener('resize',()=>{if(document.body.classList.contains('gm')){gmSize();setTimeout(resize,60)}})}
+window.addEventListener('orientationchange',()=>setTimeout(()=>{if(document.body.classList.contains('gm')){gmSize();resize()}},300));
+let gmTip=0;
+function setGM(on){document.body.classList.toggle('gm',on);const el=document.documentElement;el.classList.toggle('gmh',on);
+if(on){show('aventura');gmSize();window.scrollTo(0,0);let ok=false;try{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){ok=true;const r=f.call(el);if(r&&r.catch)r.catch(()=>{})}}catch(_){ok=false}try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}
+if(!ok&&!gmTip){gmTip=1;toast('Modo jogo ativo (o iPhone não permite tela cheia total)')}}
 else{try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}}
 keys={};joyV={x:0,y:0};camV={x:0,y:0};setTimeout(resize,60);setTimeout(resize,500)}
 $('#gfull').onclick=()=>setGM(true);$('#gmenu').onclick=()=>setGM(false);$('#ggfx').onclick=cycleGfx;gfxLabel();
