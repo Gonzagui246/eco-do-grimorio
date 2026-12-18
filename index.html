@@ -321,11 +321,11 @@ body.cut .hud,body.cut #hbtns,body.cut #relhud,body.cut #mini,body.cut #comp,bod
 <div class="hud"><span id="ezname"></span><span id="edist"></span><span id="ebag"></span></div>
 <div id="tinfo" hidden></div><div id="comp"><i>▲</i><span></span></div><button id="prompt" hidden></button><div id="joyz"><div id="joy"><i></i></div></div><div id="camj"><i></i></div>
 <div id="ghud"><span id="glv"></span><div class="bar" style="--c:var(--hp)"><i id="ghpi"></i><b id="ghpt"></b></div><div class="bar" style="--c:var(--mp)"><i id="gmpi"></i><b id="gmpt"></b></div></div>
-<div id="gtop"><button id="gpv" aria-label="Poção de vida"></button><button id="gpm" aria-label="Poção de mana"></button><button id="gtab" aria-label="Trocar alvo">◎ Alvo</button><button id="gbag" aria-label="Mochila">🎒</button><button id="gmap" aria-label="Mapa">🗺️</button><button id="gup" aria-label="Aprimorar">✦</button><button class="sndb" aria-label="Som">🔊</button><button id="ggfx" aria-label="Qualidade gráfica">⚙</button><button id="gmenu">☰ Menu</button></div>
+<div id="gtop"><button id="gpv" aria-label="Poção de vida"></button><button id="gpm" aria-label="Poção de mana"></button><button id="gtab" aria-label="Trocar alvo">◎ Alvo</button><button id="gbag" aria-label="Mochila">🎒</button><button id="gmap" aria-label="Mapa">🗺️</button><button id="gup" aria-label="Aprimorar">✦</button><button class="sndb" aria-label="Som">🔊</button><button id="ggfx" aria-label="Qualidade gráfica">⚙</button><button id="gnovo" aria-label="Novo jogo">↺</button><button id="gmenu">☰ Menu</button></div>
 <div id="gspells"></div><button id="gfull">⛶ Tela cheia</button><div id="rot"><p>Gire o iPhone para o modo paisagem<br><small class="muted">Toque em ☰ Menu para sair da tela cheia</small></p></div>
 <div id="area"></div><div id="cutui" hidden><div class="cbar t"></div><div class="cbar b"></div><div id="cutsub" hidden><b></b><span></span></div><button id="cutskip">Pular cena · Esc</button><small id="cuthint">clique ou espaço para avançar</small></div><div id="cutfade"></div>
 <div id="chap"><small></small><b></b><i></i><span></span></div>
-<div id="hbtns"><button id="hbag">🎒 Mochila · I</button><button id="hmap">🗺️ Mapa · M</button><button id="hup">✦ Aprimorar · G</button><button class="sndb" title="Som (N)">🔊</button></div><div id="timer" hidden></div>
+<div id="hbtns"><button id="hbag">🎒 Mochila · I</button><button id="hmap">🗺️ Mapa · M</button><button id="hup">✦ Aprimorar · G</button><button class="sndb" title="Som (N)">🔊</button><button id="hnovo">↺ Novo jogo</button></div><div id="timer" hidden></div>
 <div id="upov" class="ov" hidden><div class="obox"><div class="ohead"><h3>Aprimorar · Grimório e Cajado</h3><button class="mini ghost" id="uclose">Fechar · G</button></div><div id="upbody"></div></div></div>
 <div id="relhud"></div><canvas id="mini" width="180" height="180" aria-label="Minimapa. Clique para abrir o mapa."></canvas>
 <div id="bagov" class="ov" hidden><div class="obox"><div class="ohead"><h3>Mochila de Lio</h3><button class="mini ghost" id="bclose">Fechar · I</button></div><div id="bagbody"></div></div></div>
@@ -1784,9 +1784,10 @@ $('#v-grimorio').innerHTML=`<h2 class="sec">Grimório</h2><p class="intro">Cada 
 <p class="foot">${S.casts} feitiços lançados · ${S.kills} criaturas derrotadas · fragmentos do cajado: ${S.staff}/15</p>
 <p><button class="btn ghost" id="bgfx">Gráficos: ${GQN[GQ]}</button> <button class="btn ghost" id="breset">Apagar progresso e recomeçar</button></p>`;
 document.querySelectorAll('#v-grimorio [data-e]').forEach(b=>b.onclick=()=>openEvo(b.dataset.e));
-$('#bgfx').onclick=cycleGfx;$('#breset').onclick=()=>{modal(`<h2>Recomeçar do zero?</h2><p>Todo o progresso e a proficiência serão apagados.</p><button class="btn" id="myes">Apagar tudo</button> <button class="btn ghost" id="mno">Cancelar</button>`);
- $('#mno').onclick=closeModal;$('#myes').onclick=()=>{S=fresh();migrate();enterZone();closeModal();save();show('aventura')}};
+$('#bgfx').onclick=cycleGfx;$('#breset').onclick=novoJogo;
 }
+function novoJogo(){keys={};modal(`<h2>Começar um novo jogo?</h2><p>Todo o progresso e a proficiência serão apagados e a aventura volta para o início.</p><button class="btn" id="myes">Novo jogo</button> <button class="btn ghost" id="mno">Cancelar</button>`);
+ $('#mno').onclick=closeModal;$('#myes').onclick=()=>{S=fresh();migrate();enterZone();closeModal();save();renderAll();show('aventura')}}
 function renderAll(){renderTop();renderSpells();if(!$('#v-grimorio').hidden)renderGrim();renderBag()}
 function show(v){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['aventura','grimorio'].forEach(x=>$('#v-'+x).hidden=x!==v);keys={};if(v==='grimorio')renderGrim()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
@@ -1829,7 +1830,7 @@ if(on){show('aventura');gmSize();window.scrollTo(0,0);let ok=false;try{const f=e
 if(!ok&&!gmTip){gmTip=1;toast('Modo jogo ativo (o iPhone não permite tela cheia total)')}}
 else{try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}}
 keys={};joyV={x:0,y:0};camV={x:0,y:0};setTimeout(resize,60);setTimeout(resize,500)}
-$('#gfull').onclick=()=>setGM(true);$('#gmenu').onclick=()=>setGM(false);$('#ggfx').onclick=cycleGfx;gfxLabel();
+$('#gfull').onclick=()=>setGM(true);$('#gmenu').onclick=()=>setGM(false);$('#gnovo').onclick=novoJogo;$('#hnovo').onclick=novoJogo;$('#ggfx').onclick=cycleGfx;gfxLabel();
 $('#cutui').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(e.target.id==='cutskip')cutEnd(true);else cutNext()});$('#bmel').onclick=melee;$('#bdash').onclick=doDash;$('#bup').onclick=openUp;$('#hup').onclick=openUp;$('#gup').onclick=openUp;document.querySelectorAll('.sndb').forEach(b=>{b.textContent=AU.on?'🔊':'🔇';b.onclick=()=>{auInit();auToggle()}});$('#uclose').onclick=closeOv;
 $('#gbag').onclick=openBag;$('#gmap').onclick=openMap;$('#hbag').onclick=openBag;$('#hmap').onclick=openMap;$('#mini').onclick=openMap;$('#bclose').onclick=closeOv;$('#mclose').onclick=closeOv;
 $('#mapc').addEventListener('pointerup',e=>{const cv=$('#mapc'),r=cv.getBoundingClientRect(),sc=cv.width/204,wx=((e.clientX-r.left)/r.width*cv.width-cv.width/2)/sc,wz=((e.clientY-r.top)/r.height*cv.height-cv.height/2)/sc;const f=world&&world.fires.find(f=>f.lit&&Math.hypot(f.x-wx,f.z-wz)<9);if(f)travel(f)});

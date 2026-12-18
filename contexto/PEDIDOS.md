@@ -25,3 +25,4 @@
 | 17/12/2026 | Tela cheia não abre no iPhone | feito: modo jogo ocupa a tela toda (visualViewport, safe areas, sem rolagem) quando não há Fullscreen API |
 
 - 17/12/2026: preparar o PC de casa (jogo atualizado, Godot 4.8, teste automatico 'Testar o jogo.cmd'). Status: feito. O projeto Godot do capitulo 1 ficou so no PC da empresa.
+- 18/12/2026: botão "Novo jogo" visível (↺ no modo jogo e no HUD), com confirmação. Status: feito.
