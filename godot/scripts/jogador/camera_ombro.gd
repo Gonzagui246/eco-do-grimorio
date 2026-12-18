@@ -8,14 +8,14 @@ extends Node3D
 @export var pitch_min := -1.1
 @export var pitch_max := 0.75
 @export var altura := 1.62
-@export var ombro := 0.62
+@export var ombro := 0.5
 @export var ombro_mira := 0.72
-@export var distancia := 4.0
+@export var distancia := 4.9
 @export var distancia_mira := 2.1
 @export var fov_normal := 64.0
 @export var fov_mira := 48.0
 @export var alcance_mira := 60.0
-@export var ajuda_graus := 10.0           ## sem mira na tela, o tiro busca o inimigo dentro deste ângulo (0 desliga)
+@export var ajuda_graus := 22.0           ## sem mira na tela, o tiro busca o inimigo dentro deste ângulo (0 desliga)
 
 @onready var braco: SpringArm3D = $Braco
 @onready var cam: Camera3D = $Braco/Camera
@@ -24,7 +24,7 @@ var alvo: CharacterBody3D
 var mirando := false
 var tremor := 0.0
 var yaw := PI
-var pitch := -0.18
+var pitch := -0.24
 var _yaw := PI            # valores suavizados
 var _pitch := -0.18
 var _ombro := 0.62

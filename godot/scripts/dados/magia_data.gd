@@ -22,6 +22,7 @@ enum Tipo { PROJETIL, AREA }
 @export var velocidade := 18.0
 @export var raio := 0.0                      ## raio da área, em metros (só AREA)
 @export var empurrao := 3.0
+@export var postura := 5.0                   ## quanto atordoa
 @export var dano_por_nivel := 1.3            ## multiplicador por nível
 @export var raio_por_nivel := 0.5            ## metros a mais por nível
 

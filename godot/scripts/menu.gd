@@ -169,7 +169,7 @@ func _spell_items() -> Array:
 func _spell_detail(v: VBoxContainer, id: String) -> void:
 	var s: MagiaData = Game.spells[id]
 	_h(v, s.nome)
-	_p(v, "Elemento: %s   ·   %s   ·   Custo %d de mana   ·   Dano %d   ·   Recarga %.1f s" % [s.elemento, "Tecla Q ou %d" % (Game.ORDEM_MAGIAS.find(id) + 1) if s.tipo == MagiaData.Tipo.AREA else "Tecla %d e botão esquerdo" % (Game.ORDEM_MAGIAS.find(id) + 1), roundi(Game.custo(s)), s.dano_atual(), s.recarga], 15, UIStyle.INK_DIM)
+	_p(v, "Elemento: %s   ·   %s   ·   Custo %d de mana   ·   Dano %d   ·   Recarga %.1f s" % [s.elemento, "Tecla Q ou %d" % (Game.ORDEM_MAGIAS.find(id) + 1) if s.tipo == MagiaData.Tipo.AREA else "Tecla %d escolhe, R lança" % (Game.ORDEM_MAGIAS.find(id) + 1), roundi(Game.custo(s)), s.dano_atual(), s.recarga], 15, UIStyle.INK_DIM)
 	_pips(v, s.nivel, s.nivel_max, s.cor)
 	_p(v, s.desc)
 	if not s.aprendido:
@@ -338,7 +338,7 @@ func _map() -> void:
 			var pc: Vector2 = W.call(pp.x, pp.z)
 			c.draw_circle(pc, 9, Color(1, 0.9, 0.5))
 			c.draw_arc(pc, 12, 0, TAU, 24, Color(0.15, 0.08, 0.05), 3, true)
-		var g: Vector2 = W.call(0, -90)
+		var g: Vector2 = W.call(world.objetivo.x, world.objetivo.y)
 		c.draw_arc(g, 10 + 3 * sin(Time.get_ticks_msec() * 0.005), 0, TAU, 24, Color(0.5, 0.85, 1.0), 3, true)
 		c.draw_string(ThemeDB.fallback_font, o + Vector2(12, 26), "Bosque Murmurante — N ↑", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UIStyle.GOLD))
 	var side := _panel(300)

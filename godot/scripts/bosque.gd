@@ -49,6 +49,36 @@ var grass_mats := []
 var spawn := Vector3.ZERO
 var fragments := []
 var cog_nodes := []
+var objetivo := Vector2(0, -90)      # ponto azul do mapa e do minimapa
+var perigos := []                    # {pos, raio}: ferem quem é arremessado neles
+var roteiro: Roteiro
+var mata_ate := 999.0                # até onde plantar árvores, contando da borda do caminho
+var colide_ate := 16.0               # até onde as árvores têm colisão
+
+# Segura um corpo dentro da área de jogo. O mapa aberto não segura ninguém; as fases sobrescrevem.
+func conter(p: Vector3, _folga: float) -> Vector3:
+	return p
+
+func renascer() -> void:
+	pass
+
+# Círculo laranja no chão, do tamanho real do golpe.
+func anel_aviso(r: float) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var tm := TorusMesh.new(); tm.outer_radius = r; tm.inner_radius = r - 0.16; tm.rings = 32; tm.ring_segments = 4
+	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(1.0, 0.5, 0.12)
+	tm.material = m; mi.mesh = tm; mi.position.y = 0.12; mi.visible = false
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+func estouro(p: Vector3, cor: Color, n: int, vel: float) -> void:
+	var b := CPUParticles3D.new(); b.one_shot = true; b.amount = n; b.lifetime = 0.6; b.explosiveness = 1.0
+	b.direction = Vector3.UP; b.spread = 85; b.initial_velocity_min = vel * 0.5; b.initial_velocity_max = vel; b.gravity = Vector3(0, -9, 0)
+	var q := QuadMesh.new(); q.size = Vector2(0.3, 0.3); q.material = _glow_mat(cor, 2.0)
+	b.mesh = q; b.position = p
+	b.finished.connect(b.queue_free)
+	add_child(b); b.emitting = true
 
 func build() -> void:
 	rng.seed = 7
@@ -291,7 +321,7 @@ func _scatter() -> void:
 			var px := x + rng.randf_range(-2.6, 2.6); var pz := z + rng.randf_range(-2.6, 2.6)
 			var d := dopen_at(px, pz)
 			var ds := DSTREAM[_idx(px, pz)]
-			if d > 2.5 and ds > 6.0 and rng.randf() < smoothstep(2.5, 9.0, d) * 0.92:
+			if d > 2.5 and d < mata_ate and ds > 6.0 and rng.randf() < smoothstep(2.5, 9.0, d) * 0.92:
 				var y := hget(px, pz) - 0.15
 				var n := noise.get_noise_2d(px * 1.7, pz * 1.7)
 				var sp := "Carvalho"
@@ -308,7 +338,7 @@ func _scatter() -> void:
 				if d < 6.0:
 					s *= 0.9
 				_put(sp, Vector3(px, y, pz), rng.randf() * TAU, s)
-				if d < 16.0:
+				if d < minf(16.0, colide_ate):
 					_tree_collider(Vector3(px, y, pz), 0.45 * s)
 			z += g
 		x += g
@@ -332,7 +362,7 @@ func _scatter() -> void:
 				elif r < 0.29:
 					var pk := "Pedra" if rng.randf() < 0.7 else "Seixo"
 					_put(pk, Vector3(px, y - 0.2, pz), rng.randf() * TAU, rng.randf_range(0.5, 1.2))
-					if d < 10.0 and pk == "Pedra":
+					if d < minf(10.0, colide_ate) and pk == "Pedra":
 						_tree_collider(Vector3(px, y - 1.5, pz), 0.7)
 			elif d > -1.0 and d < 0.6 and r < 0.07 * dens:
 				var fl := ["FlorRosa", "FlorAmarela", "FlorAzul"]
@@ -347,7 +377,7 @@ func _scatter() -> void:
 		var d := dopen_at(px, pz)
 		if d > 4.0 and d < 22.0:
 			_put("Pedra2" if rng.randf() < 0.6 else "PedraAlta", Vector3(px, hget(px, pz) - 0.6, pz), rng.randf() * TAU, rng.randf_range(0.8, 1.8))
-			if d < 14.0:
+			if d < minf(14.0, colide_ate):
 				_tree_collider(Vector3(px, hget(px, pz) - 1.0, pz), 1.6)
 	# grama: densa perto do caminho, some longe (shader encolhe com a distância)
 	g = float([1.15, 0.9, 0.75][Game.quality])

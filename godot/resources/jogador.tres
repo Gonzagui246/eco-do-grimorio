@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1")
-vida = 40.0
+vida = 60.0
 mana = 30.0

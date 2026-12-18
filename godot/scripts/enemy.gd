@@ -1,4 +1,5 @@
-# Gosma do Musgo (e a corrompida): pula atrás do Lio, avisa o golpe com um círculo laranja e esmaga em área.
+# Gosma do Musgo: pula atrás do Lio, avisa o golpe com um círculo laranja e esmaga em área.
+# A corrompida explode ao morrer e fere todo mundo em volta, menos quando morre por finalização.
 extends InimigoBase
 
 var body: Node3D
@@ -20,13 +21,7 @@ func _montar() -> void:
 	var leaf := _part(_sphere(0.22, 0.1), Vector3(0.1, 1.15, 0), Color(0.35, 0.7, 0.25) if dados.id == "gosma" else Color(0.9, 0.4, 1.0), 0.01)
 	leaf.rotation.z = 0.5
 	# círculo de aviso, do tamanho real do golpe
-	ring = MeshInstance3D.new()
-	var cy := CylinderMesh.new(); cy.top_radius = dados.raio_golpe; cy.bottom_radius = dados.raio_golpe; cy.height = 0.04; cy.radial_segments = 32
-	var rm := StandardMaterial3D.new(); rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; rm.albedo_color = Color(1, 0.5, 0.1, 0.35)
-	rm.emission_enabled = true; rm.emission = Color(1, 0.45, 0.1); rm.emission_energy_multiplier = 1.5
-	cy.material = rm; ring.mesh = cy; ring.visible = false; ring.position.y = 0.08
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring = world.anel_aviso(dados.raio_golpe)
 	add_child(ring)
 	fase = randf() * TAU
 
@@ -62,6 +57,7 @@ func _atacar(_dt: float) -> void:
 	elif t <= a + 0.35:
 		body.position.y = sin((t - a) / 0.35 * PI) * 1.4
 		body.scale = Vector3(0.85, 1.25, 0.85)
+		if dist > 1.2: knock = rumo.normalized() * 3.5      # o pulo avança um pouco
 	elif not esmagou:
 		esmagou = true
 		ring.visible = false
@@ -71,8 +67,10 @@ func _atacar(_dt: float) -> void:
 		# pular na hora certa também escapa do golpe
 		if dist < dados.raio_golpe and Game.player.global_position.y - global_position.y < 0.9:
 			Game.player.hurt(dados.dano, global_position)
-		cool = dados.recarga
-		mudar("chase")
+		fim_ataque()
+
+func _firme() -> bool:
+	return t > dados.aviso * 0.7
 
 func _animar(dt: float, vel: Vector3) -> void:
 	if flash > 0.0:
@@ -84,6 +82,15 @@ func _animar(dt: float, vel: Vector3) -> void:
 			_virar(rumo, dt * 8.0)
 		return
 	ring.visible = false
+	if state in ["ar", "caido", "tonto"]:
+		body.position.y = 0.0
+		var alvo := Vector3(0.85, 1.25, 0.85)
+		if state == "caido": alvo = Vector3(1.35, 0.5, 1.35)
+		elif state == "tonto": alvo = Vector3(1.1 + 0.05 * sin(t * 8.0), 0.85, 1.1)
+		body.scale = body.scale.lerp(alvo, minf(1.0, dt * 14.0))
+		body.rotation.z = 0.2 * sin(t * 5.0) if state == "tonto" else 0.0
+		return
+	body.rotation.z = 0.0
 	fase += dt * (12.0 if vel != Vector3.ZERO else 3.0)
 	var q := 0.08 if vel != Vector3.ZERO else 0.04
 	if state == "hurt":
@@ -108,10 +115,26 @@ func _burst(n: int, cor: Color, e: float, tam: float, vel: float, y: float) -> v
 	add_child(b); b.emitting = true
 
 func _dust() -> void:
-	_burst(20, Color(0.9, 0.8, 0.6), 0.6, 0.4, 4.0, 0.2)
+	_burst(12, Color(0.9, 0.8, 0.6), 0.6, 0.4, 4.0, 0.2)
 
 func _ao_morrer() -> void:
 	ring.visible = false
 	Som.em(self, "gosma_morte", global_position)
 	_burst(30, dados.cor.lightened(0.3), 2.0, 0.3, 6.0, 0.6)
+	if dados.id == "gosma_roxa" and fonte != "finalizacao":
+		_estourar()
+		return
 	create_tween().tween_property(body, "scale", Vector3(1.6, 0.05, 1.6), 0.25)
+
+func _estourar() -> void:
+	ring.scale = Vector3.ONE; ring.visible = true
+	create_tween().tween_property(body, "scale", Vector3.ONE * 1.7, 0.6)
+	await get_tree().create_timer(0.65, false).timeout
+	ring.visible = false; body.visible = false
+	Som.em(self, "explosao", global_position)
+	world.estouro(global_position + Vector3(0, 0.6, 0), Color(0.85, 0.4, 1.0), 36, 8.0)
+	for e in get_tree().get_nodes_in_group("inimigo"):
+		if e.global_position.distance_to(global_position) < dados.raio_golpe + e.dados.corpo:
+			e.receber(Impacto.novo(26.0, 20.0, global_position, 8.0, Impacto.Reacao.DERRUBA, "estouro"))
+	if Game.player.global_position.distance_to(global_position) < dados.raio_golpe:
+		Game.player.hurt(dados.dano, global_position)

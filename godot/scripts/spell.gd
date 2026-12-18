@@ -58,7 +58,7 @@ func _physics_process(dt: float) -> void:
 
 func _acertar(col: Object) -> void:
 	if col.is_in_group("inimigo"):
-		col.hurt(magia.dano_atual(), position - dir, magia.empurrao)
+		col.receber(Impacto.novo(magia.dano_atual(), magia.postura, position - dir, magia.empurrao, Impacto.Reacao.LEVE, "magia"))
 		if Game.skills.foco.nivel > 0:
 			Game.add_mana(Game.skills.foco.nivel * 1.0)
 	elif col.has_meta("estela"):

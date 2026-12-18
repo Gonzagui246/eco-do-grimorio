@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="InimigoData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dados/inimigo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "bruto"
+nome = "Bruto de Raiz"
+cena = "res://scenes/bruto.tscn"
+vida = 190.0
+postura = 75.0
+tempo_tonto = 5.0
+dano = 12.0
+velocidade = 3.0
+pesado = true
+corpo = 1.2
+altura = 3.3
+distancia_cerco = 6.0
+alcance_ataque = 2.6
+raio_golpe = 4.0
+recarga = 1.5
+item = "raiz_viva"
+orbes = 14

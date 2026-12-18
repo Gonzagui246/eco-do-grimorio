@@ -43,8 +43,8 @@ func _process(dt: float) -> void:
 	var pp := pl.global_position
 	var goal: Vector3
 	var moving: bool = Vector2(pl.velocity.x, pl.velocity.z).length() > 1.0
-	if pl.mirando or pl.state == "cast":
-		# na mira, Pip espera do lado esquerdo, fora da linha de tiro
+	if pl.state in ["cast", "golpe", "final"] or world.arena:
+		# na luta, Pip espera do lado esquerdo, fora do caminho
 		goal = pp - Basis(Vector3.UP, pl.camera.yaw).x * 1.6 + Vector3(0, 1.9, 0) + pl.camera.frente() * 0.8
 	elif moving and not Game.quest("acordar").feito:
 		var tp := _target_point(pp)

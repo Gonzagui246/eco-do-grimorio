@@ -32,29 +32,33 @@ var area := ""
 var player: Node3D
 var quality := 2       # 0 baixa, 1 média, 2 alta
 var shot_mode := false
-var teste := false      # --teste: roda testes/teste_missao01.gd e fecha
+var teste := false      # --teste: roda testes/teste_fase1.gd e fecha
+var cena := false       # cutscene: inimigos esperam
+var vistos := []        # cenas já vistas (não repetem ao morrer)
 
 # Magias: dados em resources/magias. A ordem aqui é a das teclas 1 a 6.
 const ORDEM_MAGIAS := ["arcano", "explosao", "faisca", "gota", "raiz", "sopro"]
 var spells := {}                    # id -> MagiaData (cópia: nível e aprendizado mudam durante o jogo)
-var current_spell := "arcano"       # projétil do botão esquerdo
+var current_spell := "arcano"       # projétil do R
 
 var skills := {
-	"golpe": {"nome": "Golpe de Cajado", "nivel": 1, "max": 5, "desc": "Combo de 3 golpes (F). Não gasta mana e devolve um pouco. Precisa do cajado inteiro.", "custo": [0, 3, 5, 8, 12]},
+	"golpe": {"nome": "Lâmina de Luz", "nivel": 1, "max": 5, "desc": "Os golpes de mão (botões esquerdo e direito). Cada nível aumenta o dano em 12%. Acertar devolve mana.", "custo": [0, 3, 5, 8, 12]},
 	"esquiva": {"nome": "Passo Etéreo", "nivel": 1, "max": 3, "desc": "Esquiva rápida (Shift) com invencibilidade curta. Cada nível aumenta a invencibilidade.", "custo": [0, 4, 8]},
 	"foco": {"nome": "Foco do Grimório", "nivel": 0, "max": 3, "desc": "Cada feitiço que acerta recupera mana.", "custo": [3, 6, 10]},
 	"eco": {"nome": "Eco", "nivel": 0, "max": 3, "desc": "O grimório repete o último feitiço de graça a cada 6 lançamentos (4 no nível 2, 2 no nível 3).", "custo": [5, 9, 14]},
 }
 
 const BEASTS := {
-	"gosma": {"nome": "Gosma do Musgo", "tipo": "Criatura do bosque", "fraqueza": "Fogo",
+	"gosma": {"nome": "Gosma do Musgo", "tipo": "Criatura do bosque", "fraqueza": "Combos no ar",
 		"desc": "Gelatina de seiva que ficou agressiva com a magia derramada por Morvath. Pula e esmaga em área: saia do círculo laranja."},
-	"gosma_roxa": {"nome": "Gosma Corrompida", "tipo": "Corrompida", "fraqueza": "Fogo",
-		"desc": "Uma gosma que bebeu a seiva roxa da cratera. Mais forte, deixa poças que ferem."},
-	"cogumelo": {"nome": "Cogumelo Bufante", "tipo": "Criatura do bosque", "fraqueza": "Fogo",
-		"desc": "Dorme entre os cogumelos-luz. Acordado, solta uma nuvem de esporos."},
-	"lobo": {"nome": "Lobo Sombrio", "tipo": "Fera", "fraqueza": "Água",
-		"desc": "Investe em linha reta e desvia de magias lentas. Ataque quando ele parar."},
+	"gosma_roxa": {"nome": "Gosma Corrompida", "tipo": "Corrompida", "fraqueza": "As próprias explosões",
+		"desc": "Uma gosma que bebeu a seiva roxa da cratera. Explode ao morrer e fere quem estiver perto, inclusive as outras. A finalização não deixa explodir."},
+	"cascudo": {"nome": "Cascudo", "tipo": "Guarda do bosque", "fraqueza": "Golpe pesado",
+		"desc": "Casca viva com um escudo de tronco. O escudo barra golpes leves e projéteis pela frente. Um golpe pesado, o giro ou a explosão arrebentam o escudo."},
+	"cuspidora": {"nome": "Cuspidora", "tipo": "Planta carnívora", "fraqueza": "A própria semente",
+		"desc": "Fica enraizada e cospe sementes de longe. Um golpe na hora certa manda a semente de volta."},
+	"bruto": {"nome": "Bruto de Raiz", "tipo": "Filho do Ancião", "fraqueza": "Paredões e cristais",
+		"desc": "Golpes leves não o fazem recuar. Quando investe, não consegue parar: deixe que ele bata na pedra."},
 }
 var bestiary := {}     # id -> abatidos
 
@@ -65,6 +69,11 @@ const ITEMS := {
 	"seiva_roxa": {"nome": "Seiva Roxa", "tipo": "Material", "desc": "Fria ao toque. Cheira a tempestade."},
 	"flor_azul": {"nome": "Flor-do-orvalho", "tipo": "Ingrediente", "desc": "Recupera mana em poções."},
 	"pagina": {"nome": "Página Solta", "tipo": "Relíquia", "desc": "Uma página do Grimório Primordial. O grimório de Lio vibra perto dela."},
+	"casca": {"nome": "Casca Viva", "tipo": "Material", "desc": "Ainda se mexe um pouco. Tico vai querer."},
+	"petala": {"nome": "Pétala de Cuspidora", "tipo": "Material", "desc": "Macia por fora, cheia de dentes por dentro."},
+	"raiz_viva": {"nome": "Raiz do Ancião", "tipo": "Relíquia", "desc": "Pulsa devagar, como um coração. O Ancião Raiz ainda está vivo."},
+	"diario_coletor": {"nome": "Diário do Coletor", "tipo": "Documento", "desc": "«Terceiro dia. A vila inteira tosse. Mestra Aurélia pede mais cogumelos-luz. Vi um homem de manto escuro na cratera, com o aprendiz dele nos braços. Ele chorava.»"},
+	"pedra_vigia": {"nome": "Inscrição do Vigia", "tipo": "Documento", "desc": "«O Vigia jurou guardar o Grimório com o amigo Morvath. Um dos dois quis ler a última página.» O resto foi raspado com uma lâmina."},
 	"fragmento": {"nome": "Fragmento do Núcleo", "tipo": "Chave", "desc": "Pedaço do Núcleo do Cajado. Cada um devolve força ao cajado."},
 }
 
@@ -83,9 +92,8 @@ var vestido := {"Chapeu": false, "Casaco": false, "Botas": false, "Luvas": false
 
 var quests := [
 	{"id": "acordar", "titulo": "A Noite da Lua Partida", "desc": "Siga Pip para fora da cratera e chegue à vila de Brumafolha.", "feito": false, "principal": true},
-	{"id": "vigia", "titulo": "O Altar do Vigia", "desc": "Há ruínas a leste da encosta. Limpe as gosmas e toque o altar.", "feito": false, "principal": false},
-	{"id": "estelas", "titulo": "As Pedras que Sussurram", "desc": "Na clareira das estelas, acenda as pedras rúnicas na ordem da charada.", "feito": false, "principal": false},
-	{"id": "cogumelos", "titulo": "Luz para o Antídoto", "desc": "Junte cogumelos-luz na clareira a leste (0/5). Algum coletor esqueceu as luvas por lá.", "feito": false, "principal": false},
+	{"id": "vigia", "titulo": "O Altar do Vigia", "desc": "Limpe o pátio das ruínas e toque o altar. Ele abre a saída norte.", "feito": false, "principal": false},
+	{"id": "coletor", "titulo": "O Coletor que Não Voltou", "desc": "Uma trilha estreita sai da Encosta das Samambaias. Alguém acampou por lá.", "feito": false, "principal": false},
 ]
 
 var discovered := {}   # áreas descobertas (para o mapa)
@@ -106,10 +114,9 @@ func _ready() -> void:
 	if gpu.contains("intel") or gpu.contains("angle") or OS.get_processor_count() <= 4:
 		quality = 1
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--shot"):
+		if a.begins_with("--shot") or a == "--perfil":
 			shot_mode = true
-		if a == "--perfil":
-			shot_mode = true
+			arquivo = "user://foto_save.json"      # o modo foto também nunca mexe no jogo salvo de verdade
 		if a == "--teste":
 			teste = true
 			arquivo = "user://teste_save.json"     # nunca mexe no jogo salvo de verdade
@@ -127,10 +134,10 @@ func _setup_input() -> void:
 	_bind("andar", [KEY_CTRL])
 	_bind("pular", [KEY_SPACE])
 	_bind("esquiva", [KEY_SHIFT])
-	_bind("atirar", [], [MOUSE_BUTTON_LEFT])
-	_bind("mirar", [], [MOUSE_BUTTON_RIGHT])
+	_bind("leve", [], [MOUSE_BUTTON_LEFT])
+	_bind("pesado", [], [MOUSE_BUTTON_RIGHT])
+	_bind("magia", [KEY_R])
 	_bind("explosao", [KEY_Q])
-	_bind("golpe", [KEY_F])
 	_bind("interagir", [KEY_E])
 	_bind("grimorio", [KEY_TAB, KEY_I])
 	_bind("mapa", [KEY_M])
@@ -217,15 +224,6 @@ func add_item(id: String, qtd := 1) -> void:
 		loot[id] = {"nome": it.nome, "tipo": it.tipo, "desc": it.desc, "qtd": 0}
 	loot[id].qtd += qtd
 	toast.emit("+%d %s" % [qtd, it.nome])
-	if id == "cogumelo_luz":
-		var q := quest("cogumelos")
-		var n: int = loot[id].qtd
-		q.desc = "Junte cogumelos-luz na clareira a leste (%d/5)." % min(n, 5)
-		if n >= 5 and not q.feito:
-			q.feito = true
-			toast.emit("Missão cumprida: Luz para o Antídoto")
-			vestir_peca("Luvas")
-		quest_changed.emit()
 	stats_changed.emit()
 
 func kill(id: String) -> void:
@@ -279,6 +277,7 @@ func upgrade_skill(id: String) -> bool:
 # ---------------- save ----------------
 # Salva sozinho 2 s depois de algo importante, a cada minuto e ao fechar a janela.
 var colhidos := []              # cogumelos já colhidos (índice em Bosque.cog_nodes)
+var passo_salvo := 0            # encontros da fase já vencidos
 var pos_salva := Vector3.ZERO
 var yaw_salvo := 0.0
 var arquivo := SAVE_PATH
@@ -314,10 +313,11 @@ func _ler_save() -> Dictionary:
 	if j.parse(FileAccess.get_file_as_string(arquivo)) != OK:
 		return {}
 	var d = j.data
-	return d if d is Dictionary and d.get("versao", 0) == 1 else {}
+	return d if d is Dictionary and d.get("versao", 0) == 2 else {}
 
 # "Novo jogo" guarda o anterior em .bak em vez de apagar.
 func guardar_copia() -> void:
+	if not FileAccess.file_exists(arquivo): return
 	DirAccess.copy_absolute(arquivo, arquivo + ".bak")
 
 func save_game(avisar := true) -> void:
@@ -330,7 +330,7 @@ func save_game(avisar := true) -> void:
 	for q in quests: ms[q.id] = {"feito": q.feito, "desc": q.desc}
 	for id in loot: itens[id] = loot[id].qtd
 	var p := player.global_position
-	var d := {"versao": 1, "hp": hp, "mp": mp, "gold": gold, "orbs": orbs, "magia": current_spell, "magias": mg, "habilidades": hb,
+	var d := {"versao": 2, "passo": player.world.roteiro.passo, "vistos": vistos, "hp": hp, "mp": mp, "gold": gold, "orbs": orbs, "magia": current_spell, "magias": mg, "habilidades": hb,
 		"missoes": ms, "itens": itens, "bestiario": bestiary, "vestido": vestido, "descobertos": discovered, "colhidos": colhidos,
 		"pos": [p.x, p.y, p.z], "yaw": player.camera.yaw}
 	# grava ao lado e troca: se faltar luz no meio, o save antigo continua inteiro
@@ -370,6 +370,7 @@ func carregar() -> bool:
 	for id in d.bestiario: bestiary[id] = int(d.bestiario[id])
 	discovered = d.descobertos
 	colhidos = d.colhidos.map(func(x): return int(x))
+	passo_salvo = int(d.passo); vistos = d.vistos
 	for nome in d.vestido:
 		if vestido.has(nome):
 			vestido[nome] = d.vestido[nome]

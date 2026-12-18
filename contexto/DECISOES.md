@@ -100,3 +100,12 @@
 - **Luvas (18/12, escolha do Claude, Guilherme pode mudar):** prêmio dos 5 cogumelos-luz; magias gastam 10% menos mana.
 - **FPS (18/12):** materiais de brilho são compartilhados (`_glow_mat`); HUD redesenha só o que mudou, 15x por segundo. Atirando sem parar: 27 para 45 FPS.
 - **Sem mira na tela (18/12, Guilherme: "Retire a mira, não gostei"):** nada de ponto ou retículo no centro. O projétil busca o inimigo visível a até 10 graus do centro (`ajuda_graus` em `camera_ombro.gd`), sem atravessar paredes. O botão direito continua aproximando a câmera.
+
+## 18/12/2026 — Novo combate e fases (escolhas minhas, o Guilherme pode mudar)
+- Corpo a corpo é o centro da luta; magia é apoio e a mana volta acertando golpes. Botão esquerdo leve, direito pesado, R projétil, Q explosão, E finaliza.
+- Os golpes são dados em `godot/resources/golpes/`; cada um diz qual vem depois. Mudar combo não exige mexer em código.
+- Inimigo tem postura: zerou, fica tonto e aceita finalização. A forma de matar muda o prêmio.
+- A decisão dos inimigos fica em `cerebro_inimigo.gd`, separada do corpo, pronta para a IA futura.
+- O mapa aberto virou fase fechada (`fases/fase1.gd`), conduzida por `fases/roteiro.gd`. As estelas e a clareira dos cogumelos ficaram guardadas no código para outra fase.
+- O formato do save mudou (versão 2): saves do mapa aberto não servem na fase nova.
+- Testes e modo foto usam arquivos de save próprios. Motivo: em 18/12 o modo foto gravou por cima do save real do Guilherme.

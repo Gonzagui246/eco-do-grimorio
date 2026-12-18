@@ -3,9 +3,9 @@ class_name JogadorData
 extends Resource
 
 @export_group("Atributos")
-@export var vida := 40.0
+@export var vida := 60.0
 @export var mana := 30.0
-@export var regen_mana := 2.5                ## por segundo
+@export var regen_mana := 0.8                ## por segundo; o grosso volta acertando golpes
 @export var atraso_regen := 1.0              ## segundos sem gastar até voltar a regenerar
 
 @export_group("Movimento")

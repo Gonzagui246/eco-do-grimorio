@@ -1,5 +1,5 @@
-# Lio: junta os módulos (Movimento, CameraOmbro, Conjurador), decide o estado e toca as animações.
-# Estados: move, cast, attack (cajado), dodge, hit, dead.
+# Lio: junta os módulos (Movimento, CameraOmbro, Conjurador, Combate, Finalizacao), decide o estado e toca as animações.
+# Estados: move, golpe, cast, dodge, hit, final (finalizando), cena (cutscene), dead.
 extends CharacterBody3D
 
 @export var dados: JogadorData = preload("res://resources/jogador.tres")
@@ -9,26 +9,26 @@ extends CharacterBody3D
 @onready var conjurador: Conjurador = $Conjurador
 @onready var holder: Node3D = $Holder
 
+var combate := Combate.new()
+var finalizacao := Finalizacao.new()
 var world: Node3D
 var model: Node3D
 var anim: AnimationPlayer
 var mao: Node3D            # palma esquerda: de onde sai a magia
 var ponta: Node3D          # ponta do cajado, quando ele voltar
-var brilho: MeshInstance3D # fagulha na mão enquanto mira
+var brilho: MeshInstance3D # fagulha na mão enquanto golpeia ou conjura
 
 var state := "move"
 var state_t := 0.0
-var mirando := false
 var magia: MagiaData       # a que está sendo lançada
 var solta := false
-var combo := 0
-var combo_t := 0.0
-var hit_done := false
 var invuln := 0.0
 var dodge_dir := Vector3.ZERO
 var dodge_cool := 0.0
 var cur_anim := ""
 var locked := false        # cutscene / menu
+var _pedida := ""          # magia apertada, esperando a hora de sair
+var _pedida_t := 0.0
 
 func _ready() -> void:
 	add_to_group("jogador")
@@ -44,7 +44,7 @@ func _ready() -> void:
 	Game.vestir(model)
 	Game.roupa_mudou.connect(func(): Game.vestir(model))
 	anim = model.find_child("AnimationPlayer", true, false)
-	for a in ["idle", "walk", "run", "mira", "fall"]:
+	for a in ["idle", "walk", "run", "fall"]:
 		anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	_play("idle")
 	var sk: Skeleton3D = model.find_child("Skeleton3D", true, false)
@@ -59,6 +59,8 @@ func _ready() -> void:
 	movimento.pulou.connect(func(): cur_anim = ""; _play("jump", 0.06, 1.3); Som.em(self, "pulo", global_position, -8.0))
 	movimento.aterrissou.connect(func(): Som.em(self, "passo", global_position, -6.0))
 	conjurador.preparar(self, world)
+	add_child(combate); combate.preparar(self, world)
+	add_child(finalizacao); finalizacao.preparar(self)
 	camera.preparar(self)
 	Game.vida.esgotou.connect(_morrer)
 	Game.player = self
@@ -97,10 +99,10 @@ func _unhandled_input(e: InputEvent) -> void:
 	for i in Game.ORDEM_MAGIAS.size():
 		if e.is_action_pressed("feitico_%d" % (i + 1)):
 			_tecla_magia(Game.ORDEM_MAGIAS[i])
-	if e.is_action_pressed("explosao"):
+	if e.is_action_pressed("explosao") and state != "final":
 		_tecla_magia("explosao")
 
-# Projétil: escolhe o que sai no botão esquerdo. Área: lança na hora.
+# Projétil: escolhe o que sai no R. Área: lança assim que o Lio puder.
 func _tecla_magia(id: String) -> void:
 	var m: MagiaData = Game.spells[id]
 	if not m.aprendido:
@@ -108,29 +110,30 @@ func _tecla_magia(id: String) -> void:
 	elif m.tipo == MagiaData.Tipo.PROJETIL:
 		Game.current_spell = id
 		Game.stats_changed.emit()
-	elif no_controle() and state == "move":
-		_start_cast(m)
+	elif no_controle():
+		_pedida = id; _pedida_t = 0.3
 
 func _physics_process(dt: float) -> void:
 	state_t += dt
 	invuln = maxf(0.0, invuln - dt)
 	dodge_cool = maxf(0.0, dodge_cool - dt)
-	combo_t = maxf(0.0, combo_t - dt)
-	if combo_t <= 0.0:
-		combo = 0
+	_pedida_t -= dt
+	if _pedida_t <= 0.0:
+		_pedida = ""
 	var ctrl := no_controle()
-	var dir := movimento.direcao(camera.yaw) if not locked else Vector3.ZERO
-	mirando = ctrl and state in ["move", "cast"] and Input.is_action_pressed("mirar")
-	camera.mirando = mirando
-	brilho.visible = mirando or state == "cast"
+	var dir := movimento.direcao(camera.yaw) if ctrl else Vector3.ZERO
+	combate.ouvir(dt, ctrl)
+	if ctrl and Input.is_action_just_pressed("magia") and state != "final":
+		_pedida = Game.current_spell; _pedida_t = 0.3
+	brilho.visible = state in ["cast", "golpe"]
 	if brilho.visible:
 		brilho.scale = Vector3.ONE * randf_range(0.6, 1.1)
 	if ctrl and Input.is_action_just_pressed("pular"):
 		movimento.pedir_pulo()
 	match state:
 		"move": _estado_move(dir, dt, ctrl)
+		"golpe": combate.processar(dir, dt, ctrl)
 		"cast": _estado_cast(dir, dt, ctrl)
-		"attack": _estado_attack(dir, dt, ctrl)
 		"dodge":
 			var k := 1.0 - smoothstep(0.15, dados.esquiva_duracao - 0.03, state_t)
 			velocity.x = dodge_dir.x * (dados.esquiva_vel * k + 1.5)
@@ -139,13 +142,19 @@ func _physics_process(dt: float) -> void:
 				_livre()
 		"hit":
 			movimento.andar(Vector3.ZERO, dt, 6.0)
-			if state_t > 0.35:
+			if state_t > 0.3:
 				_livre()
+		"final", "cena":
+			velocity.x = 0.0; velocity.z = 0.0
 		"dead":
 			velocity.x = 0.0; velocity.z = 0.0
 			if state_t > 3.0:
 				_respawn()
+	if state == "golpe" and combate.pode_pular() and movimento._pulo_pedido > 0.0:
+		combate.parar()
+		_livre()
 	movimento.aplicar(dt, state == "move")
+	global_position = world.conter(global_position, 0.3)
 	if global_position.y < -30.0:
 		_respawn()
 
@@ -154,39 +163,45 @@ func _livre() -> void:
 
 func _estado_move(dir: Vector3, dt: float, ctrl: bool) -> void:
 	var andando := Input.is_action_pressed("andar")
-	var sp := dados.vel_mirando if mirando else (dados.vel_andar if andando else dados.vel_correr)
-	movimento.andar(dir * sp, dt)
-	if mirando:
-		_face(camera.frente(), dt * 18.0)
-	elif dir.length() > 0.1:
+	movimento.andar(dir * (dados.vel_andar if andando else dados.vel_correr), dt)
+	if dir.length() > 0.1:
 		_face(dir, dt * 12.0)
 	# animação
 	if movimento.no_ar > 0.12:
 		if velocity.y < 0.5:
 			_play("fall", 0.2)
 	elif dir.length() > 0.1:
-		if mirando or andando or dir.length() < 0.5:
-			_play("walk", 0.18, -1.0 if mirando and dir.dot(_fwd()) < -0.3 else 1.0)
-		else:
-			_play("run", 0.18, 1.05)
+		if andando or dir.length() < 0.5: _play("walk", 0.18)
+		else: _play("run", 0.18, 1.05)
 	else:
-		_play("mira" if mirando else "idle", 0.2)
+		_play("idle", 0.2)
 	if not ctrl:
 		return
 	if Input.is_action_just_pressed("esquiva"):
 		_start_dodge(dir)
-	elif Input.is_action_pressed("atirar"):
-		_start_cast(Game.spells[Game.current_spell])
-	elif Input.is_action_just_pressed("golpe"):
-		if Game.vestido.Cajado:
-			_start_attack()
-		else:
-			Game.toast.emit("O cajado se partiu na queda. Use a magia da mão.")
+	elif combate.tentar(dir):
+		return
+	else:
+		_tentar_magia()
 
 # ---------------- magia ----------------
+func _tentar_magia() -> bool:
+	var id := _pedida
+	if id == "" and Input.is_action_pressed("magia"):
+		id = Game.current_spell
+	if id == "" or not conjurador.iniciar(Game.spells[id]):
+		return false
+	_pedida = ""
+	_lancar(Game.spells[id])
+	return true
+
 func _start_cast(m: MagiaData) -> void:
-	if not conjurador.iniciar(m):
-		return
+	if conjurador.iniciar(m):
+		_lancar(m)
+
+func _lancar(m: MagiaData) -> void:
+	if state == "golpe":
+		combate.parar()
 	state = "cast"; state_t = 0.0; solta = false; magia = m
 	cur_anim = ""
 	_play(m.anim, 0.07, m.anim_velocidade)
@@ -201,49 +216,18 @@ func _estado_cast(dir: Vector3, dt: float, ctrl: bool) -> void:
 		camera.tremor = 0.45 * magia.potencia_atual() + (0.12 if magia.tipo == MagiaData.Tipo.AREA else 0.0)
 	if solta and ctrl and Input.is_action_just_pressed("esquiva"):
 		_start_dodge(dir)
+	elif solta and ctrl and combate.tentar(dir):      # magia também emenda em golpe
+		return
 	elif state_t >= magia.duracao:
 		_livre()
 
 func origem_magia() -> Vector3:
 	return ponta.global_position if Game.vestido.Cajado else mao.global_transform * Vector3(0, 0.15, 0)
 
-# ---------------- cajado (volta numa fase futura) ----------------
-func _start_attack() -> void:
-	state = "attack"; state_t = 0.0; hit_done = false
-	combo += 1; combo_t = 0.9
-	_face(camera.frente(), 1.0)
-	cur_anim = ""
-	_play("attack", 0.08, 1.35 + combo * 0.1)
-
-func _estado_attack(dir: Vector3, dt: float, ctrl: bool) -> void:
-	movimento.andar(_fwd() * (2.5 if state_t < 0.2 else 0.0), dt, 12.0)
-	if state_t > 0.17 and not hit_done:
-		hit_done = true
-		_melee()
-	if state_t > 0.3 and ctrl and Input.is_action_just_pressed("golpe") and combo < 3:
-		_start_attack()
-	elif state_t > 0.3 and ctrl and Input.is_action_just_pressed("esquiva"):
-		_start_dodge(dir)
-	elif state_t > 0.55:
-		_livre()
-
-func _melee() -> void:
-	var dmg: float = dados.golpe_dano + Game.skills.golpe.nivel * 2.0 + (6.0 if combo == 3 else 0.0)
-	var hit := false
-	for e in get_tree().get_nodes_in_group("inimigo"):
-		var to: Vector3 = e.global_position - global_position
-		to.y = 0
-		if to.length() < dados.golpe_alcance and _fwd().dot(to.normalized()) > 0.25:
-			e.hurt(dmg, global_position, 6.0 if combo == 3 else 3.0)
-			hit = true
-	if hit:
-		Game.add_mana(1.0)
-		camera.tremor = 0.35
-		get_parent().hitstop(0.06)
-
 # ---------------- esquiva, dano e morte ----------------
 func _start_dodge(dir: Vector3) -> void:
 	if dodge_cool > 0.0 or movimento.no_ar > 0.1:
+		if state == "golpe": _livre()
 		return
 	state = "dodge"; state_t = 0.0
 	dodge_cool = dados.esquiva_duracao + dados.esquiva_recarga
@@ -255,21 +239,26 @@ func _start_dodge(dir: Vector3) -> void:
 	Som.em(self, "esquiva", global_position, -6.0)
 
 func hurt(v: float, from: Vector3) -> void:
-	if invuln > 0.0 or state == "dead":
+	if invuln > 0.0 or state in ["dead", "cena"]:
 		return
-	invuln = 0.6
+	invuln = 0.7
 	camera.tremor = 0.5
 	Som.em(self, "dano", global_position, -2.0)
 	var push := global_position - from; push.y = 0
 	velocity = push.normalized() * 6.0
 	if state == "cast" and not solta:
 		conjurador.cancelar(magia)
+	if state == "golpe":
+		combate.parar()
 	state = "hit"; state_t = 0.0
 	cur_anim = ""
 	_play("hit", 0.05)
 	Game.damage(v)      # se a vida acabar, o sinal chama _morrer
 
 func _morrer() -> void:
+	if state == "golpe":
+		combate.parar()
+	finalizacao.cancelar()
 	state = "dead"; state_t = 0.0
 	cur_anim = ""
 	_play("die", 0.1)
@@ -277,6 +266,7 @@ func _morrer() -> void:
 
 func _respawn() -> void:
 	Game.vida.definir(Game.hp_max); Game.mana.definir(Game.mp_max)
+	world.renascer()
 	global_position = world.spawn
 	velocity = Vector3.ZERO
 	invuln = 1.5
@@ -289,4 +279,5 @@ func _fwd() -> Vector3:
 	return -holder.global_basis.z
 
 func _face(d: Vector3, k: float) -> void:
-	holder.rotation.y = lerp_angle(holder.rotation.y, atan2(-d.x, -d.z), minf(1.0, k))
+	if d.length() > 0.01:
+		holder.rotation.y = lerp_angle(holder.rotation.y, atan2(-d.x, -d.z), minf(1.0, k))

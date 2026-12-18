@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="GolpeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dados/golpe_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "cravar"
+nome = "Cravar"
+anim = "pesado"
+anim_velocidade = 1.5
+dano = 9.0
+postura = 12.0
+acerta = 0.2
+emenda = 0.1
+duracao = 0.35
+aereo = true
+mergulho = true
+alcance = 3.3
+arco = 360.0
+empurrao = 4.0
+reacao = 4
+pausa = 0.09
+mana = 2.0
+som = "golpe_ar"

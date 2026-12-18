@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="GolpeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dados/golpe_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "pesado"
+nome = "Martelo Arcano"
+anim = "pesado"
+anim_velocidade = 1.35
+dano = 10.0
+postura = 12.0
+acerta = 0.3
+emenda = 0.5
+duracao = 0.72
+empurrao = 5.0
+reacao = 1
+arco = 120.0
+alcance = 3.0
+pausa = 0.08
+avanco = 2.5
+segue_pesado = "giro"
+mana = 2.0
+som = "golpe_ar"
+inclinacao = 1.5

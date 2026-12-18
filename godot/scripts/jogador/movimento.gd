@@ -7,6 +7,7 @@ signal aterrissou
 
 var corpo: CharacterBody3D
 var dados: JogadorData
+var peso := 1.0           # multiplica a gravidade (golpes no ar flutuam)
 var no_ar := 0.0          # há quanto tempo está sem chão
 var _pulo_pedido := 0.0   # guarda o botão por um instante, para não perder pulos
 
@@ -36,7 +37,7 @@ func aplicar(dt: float, pode_pular: bool) -> void:
 	elif corpo.is_on_floor() and corpo.velocity.y <= 0.0:
 		corpo.velocity.y = -1.0
 	else:
-		corpo.velocity.y -= dados.gravidade * dt
+		corpo.velocity.y -= dados.gravidade * peso * dt
 	corpo.move_and_slide()
 	if corpo.is_on_floor():
 		if no_ar > 0.25:

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GolpeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dados/golpe_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "leve1"
+nome = "Corte"
+anim = "golpe1"
+anim_velocidade = 2.0
+dano = 4.0
+postura = 4.0
+acerta = 0.12
+emenda = 0.21
+duracao = 0.42
+segue_leve = "leve2"
+segue_pesado = "lancar"
+inclinacao = 0.25

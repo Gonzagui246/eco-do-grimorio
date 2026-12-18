@@ -33,3 +33,7 @@
 
 - 17/12/2026: preparar o PC de casa (jogo atualizado, Godot 4.8, teste automatico 'Testar o jogo.cmd'). Status: feito. O projeto Godot do capitulo 1 ficou so no PC da empresa.
 - 18/12/2026: botão "Novo jogo" visível (↺ no modo jogo e no HUD), com confirmação. Status: feito.
+
+## 18/12/2026 — Combate estilo God of War e modo história
+- Pedido: não gostou do combate (só atirar até morrer, tempo desproporcional entre os poderes). Quer formas diferentes de matar, combos estilo GoW, fases fechadas como RE4, ondas de mobs com características próprias, poderes na medida e história rica. A IA dos mobs ele implementa no futuro.
+- Status: Fase 1 pronta para ele jogar e avaliar. Regras em `COMBATE_E_FASES.md`. Faltam as fases 2 a 5.

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="InimigoData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dados/inimigo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "cuspidora"
+nome = "Cuspidora"
+cena = "res://scenes/cuspidora.tscn"
+vida = 20.0
+postura = 14.0
+dano = 5.0
+velocidade = 0.0
+papel = "longe"
+corpo = 0.6
+altura = 1.8
+alcance_ataque = 16.0
+aviso = 0.75
+recarga = 2.6
+item = "petala"
+orbes = 3

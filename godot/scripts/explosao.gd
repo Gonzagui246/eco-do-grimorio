@@ -27,7 +27,7 @@ func _ferir(r: float) -> void:
 		var q := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 1.3, 0), e.global_position + Vector3(0, 1.0, 0), 1)
 		if not espaco.intersect_ray(q).is_empty():
 			continue
-		e.hurt(magia.dano_atual() * lerpf(1.0, 0.6, clampf(d / r, 0.0, 1.0)), global_position, magia.empurrao)
+		e.receber(Impacto.novo(magia.dano_atual() * lerpf(1.0, 0.6, clampf(d / r, 0.0, 1.0)), magia.postura, global_position, magia.empurrao, Impacto.Reacao.DERRUBA, "magia"))
 
 func _efeito(r: float, p: float) -> void:
 	var anel := MeshInstance3D.new()

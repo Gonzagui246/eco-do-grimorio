@@ -5,11 +5,15 @@
 [resource]
 script = ExtResource("1")
 id = "gosma_roxa"
-vida = 45.0
-dano = 9.0
-velocidade = 3.2
+nome = "Gosma Corrompida"
+vida = 22.0
+postura = 16.0
+dano = 8.0
+velocidade = 3.0
 cor = Color(0.62, 0.3, 0.85, 1)
-aviso = 0.7
-recarga = 1.5
+aviso = 0.85
+recarga = 2.0
+raio_golpe = 3.0
 item = "seiva_roxa"
-orbes = 5
+orbes = 3
+alcance_ataque = 2.0

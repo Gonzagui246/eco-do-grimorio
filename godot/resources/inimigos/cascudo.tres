@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="InimigoData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dados/inimigo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "cascudo"
+nome = "Cascudo"
+cena = "res://scenes/cascudo.tscn"
+vida = 40.0
+postura = 30.0
+dano = 7.0
+velocidade = 2.8
+corpo = 0.55
+altura = 1.9
+alcance_ataque = 2.4
+raio_golpe = 1.5
+aviso = 0.6
+recarga = 2.2
+item = "casca"
+orbes = 4
