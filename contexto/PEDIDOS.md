@@ -23,3 +23,5 @@
 | 15/12/2026 | Cenário ficou menos bonito que antes (faltam detalhes em arbustos e pedras); trabalhar primeiro no protótipo do mago | mago: aguardando escolha do visual; cenário: depois do mago |
 | 15/12/2026 | Mago no estilo da imagem feita no Gemini (contexto\referencias\mago_referencia_guilherme.png) | feito: aprovado e no jogo |
 | 17/12/2026 | Tela cheia não abre no iPhone | feito: modo jogo ocupa a tela toda (visualViewport, safe areas, sem rolagem) quando não há Fullscreen API |
+
+- 17/12/2026: preparar o PC de casa (jogo atualizado, Godot 4.8, teste automatico 'Testar o jogo.cmd'). Status: feito. O projeto Godot do capitulo 1 ficou so no PC da empresa.
