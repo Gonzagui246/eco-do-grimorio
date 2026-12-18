@@ -71,6 +71,8 @@
 ## Próximo passo
 - **Cenário:** Guilherme achou menos bonito que antes; quer mais detalhes em arbustos e pedras. Baixa e Média (`LOWQ`) cortam bastante vegetação; rever essas quantidades.
 
+- 17/12/2026: iPhone não tem Fullscreen API (e o jogo roda num iframe do Claude). Solução: body.gm usa --gw/--gh do visualViewport, trava a rolagem e mostra um aviso; tela cheia total no iPhone não é possível dentro do Claude.
+
 ## Mensagens de baixo (17/12/2026)
 - A caixa de fala de baixo não pausa mais o jogo: o Lio anda, ataca e conjura com ela aberta (vale para todas as falas, não só após cutscenes). Cada fala passa sozinha após 10 s (DLG_AUTO); tocar na caixa continua adiantando. As legendas dentro das cutscenes não mudaram.
 
@@ -89,7 +91,7 @@
 ## Missão 01 — protótipo jogável (18/12/2026)
 - **Escopo definido por Guilherme:** demonstração jogável e estável antes de qualquer campanha; arquitetura vale mais que quantidade. O briefing cita Godot 4.7.2; seguimos no 4.8 já instalado.
 - **Progressão (Guilherme):** Lio começa sem as roupas; a magia sai da mão, "bem fraca e visivelmente fraca", e novas magias se desbloqueiam conforme as fases. Lido "por sua mãe" como "pela sua mão" (aguardando ele corrigir, se for o caso). Hoje: Projétil Arcano no início, Explosão Arcana no altar das Ruínas do Vigia, Faísca na inscrição da Clareira das Estelas.
-- **Controles:** WASD corre, Ctrl anda, Espaço pula, Shift esquiva, botão direito mira, esquerdo lança, Q explosão, 1/3 trocam o projétil, E interage, Tab Grimório, M mapa, roda zoom, F11.
+- **Controles:** WASD corre, Ctrl anda, Espaço pula, Shift esquiva, botão direito aproxima a câmera, esquerdo lança, Q explosão, 1/3 trocam o projétil, E interage, Tab Grimório, M mapa, roda zoom, F11.
 - **Arquitetura:** `player.gd` só junta módulos (`scripts/jogador/`: movimento, camera_ombro, conjurador). Números em Resources (`resources/`: magias, inimigos, jogador). Vida e mana são o componente `Atributo`, com sinais. Inimigo novo = estende `inimigo_base.gd` + um `.tres`.
 - **Regra:** golpe que interrompe a magia antes de ela sair devolve a mana.
 - **Desempenho:** o que mais ajudou foi `Game.fundir` (junta superfícies, cor vai para os vértices), menos sombras em objetos pequenos e redesenhar o HUD só quando muda. Medir com `-- --perfil`.

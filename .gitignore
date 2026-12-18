@@ -5,4 +5,5 @@ programa/
 *.blend1
 __pycache__/
 *.tmp
+ultimo_teste.txt
 .godot/
