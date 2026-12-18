@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="MagiaData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dados/magia_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "arcano"
+nome = "Projétil Arcano"
+nome_curto = "Arcano"
+elemento = "Arcano"
+tipo = 0
+cor = Color(0.62, 0.52, 1.0, 1)
+custo = 2.0
+dano = 5.0
+recarga = 0.42
+alcance = 18.0
+velocidade = 19.0
+empurrao = 2.5
+anim = "cast_mao"
+anim_velocidade = 1.7
+tempo_disparo = 0.16
+duracao = 0.38
+potencia = 0.12
+som_lancar = "arcano"
+som_impacto = "impacto"
+aprendido = true
+nivel = 1
+nivel_max = 5
+desc = "Uma fagulha que sai da palma da mão. Treme, falha e some a poucos passos, mas é tudo o que restou a Lio."
+origem = "Lio já sabe desde o começo."
+niveis = PackedStringArray("Fagulha trêmula", "Faísca firme: +30% de dano", "Seta de luz: +30% de dano", "Lança arcana: +30% de dano", "Raio do Núcleo: +30% de dano")

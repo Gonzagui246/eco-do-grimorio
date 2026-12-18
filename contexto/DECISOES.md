@@ -70,3 +70,31 @@
 
 ## Próximo passo
 - **Cenário:** Guilherme achou menos bonito que antes; quer mais detalhes em arbustos e pedras. Baixa e Média (`LOWQ`) cortam bastante vegetação; rever essas quantidades.
+
+## Mensagens de baixo (17/12/2026)
+- A caixa de fala de baixo não pausa mais o jogo: o Lio anda, ataca e conjura com ela aberta (vale para todas as falas, não só após cutscenes). Cada fala passa sozinha após 10 s (DLG_AUTO); tocar na caixa continua adiantando. As legendas dentro das cutscenes não mudaram.
+
+## Migração para o Godot (17–18/12/2026)
+- **APROVADO por Guilherme:** o jogo final será LOCAL, feito no Godot. Começa pelo Capítulo I. O jogo web (index.html) fica como referência.
+- **Godot 4.8** instalado em `C:\Claude - Jogo\Godot` (fora da área restrita, que apaga tudo ao fechar). Projeto em `godot\`. Abrir com `jogar_godot.bat`.
+- **Renderizador Compatibility** (o PC do trabalho tem Intel HD 520 e 2 núcleos). Qualidade automática: placa Intel ou ≤4 núcleos cai para "média" (sem contorno nas árvores, 1 faixa de sombra, resolução 3D 85%, luzes extras viram brilhos). Nessa máquina rodou a 24–41 FPS (antes da otimização, 11–19). Luzes pontuais custam caro no Compatibility: usar poucas.
+- **Mago v4** (`blender\mago.py`): o v3 arredondado por subdivisão + sombreado suave, grimório preso ao cinto com runa que brilha, bolsa de couro, olhos maiores; animações novas run, attack e dodge. Exporta para `godot\assets\models\mago.glb`. A v3 está em `backup\2026-12-17_antes_godot\`.
+- **Peças do bosque** (`blender\bosque.py` → `godot\assets\models\bosque.glb`): 34 peças (carvalhos, pinheiros, bétulas douradas, árvore-anciã, arbustos com flores e bagas, samambaias, flores, grama, cogumelos-luz, pedras com musgo, estela rúnica, tronco, ponte, cerca, casas, cristais roxos, raízes corrompidas, fragmento, fogueira, lampião).
+- **Visual:** shader toon próprio (2 faixas de luz, borda iluminada, cor pintada no Blender) + contorno escuro; grama instanciada que balança e se afasta do mago; riacho com espuma; neblina, brilho (glow) e saturação.
+- **Trecho jogável:** Cratera da Queda → Encosta → Riacho e ponte → Clareira das Estelas (enigma: acender com Faísca na ordem leste, sul, oeste) → Portão de Brumafolha. Desvios: Clareira dos Cogumelos-luz (colher 5) e Árvore que Cochicha. Gosmas verdes e roxas (avisam o golpe com círculo laranja). Pip guia pela trilha.
+- **Interface numa tela só** (pedido de 17/12): Tab/I abre o Grimório em tela cheia com abas Feitiços, Habilidades, Equipamento (mago girando), Espólios, Bestiário, Mapa e Diário. O jogo pausa. HUD pequeno: vida/mana, orbes, 4 feitiços, minimapa.
+- **Resolvido em 18/12:** Lio começa sem chapéu, manto, botas e cajado também no Godot (Guilherme: "Começa sem").
+- **Próximos:** vila de Brumafolha com Aurélia e Tico, cutscenes, trilha sonora (livre de direitos ou gerada), resto do Capítulo I (moinho, bosque antigo, toca dos lobos, Ancião Raiz).
+
+## Missão 01 — protótipo jogável (18/12/2026)
+- **Escopo definido por Guilherme:** demonstração jogável e estável antes de qualquer campanha; arquitetura vale mais que quantidade. O briefing cita Godot 4.7.2; seguimos no 4.8 já instalado.
+- **Progressão (Guilherme):** Lio começa sem as roupas; a magia sai da mão, "bem fraca e visivelmente fraca", e novas magias se desbloqueiam conforme as fases. Lido "por sua mãe" como "pela sua mão" (aguardando ele corrigir, se for o caso). Hoje: Projétil Arcano no início, Explosão Arcana no altar das Ruínas do Vigia, Faísca na inscrição da Clareira das Estelas.
+- **Controles:** WASD corre, Ctrl anda, Espaço pula, Shift esquiva, botão direito mira, esquerdo lança, Q explosão, 1/3 trocam o projétil, E interage, Tab Grimório, M mapa, roda zoom, F11.
+- **Arquitetura:** `player.gd` só junta módulos (`scripts/jogador/`: movimento, camera_ombro, conjurador). Números em Resources (`resources/`: magias, inimigos, jogador). Vida e mana são o componente `Atributo`, com sinais. Inimigo novo = estende `inimigo_base.gd` + um `.tres`.
+- **Regra:** golpe que interrompe a magia antes de ela sair devolve a mana.
+- **Desempenho:** o que mais ajudou foi `Game.fundir` (junta superfícies, cor vai para os vértices), menos sombras em objetos pequenos e redesenhar o HUD só quando muda. Medir com `-- --perfil`.
+- **Teste:** `testar_godot.bat` confere os critérios da missão com comandos simulados, sem janela.
+- **Save (18/12):** um arquivo JSON em `user://`, gravado sozinho após eventos importantes, a cada 60 s e ao fechar; "Novo jogo" guarda o anterior em `.bak`. Inimigos voltam ao carregar. Testes usam outro arquivo (`--save=`).
+- **Luvas (18/12, escolha do Claude, Guilherme pode mudar):** prêmio dos 5 cogumelos-luz; magias gastam 10% menos mana.
+- **FPS (18/12):** materiais de brilho são compartilhados (`_glow_mat`); HUD redesenha só o que mudou, 15x por segundo. Atirando sem parar: 27 para 45 FPS.
+- **Sem mira na tela (18/12, Guilherme: "Retire a mira, não gostei"):** nada de ponto ou retículo no centro. O projétil busca o inimigo visível a até 10 graus do centro (`ajuda_graus` em `camera_ombro.gd`), sem atravessar paredes. O botão direito continua aproximando a câmera.

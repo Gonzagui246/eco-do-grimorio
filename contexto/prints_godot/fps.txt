@@ -1,0 +1,7 @@
+cratera 23.9 fps
+encosta 28.8 fps
+ponte 29.5 fps
+estelas 23.9 fps
+cogumelos 31.4 fps
+vila 32.5 fps
+ANGLE (Intel, Intel(R) HD Graphics 520 (0x00001916) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.2125)

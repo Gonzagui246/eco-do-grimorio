@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="MagiaData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dados/magia_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "faisca"
+nome = "Faísca"
+nome_curto = "Faísca"
+elemento = "Fogo"
+tipo = 0
+cor = Color(1.0, 0.55, 0.2, 1)
+custo = 3.0
+dano = 7.0
+recarga = 0.55
+alcance = 20.0
+velocidade = 20.0
+empurrao = 3.0
+anim = "cast_mao"
+anim_velocidade = 1.5
+tempo_disparo = 0.18
+duracao = 0.42
+potencia = 0.2
+som_lancar = "fogo"
+som_impacto = "impacto"
+aprendido = false
+nivel = 0
+nivel_max = 5
+desc = "Uma brasa que voa reto. Acende pedras rúnicas."
+origem = "Escrita na inscrição da Clareira das Estelas."
+niveis = PackedStringArray("Brasa simples", "Brasa maior: +30% de dano", "Chama: +30% de dano", "Labareda: +30% de dano", "Brasa do Núcleo: +30% de dano")

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="MagiaData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dados/magia_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "explosao"
+nome = "Explosão Arcana"
+nome_curto = "Explosão"
+elemento = "Arcano"
+tipo = 1
+cor = Color(0.78, 0.45, 1.0, 1)
+custo = 9.0
+dano = 12.0
+recarga = 2.5
+raio = 3.6
+raio_por_nivel = 0.6
+empurrao = 8.0
+anim = "nova"
+anim_velocidade = 1.5
+tempo_disparo = 0.28
+duracao = 0.6
+potencia = 0.2
+som_lancar = "arcano"
+som_impacto = "explosao"
+aprendido = false
+nivel = 0
+nivel_max = 5
+desc = "Lio bate as mãos no ar e um anel de força empurra e fere tudo em volta."
+origem = "Guardada no Altar do Vigia, nas ruínas a leste da encosta."
+niveis = PackedStringArray("Anel falho: 3,6 m", "Anel firme: 4,2 m e +30% de dano", "Onda arcana: 4,8 m e +30% de dano", "Estouro: 5,4 m e +30% de dano", "Sol partido: 6 m e +30% de dano")

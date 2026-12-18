@@ -22,3 +22,10 @@
 | 15/12/2026 | Subir a versão do PC no link, com controle de gráficos, e manter o jogo no GitHub | feito |
 | 15/12/2026 | Cenário ficou menos bonito que antes (faltam detalhes em arbustos e pedras); trabalhar primeiro no protótipo do mago | mago: aguardando escolha do visual; cenário: depois do mago |
 | 15/12/2026 | Mago no estilo da imagem feita no Gemini (contexto\referencias\mago_referencia_guilherme.png) | feito: aprovado e no jogo |
+| 17/12/2026 | Mensagens de baixo (após as cutscenes) não travarem o personagem e passarem sozinhas em 10 s | feito |
+| 17/12/2026 | Migrar para um jogo local no Godot, começando pelo Capítulo I: cenário, animação, história, cutscenes, trilha, otimizado; mago menos quadrado | 1ª etapa feita (mago v4, trecho do bosque jogável, prints em contexto\prints_godot). Faltam vila, cutscenes e trilha |
+| 17/12/2026 | Toda a experiência numa tela só, em abas (feitiços, habilidades, bestiário, mapa, espólios, equipamentos), sem sair da tela cheia | feito no Godot (Tab) |
+| 18/12/2026 | Briefing Blender + Godot: auditoria do projeto e Missão 01 (protótipo: câmera sobre o ombro com mira, WASD, corrida, pulo, esquiva no Shift, Projétil Arcano, Explosão Arcana, vida/mana, 1 inimigo, floresta com ruínas, relatório) | protótipo feito e testado automaticamente; falta Guilherme jogar e dar o retorno |
+| 18/12/2026 | Lio começa sem chapéu, manto e botas; magias saem da mão, fracas e visivelmente fracas, e novas magias se desbloqueiam conforme as fases | feito no protótipo (Arcano no início, Explosão no altar, Faísca nas estelas) |
+| 18/12/2026 | "Continue": pendências do protótipo (FPS no combate, salvar e carregar, luvas) | feito; falta Guilherme jogar |
+| 18/12/2026 | "Retire a mira, não gostei" | feito: ponto e traços saíram da tela; o tiro busca o inimigo à frente; botão direito só aproxima a câmera |

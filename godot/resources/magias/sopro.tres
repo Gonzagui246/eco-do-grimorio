@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MagiaData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dados/magia_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "sopro"
+nome = "Sopro do Vale"
+nome_curto = "Sopro"
+elemento = "Vento"
+tipo = 0
+cor = Color(0.85, 1.0, 0.95, 1)
+custo = 5.0
+dano = 6.0
+desc = "Afasta névoa, gira moinhos e empurra inimigos."
+origem = "Em uma fase futura."

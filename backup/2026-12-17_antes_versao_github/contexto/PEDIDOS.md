@@ -1,0 +1,23 @@
+# Pedidos de Guilherme
+
+| Data | Pedido | Status |
+|---|---|---|
+| antes de 14/12/2026 | Passar o jogo de 2D para 3D em terceira pessoa | feito |
+| antes de 14/12/2026 | Tela cheia no iPhone | feito |
+| antes de 14/12/2026 | Fases | feito, depois rejeitado (ver DECISOES) |
+| antes de 14/12/2026 | Mapa semiaberto | feito |
+| antes de 14/12/2026 | Tirar os textos grandes da tela | feito |
+| 14/12/2026 | Usar o Blender da máquina para gerar o mago | feito |
+| 14/12/2026 | Tudo local, inclusive o jogo (economizar créditos) | feito (construir.bat / jogar.bat) |
+| 14/12/2026 | História e missões que envolvam o jogador | história escolhida; missões em proposta |
+| 15/12/2026 | Animações e mapa pelo Blender; mais efeitos e realismo com modelagem 3D em camadas | feito: mago v2, cenário em camadas, bloom, sombras, grama, neblina, impactos. Falta avaliar no navegador do PC |
+| 15/12/2026 | PC como referência de qualidade; ambiente claro com cores fortes | registrado em DIRECAO |
+| 15/12/2026 | Rejeição do esquema de fases (3 clareiras + portal) | registrado; proposta de áreas abertas pendente |
+| 15/12/2026 | Economizar créditos | regra no CLAUDE.md |
+| 15/12/2026 | Registrar todo o contexto na pasta do jogo | feito (CLAUDE.md + contexto\) |
+| 14/12/2026 | Reformular a jogabilidade: mago sem vestes e com cajado quebrado que evolui; mapa grande para explorar; fragmentos do cajado; equipamentos mais fortes a cada capítulo; fogueiras como checkpoint; capítulos só com título no topo da tela; mochila com desenho do mago e relíquias na tela do jogo; mapa acessível; enigmas além de combate | feito (falta rodar construir.bat para o modelo novo do mago) |
+| 14/12/2026 | Menos "perdido" no mapa: cenário maior e com altura, objetivos grandes ligados à história, cutscenes, estilo RE4 (cenário acompanha a história, puzzles, monstros mais fortes, exploração), horas de jogo; rodar como programa instalado, tudo local | Capítulo I refeito à mão + cutscenes no jogo + projeto Electron feitos. Faltam: capítulos II–V no novo estilo e gerar o instalador no PC |
+| 15/12/2026 | Mobs mais difíceis; magia não grudar no alvo; trilha sonora e efeitos ao conjurar; evolução e puzzles no estilo God of War antigo; continuar a mesma lógica nos próximos capítulos | feito no Capítulo I (capítulos II–V ainda por refazer) |
+| 15/12/2026 | Instalar o Electron baixando pelo navegador (rede fraca) | feito: pasta electron\ + jogar_app.bat + montar_programa.bat (programa portátil) |
+| 15/12/2026 | Otimizar: jogo lento e com travamentos no instalador | feito: gráficos automáticos (alta/média/baixa) + botão ⚙ |
+| 17/12/2026 | Mensagens de baixo (após as cutscenes) não travarem o personagem e passarem sozinhas em 10 s | feito |

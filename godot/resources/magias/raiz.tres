@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MagiaData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dados/magia_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "raiz"
+nome = "Raiz Viva"
+nome_curto = "Raiz"
+elemento = "Terra"
+tipo = 0
+cor = Color(0.55, 0.85, 0.3, 1)
+custo = 6.0
+dano = 14.0
+desc = "Presente do Ancião Raiz. Ergue pilares e prende criaturas."
+origem = "Em uma fase futura."

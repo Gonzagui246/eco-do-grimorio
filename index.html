@@ -571,7 +571,7 @@ for(const o of l){o.geometry.computeBoundingSphere();const r=Math.max(.08,o.geom
 function skyTex(top,bot){const c=document.createElement('canvas');c.width=2;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#'+top.getHexString());g.addColorStop(.6,'#'+bot.getHexString());g.addColorStop(1,'#'+bot.getHexString());x.fillStyle=g;x.fillRect(0,0,2,256);return new THREE.CanvasTexture(c)}
 function mesh(g,m,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x||0,y||0,z||0);return o}
 const V2=(a)=>a.map(p=>new THREE.Vector2(p[0],p[1]));
-const paused=()=>!!DLG||!!CUT||!$('#modal').hidden||!$('#bagov').hidden||!$('#mapov').hidden||!$('#upov').hidden||$('#v-aventura').hidden||!world;
+const paused=()=>!!CUT||!$('#modal').hidden||!$('#bagov').hidden||!$('#mapov').hidden||!$('#upov').hidden||$('#v-aventura').hidden||!world;
 function blob(r){const m=mesh(new THREE.CircleGeometry(r,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.18,depthWrite:false}),0,.03,0);m.rotation.x=-Math.PI/2;m.userData.noOL=1;return m}
 
 function mkWizard(){const g=new THREE.Group(),body=new THREE.Group();g.add(body);
@@ -694,9 +694,11 @@ foes.push(f);return f}
 
 // ---- história e missões ----
 let DLG=null;
-function talk(lines,done){if(!lines||!lines.length){done&&done();return}DLG={lines,i:0,done};keys={};joyV={x:0,y:0};showDlg()}
-function showDlg(){const d=$('#dlg'),l=DLG.lines[DLG.i];d.hidden=false;d.querySelector('b').textContent=l[0];d.querySelector('p').textContent=l[1];d.querySelector('small').textContent=DLG.i<DLG.lines.length-1?'toque para continuar ▸':'toque para fechar'}
-function nextDlg(skip){if(!DLG)return;DLG.i++;if(skip||DLG.i>=DLG.lines.length){const f=DLG.done;DLG=null;$('#dlg').hidden=true;f&&f()}else showDlg()}
+// mensagens de baixo não travam o Lio e passam sozinhas a cada 10 s (pedido 17/12/2026)
+const DLG_AUTO=10000;
+function talk(lines,done){if(!lines||!lines.length){done&&done();return}if(DLG)clearTimeout(DLG.tm);DLG={lines,i:0,done};showDlg()}
+function showDlg(){const d=$('#dlg'),l=DLG.lines[DLG.i];d.hidden=false;d.querySelector('b').textContent=l[0];d.querySelector('p').textContent=l[1];d.querySelector('small').textContent=DLG.i<DLG.lines.length-1?'toque para continuar ▸ (passa sozinho em 10 s)':'toque para fechar (fecha sozinho em 10 s)';clearTimeout(DLG.tm);const me=DLG;DLG.tm=setTimeout(()=>{if(DLG===me)nextDlg()},DLG_AUTO)}
+function nextDlg(skip){if(!DLG)return;clearTimeout(DLG.tm);DLG.i++;if(skip||DLG.i>=DLG.lines.length){const f=DLG.done;DLG=null;$('#dlg').hidden=true;f&&f()}else showDlg()}
 function mkNpc(robe,hair,acc){const g=new THREE.Group(),r=mat(robe),h=mat(hair),sk=mat('#f1c6a0');
  g.add(mesh(new THREE.LatheGeometry(V2([[0,0],[.7,0],[.62,.5],[.45,1.1],[.36,1.5],[0,1.55]]),14),r));
  g.add(mesh(new THREE.SphereGeometry(.3,14,10),sk,0,1.82,0));
@@ -1286,7 +1288,7 @@ function mkLever(x,z,act,label){const W=world,g=new THREE.Group();g.position.set
 
 // ===== CUTSCENES NO PRÓPRIO JOGO (câmera em tomadas, faixas de cinema, legendas) =====
 let CUT=null;
-function cutscene(shots,done){if(CUT)return;closeOv();if(DLG){DLG=null;$('#dlg').hidden=true}CUT={shots,i:-1,t:0,done};keys={};joyV={x:0,y:0};document.body.classList.add('cut');$('#cutui').hidden=false;$('#prompt').hidden=true;if(world&&world.beacon)world.beacon.visible=false;cutNext()}
+function cutscene(shots,done){if(CUT)return;closeOv();if(DLG){clearTimeout(DLG.tm);DLG=null;$('#dlg').hidden=true}CUT={shots,i:-1,t:0,done};keys={};joyV={x:0,y:0};document.body.classList.add('cut');$('#cutui').hidden=false;$('#prompt').hidden=true;if(world&&world.beacon)world.beacon.visible=false;cutNext()}
 function cutNext(){const C=CUT;if(!C)return;C.i++;if(C.i>=C.shots.length)return cutEnd();const s=C.shots[C.i];C.t=0;if(s.fx)s.fx();
  const sb=$('#cutsub');if(s.say){sb.querySelector('b').textContent=s.say[0];sb.querySelector('span').textContent=s.say[1];sb.hidden=false;sb.classList.remove('on');void sb.offsetWidth;sb.classList.add('on')}else sb.hidden=true;
  if(s.fade!=null)$('#cutfade').style.opacity=s.fade}

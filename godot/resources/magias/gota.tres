@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MagiaData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dados/magia_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "gota"
+nome = "Gota da Lua"
+nome_curto = "Gota"
+elemento = "Água"
+tipo = 0
+cor = Color(0.35, 0.75, 1.0, 1)
+custo = 4.0
+dano = 8.0
+desc = "Volta com o 2º fragmento do cajado. Apaga chamas, faz plantas crescerem e cura um pouco."
+origem = "Em uma fase futura."

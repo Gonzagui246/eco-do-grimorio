@@ -1,0 +1,9 @@
+cratera 47.7 fps
+mira 51.4 fps
+ruinas_entrada 44.8 fps
+ruinas_patio 48.4 fps
+ponte 50.7 fps
+vila 57.7 fps
+combate, inimigos soltos: 46.8 fps, quadro mediano 21 ms, pior 32 ms
+combate, inimigos e tiros: 45.0 fps, quadro mediano 22 ms, pior 35 ms
+ANGLE (Intel, Intel(R) HD Graphics 520 (0x00001916) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.2125)

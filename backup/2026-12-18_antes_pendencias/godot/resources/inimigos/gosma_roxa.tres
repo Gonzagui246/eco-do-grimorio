@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="InimigoData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dados/inimigo_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "gosma_roxa"
+vida = 45.0
+dano = 9.0
+velocidade = 3.2
+cor = Color(0.62, 0.3, 0.85, 1)
+aviso = 0.7
+recarga = 1.5
+item = "seiva_roxa"
+orbes = 5

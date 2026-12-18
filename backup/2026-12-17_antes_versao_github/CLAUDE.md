@@ -1,0 +1,9 @@
+# Eco do Grimório
+
+Leia `contexto\` antes de qualquer tarefa (PROJETO, HISTORIA, DIRECAO, DECISOES, PEDIDOS).
+
+- Registre cada pedido novo em `contexto\PEDIDOS.md` (data, pedido, status).
+- Registre cada decisão em `contexto\DECISOES.md`.
+- Respostas curtas, em português.
+- Economize créditos: nada de testes ou prints desnecessários; uma sessão por vez editando esta pasta.
+- Antes de mudanças grandes, copie `index.html` e o que for mexer para `backup\<data>_<motivo>\`.
