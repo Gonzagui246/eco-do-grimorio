@@ -1,4 +1,6 @@
-# Eco do Grimório
+# Eco do Grimório e Lio — A Verdade Esquecida
+
+**Jogo atual: Lio — A Verdade Esquecida**, em `lio\` (leia `lio\LEIA-ME.md` e `docs\LIO_*.md`). O Eco do Grimório (`godot\`, `index.html`) está parado.
 
 Leia `contexto\` antes de qualquer tarefa (PROJETO, HISTORIA, DIRECAO, DECISOES, PEDIDOS).
 

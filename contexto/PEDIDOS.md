@@ -37,3 +37,8 @@
 ## 18/12/2026 — Combate estilo God of War e modo história
 - Pedido: não gostou do combate (só atirar até morrer, tempo desproporcional entre os poderes). Quer formas diferentes de matar, combos estilo GoW, fases fechadas como RE4, ondas de mobs com características próprias, poderes na medida e história rica. A IA dos mobs ele implementa no futuro.
 - Status: Fase 1 pronta para ele jogar e avaliar. Regras em `COMBATE_E_FASES.md`. Faltam as fases 2 a 5.
+
+## 21/12/2026 — Jogo novo: Lio — A Verdade Esquecida
+- Pedido: bíblia narrativa e documento técnico do jogo novo (`docs/LIO_BIBLIA_NARRATIVA.md`, `docs/LIO_DIRECAO_TECNICA.md`). Começar pelas etapas 1 (personagem e movimentação) e 2 (câmera). Status: feito, aguardando avaliação dele.
+- Pedido: visual do Lio pelas imagens em `contexto/referencias/` (`lio_referencia_21-12.png`, depois `lio_alvo_visual_casa_21-12.png` e `lio_alvo_cena4_esconderijo_21-12.png`). Status: modelo segue as duas últimas.
+- Pedido: a casa das imagens (lareira, tábua solta, esconderijo com diário, mapa e pergaminhos) é o alvo do primeiro cenário e da Cena 4. Status: guardado para as etapas 6 e 7.

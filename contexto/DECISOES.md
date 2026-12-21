@@ -109,3 +109,11 @@
 - O mapa aberto virou fase fechada (`fases/fase1.gd`), conduzida por `fases/roteiro.gd`. As estelas e a clareira dos cogumelos ficaram guardadas no código para outra fase.
 - O formato do save mudou (versão 2): saves do mapa aberto não servem na fase nova.
 - Testes e modo foto usam arquivos de save próprios. Motivo: em 18/12 o modo foto gravou por cima do save real do Guilherme.
+
+## 21/12/2026 — Lio — A Verdade Esquecida
+- O jogo novo fica em `lio/`; o Eco do Grimório continua em `godot/` sem mudanças. História, vilão e visual antigos não valem no jogo novo.
+- Lio aparenta uns 50 anos, grisalho (escolha do Guilherme em 21/12).
+- As imagens da casa valem mais que a primeira (andarilho de túnica longa): são mais recentes e combinam com o sobrevivente da bíblia. Por isso: cachecol, correia, bolsas, coque curto, barba curta, túnica até o joelho e cajado sem runas.
+- Corpo a partir da malha CC0 do MakeHuman; roupas, cabelo, texturas e animações feitos por script no Blender, para poder refazer e ajustar.
+- Renderizador Forward+ (PC de casa). `jogar_lio.bat leve` usa o Compatibility no PC da empresa.
+- Sem mira na tela (pedido dele em 18/12). O botão direito só aproxima a câmera e faz o Lio andar de lado.

@@ -1,0 +1,541 @@
+"""Animações do Lio, calculadas quadro a quadro (cinemática inversa nas pernas e nos braços).
+
+Cada movimento é uma função fase -> pose. A pose guarda, por osso, a rotação em relação ao
+descanso nos eixos do personagem (frente = -Y, esquerda = +X). A barra da túnica passa por uma
+pequena simulação (corrente de pontos) e vira quadros-chave nos ossos Saia*.
+"""
+import math
+
+import bpy
+from mathutils import Matrix, Quaternion, Vector as V
+
+import lio_modelo as L
+
+QPS = 30
+A, B, PAI = L.A, L.B, dict(L.PAI)
+PI2 = 2 * math.pi
+X, Y, ZZ = V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1))
+ESPINHA = ('Spine', 'Chest', 'UpperChest')
+DEDOS = ('Index', 'Middle', 'Ring', 'Little')
+BOLA, CALCANHAR = V((.0, -.165, 0)), V((.0, .055, 0))       # apoios do pé, relativos ao tornozelo
+
+
+def rot(eixo, graus):
+    return Quaternion(eixo, math.radians(graus))
+
+
+def quadro(d, h):
+    """Base ortonormal com X = d e Z ≈ h."""
+    d = d.normalized()
+    h = (h - d * h.dot(d)).normalized()
+    return Matrix((d, h.cross(d), h)).transposed()
+
+
+def gira(d0, h0, d1, h1):
+    return (quadro(d1, h1) @ quadro(d0, h0).transposed()).to_quaternion()
+
+
+def onda(f, desvio=0.):
+    return math.sin(PI2 * (f + desvio))
+
+
+def suave(t):
+    t = min(1., max(0., t))
+    return t * t * (3 - 2 * t)
+
+
+# ---------------------------------------------------------------- mão e cajado
+def _pegada():
+    """Eixo do cabo, direção dos dedos e centro da pegada na mão direita em descanso."""
+    u = (A['RightIndexProximal'] - A['RightLittleProximal']).normalized()
+    f = (A['RightMiddleProximal'] - A['RightHand']).normalized()
+    n = u.cross(f).normalized()
+    if n.z > 0:                                             # palma virada para baixo no descanso
+        n = -n
+    f = (f - u * f.dot(u)).normalized()
+    return u, f, n, A['RightMiddleProximal'] - A['RightHand'] + f * .006 + n * .034
+
+
+U0, F0, N0, PEGA = _pegada()
+
+
+def ossos_extra():
+    """Osso que carrega o cajado: nasce na palma e aponta para a ponta de cima."""
+    c = A['RightHand'] + PEGA
+    return [('Cajado', 'RightHand', c, c + U0 * .12)]
+
+
+# ---------------------------------------------------------------- pose
+class Pose:
+    def __init__(s):
+        s.r = {}                                            # rotação local (eixos do personagem)
+        s.quadril = V((0, 0, 0))
+        s.g, s.p = {}, {}
+
+    def poe(s, osso, q):
+        s.r[osso] = q @ s.r[osso] if osso in s.r else q
+
+    def tronco(s, frente=0, lado=0, giro=0):
+        for n, k in zip(ESPINHA, (.3, .3, .4)):
+            s.poe(n, rot(ZZ, giro * k) @ rot(Y, lado * k) @ rot(X, frente * k))
+
+    def cabeca(s, frente=0, giro=0, lado=0):
+        for n, k in (('Neck', .4), ('Head', .6)):
+            s.poe(n, rot(ZZ, giro * k) @ rot(Y, lado * k) @ rot(X, frente * k))
+
+    def fk(s, osso):
+        if osso in s.g:
+            return
+        pai = PAI.get(osso)
+        if osso == 'Hips' or not pai:
+            s.g[osso] = s.r.get(osso, Quaternion())
+            s.p[osso] = A[osso] + s.quadril
+            return
+        s.fk(pai)
+        s.p[osso] = s.p[pai] + s.g[pai] @ (A[osso] - A[pai])
+        s.g[osso] = s.g[pai] @ s.r.get(osso, Quaternion())
+
+    def fixa(s, osso, g):
+        """Impõe a rotação global do osso."""
+        s.fk(PAI[osso])
+        s.r[osso] = s.g[PAI[osso]].inverted() @ g
+        s.g.pop(osso, None)
+        s.fk(osso)
+
+    def membro(s, a, b, c, alvo, polo, dobra0):
+        """Dois ossos até o alvo; `polo` diz para onde a junta aponta; `dobra0` é para onde o 2º osso dobra no descanso."""
+        s.fk(a)
+        o = s.p[a]
+        l1, l2 = (A[b] - A[a]).length, (A[c] - A[b]).length
+        d = alvo - o
+        dist = min(d.length, (l1 + l2) * .9985)
+        d = d.normalized()
+        ca = max(-1, min(1, (l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist)))
+        lado = (polo - d * polo.dot(d)).normalized()
+        d1 = d * ca + lado * math.sqrt(1 - ca * ca)
+        d2 = (o + d * dist - (o + d1 * l1)).normalized()
+        h = d.cross(-lado).normalized()
+        r1, r2 = (A[b] - A[a]).normalized(), (A[c] - A[b]).normalized()
+        h0 = r1.cross(dobra0).normalized()
+        s.fixa(a, gira(r1, h0, d1, h))
+        s.fixa(b, gira(r2, h0, d2, h))
+
+    def perna(s, lado, pe, arfa=0., giro=0., polo=0., dedos=None):
+        """pe = deslocamento do pé no chão; arfa > 0 levanta o calcanhar; giro = ponta para fora."""
+        sg = 1 if lado == 'Left' else -1
+        torn = A[lado + 'Foot']
+        chao = V((torn.x, torn.y, 0))
+        g = rot(ZZ, giro * sg) @ rot(X, arfa)
+        apoio = BOLA if arfa > 0 else CALCANHAR
+        rel = V((0, 0, torn.z))
+        alvo = chao + pe + rot(ZZ, giro * sg) @ (apoio + rot(X, arfa) @ (rel - apoio))
+        s.membro(lado + 'UpperLeg', lado + 'LowerLeg', lado + 'Foot', alvo, V((.16 * sg + polo * sg, -1, 0)), Y)
+        s.fixa(lado + 'Foot', g)
+        if dedos is None:
+            dedos = arfa * .85 if arfa > 0 else 0
+        s.poe(lado + 'Toes', rot(X, -dedos))
+
+    def braco(s, lado, alvo, polo):
+        s.membro(lado + 'UpperArm', lado + 'LowerArm', lado + 'Hand', alvo, polo, -Y)
+
+    def braco_solto(s, lado, frente, abre, cotovelo, giro=0):
+        """Braço livre: ângulo para a frente, afastamento do corpo e dobra do cotovelo."""
+        sg = 1 if lado == 'Left' else -1
+        s.fk('UpperChest')
+        gt = s.g['UpperChest']
+        r1 = (A[lado + 'LowerArm'] - A[lado + 'UpperArm']).normalized()
+        r2 = (A[lado + 'Hand'] - A[lado + 'LowerArm']).normalized()
+        h0 = r1.cross(-Y).normalized()
+        q = rot(ZZ, giro * sg) @ rot(X, -frente) @ rot(Y, -abre * sg)
+        d1 = q @ V((0, 0, -1))
+        h = q @ V((-1, 0, 0))
+        d2 = Quaternion(h, math.radians(cotovelo)) @ d1
+        if d2.dot(q @ V((0, -1, 0))) < 0:
+            h = -h
+            d2 = Quaternion(h, math.radians(cotovelo)) @ d1
+        s.fixa(lado + 'UpperArm', gt @ gira(r1, h0, d1, h))
+        s.fixa(lado + 'LowerArm', gt @ gira(r2, h0, d2, h))
+
+    def cajado(s, pega, u, f, polo):
+        """Mão direita no ponto `pega`, cajado apontando para `u`, dedos na direção `f`."""
+        u = u.normalized()
+        f = (f - u * f.dot(u)).normalized()
+        g = gira(U0, F0, u, f)
+        s.braco('Right', pega - g @ PEGA, polo)
+        s.fixa('RightHand', g)
+        # divide a torção do punho com o antebraço
+        eixo = (A['RightHand'] - A['RightLowerArm']).normalized()
+        q = s.g['RightLowerArm'].inverted() @ g
+        ang = 2 * math.atan2(V((q.x, q.y, q.z)).dot(eixo), q.w)
+        ang = (ang + math.pi) % PI2 - math.pi
+        s.poe('RightLowerArmTwist', Quaternion(eixo, ang * .6))
+
+    def mao(s, lado, curva, polegar=0.):
+        """Fecha os dedos; curva = graus nas três juntas."""
+        sg = 1 if lado == 'Left' else -1
+        esp = lambda v: V((-v.x * (1 if lado == 'Left' else -1), v.y, v.z)) if lado == 'Left' else v
+        u, n = esp(U0), esp(N0)
+        for i, d in enumerate(DEDOS):
+            for j, k in zip(('Proximal', 'Intermediate', 'Distal'), curva):
+                nome = lado + d + j
+                dd = (B[nome] - A[nome]).normalized()
+                e = dd.cross(n).normalized()
+                s.poe(nome, Quaternion(e, math.radians(k * (1 + .06 * i))))
+        for j, k in (('Metacarpal', .5), ('Proximal', .8), ('Distal', 1.)):
+            nome = lado + 'Thumb' + j
+            dd = (B[nome] - A[nome]).normalized()
+            s.poe(nome, Quaternion(dd.cross(n - u * .6).normalized(), math.radians(polegar * k)))
+
+    def fecha(s):
+        for o in L.OSSOS:
+            s.fk(o)
+        return s
+
+
+# ---------------------------------------------------------------- andar e correr
+PUNHO = (62, 74, 42)
+SOLTA = (16, 22, 14)
+
+
+def passada(f, apoio, ciclo, altura, arfa_sai, arfa_bate, direcao=V((0, -1, 0))):
+    """Pé no instante f do ciclo: devolve deslocamento e inclinação. No apoio, o pé anda junto com o chão."""
+    f %= 1.
+    meio = ciclo * apoio / 2
+    if f < apoio:
+        t = f / apoio
+        x = meio - ciclo * f
+        a = -arfa_bate * (1 - suave(t / .16)) + arfa_sai * suave((t - .62) / .38)
+        return direcao * x, a
+    t = (f - apoio) / (1 - apoio)
+    # Hermite: sai e chega na velocidade do chão, sem tranco
+    v = -ciclo * (1 - apoio)
+    h = lambda p0, p1, m0, m1: ((2 * t ** 3 - 3 * t * t + 1) * p0 + (t ** 3 - 2 * t * t + t) * m0 + (-2 * t ** 3 + 3 * t * t) * p1 + (t ** 3 - t * t) * m1)
+    x = h(-meio, meio, v * .55, v * .55)
+    z = altura * math.sin(math.pi * t ** .82) ** 1.25
+    a = arfa_sai * (1 - suave(t / .55)) - arfa_bate * suave((t - .55) / .45)
+    return direcao * x + V((0, 0, z)), a
+
+
+def locomocao(c):
+    """Monta a função de pose de um ciclo; c = parâmetros do andar."""
+    d = V(c.get('dir', (0, -1, 0))).normalized()
+    ap, S = c['apoio'], c['ciclo']
+
+    def pose(f):
+        p = Pose()
+        fe, fd = f, f + .5                                   # pé esquerdo, pé direito
+        baixo = c['agacha']
+        sobe = c['sobe'] * math.cos(PI2 * 2 * (f - c.get('pico', ap / 2)))
+        p.quadril = V((c['ginga'] * math.sin(PI2 * (f - ap / 2 + .25)), c.get('recuo', 0), -baixo + sobe))
+        gq = c['giro_q'] * math.cos(PI2 * f)                 # quadril acompanha a perna da frente
+        p.poe('Hips', rot(ZZ, -gq) @ rot(Y, c['cai'] * math.sin(PI2 * (f - ap / 2 + .25))) @ rot(X, c['inclina'] * .45))
+        p.tronco(c['inclina'] * .55 + c.get('curva', 0) + 1.2 * math.cos(PI2 * 2 * f), -c['cai'] * .8 * math.sin(PI2 * (f - ap / 2 + .25)), gq + c['giro_t'] * math.cos(PI2 * f))
+        p.cabeca(-(c['inclina'] + c.get('curva', 0)) * .85 + c.get('olha', 4), -c['giro_t'] * .8 * math.cos(PI2 * f))
+        for lado, ff in (('Left', fe), ('Right', fd)):
+            sg = 1 if lado == 'Left' else -1
+            pe, a = passada(ff, ap, S, c['altura'], c['sai'], c['bate'], d)
+            pe.x -= sg * c['fecha']
+            p.perna(lado, pe, a, c.get('ponta', 6))
+        # braço esquerdo balança contra a perna esquerda
+        b = math.cos(PI2 * (f + .5 - .04))
+        p.poe('LeftShoulder', rot(ZZ, -4 * b) @ rot(Y, 3))
+        p.braco_solto('Left', c['braco'][0] + c['braco'][1] * b, c['abre'], c['cotovelo'] + c.get('cotovelo2', 0) * b, c.get('fecha_braco', 0))
+        p.poe('LeftHand', rot(X, -6 * math.cos(PI2 * (f + .38))))
+        p.mao('Left', c.get('dedos', SOLTA), 12)
+        c['mao'](p, f)
+        p.mao('Right', PUNHO, 34)
+        return p.fecha()
+    return pose
+
+
+def bengala(S, passo=.5, avanca=.0):
+    """Cajado como bengala: finca junto com o pé esquerdo e acompanha o chão."""
+    def mao(p, f):
+        ap = .56
+        pe, _ = passada(f + .04, ap, S * passo / .5 * .5, .10, 0, 0)
+        ponta = V((-.37, -.20 - avanca + pe.y * 1., pe.z + .012))
+        # a mão balança menos que a ponta
+        alto = V((-.355 + .01 * onda(f), -.235 - avanca + pe.y * .55, 1.085 + pe.z * .75 + p.quadril.z * .6))
+        u = (alto - ponta).normalized()
+        p.poe('RightShoulder', rot(ZZ, -4 * math.cos(PI2 * f)))
+        p.cajado(ponta + u * 1.08, u, V((.25, -1, -.12)), V((-.55, .75, -.4)))
+    return mao
+
+
+def carrega(centro, balanco, u, sobe=.02):
+    """Cajado levado ao lado do corpo, na horizontal, balançando com o braço."""
+    def mao(p, f):
+        b = math.cos(PI2 * (f - .04))
+        p.fk('UpperChest')
+        o = p.p['RightUpperArm'] if 'RightUpperArm' in p.p else (p.p['UpperChest'] + p.g['UpperChest'] @ (A['RightUpperArm'] - A['UpperChest']))
+        p.poe('RightShoulder', rot(ZZ, -5 * b))
+        pega = o + V(centro) + V((.03 * b, -balanco * b, sobe * math.cos(PI2 * 2 * f) + abs(b) * b * .04))
+        uu = rot(X, 5 * b) @ rot(ZZ, 3 * b) @ V(u)
+        p.cajado(pega, uu, V((.05, -.35, -1)), V((-.45, 1, -.1)))
+    return mao
+
+
+ANDAR = dict(ciclo=1.36, apoio=.61, altura=.075, sai=46, bate=17, agacha=.034, sobe=.017, ginga=.022, giro_q=5.5, giro_t=5, cai=2.6, inclina=5, curva=4,
+             fecha=.105, braco=(4, 17), abre=11, cotovelo=22, cotovelo2=6, olha=5, mao=bengala(1.36))
+CORRER = dict(ciclo=2.25, apoio=.40, altura=.23, sai=58, bate=5, agacha=.085, sobe=-.034, pico=.20, ginga=.012, giro_q=8, giro_t=11, cai=3, inclina=15, curva=4,
+              fecha=.125, braco=(2, 40), abre=15, cotovelo=78, cotovelo2=12, olha=4, dedos=(38, 48, 30), mao=carrega((-.14, .03, -.42), .16, (.10, -1, .16)))
+DISPARA = dict(ciclo=3.25, apoio=.31, altura=.34, sai=64, bate=0, agacha=.105, sobe=-.042, pico=.155, ginga=.010, giro_q=11, giro_t=15, cai=3, inclina=24, curva=4,
+               fecha=.135, braco=(6, 58), abre=14, cotovelo=88, cotovelo2=14, olha=2, dedos=(48, 58, 36), mao=carrega((-.15, .05, -.40), .20, (.08, -1, .10)))
+AGACHADO = dict(ciclo=1.02, apoio=.64, altura=.085, sai=38, bate=8, agacha=.275, sobe=.010, ginga=.026, giro_q=7, giro_t=5, cai=2, inclina=36, curva=10, recuo=.09,
+                fecha=.070, ponta=12, braco=(30, 12), abre=20, cotovelo=62, cotovelo2=6, olha=9, dedos=(26, 34, 20), mao=carrega((-.13, -.10, -.42), .05, (.12, -1, .22), .006))
+TRAS = dict(ANDAR, dir=(0, 1, 0), ciclo=1.0, sai=26, bate=-14, altura=.06, inclina=3, giro_q=3, giro_t=3, braco=(8, 9), cotovelo=34, agacha=.050, mao=carrega((-.15, -.13, -.40), .03, (-.04, -.55, 1), .006))
+LADO_E = dict(TRAS, dir=(1, 0, 0), ciclo=.72, apoio=.58, sai=16, bate=4, giro_q=2, giro_t=2, ginga=.012, cai=1.5, fecha=.0, altura=.07)
+LADO_D = dict(LADO_E, dir=(-1, 0, 0))
+
+
+# ---------------------------------------------------------------- parado e transições
+def parado(f):
+    """Peso na perna esquerda, cajado fincado, respiração lenta."""
+    p = Pose()
+    r = onda(f)                                              # respiração
+    l = onda(f / 1., .15)
+    p.quadril = V((.022 + .004 * l, .004, -.026 + .0035 * r))
+    p.poe('Hips', rot(Y, 2.4) @ rot(ZZ, 5))
+    p.tronco(4 + 1.1 * r, -3 + .4 * l, -6)
+    p.poe('LeftShoulder', rot(Y, 3 - 1.3 * r))
+    p.poe('RightShoulder', rot(Y, -5 + 1.3 * r))
+    p.cabeca(1 - .9 * r, 3 + 1.6 * onda(f, .4), 1.5)
+    p.perna('Left', V((-.085, .02, 0)), 0, 10)
+    p.perna('Right', V((.055, -.10, 0)), 0, 17)
+    p.braco_solto('Left', 5 + .8 * r, 11 + .5 * r, 20 + r, 6)
+    p.mao('Left', SOLTA, 12)
+    p.cajado(V((-.360, -.300, 1.118)), V((.010, -.030, 1)), V((.35, -1, -.10)), V((-.62, .55, -.55)))
+    p.mao('Right', PUNHO, 34)
+    return p.fecha()
+
+
+def agachado_parado(f):
+    p = Pose()
+    r = onda(f)
+    p.quadril = V((0, .10, -.285 + .004 * r))
+    p.poe('Hips', rot(ZZ, 10) @ rot(X, 16))
+    p.tronco(28 + 1.2 * r, 0, -10)
+    p.cabeca(-34 - r, 2 * onda(f, .3))
+    p.perna('Left', V((-.035, -.17, 0)), 0, 8)
+    p.perna('Right', V((.02, .17, 0)), 24, 16)
+    p.braco_solto('Left', 34 + r, 22, 66, 0)
+    p.mao('Left', (26, 34, 20), 14)
+    carrega((-.13, -.10, -.42), 0, (.12, -1, .22), 0)(p, .29)
+    p.mao('Right', PUNHO, 34)
+    return p.fecha()
+
+
+def freia(f):
+    """Para uma corrida: corpo para trás, perna da frente trava, depois assenta."""
+    k = suave(f / .22) * (1 - suave((f - .34) / .66))
+    p = Pose()
+    p.quadril = V((.01, .10 * k, -.035 - .125 * k))
+    p.poe('Hips', rot(ZZ, 5 + 14 * k) @ rot(X, -5 * k))
+    p.tronco(5 - 4 * k + 10 * k * suave((f - .2) / .3), -2, -6 - 6 * k)
+    p.cabeca(2 + 5 * k, 3 - 6 * k)
+    p.perna('Left', V((-.085, .02 + .20 * k, 0)), 30 * k, 10)
+    p.perna('Right', V((.055, -.10 - .30 * k, 0)), -14 * k * (1 - suave((f - .16) / .16)), 17)
+    p.braco_solto('Left', 5 + 26 * k, 11 + 26 * k, 20 + 34 * k, 0)
+    p.mao('Left', (22, 28, 18), 12)
+    q = 1 - suave((f - .30) / .60)
+    a, u0, b, u1 = V((-.40, -.10, .98)), V((.05, -.75, .60)), V((-.360, -.300, 1.118)), V((.010, -.030, 1))
+    p.cajado(b.lerp(a, q), u1.lerp(u0, q), V((.35, -1, -.10)).lerp(V((.05, -.6, -1)), q), V((-.62, .65, -.45)))
+    p.mao('Right', PUNHO, 34)
+    return p.fecha()
+
+
+def vira(f):
+    """Meia-volta correndo: planta o pé, baixa o corpo e gira o tronco antes do quadril."""
+    k = math.sin(math.pi * min(1, f * 1.0)) ** .8
+    g = suave(f / .55)
+    p = Pose()
+    p.quadril = V((.03 * k, .05 * k, -.07 - .13 * k))
+    p.poe('Hips', rot(ZZ, 16 * k) @ rot(X, 8) @ rot(Y, 5 * k))
+    p.tronco(10 + 8 * k, 6 * k, 30 * k * (1 - g * .5))
+    p.cabeca(-10, 24 * k)
+    p.perna('Left', V((-.10, .12 - .34 * g, .06 * math.sin(math.pi * g))), 34 * (1 - g), 14)
+    p.perna('Right', V((.03, -.24 + .44 * g, 0)), 40 * suave((f - .45) / .55), 24 * k)
+    p.braco_solto('Left', 10 + 22 * k, 18 + 24 * k, 62, 0)
+    p.mao('Left', (34, 42, 26), 12)
+    carrega((-.15, .0, -.42), .12, (.10, -1, .18), 0)(p, .25 + .5 * g)
+    p.mao('Right', PUNHO, 34)
+    return p.fecha()
+
+
+# nome: (função, segundos, repete, velocidade em m/s que o ciclo representa)
+def lista():
+    c = {}
+    for n, d in (('andar', ANDAR), ('correr', CORRER), ('disparar', DISPARA), ('agachado_andar', AGACHADO), ('andar_tras', TRAS), ('andar_esquerda', LADO_E), ('andar_direita', LADO_D)):
+        c[n] = (locomocao(d), 1., True, V(d.get('dir', (0, -1, 0))) * d['ciclo'])
+    c['parado'] = (parado, 4., True, V())
+    c['agachado_parado'] = (agachado_parado, 3.6, True, V())
+    c['parar'] = (freia, .7, False, V())
+    c['virar'] = (vira, .5, False, V())
+    return c
+
+
+# ---------------------------------------------------------------- pano da túnica
+NC, NE = 9, 3
+
+
+def _saia_descanso(arm):
+    pts = []
+    for i in range(NC):
+        bs = [arm.data.bones['Saia%d_%d' % (i, k)] for k in range(NE)]
+        pts.append([b.head_local.copy() for b in bs] + [bs[-1].tail_local.copy()])
+    return pts
+
+
+def _afasta(q, a, b, r, fora):
+    """Tira q de dentro da cápsula a-b, sempre pelo lado de fora da roupa."""
+    ab = b - a
+    t = max(0., min(1., (q - a).dot(ab) / ab.length_squared))
+    d = q - (a + ab * t)
+    if d.length < r:
+        f = d.dot(fora)
+        return q + fora * (math.sqrt(max(0, f * f - d.length_squared + r * r)) - f)
+    return q
+
+
+def pano(poses, repete, vel, desc, dt):
+    """Corrente de pontos por gomo da saia. Devolve, por quadro, as rotações dos ossos Saia*."""
+    n = len(poses)
+    voltas = max(3, int(3.2 / (n * dt)) + 1) if repete else 1
+    seq = [k % n for k in range(n * voltas)] if repete else [0] * 40 + list(range(n))
+    comp = [[(desc[i][k + 1] - desc[i][k]).length for k in range(NE)] for i in range(NC)]
+    viz = [[(desc[i][k] - desc[(i + 1) % NC][k]).length for k in range(NE + 1)] for i in range(NC)]
+    h0 = A['Hips']
+    ang = [math.atan2(desc[i][1].x, -desc[i][1].y) for i in range(NC)]      # 0 = frente, + = esquerda
+
+    def molde(j, gh, gp, i, k):
+        """Onde o pano quer estar: acompanha o quadril e, na frente, deita sobre a coxa dobrada."""
+        base = j['Hips'] + gh @ (desc[i][k] - h0)
+        lado = 'Left' if ang[i] > 0 else 'Right'
+        frente = (gh.inverted() @ gp[lado] @ V((0, 0, -1))).y * -1         # quanto a coxa sobe para a frente
+        c = math.cos(ang[i] - math.copysign(.5, ang[i]))
+        w = max(0, c) ** .6 * suave(frente * 1.5) if frente > 0 else max(0, -c) * suave(-frente * 1.5) * .6
+        v = desc[i][k] - A[lado + 'UpperLeg']
+        lg = math.hypot(v.x, v.y)
+        coxa = j[lado + 'UpperLeg'] + gp[lado] @ V((v.x * min(1, .125 / lg), v.y * min(1, .125 / lg), v.z - (.14 * w if frente > 0 else 0)))      # rente à coxa
+        return base.lerp(coxa, (0, .95, .85, .45)[k] * w), w
+
+    def presa(p, i, k):
+        return p.p['Hips'] + p.g['Hips'] @ (desc[i][k] - h0)
+    p0 = poses[0]
+    j0 = {o: p0.p[o] for o in ('Hips', 'LeftUpperLeg', 'RightUpperLeg')}
+    gp0 = {l: p0.g[l + 'UpperLeg'] for l in ('Left', 'Right')}
+    q = [[molde(j0, p0.g['Hips'], gp0, i, k)[0] if k else presa(p0, i, k) for k in range(NE + 1)] for i in range(NC)]
+    ant = [[v.copy() for v in l] for l in q]
+    sub, saida = 4, []
+    vento = -vel * .55
+    for passo, idx in enumerate(seq):
+        p, prox = poses[idx], poses[(idx + 1) % n if repete else min(idx + 1, n - 1)]
+        for sb in range(sub):
+            t = sb / sub
+            j = {o: p.p[o].lerp(prox.p[o], t) for o in ('LeftUpperLeg', 'LeftLowerLeg', 'LeftFoot', 'RightUpperLeg', 'RightLowerLeg', 'RightFoot', 'Hips')}
+            gh = p.g['Hips'].slerp(prox.g['Hips'], t)
+            gp = {l: p.g[l + 'UpperLeg'].slerp(prox.g[l + 'UpperLeg'], t) for l in ('Left', 'Right')}
+            caps = [(j[l + 'UpperLeg'], j[l + 'LowerLeg'], .128, .098) for l in ('Left', 'Right')] + [(j[l + 'LowerLeg'], j[l + 'Foot'], .098, .086) for l in ('Left', 'Right')]
+            h = dt / sub
+            sai = []                                         # para onde cada gomo se afasta das coxas
+            for i in range(NC):
+                n0 = V((math.sin(ang[i]), -math.cos(ang[i]), 0))
+                w = molde(j, gh, gp, i, 2)[1]
+                sai.append((gh @ n0).lerp(gp['Left' if ang[i] > 0 else 'Right'] @ n0, w).normalized())
+            for i in range(NC):
+                q[i][0] = j['Hips'] + gh @ (desc[i][0] - h0)
+                for k in range(1, NE + 1):
+                    v = (q[i][k] - ant[i][k]) * .925
+                    onde = q[i][k]
+                    ar = (vento + V((.05 * math.sin(passo * .21 + i), 0, 0))) * (1.9 * k / NE)
+                    alvo, w = molde(j, gh, gp, i, k)
+                    ant[i][k] = onde.copy()
+                    q[i][k] = onde + v + (V((0, 0, -9.8)) + ar + (alvo - onde) * (26 + 90 * w)) * h * h
+            for _ in range(5):
+                for i in range(NC):
+                    for k in range(1, NE + 1):
+                        d = q[i][k] - q[i][k - 1]
+                        q[i][k] = q[i][k - 1] + d * (comp[i][k - 1] / max(d.length, 1e-5))
+                    a, b = q[i], q[(i + 1) % NC]
+                    for k in range(1, NE + 1):
+                        d = b[k] - a[k]
+                        e = (d.length - max(viz[i][k] * .72, min(viz[i][k] * 1.18, d.length))) * .5
+                        d.normalize()
+                        a[k] += d * e
+                        b[k] -= d * e
+                for a, b, r1, r2 in caps:
+                    for i in range(NC):
+                        for k in range(1, NE + 1):
+                            r = r1 + (r2 - r1) * .5
+                            q[i][k] = _afasta(q[i][k], a, b, r, sai[i])
+                            for w in (.5,):                             # meio do gomo e meio entre gomos
+                                m = q[i][k].lerp(q[i][k - 1], w)
+                                e = _afasta(m, a, b, r, sai[i]) - m
+                                q[i][k] += e * 1.1
+                                o = (i + 1) % NC
+                                m = q[i][k].lerp(q[o][k], .5)
+                                e = _afasta(m, a, b, r * .96, (sai[i] + sai[o]).normalized()) - m
+                                q[i][k] += e * .9
+                                q[o][k] += e * .9
+                for i in range(NC):
+                    for k in range(1, NE + 1):
+                        q[i][k].z = max(q[i][k].z, .05)
+        if passo >= len(seq) - n:
+            saida.append([[v.copy() for v in l] for l in q])
+    res = []
+    for f, l in enumerate(saida):
+        gh, r = poses[f].g['Hips'], {}
+        for i in range(NC):
+            pai = gh
+            for k in range(NE):
+                d0 = (desc[i][k + 1] - desc[i][k]).normalized()
+                d1 = (l[i][k + 1] - l[i][k]).normalized()
+                g = (pai @ d0).rotation_difference(d1) @ pai
+                r['Saia%d_%d' % (i, k)] = pai.inverted() @ g
+                pai = g
+        res.append(r)
+    return res
+
+
+# ---------------------------------------------------------------- grava as ações
+def cria(arm, so=None):
+    desc = _saia_descanso(arm)
+    base = {b.name: b.matrix_local.to_quaternion() for b in arm.data.bones}
+    arm.animation_data_create()
+    sc = bpy.context.scene
+    sc.render.fps = QPS
+    for a in list(bpy.data.actions):
+        bpy.data.actions.remove(a)
+    for pb in arm.pose.bones:
+        pb.rotation_mode = 'QUATERNION'
+    for nome, (fn, seg, repete, vel) in lista().items():
+        if so and nome not in so:
+            continue
+        n = int(round(seg * QPS))
+        poses = [fn(k / n) for k in range(n if repete else n + 1)]
+        saias = pano(poses, repete, vel, desc, 1 / QPS)
+        ac = bpy.data.actions.new(nome)
+        ac.use_fake_user = True
+        arm.animation_data.action = ac
+        ac.use_frame_range, ac.frame_start, ac.frame_end = True, 0, n
+        chaves = {}
+        for k in range(n + 1):
+            p, sa = poses[k % len(poses)], saias[k % len(poses)]
+            for o, q in list(p.r.items()) + list(sa.items()):
+                bq = base[o].inverted() @ q @ base[o]
+                l = chaves.setdefault(('pose.bones["%s"].rotation_quaternion' % o, 4, o), [])
+                if l and l[-1].dot(bq) < 0:
+                    bq = -bq
+                l.append(bq)
+            chaves.setdefault(('pose.bones["Hips"].location', 3, 'Hips'), []).append(base['Hips'].inverted() @ p.quadril)
+        slot = ac.slots.new('OBJECT', arm.name)
+        arm.animation_data.action_slot = slot
+        saco = ac.layers.new('Base').strips.new(type='KEYFRAME').channelbag(slot, ensure=True)
+        for (dp, dim, o), vs in chaves.items():
+            for e in range(dim):
+                fc = saco.fcurves.new(dp, index=e)
+                fc.keyframe_points.add(len(vs))
+                fc.keyframe_points.foreach_set('co', [x for k, v in enumerate(vs) for x in (k, v[e])])
+                fc.keyframe_points.foreach_set('interpolation', [1] * len(vs))
+                fc.update()
+        print('animação %s: %d quadros' % (nome, n))

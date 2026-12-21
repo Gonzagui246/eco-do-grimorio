@@ -1,0 +1,188 @@
+## PlayerController: movimentação, corrida, direção do corpo e ligação com a câmera.
+class_name PlayerController
+extends CharacterBody3D
+
+const S := PlayerStateMachine.State
+
+@export var dados: MovementData
+
+@onready var estados: PlayerStateMachine = $StateMachine
+@onready var visual: Node3D = $VisualRoot
+@onready var animador: PlayerAnimator = $VisualRoot/AnimationTree
+@onready var camera: CameraController = $CameraPivot
+@onready var colisao: CollisionShape3D = $CollisionShape3D
+
+var controlavel := true                 ## cutscenes e diálogos desligam
+var agachado := false
+var rumo := 0.0                         ## para onde o corpo aponta (radianos)
+var giro_atual := 0.0
+var _capsula: CapsuleShape3D
+var _rumo_alvo := 0.0
+var _andar_travado := false
+
+
+func _enter_tree() -> void:
+	Controles.registrar()
+
+
+func _ready() -> void:
+	_capsula = colisao.shape.duplicate()
+	colisao.shape = _capsula
+	_altura(dados.altura_em_pe)
+	rumo = visual.global_rotation.y
+	_rumo_alvo = rumo
+	rotation = Vector3.ZERO             # só o visual gira; o corpo de colisão fica reto
+	visual.basis = Basis(Vector3.UP, rumo)
+	camera.preparar(self)
+	animador.preparar(self)
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if not controlavel:
+		return
+	if e.is_action_pressed("agachar"):
+		alternar_agachado()
+	elif e.is_action_pressed("andar"):
+		_andar_travado = not _andar_travado
+
+
+func em_foco() -> bool:
+	return controlavel and not agachado and Input.is_action_pressed("foco")
+
+
+func velocidade_plana() -> float:
+	return Vector2(velocity.x, velocity.z).length()
+
+
+## Direção pedida pelo jogador, relativa à câmera; o tamanho vem do analógico.
+func comando() -> Vector3:
+	if not controlavel:
+		return Vector3.ZERO
+	var i := Input.get_vector("mover_esq", "mover_dir", "mover_frente", "mover_tras")
+	return (Basis(Vector3.UP, camera.yaw) * Vector3(i.x, 0, i.y)).limit_length(1.0)
+
+
+func _physics_process(dt: float) -> void:
+	if estados.livre():
+		_locomover(comando(), dt)
+	if is_on_floor() and velocity.y <= 0.0:
+		velocity.y = -1.0
+	else:
+		velocity.y -= dados.gravidade * dt
+	move_and_slide()
+	_girar(dt)
+
+
+func _locomover(d: Vector3, dt: float) -> void:
+	var plana := Vector3(velocity.x, 0, velocity.z)
+	var v := plana.length()
+	var forca := d.length()
+
+	if estados.atual == S.TURN:
+		if estados.tempo < dados.tempo_meia_volta:
+			_acelerar(Vector3.ZERO if estados.tempo < dados.tempo_meia_volta * 0.45 else d * dados.correr * 0.7, dados.freio * 1.15, dt)
+			if forca > 0.1:
+				_rumo_alvo = atan2(d.x, d.z)
+			return
+		estados.trocar(S.RUN if forca > 0.1 else S.IDLE, true)
+
+	if forca < 0.1:
+		if not agachado and v > dados.velocidade_minima and estados.atual in [S.RUN, S.SPRINT]:
+			estados.trocar(S.STOP)
+			animador.tocar("parar")
+		elif agachado:
+			estados.trocar(S.CROUCH)
+		elif estados.atual != S.STOP or estados.tempo > 0.45:
+			estados.trocar(S.IDLE)
+		_acelerar(Vector3.ZERO, dados.freio * (0.62 if estados.atual == S.STOP else 0.8), dt)
+		if em_foco():
+			_rumo_alvo = camera.yaw + PI
+		return
+
+	if em_foco():
+		estados.trocar(S.WALK)
+		_rumo_alvo = camera.yaw + PI
+		_acelerar(d * dados.foco, dados.aceleracao, dt)
+		return
+
+	if not agachado and v > dados.velocidade_minima and rad_to_deg(plana.angle_to(d)) > dados.angulo_meia_volta:
+		estados.trocar(S.TURN)
+		animador.tocar("virar")
+		return
+
+	var alvo := dados.correr
+	if agachado:
+		alvo = dados.agachado
+		estados.trocar(S.CROUCH)
+	elif Input.is_action_pressed("disparar") and forca > 0.6:
+		alvo = dados.disparar
+		estados.trocar(S.SPRINT)
+	elif _andar_travado or forca < 0.55:
+		alvo = dados.andar
+		estados.trocar(S.WALK)
+	else:
+		estados.trocar(S.RUN)
+	_rumo_alvo = atan2(d.x, d.z)
+	# o corpo anda para onde aponta: em curva fechada ele abre um pouco, com peso
+	var frente := Vector3(sin(rumo), 0, cos(rumo))
+	var alinhado := clampf(frente.dot(d.normalized()), 0.0, 1.0)
+	_acelerar(d.normalized().lerp(frente, 0.55).normalized() * alvo * lerpf(0.35, 1.0, alinhado), dados.aceleracao, dt)
+
+
+func _acelerar(alvo: Vector3, a: float, dt: float) -> void:
+	var p := Vector3(velocity.x, 0, velocity.z).move_toward(alvo, a * dt)
+	velocity.x = p.x
+	velocity.z = p.z
+
+
+func _girar(dt: float) -> void:
+	var v := velocidade_plana()
+	var maximo := lerpf(dados.giro, dados.giro_disparado, smoothstep(dados.correr, dados.disparar, v))
+	if estados.atual == S.TURN:
+		maximo = PI / dados.tempo_meia_volta
+	var falta := angle_difference(rumo, _rumo_alvo)
+	var passo := clampf(falta * 11.0, -maximo, maximo)
+	giro_atual = lerpf(giro_atual, passo, 1.0 - exp(-14.0 * dt))
+	rumo = wrapf(rumo + (giro_atual * dt if absf(giro_atual * dt) < absf(falta) or signf(giro_atual) != signf(falta) else falta), -PI, PI)
+	var deita := deg_to_rad(dados.inclinacao) * clampf(giro_atual / 4.0, -1, 1) * smoothstep(1.5, dados.disparar, v)
+	visual.basis = Basis(Vector3.UP, rumo) * Basis(Vector3.BACK, -deita)
+
+
+func alternar_agachado() -> void:
+	if agachado and not cabe_em_pe():
+		return
+	agachado = not agachado
+	_altura(dados.altura_agachado if agachado else dados.altura_em_pe)
+	if estados.livre():
+		estados.trocar(S.CROUCH if agachado else S.IDLE)
+
+
+## Só levanta se não houver teto em cima.
+func cabe_em_pe() -> bool:
+	var f := CapsuleShape3D.new()
+	f.radius = _capsula.radius - 0.02
+	f.height = dados.altura_em_pe - 0.05
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = f
+	q.transform = Transform3D(Basis(), global_position + Vector3.UP * (dados.altura_em_pe * 0.5 + 0.03))
+	q.collision_mask = 1
+	q.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+func _altura(h: float) -> void:
+	_capsula.height = h
+	colisao.position.y = h * 0.5
+
+
+## Coloca o Lio num ponto, sem deslizar a câmera até lá.
+func teleportar(p: Vector3, rumo_novo: float) -> void:
+	global_position = p
+	velocity = Vector3.ZERO
+	rumo = rumo_novo
+	_rumo_alvo = rumo_novo
+	giro_atual = 0.0
+	visual.basis = Basis(Vector3.UP, rumo)
+	reset_physics_interpolation()
+	camera.yaw = rumo_novo + PI
+	camera.encaixar()

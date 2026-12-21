@@ -1,0 +1,152 @@
+## CameraController: câmera próxima sobre o ombro direito.
+## O SpringArm3D encurta quando há parede atrás; um raio lateral recolhe o ombro quando a parede está do lado.
+class_name CameraController
+extends Node3D
+
+@export_group("Enquadramentos")
+@export var exploracao: CameraProfile
+@export var foco: CameraProfile
+@export var agachado: CameraProfile
+
+@export_group("Controle")
+@export var sensibilidade := 0.0022        ## radianos por pixel do mouse
+@export var sensibilidade_controle := 2.6  ## radianos por segundo no analógico
+@export var sensibilidade_foco := 0.65
+@export var inverter_y := false
+@export var olhar_baixo_max := -58.0       ## graus
+@export var olhar_cima_max := 48.0
+
+@export_group("Suavização")
+@export var seguir := 16.0
+@export var seguir_altura := 9.0
+@export var girar := 30.0
+@export var volta_da_parede := 2.2         ## m/s com que a câmera se afasta de novo
+@export var balanco := 0.010               ## respiração da câmera ao correr (0 desliga)
+
+@onready var braco: SpringArm3D = $SpringArm3D
+@onready var cam: Camera3D = $SpringArm3D/Camera3D
+
+var yaw := 0.0
+var pitch := deg_to_rad(-9.0)
+var perfil: CameraProfile
+var _alvo: PlayerController
+var _yaw := 0.0
+var _pitch := 0.0
+var _altura := 1.56
+var _ombro := 0.5
+var _dist := 2.35
+var _livre := 2.35                         # alcance do braço depois de uma parede
+var _fase := 0.0
+var _malhas: Array[Node]
+
+
+func preparar(a: PlayerController) -> void:
+	_alvo = a
+	top_level = true
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	braco.add_excluded_object(a.get_rid())
+	_malhas = a.find_children("*", "MeshInstance3D", true, false)
+	yaw = a.visual.global_rotation.y + PI
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	encaixar()
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var s := sensibilidade * (sensibilidade_foco if perfil == foco else 1.0)
+		virar(-e.screen_relative.x * s, -e.screen_relative.y * s)
+	elif e.is_action_pressed("soltar_mouse"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif e is InputEventMouseButton and e.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif e.is_action_pressed("tela_cheia"):
+		var cheia := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if cheia else DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+func virar(h: float, v: float) -> void:
+	yaw = wrapf(yaw + h, -PI, PI)
+	pitch = clampf(pitch + v * (-1.0 if inverter_y else 1.0), deg_to_rad(olhar_baixo_max), deg_to_rad(olhar_cima_max))
+
+
+## Vai direto para o lugar certo, sem transição.
+func encaixar() -> void:
+	perfil = _escolher()
+	_yaw = yaw
+	_pitch = pitch
+	_altura = perfil.altura
+	_ombro = perfil.ombro
+	_dist = perfil.distancia
+	_livre = _dist
+	cam.fov = perfil.campo
+	global_position = _alvo.global_position + Vector3.UP * _altura
+	rotation = Vector3(_pitch, _yaw, 0)
+	braco.position.x = _ombro
+	braco.spring_length = _dist
+
+
+func _escolher() -> CameraProfile:
+	if _alvo.agachado:
+		return agachado
+	return foco if _alvo.em_foco() else exploracao
+
+
+func _process(dt: float) -> void:
+	if not _alvo:
+		return
+	var o := Input.get_vector("olhar_esq", "olhar_dir", "olhar_cima", "olhar_baixo")
+	if o != Vector2.ZERO:
+		var s := sensibilidade_controle * dt * o.length()
+		virar(-o.x * s, -o.y * s * 0.7)
+	perfil = _escolher()
+
+	var kg := 1.0 - exp(-girar * dt)
+	_yaw = lerp_angle(_yaw, yaw, kg)
+	_pitch = lerpf(_pitch, pitch, kg)
+	rotation = Vector3(_pitch, _yaw, 0)
+
+	var kp := 1.0 - exp(-perfil.suavizacao * dt)
+	_altura = lerpf(_altura, perfil.altura, kp)
+	_dist = lerpf(_dist, perfil.distancia, kp)
+	var v := _alvo.velocidade_plana()
+	var pressa := smoothstep(_alvo.dados.correr, _alvo.dados.disparar, v)
+	cam.fov = lerpf(cam.fov, perfil.campo + 5.0 * pressa, kp)
+
+	# segue o corpo: rápido no plano, mais macio na altura (degraus não sacodem a imagem)
+	var p := _alvo.get_global_transform_interpolated().origin + Vector3.UP * _altura
+	global_position.x = lerpf(global_position.x, p.x, 1.0 - exp(-seguir * dt))
+	global_position.z = lerpf(global_position.z, p.z, 1.0 - exp(-seguir * dt))
+	global_position.y = lerpf(global_position.y, p.y, 1.0 - exp(-seguir_altura * dt))
+
+	# parede ao lado: recolhe o ombro antes que a câmera entre nela
+	var lado := perfil.ombro
+	var dir := Basis(Vector3.UP, _yaw).x
+	var hit := _raio(global_position, global_position + dir * (lado + 0.28))
+	if hit:
+		lado = maxf(0.0, global_position.distance_to(hit.position) - 0.28)
+	_ombro = lado if lado < _ombro - 0.25 else lerpf(_ombro, lado, 1.0 - exp(-9.0 * dt))
+	braco.position.x = _ombro
+
+	# parede atrás: encurta na hora, volta devagar
+	var bateu := braco.get_hit_length()
+	if bateu < braco.spring_length - 0.01:
+		_livre = bateu + 0.08
+	_livre = minf(_dist, _livre + volta_da_parede * dt)
+	braco.spring_length = _livre
+
+	_fase += dt * (4.0 + v * 1.9)
+	var b := balanco * smoothstep(0.5, 5.0, v)
+	cam.h_offset = sin(_fase) * b
+	cam.v_offset = absf(cos(_fase)) * b
+	_esmaecer(minf(bateu, braco.spring_length))
+
+
+## Câmera encostada no Lio: ele some aos poucos em vez de tampar a visão.
+func _esmaecer(d: float) -> void:
+	var t := 1.0 - smoothstep(0.38, 0.80, d)
+	for m: GeometryInstance3D in _malhas:
+		m.transparency = t
+
+
+func _raio(a: Vector3, b: Vector3) -> Dictionary:
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1, [_alvo.get_rid()]))
