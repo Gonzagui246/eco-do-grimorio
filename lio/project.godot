@@ -4,8 +4,8 @@ config_version=5
 [application]
 
 config/name="Lio — A Verdade Esquecida"
-config/description="Etapas 1 e 2: personagem, movimentação e câmera sobre o ombro"
-run/main_scene="res://scenes/environments/PatioTeste.tscn"
+config/description="Etapas 1 e 2 na casa do Lio"
+run/main_scene="res://scenes/environments/CasaLio.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.02, 0.022, 0.026, 1)
@@ -29,6 +29,13 @@ window/stretch/aspect="expand"
 
 3d/physics_engine="Jolt Physics"
 common/physics_interpolation=true
+
+[shader_globals]
+
+casa_fogo={
+"type": "float",
+"value": 1.0
+}
 
 [rendering]
 

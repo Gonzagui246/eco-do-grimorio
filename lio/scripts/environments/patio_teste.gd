@@ -1,5 +1,5 @@
 ## Ruína ao anoitecer para experimentar o Lio e a câmera: espaço aberto, corredor estreito,
-## escada, passagem baixa e colunas. É provisória: a casa do Lio vem na etapa 6.
+## escada, passagem baixa e colunas. Só serve para testes; o jogo começa em CasaLio.tscn.
 extends Node3D
 
 const PASSAGEM := Vector3(8.5, 0, -3.0)      ## passagem baixa (só agachado)
@@ -21,7 +21,7 @@ func _ready() -> void:
 	_construir()
 	_braseiro(Vector3(3.1, 0, 1.2))
 	if not " ".join(OS.get_cmdline_user_args()).contains("--fotos"):
-		_dica()
+		add_child(load("res://scripts/ui/dica_controles.gd").new())
 	if "--teste" in OS.get_cmdline_user_args():
 		add_child(load("res://testes/teste_etapas_1_2.gd").new())
 	elif " ".join(OS.get_cmdline_user_args()).contains("--fotos"):
@@ -280,22 +280,3 @@ func _particulas(p: Vector3, n: int, vida: float, tam: Vector2, c0: Color, c1: C
 func _process(dt: float) -> void:
 	_tempo += dt
 	_fogo.light_energy = 4.6 + 0.5 * sin(_tempo * 9.0) * sin(_tempo * 5.3) + 0.25 * sin(_tempo * 23.0)
-
-
-func _dica() -> void:
-	var c := CanvasLayer.new()
-	var l := Label.new()
-	l.text = "WASD andar   ·   Mouse olhar   ·   Shift disparar   ·   Ctrl andar devagar   ·   C agachar   ·   Botão direito foco"
-	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	l.offset_top = -64
-	l.offset_bottom = -28
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", 19)
-	l.add_theme_color_override("font_color", Color(0.82, 0.80, 0.74, 0.85))
-	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
-	c.add_child(l)
-	add_child(c)
-	var t := create_tween()
-	t.tween_interval(11.0)
-	t.tween_property(l, "modulate:a", 0.0, 1.6)
-	t.tween_callback(c.queue_free)

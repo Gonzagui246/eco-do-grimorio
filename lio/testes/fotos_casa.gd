@@ -1,0 +1,53 @@
+## Fotos da casa, dos ângulos das duas artes. Uso: godot --path lio -- --fotos=<pasta>  (variável FOTO escolhe uma)
+extends Node
+
+
+func _ready() -> void:
+	var lio: PlayerController = get_parent().get_node("Player")
+	var pasta := "user://"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--fotos="):
+			pasta = a.trim_prefix("--fotos=") + "/"
+	var so := OS.get_environment("FOTO").split(",", false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var cam := Camera3D.new()
+	cam.near = 0.03
+	add_child(cam)
+	# nome, câmera, alvo, campo, posição do Lio, para onde ele olha (null = câmera do jogo)
+	for f in [["arte1", Vector3(2.35, 1.5, 2.55), Vector3(-1.35, 1.12, -2.0), 57.0, Vector3(0.0, 0, 0.55), Vector3(1.0, 0, -0.55)],
+			["vazia", Vector3(2.35, 1.5, 2.55), Vector3(-1.35, 1.12, -2.0), 57.0, Vector3(4.5, 0, -7), Vector3(0, 0, -1)],
+			["arte2", Vector3(1.9, 1.75, 2.7), Vector3(-0.9, 0.55, -1.6), 55.0, Vector3(-0.35, 0, 0.7), Vector3(1.0, 0, -0.3)],
+			["fogo", Vector3(-0.4, 1.3, -0.3), Vector3(-2.8, 0.85, -1.9), 46.0, Vector3(4.5, 0, -7), Vector3(0, 0, -1)],
+			["mesa", Vector3(-0.6, 1.5, 0.9), Vector3(-3, 1.2, 0.8), 50.0, Vector3(4.5, 0, -7), Vector3(0, 0, -1)],
+			["porta", Vector3(-0.6, 1.5, 0.3), Vector3(1.4, 1.1, -3), 50.0, Vector3(4.5, 0, -7), Vector3(0, 0, -1)],
+			["furo", Vector3(-0.3, 1.3, 2.0), Vector3(0.75, -0.05, 0.4), 44.0, Vector3(4.5, 0, -7), Vector3(0, 0, -1)],
+			["cama", Vector3(-1.6, 1.7, -1.6), Vector3(1.6, 0.6, 2.6), 56.0, Vector3(4.5, 0, -7), Vector3(0, 0, -1)],
+			["fora", Vector3(-1.3, 1.5, -8.2), Vector3(0.9, 1.3, -3), 52.0, Vector3(1.0, 0, -5.4), Vector3(-0.2, 0, 1)],
+			["jogo1", null, 0.0, 0.0, Vector3(0.55, 0, 1.6), Vector3(-0.35, 0, -1)],
+			["jogo2", null, 0.5, 0.0, Vector3(-0.7, 0, 0.5), Vector3(-1, 0, -0.9)],
+			["jogo3", null, 0.0, 0.0, Vector3(1.2, 0, -4.6), Vector3(0.1, 0, -1)]]:
+		if so and not f[0] in so:
+			continue
+		var d: Vector3 = f[5]
+		lio.teleportar(f[4] + Vector3(0, 0.02, 0), atan2(d.x, d.z))
+		lio.camera.pitch = deg_to_rad(-6)
+		await _quadros(24)
+		if f[1] == null:
+			lio.camera.cam.make_current()
+			lio.camera.yaw += f[2]
+			lio.camera.encaixar()
+		else:
+			cam.position = f[1]
+			cam.look_at(f[2])
+			cam.fov = f[3]
+			cam.make_current()
+		await _quadros(4)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(pasta + "casa_" + f[0] + ".png")
+		print("foto ", f[0])
+	get_tree().quit()
+
+
+func _quadros(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame

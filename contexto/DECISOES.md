@@ -117,3 +117,7 @@
 - Corpo a partir da malha CC0 do MakeHuman; roupas, cabelo, texturas e animações feitos por script no Blender, para poder refazer e ajustar.
 - Renderizador Forward+ (PC de casa). `jogar_lio.bat leve` usa o Compatibility no PC da empresa.
 - Sem mira na tela (pedido dele em 18/12). O botão direito só aproxima a câmera e faz o Lio andar de lado.
+- O pátio de ruínas foi descartado como cenário (sem lógica na história). O primeiro cenário é a casa do Lio, copiando a disposição das duas artes: mesa e prateleira, lareira, janela quebrada, baú, porta entreaberta, estante de potes, tábua solta com esconderijo.
+- Cenários usam texturas e objetos escaneados do Poly Haven (CC0) em vez de texturas feitas por ruído: é o que dá o realismo pedido.
+- A luz rebatida é calculada no Blender e guardada nos vértices: fica realista e barata, e funciona também no modo leve.
+- Personagem: tentar um modelo gerado da arte (imagem para 3D, como o Tripo) e aproveitar o esqueleto e as animações já prontos.

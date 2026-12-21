@@ -1,0 +1,55 @@
+"""Baixa do Poly Haven (domínio público, CC0) as texturas e os objetos escaneados usados pela casa.
+
+Só é preciso para refazer a casa no Blender; o jogo já vem com tudo pronto em assets/environments/casa.
+"""
+import json
+import os
+import sys
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+AQUI = os.path.dirname(os.path.abspath(__file__))
+PASTA = os.environ.get("LIO_POLYHAVEN", os.path.join(AQUI, "polyhaven"))
+TEXTURAS = {
+    "2k": ["old_stone_wall", "rough_plaster_broken", "rough_wood", "dark_wooden_planks", "weathered_brown_planks"],
+    "1k": ["rock_boulder_dry", "burned_ground_01", "rust_coarse_01", "clay_plaster", "brown_leather", "hessian_230", "forest_ground_04", "rock_surface", "pine_bark", "forest_leaves_03"]}
+MODELOS = ["treasure_chest", "wicker_basket_01", "wooden_spoon", "fish_knife", "wooden_crate_01", "wine_barrel_01", "wooden_bucket_01", "wooden_broom", "wooden_axe",
+           "wooden_lantern_01", "nettle_plant", "dry_branches_medium_01", "ornate_medieval_dagger", "rock_moss_set_02", "dead_tree_trunk", "tree_stump_01", "fern_02", "grass_medium_01"]
+
+
+def pega(url):
+    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "asset-fetch/1.0"}), timeout=90).read()
+
+
+def grava(par):
+    url, arq = par
+    if os.path.exists(arq) and os.path.getsize(arq):
+        return
+    os.makedirs(os.path.dirname(arq), exist_ok=True)
+    d = pega(url)
+    with open(arq, "wb") as f:
+        f.write(d)
+
+
+def lista():
+    for res, ids in TEXTURAS.items():
+        for i in ids:
+            j = json.loads(pega("https://api.polyhaven.com/files/" + i))
+            for k, n in (("Diffuse", "cor"), ("nor_gl", "normal"), ("arm", "orm"), ("Displacement", "altura")):
+                yield j[k][res]["jpg"]["url"], os.path.join(PASTA, "texturas", i + "_" + res, n + ".jpg")
+    for i in MODELOS:
+        j = json.loads(pega("https://api.polyhaven.com/files/" + i))
+        g = j["gltf"]["1k"]["gltf"]
+        d = os.path.join(PASTA, "modelos", i)
+        yield g["url"], os.path.join(d, i + ".gltf")
+        for k, v in g["include"].items():
+            if ".." not in k and not os.path.isabs(k):
+                yield v["url"], os.path.join(d, k)
+        if "Alpha" in j:
+            yield j["Alpha"]["1k"]["png"]["url"], os.path.join(d, "textures", i + "_alpha_1k.png")
+
+
+if __name__ == "__main__":
+    with ThreadPoolExecutor(8) as p:
+        n = len(list(p.map(grava, lista())))
+    print(n, "arquivos em", PASTA)
+    sys.exit(0)
