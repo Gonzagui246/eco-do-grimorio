@@ -46,7 +46,7 @@ Cenas ao vivo usam `scripts/historia/cutscene.gd`; Enter pula.
 
 ## Combate
 
-Controles: botão esquerdo = golpe rápido (L), Q ou botão do meio = golpe forte (P), F = poder, 1 a 4 ou a roda do mouse = escolher o poder, espaço = esquiva, R = erva, Tab = caderno. Mirar (botão direito) e clicar solta o fogo da mão.
+Controles: botão esquerdo = golpe rápido (L), Q ou botão do meio = golpe forte (P), F = poder, 1 a 4 ou a roda do mouse = escolher o poder, espaço = esquiva, X = mago gigante de luz (com o aro dourado cheio; gigante, F = chuva de luz e X = clarão), R = erva, Tab = caderno. Mirar (botão direito) e clicar solta o fogo da mão.
 
 | Novo | Onde |
 | --- | --- |

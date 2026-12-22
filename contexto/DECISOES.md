@@ -195,3 +195,8 @@
 - Monstros: vida e equilíbrio à vista; seta de sombra (o cajado rebate), espinhos no chão e passo de sombra. O Diretor (`diretor.gd`) aperta quem domina, alivia quem apanha e faz as criaturas recuarem de golpes repetidos.
 - Vida, inventário e barras só aparecem na luta; andando em paz a tela fica limpa.
 - Movimento: resposta quase imediata; peso só na corrida máxima. Parado, ele se ajeita e olha em volta; diante de um inimigo, fica em guarda.
+
+## 22/12, 18:15: o mago gigante de luz (decisão do Guilherme)
+- "Ele usará como um poder normal, como os feitiços que ele conjura. Porém, será um especial que fará o Lio crescer e usar o mago como personagem." O especial é jogável, não é cena.
+- 18:19: o visual e os feitiços são os do vídeo da batalha (colunas, chuva de luz e explosão).
+- Do Claude, a confirmar: tecla X; barra que enche lutando e dura 18 s; golpe no gigante gasta a luz, não a vida; X de novo solta o clarão e encerra.

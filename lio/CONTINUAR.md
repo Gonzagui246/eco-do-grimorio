@@ -62,11 +62,13 @@ Upgrade de toda a jogabilidade, a pedido dele (22/12, 16:47), começando pela av
 - `scripts/historia/transformacao.gd` (`Transformacao`): a cena. `testes/filma_transformacao.gd` filma cada plano (`TRECHO=a|b|c`, com `--write-movie`).
 - Em casa: filmar em 1920x1080 a 60 quadros, ligar ao golpe especial (barra cheia) e dar as magias gigantes a ele.
 
-## PRÓXIMO: o gigante em combate (pedido de 22/12, 17:46; vídeo da luta feito: `scripts/historia/luta_gigante.gd`, `TRECHO=luta`; falta o golpe especial jogável)
+## O mago gigante de luz é jogável (22/12)
 
-Pedido: "Queria uma cena em combate." Fazer o golpe especial jogável e filmar uma luta com ele.
+Decisão do Guilherme: o especial não é cena. O Lio conjura como qualquer feitiço, cresce, e quem joga controla o mago gigante.
 
-- `scripts/magic/especial.gd` (novo), filho do Lio como o `CombatComponent`: `carga` de 0 a 100, sobe com `combate.golpeou(golpe, acertos)`; cheia, uma tecla nova em `systems/controles.gd` solta. Barra ao lado da concentração em `ui/painel.gd`. Só no Campo de prova por enquanto (na história, liberar depois).
-- Transformação curta (1,5 s): estado `CAST`, `combate.intocavel = true`, anéis (`AneisMagia`), clarão e `levar_golpe("voz", ..., {"empurra": 9, "derruba": true})` em quem estiver a 6 m. `GiganteLuz.montar(lio)` segue o Lio; o Lio sobe só no visual (`lio.visual.position.y`), sem mexer na física. Câmera: somar uns 5 m em `_dist` e altura no `camera_controller.gd`. Dura uns 10 s.
-- Magias do gigante, nos mesmos botões: leve = palma que desce em coluna de luz sobre o alvo (`EfeitosGolpe.coluna` + `onda` de 3 m); pesado = chuva de lanças de luz em todas as criaturas; F = explosão final, que encerra (asas fecham, `selo` de 9 m, `pilares`, `ar`). Cor `GiganteLuz.COR`. Gestos: `fogo_palma`, `fogo_circulo`, `feitico`.
-- Filme (uns 14 s, no pátio do templo, sem os bonecos): 1) quatro Caminhantes cercam o Lio, ele acerta dois golpes; 2) de baixo, clarão empurra todos e o gigante sobe com as asas; 3) palma esmaga um e a chuva derruba dois; 4) aberto, explosão, as criaturas se desfazem e o Lio desce. Base: `testes/filma_transformacao.gd` e `testes/filma_luta.gd` (`_filme`, que segura as criaturas com `_descanso`). `Caminhante` precisa de `lio`, `limites` e `ronda`, como em `CampoProva._chega`.
+- `scripts/magic/especial_luz.gd` (`EspecialLuz`, em `combate.especial`): barra (`carga`), fases (prepara, cresce, gigante, encolhe), tamanho, duração, alcance e dano nas constantes do começo.
+- Teclas: X (ou apertar o analógico direito) com o aro dourado cheio. Gigante: os mesmos golpes e a esquiva, F = chuva de luz (`chuva_luz.gd`), X = clarão, que encerra. Um golpe nele gasta a luz, não a vida.
+- Como funciona: `lio.escala` cresce o corpo todo (`player_controller.gd`), o `GiganteLuz` copia a pose osso por osso (`montar(lio, escala, true)`), câmera, passada, alcance e efeitos seguem `escala` e `combate.porte`. Os monstros param na barra do manto (`lio.sobra()`).
+- Liberado só no Campo de prova (`Progresso.especial`), com a barra já cheia. Na história: ligar `Progresso.especial = true` quando ele achar o que desperta o poder.
+- Conferir: `SO=especial godot --headless --fixed-fps 60 --path lio -- --campo --teste`. Filmar: `-- --especial` (`testes/filma_especial.gd`).
+- Falta: medir FPS com ele em cena no PC de casa, ouvir os sons e, na cena `luta_gigante.gd`, tirar a árvore da frente da câmera no último trecho.
