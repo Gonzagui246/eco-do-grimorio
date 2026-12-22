@@ -846,3 +846,23 @@ A essência da história é a descoberta tardia de uma verdade que sempre esteve
 Durante toda a sua vida, ele acreditou ser apenas um sobrevivente.
 
 Somente ao procurar suas origens começa a compreender que sua própria existência está ligada à história que destruiu aquele mundo.
+
+## ADENDO DE 22/12/2026 — As aldeias de magos
+
+Onde este adendo diverge do texto acima, vale o adendo. Versão comentável: https://claude.ai/artifact/D3iqfdetSM9hCwQqx7awW2
+
+Definido pelo Guilherme:
+
+* A família de Lio era de uma aldeia de magos que dominavam o fogo. O fogo que ele viu quando criança era de combate.
+* Lio aprende o fogo com escritos deixados pelo avô, sem saber de quem são.
+* O mago do mal queria todo o poder para si e atingiu todas as aldeias que conseguiu.
+* Lio vai dominar as técnicas de todas as aldeias, numa mistura delas. Fugir do elemental.
+* Magos poderosos das aldeias foram tomados pelo mago do mal. Lio os derrota e aprende uma habilidade nova ou um aprimoramento.
+* O mercador traz mercadorias de outras regiões, que melhoram a vida de Lio e outros indicadores.
+* A história dos reinos dos magos é descoberta com o tempo.
+
+Proposto pelo Claude, a confirmar: Carvalhal (chama), Vau (travessia), Moinho (peso), Santa Pedra (guarda), Olmo (remendo), Ribeira (reflexo), Alta (voz); a força de Lio é juntar duas artes; o mago do mal arranca as artes à força, Lio as recebe de quem as guardava.
+
+## ADENDO DE 22/12/2026 — Capítulo 1
+
+A sequência do Capítulo 1 (cenas 1 a 5 acima) foi substituída pela do Guilherme de 22/12. Roteiro com falas: https://claude.ai/artifact/NKSWcaUdqksQrhgCwtYuKu. O diário mostra só um avô que sabia do perigo e deixou um mapa; que ele era um grande mago continua para perto do final.

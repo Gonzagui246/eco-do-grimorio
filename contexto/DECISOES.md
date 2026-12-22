@@ -157,7 +157,7 @@
 - Capítulo 1: depois da silhueta na porta, o Lio entra e vê a mesa posta para dois. A conversa com o velho ainda não existe.
 - Mesma receita da casa do Lio: peças escaneadas CC0, madeira escurecida, luz rebatida calculada no Blender.
 
-## 22/12/2026 — Roteiro novo do Capítulo 1 (proposta, aguardando ok do Guilherme)
+## 22/12/2026 — Roteiro novo do Capítulo 1 (introdução aprovada em 22/12, 13:24)
 - Decisão dele: a ordem das cenas de 13:07 vale no lugar da anterior e da bíblia (cenas 1 a 5).
 - Propostas do Claude: uma visita só ao senhor; o cajado só aparece no fim (Lio começa com o machado); o senhor morreu há anos e deixou escritos; três perguntas movem o Lio (quem cavou o oco, por que a mãe voltou para o fogo, quem as criaturas procuravam).
-- Em aberto com ele: quanto o diário revela sobre o avô.
+- O diário revela só um avô que deixou um mapa. Ele escreveu que Lio aprenderá o fogo com escritos do avô "que até então ele não conhece".
