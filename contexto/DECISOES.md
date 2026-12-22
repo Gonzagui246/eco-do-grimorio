@@ -161,3 +161,7 @@
 - Decisão dele: a ordem das cenas de 13:07 vale no lugar da anterior e da bíblia (cenas 1 a 5).
 - Propostas do Claude: uma visita só ao senhor; o cajado só aparece no fim (Lio começa com o machado); o senhor morreu há anos e deixou escritos; três perguntas movem o Lio (quem cavou o oco, por que a mãe voltou para o fogo, quem as criaturas procuravam).
 - O diário revela só um avô que deixou um mapa. Ele escreveu que Lio aprenderá o fogo com escritos do avô "que até então ele não conhece".
+
+## 22/12/2026 — Equipe de agentes no PC de casa
+- Pedido do Guilherme: vários agentes ao mesmo tempo. A regra antiga "uma sessão por vez nesta pasta" virou "cada agente na sua pasta e no seu ramo", e o envio direto para `main` virou envio para o ramo do agente. O agente de teste junta tudo em `lio/equipe`; `main` só com o ok dele.
+- Escolhas do Claude, ele pode mudar: ferramentas portáteis dentro de `D:\Jogo Mago\Ferramentas` (sem pedir administrador); complementos do Godot guardados, entram no jogo só quando melhorarem algo; no jogo só licença que permita vender (`docs/FERRAMENTAS_ABERTAS.md`, `docs/LICENCAS.md`).

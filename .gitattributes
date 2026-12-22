@@ -1,0 +1,6 @@
+# Registros em que todos so acrescentam linhas no fim: juntar os dois lados, sem conflito.
+contexto/PEDIDOS.md merge=union
+contexto/DECISOES.md merge=union
+contexto/desempenho.md merge=union
+docs/LICENCAS.md merge=union
+docs/FERRAMENTAS_ABERTAS.md merge=union
