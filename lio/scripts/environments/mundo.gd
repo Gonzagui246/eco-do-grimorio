@@ -58,6 +58,9 @@ func _ready() -> void:
 		casa.esconderijo(false)
 		add_child(load("res://testes/mede.gd").new())
 		return
+	if args.contains("--transforma"):
+		add_child(load("res://testes/filma_transformacao.gd").new())
+		return
 	if args.contains("--jornada"):
 		casa.esconderijo(false)
 		add_child(load("res://testes/fotos_jornada.gd").new())

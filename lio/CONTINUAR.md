@@ -54,3 +54,10 @@ Cada trecho é um arquivo em `scripts/historia/`, no molde de `inverno.gd` (rece
 
 ## Depois do capítulo
 Upgrade de toda a jogabilidade, a pedido dele (22/12, 16:47), começando pela avaliação dele do combate e da movimentação.
+
+## Lio vira o mago de luz (cena pronta, 22/12)
+
+- Rodar: `-- --transforma` (três planos: a luz entra no peito, anéis e runas em volta dele, o gigante sobe com auréola e asas).
+- `scripts/magic/gigante_luz.gd` (`GiganteLuz`): o mago gigante. `surge` forma o corpo, `abre` estende as asas, `forca` é o brilho, `tocar(nome)` usa qualquer animação do Lio. É a mesma peça para o golpe especial no combate.
+- `scripts/historia/transformacao.gd` (`Transformacao`): a cena. `testes/filma_transformacao.gd` filma cada plano (`TRECHO=a|b|c`, com `--write-movie`).
+- Em casa: filmar em 1920x1080 a 60 quadros, ligar ao golpe especial (barra cheia) e dar as magias gigantes a ele.
