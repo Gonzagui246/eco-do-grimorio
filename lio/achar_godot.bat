@@ -16,7 +16,7 @@ if not defined GODOT (
 set "GODOT=%GODOT:"=%"
 rem na primeira vez (ou se a preparacao parou no meio), o Godot importa os modelos e as texturas
 set "FALTA="
-for %%N in (casa arredores tampa lio cajado mae menino) do if not exist "%~dp0.godot\imported\%%N.glb-*.scn" set "FALTA=1"
+for %%N in (casa arredores tampa lio cajado mae menino caminhante) do if not exist "%~dp0.godot\imported\%%N.glb-*.scn" set "FALTA=1"
 if defined FALTA (
   echo Preparando os arquivos pela primeira vez. Pode levar alguns minutos: nao feche esta janela.
   "%GODOT%" --headless --path "%~dp0." --import

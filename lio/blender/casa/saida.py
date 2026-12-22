@@ -20,6 +20,8 @@ PROPS = {
     "nettle_plant": (1.25, .92, .72), "dry_branches_medium_01": (.7, .65, .6), "ornate_medieval_dagger": (.8, .78, .75),
     "rock_moss_set_02": (.75, .75, .78), "dead_tree_trunk": (.7, .7, .72), "tree_stump_01": (.7, .7, .7), "fern_02": (.42, .48, .44), "grass_medium_01": (.55, .56, .50),
     "shrub_02": (.50, .54, .48), "shrub_04": (.6, .6, .55), "single_root": (.6, .58, .55),
+    "pine_roots_a": (.50, .47, .42), "pine_roots_b": (.50, .47, .42), "root_cluster_01": (.50, .50, .48), "dead_tree_trunk_02": (.55, .56, .56), "rock_moss_set_01": (.60, .62, .62),
+    "periwinkle_plant": (.42, .50, .42), "weed_plant_02": (.50, .54, .46), "bark_debris_01": (.55, .50, .46), "wooden_bowl_01": (.5, .46, .42),
     "rusted_spade_01": (.5, .5, .5), "picke_dirty_01": (.5, .5, .5), "painted_wooden_bench": (.30, .29, .27)}
 MIUDOS = ("wooden_spoon", "fish_knife", "wooden_broom", "wooden_broom_bristles", "wooden_axe", "wooden_lantern_01", "ornate_medieval_dagger",
           "dry_branches_medium_01", "wooden_bucket_01")

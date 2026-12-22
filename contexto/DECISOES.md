@@ -141,3 +141,11 @@
 - Escolha do Claude, o Guilherme pode mudar: o entardecer (rotina e treino) seguiu o mesmo clima, só um pouco mais claro que a noite, para dar para ler o combate.
 - O modo leve não tem os feixes de luz; ele recebe névoa e luz mínima mais claras no lugar.
 - Os números de cada hora do dia ficam em `HORAS`, em `atmosfera.gd`.
+
+## 22/12/2026 — Trilha, magia e a primeira criatura
+- Trilha: cada trecho tem um marco próprio (portão caído, árvores antigas, marco de pedra com velas, riacho com ponte, carroça, amuletos antes da casa do velho), para o caminho nunca parecer repetido. As peças ficam em `blender/casa/detalhes.py`.
+- Linguagem da magia, igual para a luz e para os feitiços: núcleo quente, flor de anéis com símbolos inventados, fitas que correm no ar e faíscas. O que muda é a cor e o comportamento: a luz é dourada e calma; o fogo do Lio é laranja, treme e falha, porque ele ainda não domina.
+- Os símbolos são desenhados por nós (`blender/runas.py`); não são de nenhum alfabeto nem de outro jogo.
+- Criaturas: todo golpe tem preparação visível (o corpo recua e as rachaduras acendem), e depois dele a criatura fica aberta. Golpe forte e fogo interrompem; dá para atordoar.
+- Escolha do Claude, o Guilherme pode mudar: o feitiço e o Caminhante aparecem num Campo de prova, no menu inicial. Na história o fogo continua só no fim do capítulo e as criaturas só no lago.
+- A criatura não usa imagem pronta: o shader `criatura.gdshader` desenha a pele e as rachaduras a partir da posição de cada ponto do corpo. Se ele mandar um modelo do Tripo, o esqueleto, os movimentos e o comportamento são aproveitados.

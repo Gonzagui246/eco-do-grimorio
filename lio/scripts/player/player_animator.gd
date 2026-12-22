@@ -9,7 +9,7 @@ const PASSADA := {"andar": 1.36, "correr": 2.25, "disparar": 3.25, "agachado_and
 const CICLOS := ["parado", "agachado_parado", "andar", "correr", "disparar", "agachado_andar", "andar_tras", "andar_esquerda", "andar_direita"]
 ## Gestos de corpo inteiro: nome, segundos para entrar e para sair.
 const GESTOS := [["parar", 0.10, 0.28], ["virar", 0.08, 0.20], ["golpe_1", 0.07, 0.25], ["golpe_2", 0.09, 0.25], ["golpe_3", 0.09, 0.30], ["golpe_forte", 0.10, 0.30],
-	["esquiva", 0.05, 0.20], ["esquiva_tras", 0.05, 0.20], ["abaixar", 0.25, 0.30], ["alcancar", 0.25, 0.30], ["proteger", 0.20, 0.40], ["acordar", 0.0, 0.40]]
+	["esquiva", 0.05, 0.20], ["esquiva_tras", 0.05, 0.20], ["abaixar", 0.25, 0.30], ["alcancar", 0.25, 0.30], ["proteger", 0.20, 0.40], ["conjurar", 0.08, 0.28], ["apanhar", 0.05, 0.22], ["cair", 0.08, 0.40], ["acordar", 0.0, 0.40]]
 const VEL := {"andar": 1.5, "correr": 3.5, "disparar": 5.4}
 
 var _corpo: PlayerController
@@ -94,6 +94,12 @@ func tocar(gesto: String) -> void:
 		if g[0] != gesto:
 			_cancelar(g[0])
 	set("parameters/%s/request" % gesto, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+
+## Interrompe qualquer gesto.
+func soltar() -> void:
+	for g in GESTOS:
+		_cancelar(g[0])
 
 
 func duracao(gesto: String) -> float:

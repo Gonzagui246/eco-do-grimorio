@@ -491,6 +491,25 @@ PROTEGE = gesto(                                             # ergue o braço co
     (1, _calmo))
 
 
+CONJURA = gesto(                                             # junta o fogo na mão esquerda, recua e atira
+    (0, {}),
+    (.26, dict(q=(.01, .03, -.09), h=(6, 3, 0), t=(6, -2, 10), c=(8, -4), b=(58, -4, 104), g=-14, m=(-.46, -.20, 1.08), u=(-.20, -.10, 1))),
+    (.50, dict(q=(.0, .08, -.12), h=(14, 0, 0), t=(0, -4, 26), c=(2, -26), d=(0, .24, 0, 10), b=(44, 6, 112), g=-6)),
+    (.62, dict(q=(-.01, -.10, -.13), h=(-10, 8, 0), t=(14, 2, -20), c=(-8, 22), e=(-.02, -.42, 0, 0), d=(0, .22, 0, 36), b=(88, 2, 8), g=0, m=(-.52, -.02, 1.10), u=(-.30, .30, .90))),
+    (.78, dict(q=(-.01, -.11, -.13), t=(15, 2, -22), b=(84, 4, 14))),
+    (1, dict(q=(0, -.03, -.08), h=(-6, 5, 0), t=(8, 0, -8), c=(-4, 8), e=(-.02, -.26, 0, 0), d=(0, .18, 0, 16), b=(30, 20, 50), m=(-.42, -.24, 1.12), u=(-.02, -.05, 1))))
+APANHA = gesto(                                              # leva um golpe: o tronco gira e o pé de trás segura
+    (0, {}),
+    (.20, dict(q=(-.02, .12, -.14), h=(-10, -4, 0), t=(-4, 6, -30), c=(16, -24), d=(.04, .40, 0, 10), b=(46, 48, 70), g=0, m=(-.48, .02, 1.12), u=(-.35, .20, .85))),
+    (.48, dict(q=(-.01, .10, -.18), h=(-6, 4, 0), t=(18, 4, -16), c=(-10, -10), b=(30, 34, 74))),
+    (1, {**GUARDA}))
+CAI = gesto(                                                 # joelhos, mão no chão
+    (0, {}),
+    (.16, dict(q=(0, .10, -.12), h=(-8, -4, 0), t=(-6, 4, -16), c=(14, -14), b=(40, 46, 60))),
+    (.46, dict(q=(0, .06, -.46), h=(4, 18, 0), t=(28, 4, 6), c=(10, 0), e=(-.02, -.10, 0, 20), d=(.02, .28, 0, 60), b=(58, 14, 20), m=(-.44, -.18, .80), u=(-.30, .30, .85))),
+    (1, dict(q=(0, .05, -.50), h=(4, 24, 0), t=(42, 6, 8), c=(22, 0), b=(52, 10, 14), m=(-.44, -.20, .76))))
+
+
 COLCHAO = .70                                                 # altura do corpo deitado na cama do Lio
 
 
@@ -534,7 +553,7 @@ def lista():
     c['parar'] = (freia, .7, False, V())
     c['virar'] = (vira, .5, False, V())
     for n, fn, seg in (('golpe_1', GOLPE_1, .80), ('golpe_2', GOLPE_2, .80), ('golpe_3', GOLPE_3, 1.0), ('golpe_forte', FORTE, 1.35), ('esquiva', ESQUIVA, .60), ('esquiva_tras', ESQUIVA_TRAS, .55),
-                       ('abaixar', ABAIXAR, 2.4), ('alcancar', ALCANCAR, 1.8), ('proteger', PROTEGE, 4.0), ('acordar', acorda, 6.0)):
+                       ('abaixar', ABAIXAR, 2.4), ('alcancar', ALCANCAR, 1.8), ('proteger', PROTEGE, 4.0), ('conjurar', CONJURA, 1.05), ('apanhar', APANHA, .60), ('cair', CAI, 1.8), ('acordar', acorda, 6.0)):
         c[n] = (fn, seg, False, V())
     return c
 

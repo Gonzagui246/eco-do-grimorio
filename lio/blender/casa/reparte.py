@@ -7,7 +7,7 @@ import struct
 import numpy as np
 
 PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "environments", "arredores")
-MALHAS = ("construcoes", "quintal", "escaneados")
+MALHAS = ("construcoes", "quintal", "escaneados", "detalhes")
 TIPO = {5126: "<f4", 5125: "<u4", 5123: "<u2", 5121: "u1"}
 PARTES = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 

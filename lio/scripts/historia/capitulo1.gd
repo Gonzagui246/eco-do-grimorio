@@ -97,6 +97,7 @@ func _objetivo(chave: String) -> void:
 func _voz(chave: String, som := "voz_1") -> void:
 	_falando += 1
 	Sons.tocar(som, Vector3.INF, -7.0)
+	luz.falar()
 	tela.legenda(_textos.luz[chave], 2.6, true)
 
 

@@ -16,8 +16,19 @@ func _ready() -> void:
 	var cam := Camera3D.new()
 	cam.near = 0.03
 	add_child(cam)
+	# a luz-guia entra nas fotos com LUZ=1, um pouco à frente do Lio
+	var luz: LuzGuia
+	if OS.has_environment("LUZ"):
+		luz = LuzGuia.new()
+		mundo.add_child(luz)
+		luz.forca = 1.0
+	var curva := mundo.arredores.curva
+	var fotos: Array = []
+	# t0 a t48: câmera do jogo em cada ponto da trilha
+	for i in curva.size() - 1:
+		fotos.append(["t%d" % i, null, 0.0, 0.0, curva[i], (curva[mini(i + 3, curva.size() - 1)] - curva[i]) * Vector3(1, 0, 1)])
 	# nome, câmera, alvo, campo, posição do Lio, para onde ele olha (null = câmera do jogo)
-	for f in [["arte1", Vector3(2.35, 1.5, 2.55), Vector3(-1.35, 1.12, -2.0), 57.0, Vector3(0.0, 0, 0.55), Vector3(1.0, 0, -0.55)],
+	fotos.append_array([["arte1", Vector3(2.35, 1.5, 2.55), Vector3(-1.35, 1.12, -2.0), 57.0, Vector3(0.0, 0, 0.55), Vector3(1.0, 0, -0.55)],
 			["vazia", Vector3(2.35, 1.5, 2.55), Vector3(-1.35, 1.12, -2.0), 57.0, Vector3(4.5, 0, -7), Vector3(0, 0, -1)],
 			["arte2", Vector3(1.9, 1.75, 2.7), Vector3(-0.9, 0.55, -1.6), 55.0, Vector3(-0.35, 0, 0.7), Vector3(1.0, 0, -0.3)],
 			["fogo", Vector3(-0.4, 1.3, -0.3), Vector3(-2.8, 0.85, -1.9), 46.0, Vector3(4.5, 0, -7), Vector3(0, 0, -1)],
@@ -39,13 +50,22 @@ func _ready() -> void:
 			["trilha2", null, 0.0, 0.0, Vector3(-5.6, 0, -29.0), Vector3(-0.3, 0, -1)],
 			["poco", Vector3(-7.2, 1.7, -29.2), Vector3(-12.5, 0.7, -31), 60.0, Vector3(-9.2, 0, -31.4), Vector3(-1, 0, 0.1)],
 			["velho", Vector3(3.0, 1.7, -51.0), Vector3(5.2, 1.6, -58), 58.0, Vector3(4.6, 0, -53.6), Vector3(0.1, 0, -1)],
-			["alto", Vector3(-2, 16, 6), Vector3(0, 0, -14), 62.0, Vector3(0.6, 0, -7.4), Vector3(-0.2, 0, -1)]]:
+			["alto", Vector3(-2, 16, 6), Vector3(0, 0, -14), 62.0, Vector3(0.6, 0, -7.4), Vector3(-0.2, 0, -1)],
+			["portao", Vector3(1.0, 1.6, -9.6), Vector3(2.2, 1.6, -14.6), 58.0, Vector3(2.2, 0, -12.6), Vector3(0, 0, -1)],
+			["marco", Vector3(-6.0, 1.45, -30.9), Vector3(-8.4, 0.75, -33.3), 48.0, Vector3(-7.5, 0, -31.6), Vector3(-0.8, 0, -1)],
+			["riacho", Vector3(-5.6, 1.25, -39.4), Vector3(-1.6, 0.1, -41.2), 62.0, Vector3(-3.0, 0.3, -40.1), Vector3(0.6, 0, -0.7)],
+			["carroca", Vector3(0.6, 1.6, -43.2), Vector3(4.4, 0.6, -45.4), 56.0, Vector3(1.6, 0, -45.6), Vector3(0.9, 0, 0.3)],
+			["luz", Vector3(1.0, 1.5, -10.2), Vector3(1.9, 1.5, -11.6), 48.0, Vector3(2.9, 0, -11.2), Vector3(-1, 0, 0)]])
+	for f: Array in fotos:
 		if so and not f[0] in so:
 			continue
 		var d: Vector3 = f[5]
 		lio.teleportar(f[4] + Vector3(0, 0.02, 0), atan2(d.x, d.z))
 		lio.camera.pitch = deg_to_rad(-6)
-		await _quadros(24)
+		await _quadros(8)
+		if luz:
+			luz.colocar(f[4] + d.normalized() * (1.05 if f[0] == "luz" else 4.2) + Vector3(0, 1.5, 0) + (d.normalized().cross(Vector3.UP) * (0.0 if f[0] == "luz" else 0.5)))
+			await _quadros(22)
 		if f[1] == null:
 			lio.camera.cam.make_current()
 			lio.camera.yaw += f[2]

@@ -31,6 +31,12 @@ func _ready() -> void:
 	lio.camera.exploracao = load("res://resources/camera/casa.tres")
 	lio.camera.encaixar()
 	var args := " ".join(OS.get_cmdline_user_args())
+	if args.contains("--campo"):
+		casa.esconderijo(false)
+		capitulo.mundo = self
+		add_child(capitulo)
+		add_child(load("res://testes/teste_campo.gd").new())
+		return
 	if args.contains("--fotos"):
 		add_child(load("res://testes/fotos_casa.gd").new())
 		return
@@ -84,9 +90,9 @@ func _inicio() -> void:
 	cena.plano(Vector3(-2.2, 1.5, -14.5), Vector3(-1.4, 1.9, -3), Vector3(0.6, 1.6, -13.6), Vector3(-0.9, 1.9, -3), 60.0, 48, 48)
 	Sons.musica("quietude", -14.0, 3.0)
 	var salvo := Capitulo1.etapa_salva()
-	var o := {"novo": "Novo jogo", "sair": "Sair"}
+	var o := {"novo": "Novo jogo", "campo": "Campo de prova", "sair": "Sair"}
 	if salvo > 0:
-		o = {"continuar": "Continuar", "novo": "Novo jogo", "sair": "Sair"}
+		o = {"continuar": "Continuar", "novo": "Novo jogo", "campo": "Campo de prova", "sair": "Sair"}
 	menu.abrir("Lio", "A Verdade Esquecida", o)
 	var e: String = await menu.escolheu
 	if e == "sair":
@@ -96,6 +102,11 @@ func _inicio() -> void:
 	await get_tree().create_timer(0.9).timeout
 	cena.ativa = false
 	em_jogo = true
+	if e == "campo":
+		var c := CampoProva.new()
+		c.capitulo = capitulo
+		add_child(c)
+		return
 	await capitulo.jogar(salvo if e == "continuar" else 0)
 	get_tree().reload_current_scene()
 

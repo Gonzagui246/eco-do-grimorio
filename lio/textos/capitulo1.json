@@ -183,5 +183,14 @@
 		"Depois vieram as criaturas. E o silêncio.",
 		"Faz tanto tempo que quase não lembro os nomes."
 	],
-	"velho_depois": "A conversa com o velho entra no próximo trecho. Na tarde seguinte..."
+	"velho_depois": "A conversa com o velho entra no próximo trecho. Na tarde seguinte...",
+	"campo": {
+		"objetivo": "Campo de prova: algo se mexe na mata",
+		"outro": "Ele se desfez. Outro vai sentir o cheiro",
+		"fogo": [
+			"Fogo",
+			"F, ou mire com o botão direito e clique",
+			"O alvo é quem estiver perto do centro da tela"
+		]
+	}
 }

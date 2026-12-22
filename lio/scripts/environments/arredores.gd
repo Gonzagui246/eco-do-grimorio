@@ -6,7 +6,7 @@ extends Node3D
 const PASTA := "res://assets/environments/arredores/"
 const CAMERAS := [Vector2(-2.2, -14.5), Vector2(-1.0, -14.0), Vector2(-8.6, -28.3), Vector2(-9.7, -27.9), Vector2(0.8, -16.9), Vector2(3.0, -16.1), Vector2(2.6, -48.8)]      ## de onde as cenas filmam: sem mato na frente
 const CELULA := 8.0         ## plantas agrupadas por quadrado, para a câmera só desenhar o que vê
-const PLANTAS_ALCANCE := [24.0, 30.0, 46.0, 30.0]      ## capim, samambaia, arbusto, urtiga
+const PLANTAS_ALCANCE := [24.0, 30.0, 46.0, 30.0, 20.0, 22.0, 24.0, 22.0, 16.0, 30.0]      ## capim, samambaia, arbusto, urtiga, vinca, mato, pedrinhas, gravetos, folhas, cogumelos
 
 signal bateu_no_limite
 
@@ -67,6 +67,8 @@ func montar(atmosfera: Atmosfera) -> void:
 	_nevoa(atmosfera)
 	_casa_do_velho()
 	_contraluz()
+	_riacho()
+	_velas_do_marco()
 	atmosfera.luares = luares
 	_lampiao_da_varanda()
 
@@ -141,7 +143,7 @@ func _arvores(moldes: Dictionary) -> void:
 
 func _plantas(moldes: Dictionary) -> void:
 	var malhas := []
-	for i in 16:
+	for i in PLANTAS_ALCANCE.size() * 4:
 		malhas.append(moldes["planta_%d" % i])
 	var linhas := _tabela("plantas", 7)
 	if MateriaisCenario.leve:
@@ -261,7 +263,8 @@ func _ocupado(p: Vector2) -> bool:
 func _contraluz() -> void:
 	if MateriaisCenario.leve:
 		return
-	for a: Array in [[Vector3(-3.5, 10.5, 9.5), Vector3(0.5, 0.5, -6.5)], [lugares.ruina + Vector3(5.5, 9.5, -8.0), lugares.ruina + Vector3(-1.5, 0.0, 3.5)], [lugares.velho + Vector3(-4.0, 10.0, -9.0), lugares.velho + Vector3(-0.5, 0.0, 6.0)]]:
+	for a: Array in [[Vector3(-3.5, 10.5, 9.5), Vector3(0.5, 0.5, -6.5)], [lugares.ruina + Vector3(5.5, 9.5, -8.0), lugares.ruina + Vector3(-1.5, 0.0, 3.5)], [lugares.velho + Vector3(-4.0, 10.0, -9.0), lugares.velho + Vector3(-0.5, 0.0, 6.0)],
+			[lugares.ponte + Vector3(3.5, 9.0, -8.5), lugares.ponte + Vector3(0.0, -0.5, 1.5)]]:
 		var l := SpotLight3D.new()
 		l.light_color = Color(0.52, 0.74, 0.95)
 		l.spot_range = 26.0
@@ -278,6 +281,44 @@ func _contraluz() -> void:
 		add_child(l)
 		l.look_at_from_position(a[0], a[1])
 		luares.append(l)
+
+
+## Água do riacho, uma fita que segue o leito gravado pelo Blender.
+func _riacho() -> void:
+	var pts := PackedVector3Array()
+	for p: Array in _dados.riacho:
+		pts.append(Vector3(p[0], p[1], p[2]))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	var s := 0.0
+	for i in pts.size():
+		var d := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
+		s += pts[i].distance_to(pts[maxi(i - 1, 0)])
+		for lado: float in [-1.5, 1.5]:
+			st.set_normal(Vector3.UP)
+			st.set_tangent(Plane(d.cross(Vector3.UP), 1.0))
+			st.set_uv(Vector2(lado, s))
+			st.add_vertex(pts[i] + d.cross(Vector3.UP) * lado)
+	var ruido := FastNoiseLite.new()
+	ruido.frequency = 0.022
+	ruido.fractal_octaves = 3
+	var t := NoiseTexture2D.new()
+	t.width = 256
+	t.height = 256
+	t.seamless = true
+	t.as_normal_map = true
+	t.bump_strength = 5.0
+	t.noise = ruido
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/agua.gdshader")
+	mat.set_shader_parameter("ondas", t)
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	m.material_override = mat
+	m.layers = Mundo.CAMADA_FORA
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(m)
+	Sons.ambiente("riacho", self, lugares.ponte + Vector3(0, -0.4, 0), -4.0, 22.0)
 
 
 ## Floresta distante: cada pinheiro são duas imagens cruzadas.
@@ -414,6 +455,32 @@ func acender_lampiao(sim: bool, s := 0.0) -> void:
 	l.light_energy = 1.7 if sim else 0.0
 	for n in _lampiao:
 		n.visible = sim
+
+
+## Duas velas acesas no marco da encruzilhada: alguém passou por ali há pouco.
+func _velas_do_marco() -> void:
+	for p: Vector3 in [lugares.marco + Vector3(-0.01, 0.895, 0.14), lugares.marco + Vector3(0.138, 0.87, 0.052)]:
+		var m := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(0.030, 0.070)
+		q.center_offset.y = 0.035
+		var s := ShaderMaterial.new()
+		s.shader = load("res://shaders/chama.gdshader")
+		s.set_shader_parameter("vela", 1.0)
+		s.set_shader_parameter("forca", 4.5)
+		s.set_shader_parameter("semente", p.x * 7.0)
+		q.material = s
+		m.mesh = q
+		m.position = p
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(m)
+	var l := OmniLight3D.new()
+	l.position = lugares.marco + Vector3(0.18, 1.02, 0.22)
+	l.light_color = Color(1.0, 0.58, 0.26)
+	l.light_energy = 0.9
+	l.light_volumetric_fog_energy = 0.35
+	l.omni_range = 4.5
+	add_child(l)
 
 
 # ------------------------------------------------------------------ limites

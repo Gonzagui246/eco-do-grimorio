@@ -1,0 +1,96 @@
+// Criatura de sombra: carne seca quase preta, com rachaduras de onde sai a corrupção roxa.
+// O GLB traz a posição de descanso em UV (x, y) e UV2 (altura), para o desenho não escorregar
+// quando o corpo dobra; COLOR = oclusão, onde racha, brilho da boca, altura da fibra.
+shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+
+uniform sampler2D fibra : repeat_enable, filter_linear_mipmap;      // R = altura do desenho da pele
+uniform sampler2D ruido : repeat_enable, filter_linear_mipmap;
+uniform vec3 pele : source_color = vec3(0.135, 0.128, 0.140);
+uniform vec3 brasa : source_color = vec3(0.70, 0.25, 0.98);
+uniform float energia = 1.0;          // 0 a 1 de sempre; passa de 1 quando arma um golpe
+uniform float queima = 0.0;           // fogo do Lio agarrado na pele
+uniform float clarao = 0.0;           // pisca quando leva um golpe
+uniform float sumindo : hint_range(0.0, 1.0) = 0.0;
+varying vec3 descanso;
+
+void vertex() {
+	descanso = vec3(UV.x, 1.0 - UV.y, UV2.x);
+}
+
+vec3 sorteia(vec3 p) {
+	p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));
+	return fract(sin(p) * 43758.5453);
+}
+
+// Distância até a borda da célula mais próxima: é o risco da rachadura.
+float rachadura(vec3 p) {
+	vec3 c = floor(p), f = fract(p);
+	float a = 8.0, b = 8.0;
+	for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) {
+		vec3 v = vec3(float(x), float(y), float(z));
+		float d = length(v + sorteia(c + v) - f);
+		if (d < a) { b = a; a = d; } else if (d < b) { b = d; }
+	}
+	return b - a;
+}
+
+float tri(sampler2D t, vec3 p, vec3 w) {
+	return texture(t, p.yz).r * w.x + texture(t, p.xz).r * w.y + texture(t, p.xy).r * w.z;
+}
+
+void fragment() {
+	vec3 p = descanso;
+	vec3 nr = normalize(cross(dFdx(p), dFdy(p)) + vec3(1e-7));
+	vec3 w = pow(abs(nr), vec3(3.0));
+	w /= w.x + w.y + w.z;
+	float n = tri(ruido, p * 1.3, w);
+	float some = 0.0;
+	if (sumindo > 0.0) {
+		float borda = tri(ruido, p * 2.2 + 0.3, w) - sumindo * 1.15 + 0.05;
+		if (borda < 0.0) {
+			discard;
+		}
+		some = smoothstep(0.10, 0.0, borda);
+	}
+	// a casca: riscos finos no sentido do corpo (a textura corre em pé)
+	float h = tri(fibra, p * vec3(3.4, 3.4, 1.9), w);
+	float fino = tri(fibra, p * vec3(9.0, 9.0, 5.0) + 0.37, w);
+	float alt = h * 0.7 + fino * 0.3;
+	float oc = COLOR.r;
+	vec3 c = pele * mix(0.35, 1.5, alt) * mix(0.25, 1.0, oc);
+	// relevo tirado da altura, sem precisar de tangente
+	vec3 vx = dFdx(VERTEX), vy = dFdy(VERTEX);
+	vec3 r1 = cross(vy, NORMAL), r2 = cross(NORMAL, vx);
+	float det = dot(vx, r1);
+	float perto = smoothstep(9.0, 2.0, -VERTEX.z);
+	vec3 g = sign(det) * (dFdx(alt) * r1 + dFdy(alt) * r2);
+	NORMAL = normalize(abs(det) * NORMAL - g * 0.010 * perto);
+
+	// rachaduras: mais nos antebraços e canelas, só pedaços delas acesos, com pulso que sobe pelo corpo
+	vec3 q = p * vec3(8.0, 8.0, 3.6) + (vec3(n) - 0.5) * 3.0;
+	float racha = rachadura(q);
+	float zona = smoothstep(0.70 - 0.20 * COLOR.g, 0.80 - 0.20 * COLOR.g, tri(ruido, p * 0.75 + 0.11, w));
+	float pulso = 0.60 + 0.40 * sin(p.z * 7.0 - TIME * 2.6 + n * 5.0);
+	float fino_tela = clamp(0.045 / max(fwidth(racha), 1e-4), 0.0, 1.0);   // de longe o risco apaga em vez de cintilar
+	float fio = smoothstep(0.060, 0.0, racha) * (1.0 - COLOR.b) * mix(0.25, 1.0, fino_tela);
+	float halo = smoothstep(0.30, 0.0, racha) * 0.035 * (1.0 - COLOR.b);
+	float acesa = zona * (fio * 3.2 + halo) * pulso * energia * mix(1.0, 0.35, COLOR.a * COLOR.a);
+	vec3 luz = mix(brasa, vec3(0.86, 0.62, 1.0), clamp(fio * zona * 0.75, 0.0, 1.0)) * acesa;
+	// boca
+	float ch = texture(ruido, p.xz * 5.0 - vec2(0.0, TIME * 0.35)).r;
+	luz += COLOR.b * mix(brasa, vec3(0.95, 0.72, 1.0), smoothstep(0.35, 0.70, ch)) * (1.0 + 3.2 * ch) * energia;
+	// contorno frio, para a silhueta existir na noite
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
+	luz += vec3(0.10, 0.12, 0.15) * fres * 0.30 * (0.3 + oc);
+	// fogo agarrado
+	float lingua = smoothstep(0.52, 0.80, tri(ruido, p * vec3(3.0, 3.0, 1.6) - vec3(0.0, 0.0, TIME * 0.7), w) + queima * 0.30 - 0.10);
+	luz += vec3(1.0, 0.30, 0.05) * lingua * queima * 2.0 + vec3(1.0, 0.55, 0.30) * clarao * (0.15 + fres * 1.4);
+	luz += brasa * some * 6.0;
+	ALBEDO = c * (1.0 - 0.7 * COLOR.b);
+	ROUGHNESS = mix(0.72, 0.42, alt * oc);
+	SPECULAR = 0.35;
+	AO = oc;
+	AO_LIGHT_AFFECT = 0.5;
+	EMISSION = luz;
+}

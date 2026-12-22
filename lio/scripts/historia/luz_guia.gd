@@ -1,8 +1,9 @@
-## A luz: um ponto dourado que flutua, ilumina o que está em volta e conduz o Lio.
+## A luz: um núcleo dourado cercado de anéis de símbolos, com fitas que correm pelo ar; ilumina o que está em volta e conduz o Lio.
 class_name LuzGuia
 extends Node3D
 
 const COR := Color(1.0, 0.74, 0.36)
+const COR_ANEIS := Color(1.0, 0.54, 0.15)     ## mais fechada: somada ao brilho ela clareia sozinha
 
 var lio: PlayerController
 var forca := 0.0                    ## 0 = apagada, 1 = acesa
@@ -17,6 +18,10 @@ var _luz := OmniLight3D.new()
 var _nucleo: MeshInstance3D
 var _halo: MeshInstance3D
 var _rastro: GPUParticles3D
+var _poeira: GPUParticles3D
+var _aneis := AneisMagia.new()
+var _fitas := FitasLuz.new()
+var _pulso := 0.0                   ## cresce de repente quando ela fala e some devagar
 var _som: AudioStreamPlayer3D
 
 
@@ -29,11 +34,23 @@ func _ready() -> void:
 	_luz.shadow_enabled = not MateriaisCenario.leve
 	_luz.light_size = 0.05
 	add_child(_luz)
-	_halo = _bola(1.5, 0.35)
-	_nucleo = _chama_viva(1.1)
-	_rastro = Efeitos.particulas(Vector3.ZERO, 70, 2.6, Vector2(0.012, 0.012), Color(1.0, 0.78, 0.42), Color(1.0, 0.5, 0.15, 0.0), 0.22, 0.09, 3.2, Vector3(0, 0.05, 0))
+	_luz.light_volumetric_fog_energy = 2.2
+	_halo = _bola(2.0, 0.22)
+	_nucleo = _chama_viva(0.80)
+	_aneis.montar(COR_ANEIS, 0.50)
+	add_child(_aneis)
+	_fitas.montar(COR_ANEIS, 6, 0.016)
+	_fitas.comprimento = 2.9
+	_fitas.volta = 0.26
+	_fitas.saida = 0.30
+	add_child(_fitas)
+	_rastro = Efeitos.particulas(Vector3.ZERO, 130, 3.0, Vector2(0.013, 0.013), Color(1.0, 0.80, 0.46), Color(1.0, 0.5, 0.15, 0.0), 0.30, 0.22, 4.0, Vector3(0.05, 0.06, 0.03))
 	_rastro.local_coords = false
 	add_child(_rastro)
+	# pontos de luz soltos entre as folhas, bem mais longe e mais lentos
+	_poeira = Efeitos.particulas(Vector3.ZERO, 60 if not MateriaisCenario.leve else 24, 6.0, Vector2(0.020, 0.020), Color(1.0, 0.72, 0.34), Color(1.0, 0.45, 0.12, 0.0), 0.12, 3.4, 2.6, Vector3(0, 0.015, 0))
+	_poeira.local_coords = false
+	add_child(_poeira)
 	_som = Sons.ambiente("luz_presenca", self, Vector3.ZERO, -80.0, 26.0)
 	_atualiza()
 
@@ -96,6 +113,12 @@ func colocar(p: Vector3) -> void:
 	_onde = p
 	_seguindo = false
 	position = p
+	_fitas.recomecar()
+
+
+## Ela fala: os anéis se abrem e o brilho sobe por um instante.
+func falar() -> void:
+	create_tween().tween_property(self, "_pulso", 1.0, 0.35).set_trans(Tween.TRANS_SINE)
 
 
 ## Vai flutuando por uma lista de pontos em `s` segundos.
@@ -141,6 +164,7 @@ func progresso_do_lio() -> float:
 
 func _process(dt: float) -> void:
 	_tempo += dt
+	_pulso *= exp(-0.8 * dt)
 	if _seguindo:
 		var folga := _s - _mais_perto(lio.global_position)
 		# quanto mais perto ele chega, mais depressa ela se afasta
@@ -154,7 +178,7 @@ func _process(dt: float) -> void:
 
 
 func _atualiza() -> void:
-	var k := forca * (1.0 + 0.10 * sin(_tempo * 3.1) + 0.06 * sin(_tempo * 7.7))
+	var k := forca * (1.0 + 0.10 * sin(_tempo * 3.1) + 0.06 * sin(_tempo * 7.7) + 0.8 * _pulso)
 	visible = forca > 0.004
 	_luz.light_energy = 3.0 * k
 	# lá fora ela não redesenha o interior da casa, e vice-versa
@@ -163,5 +187,10 @@ func _atualiza() -> void:
 	(_nucleo.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("forca", k)
 	_halo.scale = Vector3.ONE * maxf(0.01, sqrt(maxf(k, 0.0))) * (1.0 + 0.06 * sin(_tempo * 1.7))
 	_rastro.amount_ratio = clampf(forca, 0.0, 1.0)
+	_poeira.amount_ratio = clampf(forca, 0.0, 1.0)
+	_aneis.forca = k
+	_aneis.abre = sqrt(maxf(forca, 0.0)) * (1.0 + 0.35 * _pulso)
+	_fitas.forca = k
+	RenderingServer.global_shader_parameter_set("luz_guia", Vector4(position.x, position.y, position.z, clampf(forca, 0.0, 1.0)))
 	if _som:
 		_som.volume_db = linear_to_db(maxf(0.0001, forca)) - 6.0
