@@ -65,7 +65,7 @@ func _ready() -> void:
 	mat.roughness = 0.42
 	mat.emission_enabled = true
 	mat.emission = cor
-	mat.emission_energy_multiplier = 0.05
+	mat.emission_energy_multiplier = 0.010
 	mat.rim_enabled = true
 	mat.rim = 0.7
 	for i in _pes.size():

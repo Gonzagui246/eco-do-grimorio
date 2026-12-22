@@ -49,7 +49,7 @@ func _ready() -> void:
 	var pai := lio.get_parent()
 	EfeitosGolpe.clarao(pai, position, _cor, 2.6, 7.0, 0.4)
 	EfeitosGolpe.faiscas(pai, position, _d, _cor, 70, 15.0, 0.012, 30.0)
-	EfeitosGolpe.selo(pai, lio.global_position, 3.2, _cor, 0.8, 1.2, 0.9)
+	EfeitosGolpe.selo(pai, lio.global_position, 3.2, _cor, 0.8, 1.2, 0.45)
 	Sons.tocar("voz_grita", position, 5.0)
 	lio.camera.tremer(0.07)
 	lio.camera.empurrar(-0.16)

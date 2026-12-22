@@ -49,6 +49,10 @@ func _ready() -> void:
 	mundo.capitulo.tela.escurecer(0.0, 0.0)
 	mundo.capitulo.tela._licao.hide()
 	mundo.capitulo.tela._objetivo.hide()
+	if OS.has_environment("FILME"):
+		await _filme(c, OS.get_environment("FILME").split(","))
+		get_tree().quit()
+		return
 	for nome in OS.get_environment("FOTO").split(","):
 		if nome.begins_with("caderno"):
 			await _caderno(nome)
@@ -59,6 +63,8 @@ func _ready() -> void:
 
 ## Entre uma foto e outra o cenário some e a imagem encolhe: as partículas e os rastros continuam vivos sem gastar vídeo.
 func _desenha(sim: bool) -> void:
+	if OS.has_environment("FILME"):
+		return
 	mundo.casa.visible = sim
 	mundo.arredores.visible = sim
 	mundo.atmosfera.astro.visible = sim
@@ -126,6 +132,45 @@ func _cena(nome: String, c: Caminhante) -> void:
 	await get_tree().create_timer(1.0, false).timeout
 
 
+## Uma luta coreografada, para gravar com --write-movie. FILME=chama:LLP,peso:poder,...  Cada lance é poder:botões.
+func _filme(c: Caminhante, lances: PackedStringArray) -> void:
+	lio.teleportar(Vector3(0.4, 0.05, -8.6), PI + 0.1)
+	c.global_position = lio.global_position + Vector3(-0.3, 0.05, -3.0)
+	c._troca(Caminhante.E.PERSEGUE)
+	Diretor.forca = 0.3
+	get_tree().physics_frame.connect(func() -> void:
+		c._descanso = 9.0             # no filme ele só apanha
+		c._descanso_poder = 9.0)
+	for l in lances:
+		var p := l.split(":")
+		Progresso.poder = p[0]
+		Progresso.mudou.emit()
+		c.vida = c.ficha.vida * 0.75
+		c._postura = 60.0
+		c._seguidos = -99
+		combate.concentracao = 100.0
+		combate.vida = maxf(combate.vida, 60.0)
+		var gira := lio.camera.yaw
+		for i in 40:
+			var d := c.global_position - lio.global_position
+			gira = lerp_angle(gira, atan2(d.x, d.z) + PI + 0.45, 0.10)
+			lio.camera.yaw = gira
+			lio.camera.pitch = lerpf(lio.camera.pitch, deg_to_rad(-10), 0.1)
+			if d.length() > 2.2 and p[1] != "poder":
+				Input.action_press("mover_frente")
+			else:
+				Input.action_release("mover_frente")
+			await get_tree().physics_frame
+		Input.action_release("mover_frente")
+		if p[1] == "poder":
+			combate.magia.pedir("")
+			await get_tree().create_timer(1.7, false).timeout
+		else:
+			await _aperta(p[1])
+			while not lio.estados.livre():
+				await get_tree().physics_frame
+
+
 ## caderno_golpes, caderno_poderes, caderno_pertences
 func _caderno(nome: String) -> void:
 	mundo._abrir_caderno()
@@ -147,4 +192,6 @@ func _aperta(s: String) -> void:
 		var g := combate._golpe
 		combate.pedir({"L": "golpe", "P": "golpe_forte", "F": "feitico"}[s[i]])
 		while combate._golpe == g or combate._golpe == "":
+			if combate._golpe == "" and combate._pedido == "":
+				combate.pedir({"L": "golpe", "P": "golpe_forte", "F": "feitico"}[s[i]])
 			await get_tree().physics_frame
