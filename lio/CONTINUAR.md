@@ -42,6 +42,7 @@ Cada trecho é um arquivo em `scripts/historia/`, no molde de `inverno.gd` (rece
 **8. Sonho jogável** (por último): menino segue a mãe pela aldeia em chamas até o carvalho.
 
 ## Cutscenes para filmar no PC de casa
+Guia completo, com planos, regras e divisão de arquivos: **`CENAS.md`**.
 1. Cozinhar e comer (gestos cortar, mexer e comer prontos).
 2. A conversa com o senhor (cena 8 do roteiro); o senhor ainda não tem modelo: fazer no molde de `blender/familia.py`.
 3. Fogueira: assa a lebre, come olhando o fogo, dorme; a luz volta.

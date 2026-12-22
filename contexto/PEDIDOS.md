@@ -96,4 +96,5 @@
 - Pedido (22/12, 17:46): "Queria uma cena em combate" (o Lio gigante de luz lutando). Status: vídeo da luta enviado às 18h04 (`TRECHO=luta`).
 - Pedido (22/12, 18:15 e 18:19): o gigante é um poder normal, conjurado como os feitiços; o Lio cresce e o jogador usa o mago como personagem, no estilo do vídeo da batalha. Status: jogável no Campo de prova (X), testes passando; vídeo da luta jogada enviado às 19h. Aguardando avaliação dele.
 - Pedido (22/12, 19:00): "Não precisa ter som" e "Vou fazer o audiovisual no final". Status: vídeos de conferência mudos; som, trilha e cutscenes ficam para o fim, com ele.
-- Pedido (22/12, 19:44 e 19:56): PC de casa ligado, para gerar o jogo por ele. Status: esperando o aplicativo do Claude conectar naquele PC e ele aceitar o cartão; enquanto isso a nuvem segue com o Capítulo 1.
+- Pedido (22/12, 19:44 e 19:56): PC de casa ligado, para gerar o jogo por ele. Status: conectado às 20h02 em `D:\Jogo Mago`.
+- Pedido (22/12, 20:04): "É pra rodar localmente a criação das cenas". Status: guia em `lio/CENAS.md`; a luz final do mapa, as fotos, os vídeos e as cenas passam para o PC de casa, e a nuvem fica com o que se joga.

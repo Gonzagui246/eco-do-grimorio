@@ -209,3 +209,6 @@
 - O mapa do avô só mostra o caminho se o jogador segurar o botão direito, o mesmo de mirar: é a primeira vez que ele "se concentra", e é o que a voz vai pedir no templo.
 - O mapa volta na partida, com o caminho andando da casa até o campo.
 - Nova hora do dia, "amanhecer": clara, enevoada e sem cor. O dia entra pela porta aberta e bate no buraco do piso.
+
+## 22/12, 20h04: cenas no PC de casa (decisão do Guilherme)
+- "É pra rodar localmente a criação das cenas." Cada cena é um arquivo em `lio/scripts/historia/cenas/`; o guia está em `lio/CENAS.md`. A nuvem e o PC mexem em arquivos diferentes, no mesmo ramo.

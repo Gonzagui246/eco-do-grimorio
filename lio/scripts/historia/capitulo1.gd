@@ -574,7 +574,7 @@ func _a_casa_do_velho() -> void:
 	await cena.fala(textos.pensamentos.mesa_posta[0], 0.8)
 	tela.escurecer(1.0, 0.8)
 	await cena.espera(1.0)
-	await volta.conversa()
+	await CenaConversa.tocar(self)
 
 
 # ------------------------------------------------------------------ retomar

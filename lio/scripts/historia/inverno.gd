@@ -305,6 +305,7 @@ func _acende() -> void:
 	mundo.casa.forca_fogo = 1.0
 	mundo.casa.forca_velas = 1.0
 	cena.termina()
+	await CenaComida.tocar(cap)
 
 
 # ------------------------------------------------------------------ cena 4: a casa para si
