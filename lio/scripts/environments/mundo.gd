@@ -18,6 +18,8 @@ var em_jogo := false
 
 
 func _ready() -> void:
+	if MateriaisCenario.leve:
+		add_child(Leveza.new())
 	atmosfera = Atmosfera.new(casa.direcao_da_lua())
 	add_child(atmosfera)
 	add_child(arredores)
@@ -28,6 +30,12 @@ func _ready() -> void:
 	for m: VisualInstance3D in lio.find_children("*", "VisualInstance3D", true, false):
 		if not m is Light3D:
 			m.layers |= CAMADA_VIVA
+			if MateriaisCenario.leve:           # sem isto a sombra da lareira seria refeita a cada passo dele
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if m is MeshInstance3D and m.mesh is ArrayMesh:
+					m.mesh = Leveza.simplificar(m.mesh, 0.03 if m.name == "LioPelo" else 0.0062)
+	if MateriaisCenario.leve:
+		SombraSimples.para(lio, 0.55)
 	lio.camera.exploracao = load("res://resources/camera/casa.tres")
 	lio.camera.encaixar()
 	var args := " ".join(OS.get_cmdline_user_args())
@@ -36,6 +44,10 @@ func _ready() -> void:
 		capitulo.mundo = self
 		add_child(capitulo)
 		add_child(load("res://testes/teste_campo.gd").new())
+		return
+	if args.contains("--mede"):
+		casa.esconderijo(false)
+		add_child(load("res://testes/mede.gd").new())
 		return
 	if args.contains("--fotos"):
 		add_child(load("res://testes/fotos_casa.gd").new())
@@ -74,6 +86,9 @@ func _ar_da_casa() -> void:
 
 func _process(dt: float) -> void:
 	var cam := get_viewport().get_camera_3d()
+	if MateriaisCenario.leve:
+		casa.aquecer_lio(lio.global_position.z > -3.3)
+		arredores.casca.visible = cam == null or cam.global_position.z < -2.9
 	var visto := atmosfera.visto if cam == null else 1.0 if cam.global_position.z > -3.3 else 0.0
 	atmosfera.ficar_dentro(
 		move_toward(atmosfera.dentro, 1.0 if lio.global_position.z > -3.3 else 0.0, dt * 0.9),

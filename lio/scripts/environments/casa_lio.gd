@@ -42,6 +42,9 @@ func direcao_da_lua() -> Vector3:
 func _malhas() -> void:
 	var casa: Node3D = load(PASTA + "casa.glb").instantiate()
 	add_child(casa)
+	if MateriaisCenario.leve:
+		for m: MeshInstance3D in casa.find_children("*", "MeshInstance3D", true, false):
+			m.mesh = Leveza.simplificar(m.mesh, 0.05 if m.name in ["casa_paredes", "casa_telhado"] else 0.012)
 	_materiais.vestir(casa)
 	_soltas = casa.find_child("tabuas_soltas")
 	_tampa = load(PASTA + "tampa.glb").instantiate()
@@ -50,7 +53,7 @@ func _malhas() -> void:
 	for m: MeshInstance3D in casa.find_children("*", "MeshInstance3D", true, false) + _tampa.find_children("*", "MeshInstance3D", true, false):
 		m.layers = Mundo.CAMADA_CASA
 		if m.name in ["casa_objetos", "casa_escaneados"]:
-			m.visibility_range_end = 20.0
+			m.visibility_range_end = 20.0 if not MateriaisCenario.leve else 10.0
 
 
 ## Aberto como na Cena 4, ou com as tábuas ainda no lugar.
@@ -58,6 +61,14 @@ func esconderijo(aberto: bool) -> void:
 	_soltas.visible = aberto
 	_tampa.visible = not aberto
 	_borda.process_mode = Node.PROCESS_MODE_INHERIT if aberto else Node.PROCESS_MODE_DISABLED
+
+
+## Modo leve: sem sombra no Lio, o fogo o alcançaria através da parede.
+func aquecer_lio(sim: bool) -> void:
+	if _preenche.visible == sim:         # mexer na luz refaz a sombra guardada: só quando muda
+		return
+	_fogo.light_cull_mask = Mundo.CAMADA_CASA | (CAMADA_VIVA if sim else 0)
+	_preenche.visible = sim
 
 
 func avivar(forca: float, s: float) -> void:
@@ -86,6 +97,12 @@ func _luzes() -> void:
 	_fogo.shadow_bias = 0.03
 	_fogo.shadow_caster_mask = 0xFFFFF & ~(Mundo.CAMADA_MATA | Mundo.CAMADA_FORA)
 	_fogo.shadow_blur = 1.6
+	if MateriaisCenario.leve:         # nada que se move faz sombra: ela é desenhada uma vez e guardada
+		_fogo.light_cull_mask = Mundo.CAMADA_CASA | CAMADA_VIVA
+		_fogo.distance_fade_enabled = true
+		_fogo.distance_fade_begin = 14.0
+		_fogo.distance_fade_length = 4.0
+		_fogo.distance_fade_shadow = 14.0
 	# rebatida quente que o Lio receberia das paredes (o cenário já tem a sua, calculada)
 	_preenche = _omni(Vector3(-0.6, 1.9, 0.2), Color(1.0, 0.62, 0.36), 2.2, 6.5)
 	_preenche.omni_attenuation = 0.8

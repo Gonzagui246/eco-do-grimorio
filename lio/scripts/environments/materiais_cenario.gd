@@ -46,7 +46,7 @@ func material(nome: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	_feitos[nome] = m
 	m.resource_name = nome
-	m.shader = load("res://shaders/%s.gdshader" % ("folhagem" if FOLHAGEM.has(nome) else "cogumelo" if nome == "cogumelo" else "cenario"))
+	m.shader = Leveza.shader("res://shaders/%s.gdshader" % ("folhagem" if FOLHAGEM.has(nome) else "cogumelo" if nome == "cogumelo" else "cenario"), _fora)
 	texturas(m, d.tex)
 	m.set_shader_parameter("fora", 1.0 if _fora else 0.0)
 	m.set_shader_parameter("tinta", Vector3(d.cor[0], d.cor[1], d.cor[2]))

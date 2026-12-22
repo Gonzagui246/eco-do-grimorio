@@ -27,8 +27,15 @@ vec3 sorteia(vec3 p) {
 float rachadura(vec3 p) {
 	vec3 c = floor(p), f = fract(p);
 	float a = 8.0, b = 8.0;
+#ifdef LEVE
+	// só as 8 células do lado mais próximo
+	vec3 lado = sign(f - 0.5);
+	for (int i = 0; i < 8; i++) {
+		vec3 v = vec3(float(i & 1), float((i >> 1) & 1), float((i >> 2) & 1)) * lado;
+#else
 	for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) {
 		vec3 v = vec3(float(x), float(y), float(z));
+#endif
 		float d = length(v + sorteia(c + v) - f);
 		if (d < a) { b = a; a = d; } else if (d < b) { b = d; }
 	}

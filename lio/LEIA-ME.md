@@ -53,6 +53,11 @@ Cenas ao vivo usam `scripts/historia/cutscene.gd`; Espaço pula.
 2. `finalizacao/sonho.jsx` e `titulo.jsx` são scripts do After Effects, abertos no [EffectCraft](https://github.com/storytold/effectcraft) (livre, MIT/Apache): cor, halo, fumaça, brasas, foco e transições.
 3. `finalizacao/junta.sh sonho` monta tudo e grava `assets/filmes/sonho.ogv`. O som sai de `finalizacao/som_sonho.py`.
 
+## Modo leve
+
+Para vídeo integrado: `scripts/systems/leveza.gd` (resolução automática, limites no começo do arquivo) e os trechos com `MateriaisCenario.leve`. Nos shaders, `LEVE` e `FORA` ligam as versões simples.
+Para medir o peso de cada lugar: `godot --path . --rendering-method gl_compatibility -- --mede`. Jogando, os quadros por segundo ficam no registro do Godot (`user://logs`).
+
 ## Etapas (docs/LIO_DIRECAO_TECNICA.md)
 
 1. Personagem e movimentação: movimentação pronta; o modelo do Lio será trocado por um gerado da arte

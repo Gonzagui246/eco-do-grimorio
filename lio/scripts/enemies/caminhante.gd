@@ -73,13 +73,18 @@ func _ready() -> void:
 		_anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	_anim.playback_default_blend_time = 0.22
 	_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
-	_pele.shader = preload("res://shaders/criatura.gdshader")
+	_pele.shader = Leveza.shader("res://shaders/criatura.gdshader")
 	_pele.set_shader_parameter("fibra", preload("res://assets/efeitos/casca.jpg"))
 	_pele.set_shader_parameter("ruido", ruido())
 	for m: MeshInstance3D in corpo.find_children("*", "MeshInstance3D", true, false):
 		m.material_override = _pele
 		m.layers |= Mundo.CAMADA_VIVA
 		m.extra_cull_margin = 0.8
+		if MateriaisCenario.leve:
+			m.mesh = Leveza.simplificar(m.mesh, 0.008)
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if MateriaisCenario.leve:
+		SombraSimples.para(_visual, 0.8)
 	_efeitos()
 	add_to_group("alvo")
 	add_to_group("criatura")

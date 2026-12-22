@@ -61,3 +61,4 @@
 - Pedido (22/12, 09:38): a luta final. O mago sombrio escurece o céu e resta só a luz roxa da magia dele. Status: guardado em `docs/LIO_DIRECAO_TECNICA.md` (adendo de 22/12) para quando a história chegar lá.
 - Pedido (22/12, 10:05): olhar no Tripo o Lio que ele gerou e pôr no jogo. O modelo bonito (três figuras numa peça só, 5 milhões de faces) só exporta com plano pago; o H2.5 grátis ele gerou e achou "Horrível" (rosto borrado, pintura lavada). Status: adiado por ele às 10:27 ("Deixe para depois o lio. Foque no cenário"). Ideia guardada: usar o corpo do H2.5 e repintar com a imagem de frente, lado e costas.
 - Pedido (22/12, 10:27): foco no cenário. Status: em andamento.
+- Pedido (22/12, 11:23): "Está muito lagado nesse PC o jogo" (PC da empresa: Intel HD 520, 2 núcleos). Status: modo leve refeito em 22/12, aguardando ele jogar e dizer como ficou.

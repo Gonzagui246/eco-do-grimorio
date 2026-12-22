@@ -1,7 +1,11 @@
 // Igual ao cenario.gdshader, para folhas: recorte pela transparência e duas faces.
 // COLOR: r = rebatida do fogo, g = céu e lua, b = velas (raiz cúbica); a = tinta da peça.
 shader_type spatial;
+#ifdef FORA
+render_mode ambient_light_disabled, vertex_lighting, cull_disabled;
+#else
 render_mode ambient_light_disabled, cull_disabled;
+#endif
 
 global uniform float casa_fogo;
 global uniform vec3 luz_ceu;          // cor e força do céu na hora do dia (atmosfera.gd)
@@ -24,10 +28,12 @@ uniform float vento = 0.0;             // quanto a ponta balança, em metros por
 uniform float contraluz = 0.0;
 
 void vertex() {
+#if !defined(LEVE) || defined(FORA)
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float t = TIME * 1.1 + w.x * 0.35 + w.z * 0.27;
 	VERTEX.x += (sin(t) + 0.45 * sin(t * 2.7 + VERTEX.y * 3.0)) * vento * VERTEX.y;
 	VERTEX.z += cos(t * 0.8) * vento * 0.6 * VERTEX.y;
+#endif
 }
 
 void fragment() {
@@ -35,7 +41,9 @@ void fragment() {
 	ALPHA = texture(alfa, UV).r;
 	ALPHA_SCISSOR_THRESHOLD = 0.45;
 	vec3 o = texture(orm, UV).rgb;
+#ifndef FORA
 	NORMAL_MAP = texture(relevo, UV).rgb;
+#endif
 	ALBEDO = a;
 	ROUGHNESS = clamp(o.g * aspereza, 0.05, 1.0);
 	METALLIC = o.b * metal;

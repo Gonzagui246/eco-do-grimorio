@@ -1,7 +1,11 @@
 // Chão da floresta: folhas e musgo, com barro pisado na trilha (COLOR.r), usando a mesma luz dos cenários.
 // COLOR: r = quanto é trilha, g = céu (raiz cúbica); a = tinta.
 shader_type spatial;
+#ifdef FORA
+render_mode ambient_light_disabled, vertex_lighting;
+#else
 render_mode ambient_light_disabled;
+#endif
 
 global uniform vec3 luz_ceu;
 global uniform vec4 ao_ar_livre;
@@ -30,11 +34,15 @@ void fragment() {
 	float k = smoothstep(0.32, 0.68, COLOR.r + (0.28 - h) * 0.9);
 	vec3 a = mix(c1 * tinta, c2 * tinta2, k) * (COLOR.a * 2.0);
 	vec3 o = mix(o1, o2, k);
+#ifndef LEVE
 	NORMAL_MAP = mix(texture(relevo, UV).rgb, texture(relevo2, UV * 1.25).rgb, k);
 	// barro molhado: as partes baixas da trilha seguram água e refletem a lua
 	float baixo = textureLod(cor2, UV * 0.11 + 0.2, 5.0).g + 0.35 * textureLod(cor2, UV * 0.43, 5.0).g;
 	float agua = smoothstep(poca + 0.004, poca - 0.002, baixo) * smoothstep(0.35, 0.9, COLOR.r);
 	NORMAL_MAP = mix(NORMAL_MAP, vec3(0.5, 0.5, 1.0), agua * 0.92);
+#else
+	float agua = 0.0;
+#endif
 	ALBEDO = a * (1.0 - 0.35 * agua);
 	ROUGHNESS = clamp(mix(o.g * 0.92, 0.24, agua), 0.05, 1.0);
 	SPECULAR = mix(brilho, 0.5, agua);

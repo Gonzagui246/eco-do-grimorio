@@ -5,6 +5,7 @@ extends Node3D
 
 const PASTA := "res://assets/environments/arredores/"
 const CAMERAS := [Vector2(-2.2, -14.5), Vector2(-1.0, -14.0), Vector2(-8.6, -28.3), Vector2(-9.7, -27.9), Vector2(0.8, -16.9), Vector2(3.0, -16.1), Vector2(2.6, -48.8)]      ## de onde as cenas filmam: sem mato na frente
+const NEVOA_FECHA := 32.0   ## modo leve: distância em que nada mais se distingue
 const CELULA := 8.0         ## plantas agrupadas por quadrado, para a câmera só desenhar o que vê
 const PLANTAS_ALCANCE := [24.0, 30.0, 46.0, 30.0, 20.0, 22.0, 24.0, 22.0, 16.0, 30.0]      ## capim, samambaia, arbusto, urtiga, vinca, mato, pedrinhas, gravetos, folhas, cogumelos
 
@@ -19,6 +20,7 @@ var _dados: Dictionary
 var _area: Array[PackedFloat32Array] = []
 var _luzes_velho: Array[Light3D] = []
 var _lampiao: Array[Node3D] = []
+var casca: MeshInstance3D                   ## modo leve: pedras e telhas da casa, que de dentro não se veem
 var luares: Array[SpotLight3D] = []         ## contraluz das clareiras; a atmosfera muda a força
 var _materiais: MateriaisCenario
 
@@ -43,13 +45,34 @@ func montar(atmosfera: Atmosfera) -> void:
 	for m: MeshInstance3D in tudo.find_children("*", "MeshInstance3D", true, false):
 		var n := String(m.name)
 		if n == "terreno":
-			m.mesh.surface_set_material(0, _terreno())
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if MateriaisCenario.leve:
+				m.layers = Mundo.CAMADA_FORA
 			_corpo(m.mesh.create_trimesh_shape(), Transform3D())
+			if MateriaisCenario.leve:
+				m.mesh = Leveza.simplificar(m.mesh, 0.06)
+			m.mesh.surface_set_material(0, _terreno())
 			continue
+		if MateriaisCenario.leve and not n.begins_with("arvore") and not n.begins_with("planta"):
+			if n == "casa_fora":
+				casca = MeshInstance3D.new()
+				var pesadas := []
+				var resto := []
+				for i in m.mesh.get_surface_count():
+					(pesadas if m.mesh.surface_get_material(i).resource_name in ["entulho", "telha"] else resto).append(i)
+				casca.mesh = Leveza.simplificar(m.mesh, 0.14, pesadas)
+				casca.transform = m.transform
+				casca.layers = Mundo.CAMADA_FORA
+				_materiais.vestir_malha(casca.mesh)
+				add_child(casca)
+				m.mesh = Leveza.simplificar(m.mesh, 0.06, resto)
+			else:
+				m.mesh = Leveza.simplificar(m.mesh, 0.06)
 		_materiais.vestir_malha(m.mesh)
 		if not n.begins_with("boneco"):
 			m.layers = Mundo.CAMADA_FORA
+		if MateriaisCenario.leve:           # daí para a frente é tudo névoa
+			m.visibility_range_end = NEVOA_FECHA * (0.8 if n.begins_with("detalhes") or n.begins_with("escaneados") else 1.0) + m.get_aabb().size.length() * 0.5
 		if n.begins_with("arvore") or n.begins_with("planta"):
 			moldes[n] = m.mesh
 			m.queue_free()
@@ -84,7 +107,7 @@ func _corpo(f: Shape3D, t: Transform3D) -> void:
 
 func _terreno() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = load("res://shaders/terreno.gdshader")
+	m.shader = Leveza.shader("res://shaders/terreno.gdshader", true)
 	for par in [["terra", "", "tinta"], ["trilha", "2", "tinta2"]]:
 		var d := _materiais.dados(par[0])
 		_materiais.texturas(m, d.tex, par[1])
@@ -133,7 +156,10 @@ func _repetir(linhas: Array[PackedFloat32Array], malhas: Array, celula: float, t
 func _arvores(moldes: Dictionary) -> void:
 	var linhas := _tabela("arvores", 6)
 	_repetir(linhas, [moldes.arvore_0, moldes.arvore_1, moldes.arvore_2], CELULA * 2.0, func(l: PackedFloat32Array) -> int: return int(l[5]),
-		func(n: MultiMeshInstance3D, _t: int) -> void: n.layers = Mundo.CAMADA_MATA)
+		func(n: MultiMeshInstance3D, _t: int) -> void:
+			n.layers = Mundo.CAMADA_MATA
+			if MateriaisCenario.leve:
+				n.visibility_range_end = NEVOA_FECHA + CELULA)
 	for l in linhas:
 		var f := CylinderShape3D.new()
 		f.radius = 0.24 * l[3]
@@ -148,15 +174,16 @@ func _plantas(moldes: Dictionary) -> void:
 	var linhas := _tabela("plantas", 7)
 	if MateriaisCenario.leve:
 		var menos: Array[PackedFloat32Array] = []
-		for i in range(0, linhas.size(), 3):
+		for i in range(0, linhas.size(), 4):
+			linhas[i][5] = floorf(linhas[i][5] / 4.0) * 4.0       # um molde só por planta: um quarto dos desenhos
 			menos.append(linhas[i])
 		linhas = menos
-	_repetir(linhas, malhas, CELULA, func(l: PackedFloat32Array) -> int: return int(l[5]),
+	_repetir(linhas, malhas, CELULA if not MateriaisCenario.leve else CELULA * 1.5, func(l: PackedFloat32Array) -> int: return int(l[5]),
 		func(n: MultiMeshInstance3D, t: int) -> void:
 			n.layers = Mundo.CAMADA_MATA
 			n.visibility_range_end = PLANTAS_ALCANCE[t / 4] * (0.6 if MateriaisCenario.leve else 1.0)
 			n.visibility_range_end_margin = 4.0
-			n.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			n.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF if not MateriaisCenario.leve else GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 			if t / 4 != 2:
 				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
@@ -172,6 +199,8 @@ func _mata_fechada(tudo: Node3D, moldes: Dictionary) -> void:
 	var postos: Array[Vector2] = []
 	var copias := {}                      # [molde, quadrado do mapa] -> transformações
 	var por := func(k: int, t: Transform3D) -> void:
+		if MateriaisCenario.leve:
+			k = 8
 		var c := Vector3i(floori(t.origin.x / CELULA), floori(t.origin.z / CELULA), k)
 		if not copias.has(c):
 			copias[c] = []
@@ -236,7 +265,7 @@ func _mata_fechada(tudo: Node3D, moldes: Dictionary) -> void:
 		n.layers = Mundo.CAMADA_MATA
 		n.visibility_range_end = 40.0 if not MateriaisCenario.leve else 24.0
 		n.visibility_range_end_margin = 4.0
-		n.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		n.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF if not MateriaisCenario.leve else GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 		add_child(n)
 
 
@@ -353,7 +382,7 @@ func _pinheiros_longe() -> void:
 func _nevoa(atmosfera: Atmosfera) -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = 5
-	for i in 34:
+	for i in 34 if not MateriaisCenario.leve else 12:
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -361,7 +390,7 @@ func _nevoa(atmosfera: Atmosfera) -> void:
 		mat.albedo_texture = Efeitos.bolinha()
 		mat.albedo_color = Color(0.16, 0.24, 0.34, r.randf_range(0.20, 0.38))
 		mat.disable_fog = true
-		mat.proximity_fade_enabled = true
+		mat.proximity_fade_enabled = not MateriaisCenario.leve
 		mat.proximity_fade_distance = 0.8
 		mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
 		mat.distance_fade_min_distance = 2.0

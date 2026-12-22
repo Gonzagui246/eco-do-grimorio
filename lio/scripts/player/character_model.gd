@@ -10,6 +10,9 @@ func _ready() -> void:
 			var mat := m.mesh.surface_get_material(i) as StandardMaterial3D
 			if mat:
 				_ajustar(mat)
+				if MateriaisCenario.leve and mat.resource_name in ["LioPelo", "LioTecido"]:        # sem sombra no corpo, o brilho virava pontos na imagem pequena
+					mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+					mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 
 
 func _ajustar(mat: StandardMaterial3D) -> void:

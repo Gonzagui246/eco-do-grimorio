@@ -47,7 +47,7 @@ func _init(direcao: Vector3) -> void:
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX
 	e.tonemap_exposure = 1.5
-	e.ssao_enabled = true
+	e.ssao_enabled = not MateriaisCenario.leve
 	e.ssao_radius = 0.5
 	e.ssao_intensity = 1.6
 	e.ssao_light_affect = 0.25
@@ -85,7 +85,9 @@ func _init(direcao: Vector3) -> void:
 	camada.add_child(_vinheta)
 	astro.basis = Basis.looking_at(direcao)
 	astro.light_angular_distance = 1.0
-	astro.shadow_enabled = true
+	astro.shadow_enabled = not MateriaisCenario.leve        # redesenhava a mata e a casa inteiras
+	if MateriaisCenario.leve:           # na imagem pequena o brilho viraria pontos brancos
+		astro.light_specular = 0.08
 	astro.shadow_caster_mask = 0xFFFFF & ~Mundo.CAMADA_CASA        # quem tapa a lua é a casa por fora
 	astro.directional_shadow_max_distance = 34.0
 	astro.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -120,7 +122,7 @@ func aplicar(h: Dictionary) -> void:
 	ambiente.fog_light_color = h.nevoa * (1.0 if not MateriaisCenario.leve else h.leve)
 	ambiente.fog_depth_end = h.fim
 	astro.light_color = h.astro
-	astro.light_energy = h.energia * (1.0 + (claro - 1.0) * 0.6)
+	astro.light_energy = h.energia * (1.0 if not MateriaisCenario.leve else 0.9)
 	for l in luares:
 		l.light_energy = h.get("luar", 0.0)
 		l.light_color = h.astro
@@ -150,6 +152,8 @@ func ficar_dentro(quem: float, camera: float) -> void:
 func _lugar() -> void:
 	var h := _atual
 	ambiente.ambient_light_energy = lerpf(h.vivo_fora * (1.0 if not MateriaisCenario.leve else 2.0), h.vivo_e, dentro)
+	if MateriaisCenario.leve:           # sem sombra, a lua atravessaria o telhado
+		astro.light_cull_mask = 0xFFFFF & ~(Mundo.CAMADA_CASA | (1 | Mundo.CAMADA_VIVA if dentro > 0.5 else 0))
 	ambiente.adjustment_saturation = lerpf(h.satur_fora, h.saturacao, visto)
 	ambiente.adjustment_contrast = lerpf(h.contraste, 1.0, visto)
 	(_vinheta.material as ShaderMaterial).set_shader_parameter("forca", h.vinheta * (1.0 - 0.85 * visto))

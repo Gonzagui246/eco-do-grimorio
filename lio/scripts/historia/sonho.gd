@@ -137,7 +137,7 @@ func _incendio() -> void:
 		o.spot_angle = 48.0
 		o.spot_attenuation = 0.9
 		o.light_cull_mask = Mundo.CAMADA_VIVA
-		o.shadow_enabled = true
+		o.shadow_enabled = not MateriaisCenario.leve
 		o.light_size = 0.10
 		o.set_meta("e", l[2])
 		o.set_meta("s", 4.0)
