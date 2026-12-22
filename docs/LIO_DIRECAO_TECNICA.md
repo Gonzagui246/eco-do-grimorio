@@ -764,3 +764,28 @@ Os cenários deverão:
 * Manter desempenho adequado.
 
 Regra de produção: nenhum sistema será considerado concluído apenas porque funciona. Ele deverá funcionar, apresentar-se visualmente de maneira coerente e integrar-se aos demais sistemas.
+
+## ADENDO DE 22/12/2026 — REFERÊNCIAS DO GUILHERME
+
+As imagens estão em `contexto/referencias/`.
+
+### Luz e magia (`lio_luz_magica_22-12.jpg`)
+
+* A luz tem um núcleo claro cercado de anéis finos com símbolos, que giram em eixos diferentes como uma flor.
+* Dela saem fitas douradas longas, que ondulam pelo ar, e faíscas soltas.
+* Os feitiços do Lio seguem a mesma linguagem, cada um na cor do seu elemento.
+
+### Criaturas (`lio_criaturas_22-12.jpg`)
+
+* Rastreador das Sombras (quadrúpede), Caminhante Sombrio (humanoide com chifres), Aparição Corrompida (encapuzada, conjura) e Bruto das Sombras (grande e pesado).
+* Corpo quase preto, veios e olhos roxos acesos, fumaça escura saindo do dorso, raios finos nos membros.
+
+### Luta final (`lio_luta_final_antes_22-12.jpg` e `lio_luta_final_ceu_escuro_22-12.jpg`)
+
+Nas palavras do Guilherme: "O mago sombrio irá escurecer o céu e restará somente os feixes de luz roxo de sua magia."
+
+* Arena: salão de pedra em ruínas dentro de uma caverna aberta para o céu, com castelo ao fundo, chuva, tempestade e piso molhado que reflete as luzes.
+* Primeira parte: ainda se vê a arena, com raios roxos no céu e tochas roxas nas paredes.
+* Virada: o mago sombrio apaga o céu. Sobram o roxo da magia dele (rosto, cajado, vórtice na mão, raios que caem no chão) e o dourado do Lio, com faíscas azuis. O escuro vira parte da luta: o jogador lê os ataques pela luz.
+* Mago sombrio: muito maior que o Lio, coroa de pontas, capuz com rosto de energia roxa, armadura escura, manto rasgado, asas de sombra, cajado com cristal roxo.
+* Lio já transformado: chapéu e traje de mago com detalhes dourados e o cajado inteiro e aceso. Esse visual só aparece no fim do jogo; no começo ele continua sem parecer mago.
