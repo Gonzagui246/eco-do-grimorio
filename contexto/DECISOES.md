@@ -200,3 +200,4 @@
 - "Ele usará como um poder normal, como os feitiços que ele conjura. Porém, será um especial que fará o Lio crescer e usar o mago como personagem." O especial é jogável, não é cena.
 - 18:19: o visual e os feitiços são os do vídeo da batalha (colunas, chuva de luz e explosão).
 - Do Claude, a confirmar: tecla X; barra que enche lutando e dura 18 s; golpe no gigante gasta a luz, não a vida; X de novo solta o clarão e encerra.
+- 19:00: "Não precisa ter som" e "Vou fazer o audiovisual no final". Som, trilha e cutscenes ficam para o final, com o Guilherme; até lá só o jogo, e os vídeos de conferência vão mudos.
