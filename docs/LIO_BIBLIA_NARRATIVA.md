@@ -878,3 +878,5 @@ Proposto pelo Claude, a confirmar: Carvalhal (chama), Vau (travessia), Moinho (p
 ## ADENDO DE 22/12/2026 — Capítulo 1
 
 A sequência do Capítulo 1 (cenas 1 a 5 acima) foi substituída pela do Guilherme de 22/12. Roteiro com falas: https://claude.ai/artifact/NKSWcaUdqksQrhgCwtYuKu. O diário mostra só um avô que sabia do perigo e deixou um mapa; que ele era um grande mago continua para perto do final.
+
+* O mapa precisa dar sentido aos enigmas (Guilherme, 22/12, 14:29): eles dão as horas de jogo e a intuição do personagem, das magias e do mapa. Proposta do vale e do Moinho em `contexto/DECISOES.md`, "Mapa e enigmas".

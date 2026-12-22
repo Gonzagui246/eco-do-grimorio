@@ -171,3 +171,11 @@
 - Progresso salvo antigo não vale mais (arquivo novo), porque a ordem das etapas mudou.
 - Câmera encostada no Lio: ele some de uma vez, em vez de ficar meio transparente.
 - As labaredas da lareira ficaram mais fortes; o resto do interior aprovado não mudou.
+
+## Mapa e enigmas (22/12, proposta a confirmar)
+- Pedido do Guilherme: o mapa precisa fazer sentido para encaixar os enigmas; são eles que dão as horas de jogo e a intuição do Lio, das magias e do mapa.
+- Vale ligado pelo rio: o que Lio conserta em uma aldeia abre a seguinte (rodas do Moinho erguem o portão de Santa Pedra; a muralha solta a água e cobre o Vau; a água enche a Ribeira; o reflexo mostra a escada da Alta; os sinos guiam ao Olmo; Lio remenda a ponte do Carvalhal).
+- O Carvalhal fica atrás do paredão ao lado da casa do Lio.
+- Cada aldeia tem uma regra só. Moinho: o peso não some, só muda de lugar. Antes do chefe, as pedras com runa emprestam o poder só naquele lugar; depois do chefe ele é do Lio.
+- Dicas sem seta, nesta ordem: o lugar mostra, o cajado puxa e liga com fio dourado, Lio pensa alto, um escrito explica.
+- Mapas desenhados por código em `docs/mapas/` (abrir o .html no navegador).
