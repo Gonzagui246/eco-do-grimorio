@@ -227,6 +227,8 @@ func _process(_dt: float) -> void:
 			if not i.ativo or d > i.alcance + 2.6 or cam.is_position_behind(i.global_position):
 				continue
 			var p := cam.unproject_position(i.global_position)
+			if not cam.get_viewport().get_visible_rect().grow(40).has_point(p):
+				continue
 			perto.append([p, i == alvo, 1.0 - smoothstep(i.alcance + 1.4, i.alcance + 2.6, d), i.visto])
 			if i == alvo:
 				_marca_texto.visible = true

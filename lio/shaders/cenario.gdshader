@@ -5,6 +5,8 @@ render_mode ambient_light_disabled;
 
 global uniform float casa_fogo;
 global uniform vec3 luz_ceu;          // cor e força do céu na hora do dia (atmosfera.gd)
+global uniform vec4 ao_ar_livre;      // rgb = quanto resta da luz mínima lá fora, a = quanto resta do céu
+uniform float fora = 0.0;             // 1 = peça ao ar livre
 uniform sampler2D cor : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D relevo : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D orm : hint_default_white, filter_linear_mipmap, repeat_enable;
@@ -52,7 +54,7 @@ void fragment() {
 	METALLIC = o.b * metal;
 	SPECULAR = brilho;
 	vec3 l = v.rgb * v.rgb * v.rgb;
-	EMISSION = a * mix(1.0, o.r, 0.8) * (minima + l.r * f_fogo * casa_fogo * cor_fogo + l.g * luz_ceu + l.b * f_vela * cor_vela);
+	EMISSION = a * mix(1.0, o.r, 0.8) * (minima * mix(vec3(1.0), ao_ar_livre.rgb, fora) + l.r * f_fogo * casa_fogo * cor_fogo + l.g * luz_ceu * mix(1.0, ao_ar_livre.a, fora) + l.b * f_vela * cor_vela);
 	if (brasa > 0.0) {
 		float q = texture(cor, UV * 1.7 + vec2(TIME * 0.006, 0.0)).g;
 		float p = smoothstep(0.30, 0.02, q) * (0.7 + 0.3 * sin(TIME * 1.7 + UV.x * 20.0));

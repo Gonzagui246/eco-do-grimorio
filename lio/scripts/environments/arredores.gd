@@ -4,6 +4,7 @@ class_name Arredores
 extends Node3D
 
 const PASTA := "res://assets/environments/arredores/"
+const CAMERAS := [Vector2(-2.2, -14.5), Vector2(-1.0, -14.0), Vector2(-8.6, -28.3), Vector2(-9.7, -27.9), Vector2(0.8, -16.9), Vector2(3.0, -16.1), Vector2(2.6, -48.8)]      ## de onde as cenas filmam: sem mato na frente
 const CELULA := 8.0         ## plantas agrupadas por quadrado, para a câmera só desenhar o que vê
 const PLANTAS_ALCANCE := [24.0, 30.0, 46.0, 30.0]      ## capim, samambaia, arbusto, urtiga
 
@@ -18,6 +19,7 @@ var _dados: Dictionary
 var _area: Array[PackedFloat32Array] = []
 var _luzes_velho: Array[Light3D] = []
 var _lampiao: Array[Node3D] = []
+var luares: Array[SpotLight3D] = []         ## contraluz das clareiras; a atmosfera muda a força
 var _materiais: MateriaisCenario
 
 
@@ -28,7 +30,7 @@ func _init() -> void:
 
 func montar(atmosfera: Atmosfera) -> void:
 	_dados = JSON.parse_string(FileAccess.get_file_as_string(PASTA + "arredores.json"))
-	_materiais = MateriaisCenario.new(_dados.materiais)
+	_materiais = MateriaisCenario.new(_dados.materiais, true)
 	for a: Array in _dados.area:
 		_area.append(PackedFloat32Array(a))
 	for p: Array in _dados.curva:
@@ -60,9 +62,12 @@ func montar(atmosfera: Atmosfera) -> void:
 		_corpo(f, Transform3D(Basis(Vector3.UP, c[6]) * Basis(Vector3.RIGHT, c[7]), Vector3(c[0], c[1], c[2])))
 	_arvores(moldes)
 	_plantas(moldes)
+	_mata_fechada(tudo, moldes)
 	_pinheiros_longe()
 	_nevoa(atmosfera)
 	_casa_do_velho()
+	_contraluz()
+	atmosfera.luares = luares
 	_lampiao_da_varanda()
 
 
@@ -154,6 +159,127 @@ func _plantas(moldes: Dictionary) -> void:
 				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 
 
+## O mato fecha dos dois lados da trilha e em volta das clareiras, e galhos com folhas se debruçam por cima.
+func _mata_fechada(tudo: Node3D, moldes: Dictionary) -> void:
+	var alturas := {}
+	var v: PackedVector3Array = (tudo.find_child("terreno", true, false) as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for p in v:
+		alturas[Vector2i(roundi(p.x), roundi(p.z))] = p.y
+	var r := RandomNumberGenerator.new()
+	r.seed = 22
+	var postos: Array[Vector2] = []
+	var copias := {}                      # [molde, quadrado do mapa] -> transformações
+	var por := func(k: int, t: Transform3D) -> void:
+		var c := Vector3i(floori(t.origin.x / CELULA), floori(t.origin.z / CELULA), k)
+		if not copias.has(c):
+			copias[c] = []
+		copias[c].append(t)
+	for i in 5200 if not MateriaisCenario.leve else 1800:
+		var c := curva[r.randi_range(0, curva.size() - 1)]
+		var p := Vector2(c.x + r.randf_range(-13, 13), c.z + r.randf_range(-6, 6))
+		var d := fora(p.x, p.y)
+		if d < 0.55 or d > 3.4 or _ocupado(p) or not alturas.has(Vector2i(p.round())):
+			continue
+		var longe := true
+		for q in postos:
+			longe = longe and q.distance_squared_to(p) > 0.95
+		if not longe:
+			continue
+		postos.append(p)
+		# baixo na beira, alto atrás
+		var e := lerpf(0.62, 1.55, smoothstep(0.5, 2.2, d)) * r.randf_range(0.8, 1.25)
+		var b := Basis(Vector3.UP, r.randf() * TAU) * Basis(Vector3.RIGHT, r.randf_range(-0.14, 0.14))
+		por.call(r.randi_range(8, 11), Transform3D(b.scaled(Vector3(e, e * r.randf_range(0.9, 1.25), e)), Vector3(p.x, alturas[Vector2i(p.round())] - 0.10, p.y)))
+	# aveleiras: arbustos altos inclinados que fecham a trilha como um túnel
+	for i in range(6, curva.size() - 5, 2):
+		var ao_longo := (curva[i + 1] - curva[i - 1]).normalized()
+		var lado := ao_longo.cross(Vector3.UP) * (1.0 if i % 4 == 0 else -1.0)
+		for n in 2:
+			var p := curva[i] + lado * r.randf_range(2.5, 3.3) + ao_longo * r.randf_range(-0.8, 0.8)
+			var chao := Vector2(p.x, p.z)
+			if fora(p.x, p.z) < 0.5 or _ocupado(chao) or not alturas.has(Vector2i(chao.round())):
+				continue
+			var cima := (Vector3.UP - lado * r.randf_range(0.22, 0.50) + ao_longo * r.randf_range(-0.15, 0.15)).normalized()
+			var b := Basis(Quaternion(Vector3.UP, cima)) * Basis(Vector3.UP, r.randf() * TAU)
+			por.call(r.randi_range(8, 11), Transform3D(b.scaled(Vector3.ONE * r.randf_range(1.75, 2.35)), Vector3(p.x, alturas[Vector2i(chao.round())] - 0.15, p.z)))
+	for l in _tabela("arvores", 6):
+		var d := fora(l[0], l[2])
+		if d > 2.6 or d < 0.0 or l[2] > -5.0 and absf(l[0]) < 4.0:
+			continue
+		var perto := curva[0]
+		for c in curva:
+			if Vector2(c.x - l[0], c.z - l[2]).length_squared() < Vector2(perto.x - l[0], perto.z - l[2]).length_squared():
+				perto = c
+		var rumo := Vector3(perto.x - l[0], 0, perto.z - l[2]).normalized()
+		for n in 4:
+			# o arbusto deitado vira um galho: a ponta aponta para a trilha e pende
+			var q := rumo.rotated(Vector3.UP, r.randf_range(-0.9, 0.9))
+			var cima := (q + Vector3.UP * r.randf_range(-0.10, 0.28)).normalized()
+			var b := Basis(Quaternion(Vector3.UP, cima)) * Basis(Vector3.UP, r.randf() * TAU)
+			por.call(r.randi_range(8, 11), Transform3D(b.scaled(Vector3.ONE * r.randf_range(1.0, 1.55)), Vector3(l[0], l[1] + r.randf_range(2.7, 4.6), l[2])))
+	for c: Vector3i in copias:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = moldes["planta_%d" % c.z]
+		mm.instance_count = copias[c].size()
+		var meio := Vector3((c.x + 0.5) * CELULA, 0, (c.y + 0.5) * CELULA)
+		for i in mm.instance_count:
+			var t: Transform3D = copias[c][i]
+			mm.set_instance_transform(i, Transform3D(t.basis, t.origin - meio))
+			mm.set_instance_color(i, Color(1, 1, 1, r.randf_range(0.55, 0.95)))
+		var n := MultiMeshInstance3D.new()
+		n.multimesh = mm
+		n.position = meio
+		n.layers = Mundo.CAMADA_MATA
+		n.visibility_range_end = 40.0 if not MateriaisCenario.leve else 24.0
+		n.visibility_range_end_margin = 4.0
+		n.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		add_child(n)
+
+
+## Lugares que o mato não cobre: construções, bonecos, o que se examina.
+func _ocupado(p: Vector2) -> bool:
+	if absf(p.x) < 4.6 and p.y > -4.2:
+		return true
+	for c: Vector2 in CAMERAS:
+		if c.distance_to(p) < 1.5:
+			return true
+	for c: Array in _dados.caixas:
+		if Vector2(c[0], c[2]).distance_to(p) < maxf(c[3], c[5]) * 0.5 + 0.7:
+			return true
+	for b in bonecos:
+		if Vector2(b.position.x, b.position.z).distance_to(p) < 1.6:
+			return true
+	for n: String in lugares:
+		if Vector2(lugares[n].x, lugares[n].z).distance_to(p) < 1.9:
+			return true
+	return false
+
+
+## Luar atrás da casa do Lio, da ruína e da casa do velho: a névoa acende e as copas recortam feixes.
+func _contraluz() -> void:
+	if MateriaisCenario.leve:
+		return
+	for a: Array in [[Vector3(-3.5, 10.5, 9.5), Vector3(0.5, 0.5, -6.5)], [lugares.ruina + Vector3(5.5, 9.5, -8.0), lugares.ruina + Vector3(-1.5, 0.0, 3.5)], [lugares.velho + Vector3(-4.0, 10.0, -9.0), lugares.velho + Vector3(-0.5, 0.0, 6.0)]]:
+		var l := SpotLight3D.new()
+		l.light_color = Color(0.52, 0.74, 0.95)
+		l.spot_range = 26.0
+		l.spot_angle = 34.0
+		l.spot_attenuation = 0.6
+		l.spot_angle_attenuation = 0.7
+		l.light_volumetric_fog_energy = 1.1
+		l.shadow_enabled = true
+		l.shadow_caster_mask = 0xFFFFF & ~Mundo.CAMADA_CASA
+		l.distance_fade_enabled = true
+		l.distance_fade_begin = 34.0
+		l.distance_fade_length = 8.0
+		l.distance_fade_shadow = 34.0
+		add_child(l)
+		l.look_at_from_position(a[0], a[1])
+		luares.append(l)
+
+
 ## Floresta distante: cada pinheiro são duas imagens cruzadas.
 func _pinheiros_longe() -> void:
 	var st := [SurfaceTool.new(), SurfaceTool.new()]
@@ -224,6 +350,7 @@ func _casa_do_velho() -> void:
 		l.position = c + d[0]
 		l.light_color = Color(1.0, 0.60, 0.31)
 		l.set_meta("energia", d[1])
+		l.light_volumetric_fog_energy = 1.0 if _luzes_velho.is_empty() else 0.0
 		l.omni_range = d[2]
 		l.shadow_enabled = _luzes_velho.is_empty() and not MateriaisCenario.leve
 		l.shadow_caster_mask = 0xFFFFF & ~(Mundo.CAMADA_MATA | Mundo.CAMADA_CASA)
@@ -250,6 +377,7 @@ func _lampiao_da_varanda() -> void:
 	l.position = lugares.lampiao
 	l.light_color = Color(1.0, 0.60, 0.30)
 	l.light_energy = 1.7
+	l.light_volumetric_fog_energy = 0.6
 	l.omni_range = 7.0
 	l.omni_attenuation = 1.25
 	l.light_size = 0.03

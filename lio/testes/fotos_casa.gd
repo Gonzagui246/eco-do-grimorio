@@ -33,6 +33,7 @@ func _ready() -> void:
 			["boneco", Vector3(-4.9, 1.35, -7.0), Vector3(-6.6, 1.0, -7.6), 50.0, Vector3(1, 0, -6.4), Vector3(-1, 0, 0.1)],
 			["carvalho", Vector3(1.6, 1.6, -5.6), Vector3(7.4, 1.6, -8.8), 60.0, Vector3(4.9, 0, -7.0), Vector3(1, 0, -0.6)],
 			["casafora", Vector3(-2.6, 1.7, -12.5), Vector3(0.6, 1.4, -3), 58.0, Vector3(0.6, 0, -7.4), Vector3(-0.2, 0, -1)],
+			["chegada", null, 0.0, 0.0, Vector3(1.9, 0, -15.2), Vector3(-0.05, 0, 1)],
 			["ruina", Vector3(1.6, 1.7, -17.6), Vector3(7.0, 1.1, -22.4), 60.0, Vector3(4.4, 0, -20.4), Vector3(1, 0, -0.5)],
 			["trilha", null, 0.0, 0.0, Vector3(1.4, 0, -13.6), Vector3(-0.1, 0, -1)],
 			["trilha2", null, 0.0, 0.0, Vector3(-5.6, 0, -29.0), Vector3(-0.3, 0, -1)],

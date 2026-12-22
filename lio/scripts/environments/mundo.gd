@@ -24,6 +24,7 @@ func _ready() -> void:
 	arredores.montar(atmosfera)
 	arredores.lio = lio
 	atmosfera.mudar("noite")
+	_ar_da_casa()
 	for m: VisualInstance3D in lio.find_children("*", "VisualInstance3D", true, false):
 		if not m is Light3D:
 			m.layers |= CAMADA_VIVA
@@ -48,6 +49,29 @@ func _ready() -> void:
 		add_child(load("res://testes/teste_historia.gd").new())
 	else:
 		_inicio()
+
+
+## A névoa fica lá fora: dentro de casa o ar continua limpo.
+func _ar_da_casa() -> void:
+	if MateriaisCenario.leve:
+		return
+	var v := FogVolume.new()
+	v.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
+	v.position = Vector3(0, 1.6, 0)
+	v.size = Vector3(6.6, 4.2, 6.4)
+	var m := FogMaterial.new()
+	m.density = -1.0
+	m.edge_fade = 0.05
+	v.material = m
+	add_child(v)
+
+
+func _process(dt: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	var visto := atmosfera.visto if cam == null else 1.0 if cam.global_position.z > -3.3 else 0.0
+	atmosfera.ficar_dentro(
+		move_toward(atmosfera.dentro, 1.0 if lio.global_position.z > -3.3 else 0.0, dt * 0.9),
+		move_toward(atmosfera.visto, visto, dt * 1.5))
 
 
 ## Tela inicial sobre a vista da casa ao entardecer.

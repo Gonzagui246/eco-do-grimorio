@@ -3,27 +3,36 @@ class_name Atmosfera
 extends Node3D
 
 ## ceu/longe: luz calculada que o céu dá aos cenários e às árvores distantes; vivo: luz ambiente do Lio.
+## leve: quanto a névoa clareia no modo leve, que não tem os feixes.
+## fora: quanto da luz mínima (rgb) e do céu (a) sobra ao ar livre; ar: névoa que as luzes atravessam (densidade, cor e força da lua nela).
 const HORAS := {
 	"entardecer": {
-		"topo": Color(0.20, 0.25, 0.31), "horizonte": Color(0.46, 0.49, 0.52), "nevoa": Color(0.40, 0.43, 0.46), "fim": 46.0,
-		"astro": Color(1.0, 0.86, 0.72), "energia": 2.1, "ceu": Vector3(5.6, 5.9, 6.2), "longe": Vector3(0.52, 0.56, 0.58),
-		"vivo": Color(0.66, 0.70, 0.76), "vivo_e": 0.75, "saturacao": 0.88, "bancos": Color(0.46, 0.49, 0.52)},
+		"topo": Color(0.115, 0.145, 0.175), "horizonte": Color(0.27, 0.30, 0.32), "nevoa": Color(0.165, 0.205, 0.235), "fim": 40.0, "leve": 1.5,
+		"astro": Color(0.80, 0.89, 0.96), "energia": 1.1, "ceu": Vector3(5.6, 5.9, 6.2), "longe": Vector3(0.25, 0.28, 0.295),
+		"vivo": Color(0.60, 0.67, 0.74), "vivo_e": 0.75, "saturacao": 0.88, "satur_fora": 0.78, "bancos": Color(0.27, 0.30, 0.32),
+		"fora": Color(0.75, 0.80, 0.85, 0.50), "vivo_fora": 0.50, "ar": 0.015, "ar_cor": Color(0.78, 0.90, 1.0), "ar_astro": 0.9, "contraste": 1.10, "vinheta": 0.50, "luar": 1.6},
 	"crepusculo": {
-		"topo": Color(0.085, 0.115, 0.165), "horizonte": Color(0.25, 0.30, 0.37), "nevoa": Color(0.225, 0.28, 0.35), "fim": 38.0,
-		"astro": Color(0.70, 0.74, 0.95), "energia": 0.9, "ceu": Vector3(2.5, 2.95, 3.6), "longe": Vector3(0.24, 0.30, 0.38),
-		"vivo": Color(0.56, 0.62, 0.74), "vivo_e": 0.6, "saturacao": 0.90, "bancos": Color(0.25, 0.30, 0.38)},
+		"topo": Color(0.040, 0.058, 0.080), "horizonte": Color(0.120, 0.155, 0.185), "nevoa": Color(0.100, 0.135, 0.160), "fim": 34.0, "leve": 2.3,
+		"astro": Color(0.74, 0.84, 0.94), "energia": 0.65, "ceu": Vector3(2.5, 2.95, 3.6), "longe": Vector3(0.105, 0.135, 0.160),
+		"vivo": Color(0.52, 0.60, 0.72), "vivo_e": 0.6, "saturacao": 0.90, "satur_fora": 0.80, "bancos": Color(0.13, 0.17, 0.20),
+		"fora": Color(0.50, 0.55, 0.62, 0.42), "vivo_fora": 0.32, "ar": 0.028, "ar_cor": Color(0.86, 0.94, 1.0), "ar_astro": 1.2, "contraste": 1.05, "vinheta": 0.52, "luar": 1.6},
 	"noite": {
-		"topo": Color(0.030, 0.052, 0.095), "horizonte": Color(0.150, 0.240, 0.345), "nevoa": Color(0.150, 0.240, 0.345), "fim": 30.0,
-		"astro": Color(0.42, 0.62, 1.0), "energia": 1.05, "ceu": Vector3(1.18, 1.97, 3.28), "longe": Vector3(0.10, 0.17, 0.27),
-		"vivo": Color(0.50, 0.56, 0.68), "vivo_e": 0.45, "saturacao": 0.95, "bancos": Color(0.16, 0.24, 0.34)},
+		"topo": Color(0.010, 0.017, 0.026), "horizonte": Color(0.048, 0.074, 0.094), "nevoa": Color(0.036, 0.058, 0.075), "fim": 30.0, "leve": 3.4,
+		"astro": Color(0.70, 0.84, 0.96), "energia": 0.62, "ceu": Vector3(1.18, 1.97, 3.28), "longe": Vector3(0.028, 0.045, 0.058),
+		"vivo": Color(0.50, 0.56, 0.68), "vivo_e": 0.45, "saturacao": 0.95, "satur_fora": 0.85, "bancos": Color(0.050, 0.078, 0.098),
+		"fora": Color(0.26, 0.31, 0.36, 0.34), "vivo_fora": 0.16, "ar": 0.034, "ar_cor": Color(0.84, 0.94, 1.0), "ar_astro": 1.1, "contraste": 1.0, "vinheta": 0.60, "luar": 1.7},
 }
 
 var hora := "noite"
 var ambiente := Environment.new()
 var astro := DirectionalLight3D.new()
+var luares: Array[SpotLight3D] = []             ## contraluz das clareiras (arredores.gd)
 var bancos: Array[StandardMaterial3D] = []      ## névoa baixa, pintada junto com o céu
 var _ceu := ProceduralSkyMaterial.new()
 var _atual: Dictionary
+var _vinheta := ColorRect.new()     ## bordas da tela mais escuras, abaixo das legendas
+var dentro := 1.0                   ## 1 = Lio dentro de casa (luz de sempre), 0 = lá fora
+var visto := 1.0                    ## o mesmo para a câmera: muda a cor e as bordas da imagem
 
 
 func _init(direcao: Vector3) -> void:
@@ -52,16 +61,33 @@ func _init(direcao: Vector3) -> void:
 	e.fog_depth_begin = 5.5
 	e.fog_depth_curve = 0.75
 	e.fog_sky_affect = 0.75
+	if not MateriaisCenario.leve:
+		# a lua desenha feixes ao passar pelas copas
+		e.fog_density = 0.78
+		e.volumetric_fog_enabled = true
+		e.volumetric_fog_length = 44.0
+		e.volumetric_fog_detail_spread = 1.6
+		e.volumetric_fog_anisotropy = 0.55
+		e.volumetric_fog_ambient_inject = 0.0
+		e.volumetric_fog_sky_affect = 0.6
 	e.adjustment_enabled = true
 	e.adjustment_contrast = 1.0
 	var w := WorldEnvironment.new()
 	w.environment = e
 	add_child(w)
+	var camada := CanvasLayer.new()
+	camada.layer = 1
+	add_child(camada)
+	_vinheta.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_vinheta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vinheta.material = ShaderMaterial.new()
+	(_vinheta.material as ShaderMaterial).shader = load("res://shaders/vinheta.gdshader")
+	camada.add_child(_vinheta)
 	astro.basis = Basis.looking_at(direcao)
 	astro.light_angular_distance = 1.0
 	astro.shadow_enabled = true
 	astro.shadow_caster_mask = 0xFFFFF & ~Mundo.CAMADA_CASA        # quem tapa a lua é a casa por fora
-	astro.directional_shadow_max_distance = 26.0
+	astro.directional_shadow_max_distance = 34.0
 	astro.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	astro.directional_shadow_blend_splits = true
 	add_child(astro)
@@ -85,18 +111,45 @@ func mudar(nova: String, s := 0.0) -> void:
 
 func aplicar(h: Dictionary) -> void:
 	_atual = h
+	var claro := 1.0 if not MateriaisCenario.leve else 2.1        # sem os feixes, o modo leve precisa de mais luz no ar
 	_ceu.sky_top_color = h.topo
 	_ceu.sky_horizon_color = h.horizonte
 	_ceu.ground_horizon_color = h.horizonte
 	_ceu.ground_bottom_color = h.topo
 	ambiente.ambient_light_color = h.vivo
-	ambiente.ambient_light_energy = h.vivo_e
-	ambiente.fog_light_color = h.nevoa
+	ambiente.fog_light_color = h.nevoa * (1.0 if not MateriaisCenario.leve else h.leve)
 	ambiente.fog_depth_end = h.fim
-	ambiente.adjustment_saturation = h.saturacao
 	astro.light_color = h.astro
-	astro.light_energy = h.energia
+	astro.light_energy = h.energia * (1.0 + (claro - 1.0) * 0.6)
+	for l in luares:
+		l.light_energy = h.get("luar", 0.0)
+		l.light_color = h.astro
+		l.visible = l.light_energy > 0.0
 	for b in bancos:
 		b.albedo_color = Color(h.bancos, b.albedo_color.a)
+	ambiente.volumetric_fog_density = h.get("ar", 0.0)
+	ambiente.volumetric_fog_albedo = h.get("ar_cor", Color.WHITE)
+	astro.light_volumetric_fog_energy = h.get("ar_astro", 1.0)
+	_lugar()
+	var f: Color = h.get("fora", Color.WHITE)
+	RenderingServer.global_shader_parameter_set("ao_ar_livre", Vector4(f.r, f.g, f.b, f.a) * claro)
 	RenderingServer.global_shader_parameter_set("luz_ceu", h.ceu)
-	RenderingServer.global_shader_parameter_set("luz_longe", h.longe)
+	RenderingServer.global_shader_parameter_set("luz_longe", h.longe * claro)
+
+
+## O Lio (e a câmera) entram ou saem de casa.
+func ficar_dentro(quem: float, camera: float) -> void:
+	if _atual.is_empty() or (is_equal_approx(quem, dentro) and is_equal_approx(camera, visto)):
+		return
+	dentro = quem
+	visto = camera
+	_lugar()
+
+
+## O que muda entre dentro e fora de casa: luz do Lio, cor e bordas da imagem.
+func _lugar() -> void:
+	var h := _atual
+	ambiente.ambient_light_energy = lerpf(h.vivo_fora * (1.0 if not MateriaisCenario.leve else 2.0), h.vivo_e, dentro)
+	ambiente.adjustment_saturation = lerpf(h.satur_fora, h.saturacao, visto)
+	ambiente.adjustment_contrast = lerpf(h.contraste, 1.0, visto)
+	(_vinheta.material as ShaderMaterial).set_shader_parameter("forca", h.vinheta * (1.0 - 0.85 * visto))
