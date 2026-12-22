@@ -103,7 +103,7 @@ func virar_para(p: Vector3, ja := false) -> void:
 
 ## O inimigo que ele encara, se estiver perto o bastante para mudar a postura.
 func encarando(longe := 7.0) -> Node3D:
-	var a: Node3D = $CombatComponent.alvo
+	var a: Variant = $CombatComponent.alvo          # pode ter acabado de se desfazer
 	return a if is_instance_valid(a) and not levando and a.global_position.distance_to(global_position) < longe else null
 
 
