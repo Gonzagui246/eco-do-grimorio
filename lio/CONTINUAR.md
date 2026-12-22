@@ -10,12 +10,11 @@ O trabalho do Lio roda todo no PC de casa; a nuvem parou de editar. Onde este ar
 
 **Máquina (DESKTOP-HK85ULO):** GTX 1660 de 6 GB, driver 591.74; i7-4790; 32 GB de memória; 294 GB livres em D:. Blender 5.2.2 em `C:\Program Files\Blender Foundation\Blender 5.2\`. Python 3.12 com numpy e PIL, mas **sem bpy**. Godot 4.8 (fora do PATH) em `%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.8-stable_win64_console.exe`.
 
-**Luz do mapa neste PC:** onde se lê `python blender/casa/...`, usar o Blender. As texturas do Poly Haven ainda não estão aqui; o primeiro comando as baixa. O PIL falta no Python do Blender, e o `base.py` tenta instalá-lo sozinho. Nada disto foi rodado ainda:
+**Luz do mapa neste PC (feita em 22/12, 20h50):** onde se lê `python blender/casa/...`, usar o Blender. As texturas do Poly Haven já estão em `lio/blender/casa/polyhaven/` (fora do git) e o Pillow do Blender em `lio/blender/.libs/`. O Cycles calcula na GTX 1660 pelo OptiX: 48 amostras em 22 s.
 ```
-blender --background --python lio\blender\casa\baixa_polyhaven.py
+python lio\blender\casa\baixa_polyhaven.py
 blender --background --python lio\blender\casa\jornada.py -- 48
 ```
-O script não escolhe a placa de vídeo: sem ajuste, o Cycles calcula no processador.
 
 **Estado:** projeto no commit 6815f57 importado no Godot sem erro; nenhum teste jogado nem FPS medido nessa versão. A cópia dos saves e da correção antiga do mouse (já incluída no ramo) está em `backup\antes_de_atualizar_20261222_200734\`, só neste PC. Depois de importar, o `git status` pode listar muitos `.import`: é só quebra de linha, sem mudança real.
 
@@ -36,7 +35,7 @@ Ramo: `claude/project-thread-7kzhe8`. Ordem combinada com o Guilherme: **primeir
 - Gestos novos do Lio (`blender/lio_historia.py`, já em `GESTOS`/`CICLOS`): lanca_mira, arremesso (solta em 42%), talhar, sentado_fogo, assa, come_carne, fogo_peito, fogo_circulo, fogo_palma, feitico (palmas em 70%), queimou, abafa.
 
 ## Primeiro, no PC de casa
-1. `python blender/casa/jornada.py -- 48` (aqui saiu com 4 amostras: a sombra assada está granulada). Conferir `jornada.glb` < 100 MB antes do commit.
+1. ~~Luz da jornada com 48 amostras~~: feita em 22/12, 20h50, na placa de vídeo (76 MB).
 2. Fotos de cada lugar, normal e `--leve`. A conferir: píer novo (o piso agora fica a 60 cm da água), água do lago mais escura, porta da cabana iluminada de frente.
 3. FPS real na GTX 1660 e as quatro verificações: `-- --campo --teste`, `-- --teste`, `res://scenes/environments/PatioTeste.tscn -- --teste`, `-- --historia --pula`.
 

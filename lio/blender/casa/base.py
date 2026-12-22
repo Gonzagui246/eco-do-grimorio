@@ -1,5 +1,6 @@
 """Peças básicas da casa: ruído, malhas com UV e tinta por vértice, vigas, tábuas, paredes, pedras, potes."""
 import os
+import shutil
 import numpy as np
 import bmesh
 import bpy
@@ -15,6 +16,8 @@ except ImportError:          # o Python que vem no Blender não tem o Pillow
     except ImportError:
         _py = os.path.join(sys.prefix, "bin", "python.exe" if os.name == "nt" else "python3")
         subprocess.check_call([_py, "-m", "pip", "install", "--target", _libs, "pillow"])
+        import importlib
+        importlib.invalidate_caches()         # sem isto o Python não vê a pasta que acabou de ganhar o Pillow
         from PIL import Image
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -225,7 +228,13 @@ def caminho(mat, qual):
         a = os.path.join(FONTES, "feitas", tex[1:] + ".jpg")
         if not os.path.exists(a):
             os.makedirs(os.path.dirname(a), exist_ok=True)
-            _papel(mapa=tex == "*mapa").save(a, quality=88)
+            jogo = os.path.join(AQUI, "..", "..", "assets", "environments", "texturas", tex[1:])
+            if os.path.exists(os.path.join(jogo, "cor.jpg")):        # numa máquina nova: a mesma imagem que o jogo já usa
+                shutil.copyfile(os.path.join(jogo, "cor.jpg"), a)
+                if os.path.exists(os.path.join(jogo, "alfa.png")):
+                    shutil.copyfile(os.path.join(jogo, "alfa.png"), a[:-4] + "_alfa.png")
+            else:
+                _papel(mapa=tex == "*mapa").save(a, quality=88)
         return a
     return os.path.join(FONTES, "texturas", tex + "_" + res, qual + ".jpg")
 

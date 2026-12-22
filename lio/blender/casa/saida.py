@@ -34,10 +34,38 @@ RAIZ = os.path.normpath(os.path.join(base.AQUI, "..", "..", "assets", "environme
 v2 = lambda p: [round(float(p[0]), 3), round(float(p[2]), 3), round(float(-p[1]), 3)]        # Blender -> Godot
 
 
+def placa():
+    """Põe o Cycles na placa de vídeo: OptiX, senão CUDA (ou outra). LIO_PLACA=CPU, CUDA ou OPTIX escolhe à mão."""
+    sc = bpy.context.scene
+    quer = os.environ.get("LIO_PLACA", "").strip().upper()
+    if quer == "CPU":
+        sc.cycles.device = "CPU"
+        diz("Cycles no processador (LIO_PLACA=CPU)")
+        return "CPU"
+    cp = bpy.context.preferences.addons["cycles"].preferences
+    for tipo in [quer] if quer else ["OPTIX", "CUDA", "HIP", "ONEAPI", "METAL"]:
+        try:
+            cp.compute_device_type = tipo
+        except TypeError:            # este Blender não conhece o tipo
+            continue
+        (getattr(cp, "refresh_devices", None) or cp.get_devices)()
+        achadas = [d for d in cp.devices if d.type == tipo]
+        if achadas:
+            for d in cp.devices:     # só a placa: o processador junto mais atrapalha que ajuda
+                d.use = d.type == tipo
+            sc.cycles.device = "GPU"
+            diz("Cycles na placa de vídeo:", tipo, "/", ", ".join(d.name for d in achadas))
+            return tipo
+    sc.cycles.device = "CPU"
+    diz("nenhuma placa de vídeo serve ao Cycles; calculando no processador")
+    return "CPU"
+
+
 def prepara():
     """Cycles pronto para calcular luz, com céu branco."""
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
+    placa()
     sc.cycles.max_bounces = 6
     sc.cycles.use_denoising = False
     sc.cycles.sample_clamp_indirect = 0.6

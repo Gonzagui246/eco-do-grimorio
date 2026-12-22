@@ -214,3 +214,10 @@
 - "É pra rodar localmente a criação das cenas." Cada cena é um arquivo em `lio/scripts/historia/cenas/`; o guia está em `lio/CENAS.md`. A nuvem e o PC mexem em arquivos diferentes, no mesmo ramo.
 - 22/12 20:13 (Guilherme): todo o trabalho do Lio passa a rodar no PC de casa (D:\\Jogo Mago); nada mais é feito na nuvem.
 - 22/12 20:15 (Guilherme): o projeto continua no Claude Code do PC de casa, aberto em `D:\Jogo Mago\EcoDoGrimorio`, no ramo `claude/project-thread-7kzhe8`. Uma sessão por vez nessa pasta.
+
+## 22/12, 20h50 (PC de casa): a luz do mapa calculada na placa de vídeo
+- O Cycles usa a GTX 1660 pelo OptiX (`saida.placa()`, chamada por `prepara()`); sem OptiX, tenta CUDA. `LIO_PLACA=CPU`, `CUDA` ou `OPTIX` escolhe à mão.
+- Medido na jornada: 4 amostras em 9 s e 48 amostras em 22 s de cálculo, com a placa a 98% e 2,6 GB de memória de vídeo. O script inteiro leva uns 100 s, quase tudo montando o mapa.
+- Luz final da jornada com 48 amostras (`jornada.glb`, 76 MB). Cópia da versão de 4 amostras em `backup\2026-12-22_jornada_48\`, só neste PC.
+- A lista do Poly Haven ganhou o que a jornada já usava e faltava (`rock_08`, `WoodenChair_01`, `wooden_barrels_01`) e tenta de novo quando a rede trava.
+- Texturas feitas por código (afresco, galho, papel, mapa): numa máquina nova o `base.py` copia a imagem que o jogo já usa, em vez de desenhar papel no lugar.
