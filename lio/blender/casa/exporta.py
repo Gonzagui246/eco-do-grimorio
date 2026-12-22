@@ -47,3 +47,5 @@ for o in obs:
     l["R"], l["G"] = l["R"] * 4, l["G"] * 2
     g[o.name] = primitivas(o, l)
 grava_cena("casa", g, obs, {"chamas": [v2(c) for c in chamas], "furo": [round(float(v), 3) for v in (*casa.furo_real, *casa.FURO[2:])], "lua": v2(casa.LUA)})
+import porta  # noqa: E402
+porta.separa()

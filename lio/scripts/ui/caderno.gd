@@ -5,7 +5,7 @@ extends CanvasLayer
 
 signal fechou
 
-const ABAS := {"golpes": "Golpes", "poderes": "Poderes", "pertences": "Pertences"}
+const ABAS := {"golpes": "Golpes", "poderes": "Poderes", "pertences": "Pertences", "escritos": "Escritos"}
 const TECLAS := {"L": "botão esquerdo", "P": "Q", "F": "F"}
 
 var lio: PlayerController
@@ -191,11 +191,12 @@ func _encher() -> void:
 	for c in _lista.get_children():
 		_lista.remove_child(c)
 		c.queue_free()
-	_saldo.text = "%d de experiência" % Progresso.experiencia if _aba == "golpes" else "O que está aceso no cajado" if _aba == "poderes" else "O que ele carrega"
+	_saldo.text = "%d de experiência" % Progresso.experiencia if _aba == "golpes" else "O que está aceso no cajado" if _aba == "poderes" else "O que ele carrega" if _aba == "pertences" else "O que ele achou para ler"
 	var itens: Array = []
 	match _aba:
 		"golpes": itens = Golpes.LISTA.map(func(l: Array) -> String: return l[0])
 		"poderes": itens = Progresso.poderes + (["mago"] if Progresso.especial else [])
+		"escritos": itens = Progresso.escritos
 		"pertences": itens = Progresso.pertences.keys().filter(func(i: String) -> bool: return Progresso.tem(i) > 0)
 	var primeiro: Button = null
 	for i: String in itens:
@@ -212,7 +213,7 @@ func _encher() -> void:
 		primeiro.grab_focus()
 	else:
 		_item = ""
-		_detalhe("", {"poderes": "O cajado está apagado. É só um pedaço de madeira partido.", "pertences": "Os bolsos estão vazios."}.get(_aba, ""), [], "")
+		_detalhe("", {"poderes": "O cajado está apagado. É só um pedaço de madeira partido.", "pertences": "Os bolsos estão vazios.", "escritos": "Nenhum papel ainda."}.get(_aba, ""), [], "")
 		_mostra()
 
 
@@ -223,6 +224,8 @@ func _rotulo(i: String) -> String:
 			return Golpes.FICHAS[g].nome + ("" if Progresso.sabe(g) else "     %d" % Golpes.FICHAS[g].preco)
 		"poderes":
 			return "%s   %s" % ["X" if i == "mago" else str(Progresso.poderes.find(i) + 1), _poder(i).nome]
+		"escritos":
+			return Folha.dados(i).nome
 	return "%s   %d" % [Progresso.PERTENCES[i].nome, Progresso.tem(i)]
 
 
@@ -244,6 +247,8 @@ func _escolhe(i: String) -> void:
 			_acao.disabled = Progresso.experiencia < preco
 		"poderes":
 			_detalhe(_poder(i).nome, _poder(i).texto, ["X" if i == "mago" else "F"], "Acender no cajado" if Progresso.poder != i and i != "mago" else "")
+		"escritos":
+			_detalhe(Folha.dados(i).nome, {"senhor": "Da casa do senhor na mata.", "avo": "Do avô. Estava debaixo do piso."}[Folha.dados(i).dono], [], "Ler")
 		"pertences":
 			_detalhe(Progresso.PERTENCES[i].nome, Progresso.PERTENCES[i].texto, [], "Usar" if Progresso.PERTENCES[i].usa else "")
 	if mudou:
@@ -287,6 +292,8 @@ func _agir() -> void:
 				return
 			Progresso.escolher(Progresso.poderes.find(_item))
 			_escolhe(_item)
+		"escritos":
+			Folha.abrir(self, _item)
 		"pertences":
 			if lio.get_node("CombatComponent").usar_erva(_item):
 				_encher()

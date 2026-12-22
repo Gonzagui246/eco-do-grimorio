@@ -21,6 +21,7 @@ var poderes: Array[String] = []         ## poderes do cajado, na ordem em que vi
 var poder := ""                         ## o que está aceso no cajado
 var especial := false                   ## já pode virar o mago gigante de luz
 var pertences := {}
+var escritos: Array[String] = []        ## papéis já lidos (textos/escritos.json), na ordem em que apareceram
 var vida_extra := 0.0
 var prova := false                      ## campo de prova: tudo liberado e nada é salvo
 var _guardado := {}
@@ -38,12 +39,13 @@ func _ler(d: Dictionary) -> void:
 	poder = d.get("poder", "")
 	especial = d.get("especial", false)
 	pertences = d.get("pertences", {})
+	escritos.assign(d.get("escritos", []))
 	vida_extra = d.get("vida_extra", 0.0)
 	mudou.emit()
 
 
 func _dados() -> Dictionary:
-	return {"experiencia": experiencia, "golpes": golpes, "poderes": poderes, "poder": poder, "especial": especial, "pertences": pertences, "vida_extra": vida_extra}
+	return {"experiencia": experiencia, "golpes": golpes, "poderes": poderes, "poder": poder, "especial": especial, "pertences": pertences, "escritos": escritos, "vida_extra": vida_extra}
 
 
 func salvar() -> void:
@@ -119,6 +121,12 @@ func escolher(i: int) -> void:
 func guardar(item: String, n := 1) -> void:
 	pertences[item] = int(pertences.get(item, 0)) + n
 	salvar()
+
+
+func achar_escrito(nome: String) -> void:
+	if not nome in escritos:
+		escritos.append(nome)
+		salvar()
 
 
 func tem(item: String) -> int:

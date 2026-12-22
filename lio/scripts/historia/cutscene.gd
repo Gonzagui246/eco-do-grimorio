@@ -93,9 +93,9 @@ func espera(s: float) -> void:
 		t += get_process_delta_time()
 
 
-func fala(texto: String, extra := 0.6, da_luz := false) -> void:
+func fala(texto: String, extra := 0.6, da_luz := false, do_senhor := false) -> void:
 	if pulou:
 		return
 	var s := Interface.leitura(texto)
-	tela.legenda(texto, s, da_luz)
+	tela.legenda(texto, s, da_luz, do_senhor)
 	await espera(s + 0.85 + extra)

@@ -201,3 +201,11 @@
 - 18:19: o visual e os feitiços são os do vídeo da batalha (colunas, chuva de luz e explosão).
 - Do Claude, a confirmar: tecla X; barra que enche lutando e dura 18 s; golpe no gigante gasta a luz, não a vida; X de novo solta o clarão e encerra.
 - 19:00: "Não precisa ter som" e "Vou fazer o audiovisual no final". Som, trilha e cutscenes ficam para o final, com o Guilherme; até lá só o jogo, e os vídeos de conferência vão mudos.
+
+## 22/12, 20h: a volta para casa (propostas do Claude, a confirmar com o Guilherme)
+- A conversa com o senhor está jogável em legendas: a câmera fica no Lio, no fogo e na mesa, e do senhor só se tem a voz (azulada). A cena de verdade é filmada no fim, com ele.
+- Quando a conversa acaba o fogo morre: Lio está sozinho numa casa fria, com uma vela na mão, e só sai depois de ler as quatro folhas. A última está dentro do relógio parado, que bate uma vez.
+- Papéis se leem de perto, com letra de mão de cada dono, e ficam na aba Escritos do caderno. Objetos se giram com o mouse.
+- O mapa do avô só mostra o caminho se o jogador segurar o botão direito, o mesmo de mirar: é a primeira vez que ele "se concentra", e é o que a voz vai pedir no templo.
+- O mapa volta na partida, com o caminho andando da casa até o campo.
+- Nova hora do dia, "amanhecer": clara, enevoada e sem cor. O dia entra pela porta aberta e bate no buraco do piso.

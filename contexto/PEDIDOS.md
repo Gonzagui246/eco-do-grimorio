@@ -95,3 +95,5 @@
 - Pedido (22/12, 17:12 e 17:13): subir tudo no GitHub e fazer "uma cena do Lio se transformando no mago de luz". Status: tudo no GitHub; cena pronta (`-- --transforma`), com o gigante de luz, auréola de runas e asas, filmada em vídeo. Aguardando avaliação dele.
 - Pedido (22/12, 17:46): "Queria uma cena em combate" (o Lio gigante de luz lutando). Status: vídeo da luta enviado às 18h04 (`TRECHO=luta`).
 - Pedido (22/12, 18:15 e 18:19): o gigante é um poder normal, conjurado como os feitiços; o Lio cresce e o jogador usa o mago como personagem, no estilo do vídeo da batalha. Status: jogável no Campo de prova (X), testes passando; vídeo da luta jogada enviado às 19h. Aguardando avaliação dele.
+- Pedido (22/12, 19:00): "Não precisa ter som" e "Vou fazer o audiovisual no final". Status: vídeos de conferência mudos; som, trilha e cutscenes ficam para o fim, com ele.
+- Pedido (22/12, 19:44 e 19:56): PC de casa ligado, para gerar o jogo por ele. Status: esperando o aplicativo do Claude conectar naquele PC e ele aceitar o cartão; enquanto isso a nuvem segue com o Capítulo 1.

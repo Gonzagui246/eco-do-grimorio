@@ -336,7 +336,7 @@ func _velas_do_marco() -> void:
 
 ## Dentro de casa quem segura o Lio são as paredes.
 func _livre(p: Vector3) -> bool:
-	return p.z > -3.6
+	return p.z > -3.6 or velho.contem(p)
 
 
 func _physics_process(dt: float) -> void:

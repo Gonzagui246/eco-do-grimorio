@@ -8,6 +8,8 @@ const COR_FOGO := Color(1.0, 0.60, 0.31)
 const COR_VELA := Color(1.0, 0.62, 0.32)
 const COR_LUA := Color(0.42, 0.62, 1.0)
 const LAREIRA := Vector3(-2.42, 0.46, -1.72)
+const DOBRADICA := Vector3(1.77, 0, -3.13)
+const ABERTURA := 54.0              ## graus em que a porta foi modelada, meio aberta para fora
 const CAMADA_VIVA := 2     ## camada visual do Lio e dos inimigos: recebe as luzes de preenchimento
 
 var _dados: Dictionary
@@ -26,6 +28,11 @@ var _som_fogo: AudioStreamPlayer3D
 var _soltas: Node3D                 ## tábuas já arrancadas (Cena 4)
 var _tampa: Node3D                  ## as mesmas tábuas no lugar
 var _borda: Node3D
+var _porta: MeshInstance3D
+var _folha_porta: StaticBody3D
+var _graus := ABERTURA              ## 0 = fechada
+var _bate_vento := 0.0              ## 1 = solta, balançando
+var _rangeu := false
 
 
 func _ready() -> void:
@@ -53,6 +60,7 @@ func _malhas() -> void:
 			m.mesh = Leveza.simplificar(m.mesh, 0.05 if m.name in ["casa_paredes", "casa_telhado"] else 0.012)
 	_materiais.vestir(casa)
 	_soltas = casa.find_child("tabuas_soltas")
+	_porta = casa.find_child("porta")
 	_tampa = load(PASTA + "tampa.glb").instantiate()
 	add_child(_tampa)
 	_materiais.vestir(_tampa)
@@ -67,6 +75,36 @@ func esconderijo(aberto: bool) -> void:
 	_soltas.visible = aberto
 	_tampa.visible = not aberto
 	_borda.process_mode = Node.PROCESS_MODE_INHERIT if aberto else Node.PROCESS_MODE_DISABLED
+
+
+## Abre ou fecha a porta: 0 = fechada, 54 = como ela costuma ficar.
+func porta(graus: float, s := 0.0) -> void:
+	_bate_vento = 0.0
+	if s > 0.0:
+		create_tween().tween_method(_gira_porta, _graus, graus, s).set_trans(Tween.TRANS_SINE)
+	else:
+		_gira_porta(graus)
+	_corpo_da_porta(graus)
+
+
+## Escancarada e solta: o vento a leva e traz.
+func porta_ao_vento() -> void:
+	porta(66.0)
+	_bate_vento = 1.0
+
+
+func _gira_porta(graus: float) -> void:
+	_graus = graus
+	_porta.rotation.y = deg_to_rad(ABERTURA - graus)
+
+
+## Aberta, o corpo é mais curto que a folha: o Lio batia de frente na ponta e parava. Fechada, tapa o vão inteiro.
+func _corpo_da_porta(graus: float) -> void:
+	var meio := 0.26 if graus > 20.0 else 0.58
+	var a := deg_to_rad(graus)
+	(_folha_porta.get_child(0) as CollisionShape3D).shape.size.x = meio * 2.0
+	_folha_porta.position = DOBRADICA + Vector3(-cos(a), 0, -sin(a)) * meio + Vector3(0, 1.0, 0)
+	_folha_porta.rotation.y = -a
 
 
 ## Modo leve: sem sombra no Lio, o fogo o alcançaria através da parede.
@@ -166,6 +204,13 @@ func _chamas() -> void:
 func _process(dt: float) -> void:
 	_tempo += dt
 	_aplicar_velas()
+	if _bate_vento > 0.0:
+		var vai := sin(_tempo * 0.95) + 0.35 * sin(_tempo * 2.3 + 1.0)
+		_gira_porta(64.0 + 15.0 * vai)
+		if (vai > 0.9) != _rangeu:                 # range quando muda de rumo
+			_rangeu = not _rangeu
+			if _rangeu:
+				Sons.tocar("porta", DOBRADICA + Vector3(0, 1.0, -0.5), -9.0, randf_range(0.9, 1.1))
 	_som_fogo.volume_db = linear_to_db(clampf(forca_fogo * 0.5, 0.0001, 0.5))
 	_faiscas[0].emitting = forca_fogo > 0.15
 	for l in _labaredas:
@@ -268,7 +313,5 @@ func _colisoes() -> void:
 	# borda do esconderijo: o Lio para na beira em vez de cair
 	var b: Array = _dados.furo
 	_borda = _caixa(b[0] - 0.02, b[1] + 0.02, 0, 0.30, -b[3] - 0.02, -b[2] + 0.02)
-	# folha da porta, entreaberta para fora (mais curta que a visível: o Lio batia de frente na ponta e parava)
-	var a := deg_to_rad(54)
-	var c := Vector3(1.77, 1.0, -3.13) + Vector3(-cos(a), 0, -sin(a)) * 0.26
-	_caixa(c.x - 0.26, c.x + 0.26, 0, 2.05, c.z - 0.045, c.z + 0.045, Vector3(0, -a, 0))
+	_folha_porta = _caixa(-0.26, 0.26, 0, 2.05, -0.045, 0.045)
+	_corpo_da_porta(_graus)

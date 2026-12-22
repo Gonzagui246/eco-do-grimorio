@@ -160,6 +160,11 @@ func tocar(gesto: String) -> void:
 	set("parameters/%s/request" % gesto, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 
+## Postura de corpo inteiro em que ele fica enquanto `machado` vale 1: "machado_pronto", "sentado_fogo"...
+func postura(nome: String) -> void:
+	((tree_root as AnimationNodeBlendTree).get_node("pronto_anim") as AnimationNodeAnimation).animation = nome
+
+
 ## Interrompe qualquer gesto.
 func soltar() -> void:
 	for g in GESTOS:

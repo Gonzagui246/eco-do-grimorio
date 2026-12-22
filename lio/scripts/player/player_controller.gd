@@ -253,7 +253,22 @@ func na_mao(peca: Node3D) -> void:
 			f.queue_free()
 	if peca:
 		osso.add_child(peca)
+	animador.postura("machado_pronto")
 	animador.machado = 1.0 if peca else 0.0
+
+
+## Leva algo em pé no punho direito, como leva o cajado, sem perder o jeito de andar: uma vela, um machado baixo.
+func empunhar(peca: Node3D) -> void:
+	na_mao(peca)
+	$Equipment/Staff/Cajado.visible = false
+	animador.machado = 0.0
+	animador.maos_livres = 0.0 if peca else 1.0
+
+
+## Senta (ou levanta) onde está. O assento fica a uns 43 cm do chão.
+func sentar(sim: bool) -> void:
+	animador.postura("sentado_fogo" if sim else "machado_pronto")
+	animador.machado = 1.0 if sim else 0.0
 
 
 ## Enche (ou esvazia, com null) os braços do Lio.

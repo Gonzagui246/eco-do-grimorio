@@ -5,6 +5,7 @@ extends CanvasLayer
 const FONTE := "res://assets/fontes/eb-garamond-latin-%s.woff2"
 const CLARO := Color(0.90, 0.87, 0.80)
 const OURO := Color(0.93, 0.76, 0.48)
+const SENHOR := Color(0.68, 0.78, 0.86)          ## a voz de quem não aparece
 
 var lio: PlayerController
 var _legenda: Label
@@ -123,11 +124,11 @@ static func leitura(texto: String) -> float:
 	return clampf(1.4 + texto.length() * 0.055, 2.2, 6.5)
 
 
-## Legenda na parte de baixo. A voz da luz aparece dourada.
-func legenda(texto: String, s := 0.0, da_luz := false) -> void:
+## Legenda na parte de baixo. A voz da luz aparece dourada; a do senhor, azulada.
+func legenda(texto: String, s := 0.0, da_luz := false, do_senhor := false) -> void:
 	_legenda.text = texto
-	_legenda.add_theme_color_override("font_color", OURO if da_luz else CLARO)
-	_legenda.add_theme_font_override("font", load(FONTE % ("500-italic" if da_luz else "500-normal")))
+	_legenda.add_theme_color_override("font_color", OURO if da_luz else SENHOR if do_senhor else CLARO)
+	_legenda.add_theme_font_override("font", load(FONTE % ("500-italic" if da_luz or do_senhor else "500-normal")))
 	if _t_legenda:
 		_t_legenda.kill()
 	_t_legenda = create_tween()
@@ -255,6 +256,7 @@ func _process(_dt: float) -> void:
 			var p := cam.unproject_position(i.global_position)
 			if not cam.get_viewport().get_visible_rect().grow(40).has_point(p):
 				continue
+			p.y = minf(p.y, get_viewport().get_visible_rect().size.y * 0.86)          # mais embaixo ficam as legendas
 			perto.append([p, i == alvo, 1.0 - smoothstep(i.alcance + 1.4, i.alcance + 2.6, d), i.visto])
 			if i == alvo:
 				_marca_texto.visible = true

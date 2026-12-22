@@ -1,0 +1,41 @@
+<body style="margin:0"><script src="lib.js"></script><script>
+// O mapa que o avô escondeu na capa do diário, só a tinta (o papel é do jogo). Vira lio/assets/escritos/mapa.png com lio/blender/escritos.py.
+// O caminho não está desenhado: quem o traça é o jogo (textos/escritos.json, "caminho").
+s=91;
+const W=1500,H=1060,V='#fff';
+const caminho=[[262,770],[300,862],[430,905],[560,880],[690,835],[820,832],[930,800],[978,705],[960,610],[1010,540],[1105,500],[1090,420],[985,385],[905,330]];
+const lago=[[1040,690],[1060,625],[1150,600],[1270,612],[1330,680],[1300,745],[1180,770],[1075,752]];
+const evita=[...pts(caminho)];const caixa=(x,y,w,h)=>{for(let i=x;i<=x+w;i+=28)for(let j=y;j<=y+h;j+=28)evita.push([i,j])};
+// montanha: contorno, cristas e mata até quase o cume
+const enc=[[470,505],[560,420],[640,330],[700,262],[752,190],[800,118],[842,70],[880,96],[920,160],[985,215],[1060,300],[1150,372],[1260,470]];
+P(curve(enc)+'L1260,520L470,540Z',{f:V,s:V});P(curve(enc),{w:5});
+for(const c of [[[842,70],[850,140],[826,200],[846,268]],[[752,190],[770,250],[742,310],[760,372]],[[985,215],[968,280],[1000,340]],[[640,330],[665,390],[640,450]],[[1060,300],[1048,360],[1088,420]]])P(curve(c),{w:2.6,o:.8});
+for(let i=0;i<26;i++){const x=800+R()*110,y=95+R()*95;P(`M${x},${y}l${8+R()*10},${16+R()*18}`,{w:1.6,o:.7})}
+caixa(845,265,120,110);
+const m=[];let g=0;while(m.length<118&&g++<9000){const x=490+R()*760,y=205+R()*320;let i=0;while(i<enc.length-2&&enc[i+1][0]<x)i++;const a=enc[i],b=enc[i+1],t=(x-a[0])/(b[0]-a[0]),top=a[1]+(b[1]-a[1])*t;
+ if(y>top+46&&!near(x,y,evita,34)&&!near(x,y,m,26))m.push([x,y])}m.sort((a,b)=>a[1]-b[1]).forEach(q=>pine(q[0],q[1],36+q[1]*.03));
+// o lugar que ele marcou
+P('M905,268A46,46 0 1 1 862,300',{w:7});P('M858,312A46,46 0 0 1 893,274',{w:7});P('M905,300v30M890,315h30',{w:3,o:.8});
+// lago e cabana
+P(curve([...lago,lago[0]])+'Z',{f:V,w:5});for(let i=0;i<26;i++){const x=1080+R()*200,y=632+R()*112;P(`M${x},${y}q12,-6 26,0`,{w:1.8,o:.75})}
+P(curve([[1330,680],[1400,660],[1500,668]]),{w:4});P(curve([[1322,712],[1410,690],[1500,700]]),{w:4});
+house(1150,470,66,46,-7,V);caixa(1110,440,90,60);caixa(1030,590,470,190);
+// campo
+for(let i=0;i<52;i++){const x=600+R()*240,y=855+R()*95;P(`M${x},${y}q-3,-10 -8,-15M${x},${y}q0,-12 1,-19M${x},${y}q3,-10 9,-14`,{w:1.9})}caixa(590,840,270,120);
+// a casa, os três bonecos e o carvalho com o oco
+house(240,735,104,70,-5,V);P('M205,702v-22h14v20',{w:3});P('M212,672q-9,-13 2,-24q9,-12 -2,-24',{w:1.8,o:.6});
+for(const q of [[330,742],[356,760],[312,772]]){P(`M${q[0]},${q[1]}v-27m-10,9h20`,{w:3.6});add(`<circle cx="${q[0]}" cy="${q[1]-33}" r="6" fill="${V}" stroke="${INK}" stroke-width="2.6"/>`)}
+P('M100,782q10,-24 6,-62l22,-2q-2,40 12,64q-20,-7 -40,0Z',{f:V,w:3});P('M124,776q-9,-3 -8,-20q6,-11 11,1q3,13 -3,19Z',{f:INK,w:2});for(let i=0;i<5;i++)P(`M${108+i*2},${726+i*9}q3,7 1,14`,{w:1.4,o:.7});
+const copa=[...Array(13)].map((_,i)=>{const a=i/13*6.283;return[116+64*Math.cos(a)+J(5),674+50*Math.sin(a)+J(5)]});
+P(copa.map((q,i)=>{const n=copa[(i+1)%13],mx=(q[0]+n[0])/2,my=(q[1]+n[1])/2;return(i?'':`M${q[0]},${q[1]}`)+`Q${mx+(mx-116)*.42},${my+(my-674)*.42} ${n[0]},${n[1]}`}).join('')+'Z',{f:V,w:3.4});
+for(let i=0;i<34;i++){const a=R()*6.283,r=Math.sqrt(R()),x=116+50*r*Math.cos(a),y=676+38*r*Math.sin(a);P(`M${x},${y}q6,-8 13,0`,{w:1.7,o:.45+.4*(y>676)})}
+caixa(60,600,320,210);
+// a aldeia, quando ainda havia telhados
+for(const q of [[250,470,6],[330,440,-9],[395,500,5],[290,545,-5]])house(q[0],q[1],62,44,q[2],V);
+add(`<circle cx="338" cy="503" r="13" fill="${V}" stroke="${INK}" stroke-width="3"/>`);caixa(205,410,230,165);
+cliff([[60,580],[170,600],[300,610],[430,590],[520,560]].reverse());caixa(60,560,470,60);
+wood(120,60,120,1450,1010,evita,44,42);
+// rosa dos ventos
+P('M1385,950L1398,905L1411,950L1398,940ZM1398,905V985M1372,948h52',{w:3,f:'none'});
+document.body.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" style="display:block"><defs><filter id="wob" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".020" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter></defs><rect width="100%" height="100%" fill="#fff"/><g filter="url(#wob)">${out.replaceAll('#5d5f47','#cfcac0').replaceAll('#53563f','#b9b3a6')}</g></svg>`;
+</script></body>

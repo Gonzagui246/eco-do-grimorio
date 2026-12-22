@@ -1,9 +1,11 @@
-# Capítulo 1: onde parou e o que falta (22/12, 17h15)
+# Capítulo 1: onde parou e o que falta (22/12, 20h15)
 
 Ramo: `claude/project-thread-7kzhe8`. Ordem combinada com o Guilherme: **primeiro o que se joga**; tudo que é **cutscene fica para o PC de casa**; o sonho jogável vem por último. Não juntar o PR 1 sem ele pedir.
 
 ## Pronto e no GitHub
-- Do começo até a casa do senhor, manhã e treino: jogável (`scripts/historia/`).
+- Do começo até a chegada ao campo da jornada: jogável (`scripts/historia/`). Falta só o sonho jogável no meio.
+- **Casa vazia, volta e partida** (`volta.gd`): vela na mão, quatro folhas (a última no relógio), porta ao vento, machado, tábuas, embrulho, retrato, caderno, diário à mesa, mapa que responde ao botão direito e a partida pelo portão. A conversa com o senhor está em legendas, com a câmera no Lio; refilmar no PC de casa com o senhor em cena.
+- Sons que faltam nesse trecho (ficam para o audiovisual, no fim): papel, passos no barro, relógio batendo, tábuas, pano desenrolando, capa descolando, vela apagando.
 - Combate, poderes, monstros: Campo de prova.
 - **Região da jornada** (`blender/casa/jornada.py` → `assets/environments/jornada/`; `scripts/environments/jornada.gd`, `regiao.gd`, `lago.gd`, `fogueira.gd`). `mundo.ir_para_jornada()` e `mundo.voltar_para_casa()` trocam de região. Lugares em `mundo.jornada.lugares`: entrada, campo, toca, acampamento, fogueira, cama, praia, pier, pier_fim, cabana, porta, manual, bau, patio, templo, mural_cajado, mural_capuz, mural_perdido, mural_circulo, altar. `jornada.bonecos` tem os três do pátio.
 - Fotos: `godot --path lio -- --jornada --fotos=<pasta>` com `FOTO=campo,lago,templo,...` (nomes em `testes/fotos_jornada.gd`).
@@ -17,13 +19,7 @@ Ramo: `claude/project-thread-7kzhe8`. Ordem combinada com o Guilherme: **primeir
 3. FPS real na GTX 1660 e as quatro verificações: `-- --campo --teste`, `-- --teste`, `res://scenes/environments/PatioTeste.tscn -- --teste`, `-- --historia --pula`.
 
 ## O que falta jogar, na ordem
-Cada trecho é um arquivo em `scripts/historia/`, no molde de `inverno.gd` (recebe `cap: Capitulo1`). Etapas novas em `Capitulo1.Etapa`: LENHA, LAREIRA, DESCANSO, SONHO, LUZ, **CASA_VAZIA, VOLTA**, MANHA, TREINO, **PARTIDA, LEBRE, FOGUEIRA, LAGO, CABANA, TEMPLO**, FIM. Trocar o nome do arquivo salvo (`SALVO`). Textos em `textos/capitulo1.json`; falas das cenas 8 a 10 no roteiro (https://claude.ai/artifact/NKSWcaUdqksQrhgCwtYuKu).
-
-**Folha na tela** (nova em `ui/`): papel com letra à mão, texto e desenho, para folhas do senhor, diário, mapa e manual. E fecha.
-
-**1. Casa vazia e volta** (`volta.gd`). Na casa do senhor, apagada: 4 folhas para achar (parede, escrivaninha, desenhos, relógio). A quarta libera a saída. Em casa ao amanhecer: porta aberta balançando, "Eu fechei esta porta."; tábua levantada (`casa.esconderijo(true)`); embaixo, cajado no pano, retrato e diário; à mesa ele lê o diário, junta com a folha do senhor, descola a capa e acha o mapa. Só aqui ele passa a ter o cajado (o treino vem depois).
-
-**2. Partida.** Mapa do avô na tela com o traço indo da casa até a montanha; corta para `lugares.entrada`, fim de tarde ("entardecer").
+Cada trecho é um arquivo em `scripts/historia/`, no molde de `inverno.gd` (recebe `cap: Capitulo1`). Etapas que faltam em `Capitulo1.Etapa`, entre PARTIDA e FIM: **LEBRE, FOGUEIRA, LAGO, CABANA, TEMPLO**. Trocar o nome do arquivo salvo (`SALVO`) quando a ordem mudar. Textos em `textos/capitulo1.json`; o manual da cabana usa `Folha` (textos em `textos/escritos.json`).
 
 **3. Lebre** (`cacada.gd`), no espírito da caça ao cervo do God of War:
 - Beira do campo: rastro ("Lebre. Fresco."); galho reto → gesto talhar → lança na mão (`lio.na_mao`).

@@ -39,10 +39,16 @@ A mãe e o Lio criança são de `blender/familia.py`; os sons, de `blender/sons.
 
 ## Capítulo 1
 
-`scenes/environments/Capitulo1.tscn` é a cena principal; `scripts/historia/capitulo1.gd` conduz as etapas (lenha, lareira, descanso, sonho, luz, manhã, treino) e `textos/capitulo1.json` guarda todas as falas, para mudar sem programar.
-As três primeiras etapas ficam em `scripts/historia/inverno.gd`. A tora, a braçada, o machado e o lampião são de `blender/casa/lenha.py`; no Godot, `PecasLenha.criar("machado")`. `lio.na_mao(peça)` troca o cajado, `lio.carregar(peça)` enche os braços e `lio.cajado_visivel(false)` solta o braço direito.
+`scenes/environments/Capitulo1.tscn` é a cena principal; `scripts/historia/capitulo1.gd` conduz as etapas (lenha, lareira, descanso, sonho, luz, casa vazia, volta, manhã, treino, partida) e `textos/capitulo1.json` guarda todas as falas, para mudar sem programar.
+As três primeiras etapas ficam em `scripts/historia/inverno.gd`; a conversa, a casa vazia, a volta e a partida, em `scripts/historia/volta.gd`. A tora, a braçada, o machado e o lampião são de `blender/casa/lenha.py`; no Godot, `PecasLenha.criar("machado")`. `lio.na_mao(peça)` troca o cajado, `lio.carregar(peça)` enche os braços e `lio.cajado_visivel(false)` solta o braço direito.
 Fotos da história: `FOTO_CADA=2 FOTO_DE=10 FOTO_ATE=30 FOTO_PASTA=pasta ETAPA=1 godot --path . --fixed-fps 20 -- --historia`.
 Cenas ao vivo usam `scripts/historia/cutscene.gd`; Enter pula.
+Conferir só algumas etapas: `ETAPA=5 ULTIMA=6 godot --headless --path . --fixed-fps 30 -- --historia --pula`.
+
+**Papéis.** `textos/escritos.json` guarda o que está escrito em cada um (folhas do senhor, diário e mapa); `Folha.abrir(pai, "carta")` mostra na tela e guarda na aba Escritos do caderno. Os desenhos são de `blender/escritos.py` (`nomes`, `criaturas`, `diario`, `mapa` ou `retrato`) e do mapa em `docs/mapas/mapa_do_avo.html`. Letras: La Belle Aurore (senhor, OFL) e Homemade Apple (avô, Apache), com as licenças em `assets/fontes/`.
+**Objetos vistos de perto.** `Exame.abrir(pai, PecasLenha.criar("retrato"), "Um retrato", 0.84)`; o mouse gira. Embrulho, retrato, diário, folha e vela são de `blender/casa/achados.py`.
+Fotos dos dois, sem carregar o mundo: `FOTO=carta,retrato_perto godot --path . res://testes/Papeis.tscn -- --fotos=pasta`.
+**Porta da casa.** `mundo.casa.porta(graus, segundos)`: 0 é fechada, 54 é como ela costuma ficar; `porta_ao_vento()` a deixa solta. Quem a separa da casa é `blender/casa/porta.py`.
 
 ## Combate
 
