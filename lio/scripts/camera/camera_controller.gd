@@ -119,10 +119,12 @@ func _process(dt: float) -> void:
 	rotation = Vector3(_pitch, _yaw, 0)
 
 	var kp := 1.0 - exp(-perfil.suavizacao * dt)
-	_altura = lerpf(_altura, perfil.altura, kp)
+	# o gigante pede distância: a câmera sobe e recua junto com ele
+	var grande := (_alvo.escala - 1.0) / 2.4
+	_altura = lerpf(_altura, perfil.altura * (1.0 + 1.55 * grande), kp)
 	# na luta ela abre: cabem o Lio, o alvo e o que vem do lado
 	var luta := 0.0 if perfil == agachado or not _alvo.encarando(8.0) else 1.0
-	_dist = lerpf(_dist, perfil.distancia + 0.95 * luta, kp)
+	_dist = lerpf(_dist, (perfil.distancia + 0.95 * luta) * (1.0 + 2.3 * grande), kp)
 	var v := _alvo.velocidade_plana()
 	var pressa := smoothstep(_alvo.dados.correr, _alvo.dados.disparar, v)
 	_campo = lerpf(_campo, perfil.campo + 6.0 * pressa, kp)
@@ -136,7 +138,7 @@ func _process(dt: float) -> void:
 	global_position.y = lerpf(global_position.y, p.y, 1.0 - exp(-seguir_altura * dt))
 
 	# parede ao lado: recolhe o ombro antes que a câmera entre nela
-	var lado := perfil.ombro
+	var lado := perfil.ombro * (1.0 + 1.3 * grande)
 	var dir := Basis(Vector3.UP, _yaw).x
 	var hit := _raio(global_position, global_position + dir * (lado + 0.28))
 	if hit:
@@ -148,7 +150,7 @@ func _process(dt: float) -> void:
 	var bateu := braco.get_hit_length()
 	if bateu < braco.spring_length - 0.01:
 		_livre = bateu + 0.08
-	_livre = minf(_dist, _livre + volta_da_parede * dt)
+	_livre = minf(_dist, _livre + volta_da_parede * (1.0 + 3.5 * grande) * dt)
 	braco.spring_length = _livre
 
 	_fase += dt * (4.0 + v * 1.9)
@@ -163,7 +165,7 @@ func _process(dt: float) -> void:
 func _esmaecer(d: float) -> void:
 	var t := 1.0 if d < 0.58 and cam.current else 0.0        # numa cutscene quem filma é outra câmera
 	for m: GeometryInstance3D in _malhas:
-		m.transparency = t
+		m.transparency = maxf(t, _alvo.virou_luz)
 	if _alvo.levando:
 		for m: GeometryInstance3D in _alvo.levando.find_children("*", "GeometryInstance3D", true, false):
 			m.transparency = t

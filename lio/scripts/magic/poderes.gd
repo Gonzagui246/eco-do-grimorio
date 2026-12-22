@@ -18,3 +18,10 @@ const FICHAS := {
 		"cor": Color(1.0, 0.80, 0.42), "anim": "conj_voz", "solta": 0.58, "fim": 1.10, "custo": 35.0, "recarga": 1.6, "som": "", "postura": 1.3, "alcance": 0.0,
 		"efeito": "res://scripts/magic/poder_voz.gd"},
 }
+## O especial e as magias do gigante. Não entram na roda dos poderes do cajado: `mago` pede a barra cheia, os outros dois só existem com ele gigante.
+const GIGANTE := {
+	"mago": {"nome": "Mago de Luz", "texto": "A luz toma o corpo do Lio e ele cresce até virar o mago gigante. Os golpes varrem o pátio inteiro, F chama a chuva de luz e X solta o clarão. O aro dourado enche lutando.",
+		"cor": GiganteLuz.COR, "anim": "conj_voz", "solta": 0.58, "fim": 1.45, "custo": 0.0, "recarga": 0.0, "som": "fogo_junta"},
+	"chuva": {"nome": "Chuva de luz", "cor": GiganteLuz.COR, "anim": "conj_peso", "solta": 0.34, "fim": 1.10, "custo": 0.0, "recarga": 1.6, "som": "selo"},
+	"clarao": {"nome": "Clarão", "cor": GiganteLuz.COR, "anim": "finca", "solta": 0.65, "fim": 1.18, "custo": 0.0, "recarga": 0.0, "som": "assobio_forte"},
+}

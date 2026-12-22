@@ -19,6 +19,7 @@ var experiencia := 0
 var golpes := {}                        ## golpes comprados no caderno
 var poderes: Array[String] = []         ## poderes do cajado, na ordem em que vieram
 var poder := ""                         ## o que está aceso no cajado
+var especial := false                   ## já pode virar o mago gigante de luz
 var pertences := {}
 var vida_extra := 0.0
 var prova := false                      ## campo de prova: tudo liberado e nada é salvo
@@ -35,13 +36,14 @@ func _ler(d: Dictionary) -> void:
 	golpes = d.get("golpes", {})
 	poderes.assign(d.get("poderes", []))
 	poder = d.get("poder", "")
+	especial = d.get("especial", false)
 	pertences = d.get("pertences", {})
 	vida_extra = d.get("vida_extra", 0.0)
 	mudou.emit()
 
 
 func _dados() -> Dictionary:
-	return {"experiencia": experiencia, "golpes": golpes, "poderes": poderes, "poder": poder, "pertences": pertences, "vida_extra": vida_extra}
+	return {"experiencia": experiencia, "golpes": golpes, "poderes": poderes, "poder": poder, "especial": especial, "pertences": pertences, "vida_extra": vida_extra}
 
 
 func salvar() -> void:
@@ -69,6 +71,7 @@ func entrar_na_prova(sim: bool) -> void:
 			golpes[g] = true
 		poderes.assign(Poderes.FICHAS.keys())
 		poder = poderes[0]
+		especial = true
 		pertences = {"erva": 5, "raiz": 3, "cinza": 0}
 		mudou.emit()
 	else:

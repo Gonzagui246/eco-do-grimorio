@@ -12,6 +12,7 @@ var _visto := 0.0
 var _vida := 1.0                        ## a que está desenhada
 var _atraso := 1.0                      ## a parte clara, que demora a descer
 var _foco := 1.0
+var _carga := 0.0                       ## o aro do especial
 var _nega := 0.0                        ## pisca quando falta concentração
 var _golpe := ""
 var _golpe_t := 0.0
@@ -48,6 +49,7 @@ func _process(dt: float) -> void:
 	_atraso = maxf(_vida, move_toward(_atraso, _vida, de_relogio * 0.28))
 	_foco = lerpf(_foco, _combate.concentracao / 100.0, 1.0 - exp(-10.0 * de_relogio))
 	_nega = move_toward(_nega, 0.0, de_relogio * 1.6)
+	_carga = lerpf(_carga, _combate.especial.carga / 100.0, 1.0 - exp(-9.0 * de_relogio))
 	_golpe_t -= de_relogio
 	_xp_t -= de_relogio
 	_mexeu -= de_relogio
@@ -87,6 +89,8 @@ func _draw() -> void:
 		_simbolo(Progresso.poder, c, 14.0, Color(cor.lerp(Color.WHITE, 0.35), a))
 	else:
 		draw_line(c + Vector2(-5, 13), c + Vector2(4, -13), Color(Interface.CLARO, 0.75 * a), 2.6, true)
+	if Progresso.especial:
+		_aro_do_especial(c, a)
 	# vida e concentração
 	var x := X + 84
 	var larg := 250.0 * _combate.VIDA / Progresso.VIDA_BASE
@@ -119,6 +123,25 @@ func _draw() -> void:
 		if n > 1:
 			var pulo := 1.0 + 0.22 * maxf(0.0, _golpe_t - 2.0) / 0.2
 			_letra(_normal, Vector2(d, size.y * 0.27 + 42), "%d golpes seguidos" % n, int(22 * pulo), Color(cor.lerp(Interface.OURO, 0.5), g), HORIZONTAL_ALIGNMENT_RIGHT, 350)
+
+
+## O aro dourado em volta do medalhão: enche lutando e escorre enquanto ele é gigante.
+func _aro_do_especial(c: Vector2, a: float) -> void:
+	var e := _combate.especial
+	var pronto := e.carga >= 100.0 or e.ativo
+	var pulsa := (0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006)) if pronto else 0.0
+	draw_arc(c, 44.0, 0, TAU, 72, Color(0.02, 0.022, 0.03, 0.62 * a), 8.0, true)
+	if _carga > 0.004:
+		var ouro := GiganteLuz.COR.lerp(Color.WHITE, 0.15 + 0.35 * pulsa)
+		draw_arc(c, 44.0, -PI * 0.5, -PI * 0.5 + TAU * minf(_carga, 0.9999), 72, Color(ouro, 0.95 * a), 4.5, true)
+		if pronto:
+			draw_arc(c, 44.0, 0, TAU, 72, Color(GiganteLuz.COR, 0.22 * pulsa * a), 13.0, true)
+	if pronto:
+		var p := Vector2(X - 6, c.y - 62)
+		for t: Array in ([["F", "chuva de luz", 122.0], ["X", "clarão", 0.0]] if e.ativo else [["X", Poderes.GIGANTE.mago.nome, 0.0]]):
+			_letra(_normal, p, t[0], 19, Color(Interface.OURO, a))
+			_letra(_italico, p + Vector2(18, 0), t[1], 22, Color(Interface.CLARO, (0.75 + 0.25 * pulsa) * a))
+			p.x += t[2] + 18
 
 
 func _faixa_de_runas(c: Vector2, r: float, alto: float, cor: Color) -> void:

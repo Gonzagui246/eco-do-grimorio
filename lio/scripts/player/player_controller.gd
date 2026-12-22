@@ -19,6 +19,8 @@ var giro_atual := 0.0
 var freio_da_acao := 14.0               ## quanto o impulso de um golpe ou esquiva se perde, em m/s²
 var caminho: Array[Vector3] = []        ## nas cutscenes, por onde o Lio anda sozinho
 var levando: Node3D                     ## braçada de lenha nos braços: anda devagar, sem correr nem agachar
+var escala := 1.0                       ## tamanho do corpo; no especial ele cresce até virar o gigante
+var virou_luz := 0.0                    ## 1 = o corpo comum sumiu dentro do corpo de luz
 var _capsula: CapsuleShape3D
 var _rumo_alvo := 0.0
 var _andar_travado := false
@@ -46,7 +48,7 @@ func _ready() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if not controlavel:
 		return
-	if e.is_action_pressed("agachar") and not levando:
+	if e.is_action_pressed("agachar") and not levando and escala < 1.1:
 		alternar_agachado()
 	elif e.is_action_pressed("andar"):
 		_andar_travado = not _andar_travado
@@ -58,6 +60,16 @@ func em_foco() -> bool:
 
 func velocidade_plana() -> float:
 	return Vector2(velocity.x, velocity.z).length()
+
+
+## Quanto o tamanho pesa no andar: o gigante cobre mais chão, mas a passada é lenta.
+func passo() -> float:
+	return 1.0 + (escala - 1.0) * 0.13
+
+
+## Metros do centro do Lio até onde o corpo dele termina, além do tamanho comum: os monstros param na barra do manto.
+func sobra() -> float:
+	return maxf(0.0, escala - 1.0) * 0.55
 
 
 ## Direção pedida pelo jogador, relativa à câmera; o tamanho vem do analógico.
@@ -122,7 +134,7 @@ func _locomover(d: Vector3, dt: float) -> void:
 		estados.trocar(S.RUN if forca > 0.1 else S.IDLE, true)
 
 	if forca < 0.1:
-		if not agachado and v > dados.velocidade_parada and estados.atual in [S.RUN, S.SPRINT]:
+		if not agachado and escala < 1.1 and v > dados.velocidade_parada and estados.atual in [S.RUN, S.SPRINT]:
 			estados.trocar(S.STOP)
 			animador.tocar("parar")
 		elif agachado:
@@ -139,10 +151,10 @@ func _locomover(d: Vector3, dt: float) -> void:
 	if em_foco():
 		estados.trocar(S.WALK)
 		_olhar_na_luta()
-		_acelerar(d * dados.foco * (1.25 if encarando() else 1.0), dados.aceleracao, dt)
+		_acelerar(d * dados.foco * passo() * (1.25 if encarando() else 1.0), dados.aceleracao, dt)
 		return
 
-	if not agachado and v > dados.velocidade_minima and rad_to_deg(plana.angle_to(d)) > dados.angulo_meia_volta:
+	if not agachado and escala < 1.1 and v > dados.velocidade_minima and rad_to_deg(plana.angle_to(d)) > dados.angulo_meia_volta:
 		estados.trocar(S.TURN)
 		animador.tocar("virar")
 		return
@@ -162,6 +174,7 @@ func _locomover(d: Vector3, dt: float) -> void:
 		estados.trocar(S.WALK)
 	else:
 		estados.trocar(S.RUN)
+	alvo *= passo()
 	_rumo_alvo = atan2(d.x, d.z)
 	# responde na hora; só correndo no máximo a curva abre um pouco, com peso
 	var frente := Vector3(sin(rumo), 0, cos(rumo))
@@ -190,12 +203,13 @@ func _girar(dt: float) -> void:
 	var maximo := lerpf(dados.giro, dados.giro_disparado, smoothstep(dados.correr, dados.disparar, v))
 	if estados.atual == S.TURN:
 		maximo = PI / dados.tempo_meia_volta
+	maximo /= 1.0 + (escala - 1.0) * 0.35
 	var falta := angle_difference(rumo, _rumo_alvo)
-	var passo := clampf(falta * 11.0, -maximo, maximo)
-	giro_atual = lerpf(giro_atual, passo, 1.0 - exp(-14.0 * dt))
+	var quanto := clampf(falta * 11.0, -maximo, maximo)
+	giro_atual = lerpf(giro_atual, quanto, 1.0 - exp(-14.0 * dt))
 	rumo = wrapf(rumo + (giro_atual * dt if absf(giro_atual * dt) < absf(falta) or signf(giro_atual) != signf(falta) else falta), -PI, PI)
 	var deita := deg_to_rad(dados.inclinacao) * clampf(giro_atual / 4.0, -1, 1) * smoothstep(1.5, dados.disparar, v)
-	visual.basis = Basis(Vector3.UP, rumo) * Basis(Vector3.BACK, -deita)
+	visual.basis = (Basis(Vector3.UP, rumo) * Basis(Vector3.BACK, -deita)).scaled(Vector3.ONE * escala)
 
 
 func alternar_agachado() -> void:
@@ -269,7 +283,7 @@ func teleportar(p: Vector3, rumo_novo: float) -> void:
 	rumo = rumo_novo
 	_rumo_alvo = rumo_novo
 	giro_atual = 0.0
-	visual.basis = Basis(Vector3.UP, rumo)
+	visual.basis = Basis(Vector3.UP, rumo).scaled(Vector3.ONE * escala)
 	reset_physics_interpolation()
 	camera.yaw = rumo_novo + PI
 	camera.encaixar()

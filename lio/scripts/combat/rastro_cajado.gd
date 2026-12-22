@@ -55,10 +55,16 @@ func _ready() -> void:
 	_troca_de_poder()
 
 
+## Refaz a cor: a do poder no cajado ou, com ele gigante, a da luz.
+func acender() -> void:
+	_troca_de_poder()
+
+
 func _troca_de_poder() -> void:
-	var p: Dictionary = Poderes.FICHAS.get(Progresso.poder, {})
+	var p: Dictionary = Poderes.GIGANTE.mago if combate.especial.ativo else Poderes.FICHAS.get(Progresso.poder, {})
 	cor = p.get("cor", SEM_MAGIA)
 	magia = 1.0 if p else 0.0
+	_luz.omni_range = 5.0 * (2.4 if combate.especial.ativo else 1.0)
 	_mat.set_shader_parameter("cor", cor)
 	_mat.set_shader_parameter("magia", magia)
 	_mat_brilho.set_shader_parameter("cor", cor)
@@ -84,7 +90,7 @@ func _physics_process(dt: float) -> void:
 			var v := 0.0
 			if not p.is_empty():
 				var passou := maxf(_agora - p[0][3], 0.001)
-				v = (ponta - combate.lio.velocity * passou).distance_to(p[0][0]) / passou
+				v = (ponta - combate.lio.velocity * passou).distance_to(p[0][0]) / passou / combate.lio.escala
 			p.push_front([ponta, global_transform * (PONTAS[i][1] as Vector3), smoothstep(3.5, 10.0, v) * _aceso * (1.0 if bate else 0.4), _agora, ponta - onde])
 		while p and _agora - p[-1][3] > DURA:
 			p.pop_back()

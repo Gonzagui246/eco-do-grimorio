@@ -34,6 +34,7 @@ func _ready() -> void:
 		combate.liberar(g)
 	combate.magia.liberado = true
 	Progresso.entrar_na_prova(true)
+	combate.especial.carga = 100.0          # para experimentar logo
 	Diretor.recomecar()
 	combate.apanhou.connect(func(_d: int) -> void: capitulo.tela.ferir(combate.vida / combate.VIDA))
 	combate.caiu.connect(_caiu)
@@ -57,7 +58,7 @@ func _recomecar() -> void:
 
 
 func _licoes() -> void:
-	for l: String in ["golpes", "poderes", "fogo"]:
+	for l: String in ["golpes", "poderes", "mago", "fogo"]:
 		capitulo.tela.licao(_textos[l][0], _textos[l][1], _textos[l][2])
 		await _espera(5.5)
 	capitulo.tela.fecha_licao()

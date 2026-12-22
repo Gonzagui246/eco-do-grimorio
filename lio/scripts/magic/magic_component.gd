@@ -36,6 +36,8 @@ func _ready() -> void:
 
 ## "mao" = fogo da mão; "" = o poder aceso no cajado, ou a mão se não houver nenhum.
 func pedir(qual := "mao") -> void:
+	if combate.especial.ativo and not Poderes.GIGANTE.has(qual):
+		qual = "chuva"                      # gigante, a magia é outra
 	_pedido = qual if qual != "" else Progresso.poder if Progresso.poder != "" else "mao"
 	_pedido_ha = 0.0
 
@@ -66,7 +68,7 @@ func _da_para_comecar() -> bool:
 func _comecar() -> void:
 	_pedido_ha = INF
 	_qual = _pedido
-	_ficha = MAO if _qual == "mao" else Poderes.FICHAS[_qual]
+	_ficha = MAO if _qual == "mao" else Poderes.GIGANTE[_qual] if Poderes.GIGANTE.has(_qual) else Poderes.FICHAS[_qual]
 	if combate.concentracao < _ficha.custo:
 		sem_concentracao.emit()
 		Sons.tocar("aviso", Vector3.INF, -18.0, 0.6)
@@ -78,6 +80,8 @@ func _comecar() -> void:
 	lio.animador.tocar(_ficha.anim)
 	lio.freio_da_acao = 10.0
 	_apontar()
+	if _qual == "mago":
+		combate.especial.preparar()
 	if _ficha.som != "":
 		Sons.tocar(_ficha.som, lio.global_position + Vector3.UP * 1.3, 0.0, randf_range(0.97, 1.05))
 
@@ -98,6 +102,8 @@ func _conjurando() -> void:
 			FeiticoFogo.lancar(lio.get_parent(), de, ponto, lio, mira).name = "Fogo"
 			lio.camera.tremer(0.014)
 			Sons.tocar("fogo_lanca", de, 2.0, randf_range(0.95, 1.05))
+		elif Poderes.GIGANTE.has(_qual):
+			combate.especial.soltar(_qual)
 		else:
 			load(_ficha.efeito).soltar(self)
 		conjurou.emit(_qual)

@@ -218,7 +218,7 @@ func _toca(n: String, mistura := -1.0, ritmo := 1.0) -> void:
 func _ate_lio() -> Vector3:
 	var v := lio.global_position - global_position
 	v.y = 0.0
-	return v
+	return v.normalized() * maxf(0.05, v.length() - lio.sobra())
 
 
 ## Vê num cone à frente, se nada tapar; escuta corrida de longe e quase nada de quem anda agachado.

@@ -4,6 +4,7 @@ class_name EfeitosGolpe
 extends RefCounted
 
 static var _pedra: ArrayMesh
+static var sem_ar := false              ## com o gigante em cena: a imagem que o ar entorta não tem as coisas de luz, e elas sumiriam ali dentro
 
 
 static func _menos(n: int) -> int:
@@ -39,7 +40,7 @@ static func clarao(pai: Node, p: Vector3, cor: Color, tam: float, luz: float, du
 
 ## Anel de ar que entorta a imagem. Não aparece no modo leve.
 static func ar(pai: Node, p: Vector3, tam: float, cor: Color, dura := 0.45, forca := 1.0) -> void:
-	if MateriaisCenario.leve:
+	if MateriaisCenario.leve or sem_ar:
 		return
 	var m := MeshInstance3D.new()
 	var s := ShaderMaterial.new()
@@ -252,35 +253,35 @@ static func coluna(pai: Node, p: Vector3, raio: float, alto: float, cor: Color, 
 	return m
 
 
-## O efeito próprio de cada golpe, acerte ou não.
-static func do_golpe(lio: PlayerController, g: Dictionary, frente: Vector3, cor: Color, magia: float) -> void:
+## O efeito próprio de cada golpe, acerte ou não. `tam` = quantas vezes maior que o do Lio (o gigante).
+static func do_golpe(lio: PlayerController, g: Dictionary, frente: Vector3, cor: Color, magia: float, tam := 1.0) -> void:
 	var pai: Node3D = lio.get_parent()
 	var p := lio.global_position
 	match g.efeito:
 		"onda":
-			onda(pai, p + frente * (1.35 if g.raio < 2.5 else 0.7), g.raio, cor, magia)
-			Sons.tocar("chao_bate", p, -2.0 if g.raio > 2.0 else -8.0, 1.0 if g.raio > 2.0 else 1.3)
+			onda(pai, p + frente * (1.35 if g.raio < 2.5 else 0.7) * tam, g.raio * tam, cor, magia, 1.0 if tam > 1.0 else 0.0)
+			Sons.tocar("chao_bate", p, -2.0 if g.raio * tam > 2.0 else -8.0, (1.0 if g.raio > 2.0 else 1.3) / sqrt(tam))
 		"runas":
-			onda(pai, p, g.raio, cor, magia, 1.0)
+			onda(pai, p, g.raio * tam, cor, magia, 1.0)
 			if magia > 0.0:
-				pilares(pai, p, g.raio, cor, 9 if not MateriaisCenario.leve else 5)
-			Sons.tocar("chao_bate", p, 0.0, 0.85)
+				pilares(pai, p, g.raio * tam, cor, 9 if not MateriaisCenario.leve else 5)
+			Sons.tocar("chao_bate", p, 0.0, 0.85 / sqrt(tam))
 			if magia > 0.0:
 				Sons.tocar("selo", p, -3.0)
 		"sobe":
-			torroes(pai, p + frente * 1.2, 0.4, 16, 4.6)
-			poeira(pai, p + frente * 1.1, 0.6, 7, 1.0)
+			torroes(pai, p + frente * 1.2 * tam, 0.4 * tam, 16, 4.6)
+			poeira(pai, p + frente * 1.1 * tam, 0.6 * tam, 7, 1.0)
 			if magia > 0.0:
-				faiscas(pai, p + frente * 1.2 + Vector3.UP * 0.3, Vector3.UP, cor, 60, 9.0, 0.014, 18.0)
-				coluna(pai, p + frente * 1.3, 0.30, 3.0, cor, 0.5)
+				faiscas(pai, p + frente * 1.2 * tam + Vector3.UP * 0.3, Vector3.UP, cor, 60, 9.0 * sqrt(tam), 0.014, 18.0)
+				coluna(pai, p + frente * 1.3 * tam, 0.30 * tam, 3.0 * tam, cor, 0.5)
 		"ponta":
 			if magia > 0.0:
-				var o := p + Vector3.UP * 1.15 + frente * 1.5
-				faiscas(pai, o, frente, cor, 34, 13.0, 0.011, 9.0)
-				clarao(pai, o + frente * 0.5, cor, 0.9, 2.4, 0.16)
+				var o := p + Vector3.UP * 1.15 * tam + frente * 1.5 * tam
+				faiscas(pai, o, frente, cor, 34, 13.0, 0.011 * sqrt(tam), 9.0)
+				clarao(pai, o + frente * 0.5, cor, 0.9 * tam, 2.4, 0.16)
 		"palma":
-			var o := p + Vector3.UP * 1.2 + frente * 0.9
-			var fogo := Efeitos.chamas(_menos(46), 0.55, Vector2(0.45, 0.80), 8.5, 0.15, 0.36, Vector3(0, 1.5, 0))
+			var o := p + Vector3.UP * 1.2 * tam + frente * 0.9 * tam
+			var fogo := Efeitos.chamas(_menos(46), 0.55, Vector2(0.45, 0.80) * tam, 8.5 * sqrt(tam), 0.15 * tam, 0.36, Vector3(0, 1.5, 0))
 			(fogo.process_material as ParticleProcessMaterial).direction = frente
 			(fogo.process_material as ParticleProcessMaterial).spread = 24.0
 			(fogo.process_material as ParticleProcessMaterial).damping_min = 8.0
@@ -288,8 +289,13 @@ static func do_golpe(lio: PlayerController, g: Dictionary, frente: Vector3, cor:
 			fogo.position = o
 			Efeitos.uma_vez(pai, fogo, 1.0)
 			faiscas(pai, o, frente, BolaFogo.COR, 60, 12.0, 0.013, 26.0)
-			clarao(pai, o, BolaFogo.COR, 1.9, 7.0, 0.30)
+			clarao(pai, o, BolaFogo.COR, 1.9 * tam, 7.0, 0.30)
 			ar(pai, o + frente * 0.4, 2.8, BolaFogo.COR, 0.4)
+		"":
+			# até os cortes simples do gigante riscam o chão
+			if tam > 1.0:
+				onda(pai, p + frente * 1.75 * tam, 0.95 * tam, cor, magia)
+				Sons.tocar("chao_bate", p, -8.0, 0.8)
 
 
 ## A esquiva deixa o chão riscado; com magia, fitas e brasas ficam no lugar de onde ele saiu.
@@ -299,7 +305,8 @@ static func esquiva(lio: PlayerController, cor: Color, magia: float) -> void:
 	if magia <= 0.0:
 		return
 	var b := Node3D.new()
-	b.position.y = 1.0
+	b.position.y = lio.escala
+	b.scale = Vector3.ONE * lio.escala
 	lio.add_child(b)
 	var f := FitasLuz.new()
 	f.montar(cor, 6, 0.014)

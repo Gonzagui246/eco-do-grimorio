@@ -24,10 +24,11 @@ const SAIDAS := {
 
 var atual := State.IDLE
 var tempo := 0.0            ## segundos no estado atual
+var ritmo := 1.0            ## menor que 1 = gestos mais pesados (o gigante)
 
 
 func _physics_process(dt: float) -> void:
-	tempo += dt
+	tempo += dt * ritmo
 
 
 func pode(para: State) -> bool:

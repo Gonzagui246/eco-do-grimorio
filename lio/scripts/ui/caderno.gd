@@ -195,7 +195,7 @@ func _encher() -> void:
 	var itens: Array = []
 	match _aba:
 		"golpes": itens = Golpes.LISTA.map(func(l: Array) -> String: return l[0])
-		"poderes": itens = Progresso.poderes.duplicate()
+		"poderes": itens = Progresso.poderes + (["mago"] if Progresso.especial else [])
 		"pertences": itens = Progresso.pertences.keys().filter(func(i: String) -> bool: return Progresso.tem(i) > 0)
 	var primeiro: Button = null
 	for i: String in itens:
@@ -222,8 +222,12 @@ func _rotulo(i: String) -> String:
 			var g := Golpes.de(i)
 			return Golpes.FICHAS[g].nome + ("" if Progresso.sabe(g) else "     %d" % Golpes.FICHAS[g].preco)
 		"poderes":
-			return "%d   %s" % [Progresso.poderes.find(i) + 1, Poderes.FICHAS[i].nome]
+			return "%s   %s" % ["X" if i == "mago" else str(Progresso.poderes.find(i) + 1), _poder(i).nome]
 	return "%s   %d" % [Progresso.PERTENCES[i].nome, Progresso.tem(i)]
+
+
+static func _poder(i: String) -> Dictionary:
+	return Poderes.GIGANTE[i] if Poderes.GIGANTE.has(i) else Poderes.FICHAS[i]
 
 
 func _escolhe(i: String) -> void:
@@ -239,7 +243,7 @@ func _escolhe(i: String) -> void:
 				"" if sabe else "Aprender por %d" % preco if Progresso.experiencia >= preco else "Faltam %d de experiência" % (preco - Progresso.experiencia))
 			_acao.disabled = Progresso.experiencia < preco
 		"poderes":
-			_detalhe(Poderes.FICHAS[i].nome, Poderes.FICHAS[i].texto, ["F"], "Acender no cajado" if Progresso.poder != i else "")
+			_detalhe(_poder(i).nome, _poder(i).texto, ["X" if i == "mago" else "F"], "Acender no cajado" if Progresso.poder != i and i != "mago" else "")
 		"pertences":
 			_detalhe(Progresso.PERTENCES[i].nome, Progresso.PERTENCES[i].texto, [], "Usar" if Progresso.PERTENCES[i].usa else "")
 	if mudou:
@@ -279,6 +283,8 @@ func _agir() -> void:
 				Sons.tocar("aprende", Vector3.INF, -8.0)
 				_encher()
 		"poderes":
+			if _item == "mago":
+				return
 			Progresso.escolher(Progresso.poderes.find(_item))
 			_escolhe(_item)
 		"pertences":
@@ -297,7 +303,7 @@ func _mostra() -> void:
 		else:
 			fila.append(Golpes.de(_item))
 	elif _aba == "poderes" and _item != "":
-		fila.append(Poderes.FICHAS[_item].anim)
+		fila.append(_poder(_item).anim)
 	else:
 		fila.append("ajeita")
 	_anim.clear_queue()

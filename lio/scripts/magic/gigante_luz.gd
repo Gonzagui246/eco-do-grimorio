@@ -10,6 +10,7 @@ const BRACO := [Vector2(0.05, 0.0), Vector2(0.55, 0.42), Vector2(1.20, 0.98), Ve
 var surge := 0.0
 var abre := 0.0
 var forca := 1.0
+var asas := 1.0                         ## brilho das penas em relação ao corpo
 var _corpo := ShaderMaterial.new()
 var _pena := ShaderMaterial.new()
 var _tocador := AnimationPlayer.new()
@@ -20,10 +21,15 @@ var _halo := Node3D.new()
 var _aneis: Array[ShaderMaterial] = []
 var _luz := OmniLight3D.new()
 var _t := 0.0
+var _de: Skeleton3D                     ## com ele, o gigante copia a pose do Lio em vez de tocar as próprias animações
+var _para: Skeleton3D
+var _pares := PackedInt32Array()
 
 
-func montar(lio: PlayerController, escala := 4.2) -> void:
-	scale = Vector3.ONE * escala
+## `espelho` = no jogo: filho do corpo do Lio, que é quem cresce; cada osso segue o dele. Sem isso, numa cena, `tocar` escolhe a animação.
+func montar(lio: PlayerController, escala := 4.2, espelho := false) -> void:
+	if not espelho:
+		scale = Vector3.ONE * escala
 	var mago: Node3D = load("res://assets/characters/luz/mago_luz.glb").instantiate()
 	add_child(mago)
 	var esq: Skeleton3D = mago.find_child("Skeleton3D", true, false)
@@ -34,9 +40,16 @@ func montar(lio: PlayerController, escala := 4.2) -> void:
 		m.material_override = _corpo
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		m.extra_cull_margin = 4.0
-	mago.add_child(_tocador)
-	_tocador.root_node = _tocador.get_path_to(mago)
-	_tocador.add_animation_library("", _biblioteca(lio, mago, esq))
+	if espelho:
+		_de = lio.visual.get_node("CharacterModel").find_child("Skeleton3D", true, false)
+		_para = esq
+		for i in _de.get_bone_count():
+			if esq.find_bone(_de.get_bone_name(i)) >= 0:
+				_pares.append_array([i, esq.find_bone(_de.get_bone_name(i))])
+	else:
+		mago.add_child(_tocador)
+		_tocador.root_node = _tocador.get_path_to(mago)
+		_tocador.add_animation_library("", _biblioteca(lio, mago, esq))
 	_costas.bone_name = "UpperChest"
 	esq.add_child(_costas)
 	_cabeca.bone_name = "Head"
@@ -64,6 +77,8 @@ func montar(lio: PlayerController, escala := 4.2) -> void:
 	_luz.position.y = 1.0
 	_luz.light_volumetric_fog_energy = 0.9
 	add_child(_luz)
+	for a in _asas:
+		RenderingServer.multimesh_set_physics_interpolated(a.get_rid(), false)          # as penas mudam a cada quadro
 	_aplicar()
 
 
@@ -115,7 +130,6 @@ func _asa() -> MultiMeshInstance3D:
 	for f: Array in FILEIRAS:
 		n += f[0]
 	var m := MultiMeshInstance3D.new()
-	m.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # as penas mudam a cada quadro
 	m.multimesh = _penas(n)
 	m.material_override = _pena
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -170,13 +184,16 @@ func _poe_asas() -> void:
 
 func _process(dt: float) -> void:
 	_t += dt
+	for i in range(0, _pares.size(), 2):
+		_para.set_bone_pose_position(_pares[i + 1], _de.get_bone_pose_position(_pares[i]))
+		_para.set_bone_pose_rotation(_pares[i + 1], _de.get_bone_pose_rotation(_pares[i]))
 	_aplicar()
 
 
 func _aplicar() -> void:
 	_corpo.set_shader_parameter("forca", 1.35 * forca)
 	_corpo.set_shader_parameter("surge", surge)
-	_pena.set_shader_parameter("forca", 0.78 * forca)
+	_pena.set_shader_parameter("forca", 0.78 * forca * asas)
 	if _cabeca.is_inside_tree():
 		_poe_asas()
 		_halo.position = to_local(_cabeca.global_position) + Vector3(0, 0.13, -0.20)

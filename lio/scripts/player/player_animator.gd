@@ -28,6 +28,10 @@ var _lado := Vector2.ZERO
 var maos_livres := 0.0                  ## 1 = sem cajado: o braço direito balança solto
 var bracada := 0.0                      ## 1 = carregando lenha nos dois braços
 var machado := 0.0                      ## 1 = parado diante do cepo, com o machado nas mãos
+var ritmo := 1.0:                       ## velocidade de todas as animações; o gigante se mexe mais devagar
+	set(v):
+		ritmo = v
+		callback_mode_process = ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS if v == 1.0 else ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 var _parado_ha := 0.0
 var _proximo_descanso := 11.0
 var _misturas := {}
@@ -175,7 +179,7 @@ func _physics_process(dt: float) -> void:
 	if not _corpo:
 		return
 	var k := 1.0 - exp(-12.0 * dt)
-	_v = lerpf(_v, _corpo.velocidade_plana(), k)
+	_v = lerpf(_v, _corpo.velocidade_plana() / _corpo.escala, k)          # num corpo maior, a mesma passada cobre mais chão
 	if _corpo.comando().length() > 0.1:
 		_cancelar("parar")
 	var foco := _corpo.em_foco()
@@ -195,17 +199,19 @@ func _physics_process(dt: float) -> void:
 	for par in [["livre", maos_livres], ["parado", maos_livres], ["bracos", bracada], ["pronto", machado], ["parado_guarda", guarda], ["parado_foco_guarda", guarda]]:
 		_misturas[par[0]] = move_toward(_misturas.get(par[0], 0.0), par[1], dt * 4.5)
 		set("parameters/%s/blend_amount" % par[0], smoothstep(0.0, 1.0, _misturas[par[0]]))
-	set("parameters/ritmo_livre/scale", clampf(_v / passada, 0.55, 2.4))
+	set("parameters/ritmo_livre/scale", clampf(_v / passada, 0.55, 2.4) / ritmo)
 	set("parameters/mexe_livre/blend_amount", smoothstep(0.12, 0.85, _v))
 	var local := Basis(Vector3.UP, _corpo.rumo).inverse() * _corpo.velocity
 	var d := Vector2(-local.x, local.z)
 	_lado = _lado.lerp(d.normalized() if d.length() > 0.15 else _lado, k)
 	set("parameters/foco/blend_position", _lado)
 	var passo_foco := lerpf(PASSADA.andar_direita, PASSADA.andar if _lado.y > 0 else PASSADA.andar_tras, absf(_lado.y))
-	set("parameters/ritmo_foco/scale", clampf(_v / passo_foco, 0.6, 2.2))
+	set("parameters/ritmo_foco/scale", clampf(_v / passo_foco, 0.6, 2.2) / ritmo)
 	set("parameters/mexe_foco/blend_amount", smoothstep(0.10, 0.7, _v))
 	set("parameters/ritmo_agachado_andar/scale", clampf(_v / PASSADA.agachado_andar, 0.5, 1.6))
 	set("parameters/mexe_agachado/blend_amount", smoothstep(0.08, 0.6, _v))
+	if ritmo != 1.0:
+		advance(dt * ritmo)
 	_passos()
 
 
