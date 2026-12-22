@@ -17,7 +17,7 @@ Na conversa aberta em `D:\Jogo Mago` (Remote Control), no PowerShell:
 ```powershell
 git -C "D:\Jogo Mago\EcoDoGrimorio" fetch origin
 cmd /c 'git -C "D:\Jogo Mago\EcoDoGrimorio" show origin/claude/project-thread-youvqw:ferramentas/agentes/preparar_pc.ps1 > "D:\Jogo Mago\preparar_pc.ps1"'
-powershell -NoProfile -ExecutionPolicy Bypass -File "D:\Jogo Mago\preparar_pc.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "D:\Jogo Mago\preparar_pc.ps1" -AoLigar
 ```
 
 Rode em segundo plano: são uns 600 MB de download, mais a importação do Godot em seis pastas. O script não toca em `EcoDoGrimorio` além do `git fetch` e das cópias de trabalho, e pode ser repetido. Se algo aparecer como `FALHOU`, rode de novo antes de investigar. Se parar no `git merge`, resolva o conflito em `agentes\equipe`, faça o commit e rode de novo.

@@ -83,7 +83,7 @@ function Faz($arquivo) {
             $dito = [IO.File]::ReadAllText($Log)
             $mudou = @(Mudados)
             if (-not $mudou.Count) {
-                if ($dito -match '(?i)rate.?limit|quota|usage.?limit|\b429\b|too many requests|limit (reached|exceeded)|model.*not found|unauthorized|ENOTFOUND|ECONNREFUSED|fetch failed|unable to connect') { $descanso[$modelo] = (Get-Date).AddMinutes(60); Diz '  modelo no limite ou fora do ar'; continue }
+                if ($c -notin 0, 124 -or $dito -match '(?i)rate.?limit|quota|usage.?limit|\b429\b|too many requests|limit (reached|exceeded)|model.*not found|unauthorized|ENOTFOUND|ECONNREFUSED|fetch failed|unable to connect') { $descanso[$modelo] = (Get-Date).AddMinutes(60); Diz '  modelo no limite ou fora do ar'; continue }
                 $n++; $erro = "Nenhum arquivo mudou (codigo $c)."; continue
             }
             $n++

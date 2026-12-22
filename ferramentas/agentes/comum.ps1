@@ -5,7 +5,9 @@ $script:NoWindows = ($env:OS -eq 'Windows_NT')
 function Roda($programa, [string[]]$argumentos, $pasta, $saida, $minutos) {
     $linha = ($argumentos | ForEach-Object { if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }) -join ' '
     $err = "$saida.err"
-    $p = Start-Process -FilePath $programa -ArgumentList $linha -WorkingDirectory $pasta -PassThru -NoNewWindow -RedirectStandardOutput $saida -RedirectStandardError $err
+    # Entrada vazia: sem isto, um programa que le a entrada poderia esperar para sempre.
+    $vazio = "$saida.vazio"; [IO.File]::WriteAllText($vazio, '')
+    $p = Start-Process -RedirectStandardInput $vazio -FilePath $programa -ArgumentList $linha -WorkingDirectory $pasta -PassThru -NoNewWindow -RedirectStandardOutput $saida -RedirectStandardError $err
     $null = $p.Handle
     try { $p.PriorityClass = 'BelowNormal' } catch { }
     $codigo = 124
@@ -18,6 +20,7 @@ function Roda($programa, [string[]]$argumentos, $pasta, $saida, $minutos) {
         if ($t) { [IO.File]::AppendAllText($saida, $t) }
         Remove-Item -LiteralPath $err -Force -ErrorAction SilentlyContinue
     }
+    Remove-Item -LiteralPath $vazio -Force -ErrorAction SilentlyContinue
     return $codigo
 }
 
