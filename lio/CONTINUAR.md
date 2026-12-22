@@ -62,7 +62,7 @@ Upgrade de toda a jogabilidade, a pedido dele (22/12, 16:47), começando pela av
 - `scripts/historia/transformacao.gd` (`Transformacao`): a cena. `testes/filma_transformacao.gd` filma cada plano (`TRECHO=a|b|c`, com `--write-movie`).
 - Em casa: filmar em 1920x1080 a 60 quadros, ligar ao golpe especial (barra cheia) e dar as magias gigantes a ele.
 
-## PRÓXIMO: o gigante em combate (pedido de 22/12, 17:46; nada feito ainda)
+## PRÓXIMO: o gigante em combate (pedido de 22/12, 17:46; vídeo da luta feito: `scripts/historia/luta_gigante.gd`, `TRECHO=luta`; falta o golpe especial jogável)
 
 Pedido: "Queria uma cena em combate." Fazer o golpe especial jogável e filmar uma luta com ele.
 

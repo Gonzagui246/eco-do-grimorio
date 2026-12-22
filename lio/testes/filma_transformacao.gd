@@ -1,4 +1,4 @@
-## Filma a transformação: TRECHO=a|b|c godot --path lio --write-movie q.png -- --transforma   (QUADRO=s grava uma foto e sai)
+## Filma a transformação: TRECHO=a|b|c|luta godot --path lio --write-movie q.png -- --transforma   (QUADRO=s grava uma foto e sai)
 extends Node
 
 
@@ -6,7 +6,7 @@ func _ready() -> void:
 	var mundo: Mundo = get_parent()
 	mundo.ir_para_jornada()
 	mundo.atmosfera.mudar("templo")
-	var c := Transformacao.new()
+	var c: Transformacao = load("res://scripts/historia/luta_gigante.gd").new() if OS.get_environment("TRECHO") == "luta" else Transformacao.new()
 	c.mundo = mundo
 	mundo.add_child(c)
 	c.montar()
@@ -30,6 +30,7 @@ func _ready() -> void:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("/tmp/trf/%s_%s.png" % [OS.get_environment("TRECHO"), x])
 	else:
+		get_viewport().scaling_3d_scale = 0.8 if OS.get_environment("TRECHO") == "luta" else 1.0
 		print("COMECO ", Engine.get_frames_drawn())
 		await c.call("plano_" + OS.get_environment("TRECHO"))
 	get_tree().quit()
