@@ -71,6 +71,10 @@ Cinco agentes, definidos em `.claude/agents/`. Cada um tem a própria cópia de 
 - Os caminhos do Godot, Blender, EffectCraft e FFmpeg estão em `D:\Jogo Mago\Ferramentas\ambiente.ps1` (ou `ambiente.sh` no Git Bash).
 - Não rode `git clean -x`: apaga peças baixadas que são compartilhadas.
 
+## Operário gratuito
+
+Para poupar o Claude, tarefa pequena, fechada e testável vai para `tarefas/fila/` (como escrever: `tarefas/LEIA-ME.md`). Um modelo gratuito a executa no PC de casa, em `agentes\operario`, ramo `lio/operario`. O Claude escreve a prova antes, revisa em lote e só então junta em `lio/equipe`. Testes e FPS: `ferramentas\agentes\conferir.ps1`, sem IA.
+
 ## Registro
 
 - Pedido novo dele: `contexto/PEDIDOS.md` (data, pedido, status). Decisão: `contexto/DECISOES.md`. Só acrescente linhas no fim.

@@ -15,7 +15,9 @@ Você é quem garante que o jogo abre, funciona e roda liso. Você também junta
 
 ## Testar (sem janela)
 
-Com o caminho do Godot em `GODOT_CONSOLE`:
+Use `ferramentas\agentes\conferir.ps1 -Pasta <sua pasta>`: roda tudo abaixo e mostra só o que falhou. Se `tarefas/saude.md` do ramo `lio/operario` já traz o resultado desta versão, não rode de novo.
+
+O que ele faz, com o caminho do Godot em `GODOT_CONSOLE`:
 - `--headless --fixed-fps 60 --path lio res://scenes/environments/PatioTeste.tscn -- --teste`
 - `--headless --fixed-fps 60 --path lio -- --teste`
 - `--headless --fixed-fps 60 --path lio -- --campo --teste`

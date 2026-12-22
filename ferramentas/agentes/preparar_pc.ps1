@@ -1,13 +1,14 @@
 # Prepara o PC de casa para a equipe do Lio: ferramentas abertas, pecas CC0 e uma pasta de trabalho por agente.
 # Tudo e portatil, dentro da pasta do jogo: nao pede administrador e nao mexe no que ja esta instalado.
 # Pode rodar de novo: pula o que ja esta pronto.
-#   powershell -ExecutionPolicy Bypass -File preparar_pc.ps1 [-Raiz "D:\Jogo Mago"] [-SemImportar] [-SoFerramentas]
+#   powershell -ExecutionPolicy Bypass -File preparar_pc.ps1 [-Raiz "D:\Jogo Mago"] [-SemImportar] [-SoFerramentas] [-AoLigar]
 param(
     [string]$Raiz = 'D:\Jogo Mago',
     [string]$RamoJogo = 'claude/project-thread-7kzhe8',
     [string]$RamoAgentes = 'claude/project-thread-youvqw',
     [switch]$SemImportar,
-    [switch]$SoFerramentas
+    [switch]$SoFerramentas,
+    [switch]$AoLigar        # abre o trabalhador sozinho quando o Windows inicia
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -106,6 +107,25 @@ Pega 'EffectCraft 0.26' "$gh/storytold/effectcraft/releases/download/v0.26.0/eff
 Pega 'FFmpeg 9.1' "$gh/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip" 'b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd' (Join-Path $Ferr 'ffmpeg') 'bin/ffmpeg.exe' '*'
 Pega 'Material Maker 1.8' "$gh/RodZill4/material-maker/releases/download/1.8/material_maker_1_8_windows.zip" '4dc604a09b8f2143f429aaba42e0829a83137c4e8b0d91b79d610c542c5ee9ff' (Join-Path $Ferr 'material_maker') 'material_maker.exe' '*'
 
+# OpenCode: o programa que faz os modelos gratuitos trabalharem nas tarefas da fila.
+try {
+    $oc = Join-Path $Ferr 'opencode'
+    if (Test-Path -LiteralPath (Join-Path $oc 'opencode.exe')) { Anota 'OpenCode 1.19.6' 'ja estava pronto' }
+    else {
+        Diz 'Baixando OpenCode 1.19.6...'
+        New-Item -ItemType Directory -Force -Path $Tmp, $oc | Out-Null
+        $tgz = Join-Path $Tmp 'opencode.tgz'
+        Baixa 'https://registry.npmjs.org/opencode-windows-x64/-/opencode-windows-x64-1.19.6.tgz' $tgz '193569560a6e3fbb2977737ac3a7b7a05b7f262dec9bef29974967ffdacb1d7a'
+        $tar = "$env:SystemRoot\System32\tar.exe"; if (-not (Test-Path -LiteralPath $tar)) { $tar = 'tar' }
+        & $tar -xzf $tgz -C $Tmp package/bin/opencode.exe
+        if ($LASTEXITCODE -ne 0) { throw 'nao consegui abrir o pacote' }
+        Move-Item -LiteralPath (Join-Path $Tmp 'package/bin/opencode.exe') -Destination $oc -Force
+        Remove-Item -LiteralPath $tgz -Force
+        Remove-Item -LiteralPath (Join-Path $Tmp 'package') -Recurse -Force
+        Anota 'OpenCode 1.19.6' 'pronto'
+    }
+} catch { Anota 'OpenCode 1.19.6' "FALHOU: $($_.Exception.Message)" }
+
 Diz ''; Diz '== Complementos do Godot (ficam guardados; entram no jogo so quando um agente precisar) =='
 Pega 'Terrain3D 1.1.0' "$gh/TokisanGames/Terrain3D/releases/download/v1.1.0-stable/Terrain3D_v1.1.0-stable.zip" '51b78bc758f5759cbc8eaaab14e5cf4e8661717e265fdd760f5abf945f15b243' (Join-Path $Compl 'terrain_3d') 'plugin.cfg' 'addons/terrain_3d'
 Pega 'LimboAI 1.9.0' "$gh/limbonaut/limboai/releases/download/v1.9.0/limboai%2Bv1.9.0.gdextension-4.8.zip" 'c518d61e2d9e4e8a1224eb2f92181af6ad3f4f407948db5b584e9c1cc435da53' (Join-Path $Compl 'limboai') 'bin/limboai.gdextension' 'addons/limboai'
@@ -118,7 +138,7 @@ Pega 'Animacoes Mesh2Motion' 'https://codeload.github.com/Mesh2Motion/mesh2motio
 
 # Caminhos para os agentes (PowerShell e Git Bash)
 $dirs = @((Join-Path $Ferr 'ffmpeg\bin'), (Join-Path $Ferr 'effectcraft'))
-$vars = [ordered]@{ GODOT = $godot; GODOT_CONSOLE = $godotConsole; BLENDER = $blender; EFFECTCRAFT = (Join-Path $Ferr 'effectcraft\effectcraft-cli.exe'); FFMPEG = (Join-Path $Ferr 'ffmpeg\bin\ffmpeg.exe'); LIO_POLYHAVEN = (Join-Path $Acervo 'polyhaven'); LIO_COMPLEMENTOS = $Compl; LIO_ACERVO = $Acervo }
+$vars = [ordered]@{ GODOT = $godot; GODOT_CONSOLE = $godotConsole; BLENDER = $blender; EFFECTCRAFT = (Join-Path $Ferr 'effectcraft\effectcraft-cli.exe'); FFMPEG = (Join-Path $Ferr 'ffmpeg\bin\ffmpeg.exe'); OPENCODE = (Join-Path $Ferr 'opencode\opencode.exe'); LIO_POLYHAVEN = (Join-Path $Acervo 'polyhaven'); LIO_COMPLEMENTOS = $Compl; LIO_ACERVO = $Acervo }
 $ps = @('# Feito por preparar_pc.ps1. Uso: . "<este arquivo>"'); $sh = @('# Feito por preparar_pc.ps1. Uso: source "<este arquivo>"')
 foreach ($k in $vars.Keys) { $v = $vars[$k]; $ps += "`$env:$k = '$($v -replace "'", "''")'"; $sh += "export $k='$($v -replace '\\', '/')'" }
 $ps += "`$env:PATH = '$($dirs -join ';');' + `$env:PATH"
@@ -149,7 +169,7 @@ if (-not $SoFerramentas) {
         }
         Anota 'equipe' 'pronto'
     }
-    foreach ($n in 'cenario', 'combate', 'criaturas', 'historia') {
+    foreach ($n in 'cenario', 'combate', 'criaturas', 'historia', 'operario') {
         $pasta = Join-Path $Agentes $n
         if (Test-Path -LiteralPath (Join-Path $pasta '.git')) { Anota $n 'ja estava pronto'; continue }
         $script:Onde = $Repo
@@ -168,7 +188,7 @@ if (-not $SoFerramentas) {
 
     if (-not $SemImportar) {
         Diz ''; Diz '== Primeira abertura do Godot em cada pasta (uns minutos cada) =='
-        foreach ($n in 'equipe', 'cenario', 'combate', 'criaturas', 'historia') {
+        foreach ($n in 'equipe', 'cenario', 'combate', 'criaturas', 'historia', 'operario') {
             $lio = Join-Path (Join-Path $Agentes $n) 'lio'
             if (Test-Path -Path (Join-Path $lio '.godot/imported/caminhante.glb-*.scn')) { Anota "Godot em $n" 'ja estava pronto'; continue }
             Diz "Importando $n..."
@@ -176,6 +196,19 @@ if (-not $SoFerramentas) {
             if (Test-Path -Path (Join-Path $lio '.godot/imported/caminhante.glb-*.scn')) { Anota "Godot em $n" 'pronto' } else { Anota "Godot em $n" "FALHOU: codigo $($p.ExitCode)" }
         }
     }
+}
+
+if ($AoLigar) {
+    # Um atalho na pasta Inicializar do usuario. Para desfazer, apague o atalho.
+    try {
+        $w = New-Object -ComObject WScript.Shell
+        $a = $w.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Startup')) 'Trabalhador do Lio.lnk'))
+        $a.TargetPath = Join-Path $Agentes 'operario\ferramentas\agentes\ligar_trabalhador.cmd'
+        $a.WorkingDirectory = Join-Path $Agentes 'operario'
+        $a.WindowStyle = 7
+        $a.Save()
+        Anota 'Abrir com o Windows' 'pronto'
+    } catch { Anota 'Abrir com o Windows' "FALHOU: $($_.Exception.Message)" }
 }
 
 Diz ''; Diz '== Resumo =='

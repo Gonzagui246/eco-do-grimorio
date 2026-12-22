@@ -165,3 +165,4 @@
 ## 22/12/2026 — Equipe de agentes no PC de casa
 - Pedido do Guilherme: vários agentes ao mesmo tempo. A regra antiga "uma sessão por vez nesta pasta" virou "cada agente na sua pasta e no seu ramo", e o envio direto para `main` virou envio para o ramo do agente. O agente de teste junta tudo em `lio/equipe`; `main` só com o ok dele.
 - Escolhas do Claude, ele pode mudar: ferramentas portáteis dentro de `D:\Jogo Mago\Ferramentas` (sem pedir administrador); complementos do Godot guardados, entram no jogo só quando melhorarem algo; no jogo só licença que permita vender (`docs/FERRAMENTAS_ABERTAS.md`, `docs/LICENCAS.md`).
+- Economia (22/12, 14:07): o Claude escreve a tarefa e a prova e revisa em lote; um modelo gratuito do OpenCode executa no PC de casa; testes e FPS rodam sem IA. O operário não roda comandos, só muda os arquivos listados na tarefa e nunca junta em `lio/equipe`. Cenário, luz, animação e história continuam com o Claude.

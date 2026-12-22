@@ -12,6 +12,7 @@ Pesquisa de 22/12/2026. Regra: o que entra no jogo precisa de licença que permi
 | [Blender](https://www.blender.org) | modelos, luz, animação | GPL (só o programa) | o que você cria nele é seu |
 | [EffectCraft 0.26](https://github.com/storytold/effectcraft) | finalizar cutscenes, como o After Effects | MIT/Apache | `effectcraft-cli` roda os `.jsx` sem janela |
 | [FFmpeg 9.1](https://github.com/GyanD/codexffmpeg) | juntar vídeo e som | GPL (só o programa) | não vai dentro do jogo |
+| [OpenCode 1.19.6](https://github.com/anomalyco/opencode) | faz modelos gratuitos trabalharem nas tarefas da fila | MIT | os modelos gratuitos têm limite e mudam com o tempo |
 | [Material Maker 1.8](https://github.com/RodZill4/material-maker) | texturas próprias | MIT | |
 | [Terrain3D 1.1](https://github.com/TokisanGames/Terrain3D) | terreno de regiões grandes | MIT | abriu no Godot 4.8 em 22/12 |
 | [LimboAI 1.9](https://github.com/limbonaut/limboai) | comportamento de inimigos e chefes | MIT | abriu no Godot 4.8 em 22/12 |
@@ -49,5 +50,8 @@ Para usar um complemento, copie a pasta de `Ferramentas\complementos\` para `lio
 | Hunyuan3D 2.1 | a licença própria restringe países (União Europeia, Reino Unido, Coreia do Sul), ruim para vender o jogo no mundo todo |
 | Mixamo | gratuito, mas não é aberto e exige conta; Mesh2Motion e Quaternius resolvem |
 | [Infinigen](https://github.com/princeton-vl/infinigen) (BSD) | gera natureza realista, mas é pesado demais para esta máquina |
-| Controle do Godot e do Blender por MCP | exige a janela aberta; a linha de comando já faz o que precisamos |
+| [LoopTroop](https://github.com/looptroop-ai/LoopTroop) (MIT) | organiza agentes do OpenCode em cópias separadas; bom, mas gasta vários modelos só no planejamento, que aqui é do Claude. O trabalhador usa a mesma ideia de repetir até a prova passar |
+| [GodotMaker](https://github.com/RandallLiuXin/GodotMaker) | faz um jogo Godot inteiro a partir de uma ideia; feito para começar do zero, e a licença não é aberta de verdade (BSL) |
+| [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) (MIT) | 49 agentes; gastaria muito mais Claude do que a nossa equipe |
+| [godot-mcp completo](https://github.com/tugcantopaloglu/godot-mcp) (MIT) | controla o Godot e o jogo aberto; próximo candidato, se os testes por linha de comando não bastarem |
 | [Dialogue Manager](https://github.com/nathanhoad/godot_dialogue_manager) (MIT) | bom, mas as falas em JSON bastam; reavaliar com o mercador |
