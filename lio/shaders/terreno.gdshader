@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode ambient_light_disabled;
 
 global uniform vec3 luz_ceu;
+global uniform vec4 ao_ar_livre;
 uniform sampler2D cor : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D relevo : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D orm : hint_default_white, filter_linear_mipmap, repeat_enable;
@@ -14,6 +15,7 @@ uniform vec3 tinta = vec3(1.0);
 uniform vec3 tinta2 = vec3(1.0);
 uniform vec3 minima = vec3(0.085, 0.095, 0.112);
 uniform float brilho = 0.3;
+uniform float poca = 0.0395;           // quanto maior, mais poças na trilha
 
 void fragment() {
 	// duas escalas da mesma textura escondem a repetição
@@ -29,9 +31,13 @@ void fragment() {
 	vec3 a = mix(c1 * tinta, c2 * tinta2, k) * (COLOR.a * 2.0);
 	vec3 o = mix(o1, o2, k);
 	NORMAL_MAP = mix(texture(relevo, UV).rgb, texture(relevo2, UV * 1.25).rgb, k);
-	ALBEDO = a;
-	ROUGHNESS = clamp(o.g, 0.05, 1.0);
-	SPECULAR = brilho;
+	// barro molhado: as partes baixas da trilha seguram água e refletem a lua
+	float baixo = textureLod(cor2, UV * 0.11 + 0.2, 5.0).g + 0.35 * textureLod(cor2, UV * 0.43, 5.0).g;
+	float agua = smoothstep(poca + 0.004, poca - 0.002, baixo) * smoothstep(0.35, 0.9, COLOR.r);
+	NORMAL_MAP = mix(NORMAL_MAP, vec3(0.5, 0.5, 1.0), agua * 0.92);
+	ALBEDO = a * (1.0 - 0.35 * agua);
+	ROUGHNESS = clamp(mix(o.g * 0.92, 0.24, agua), 0.05, 1.0);
+	SPECULAR = mix(brilho, 0.5, agua);
 	float g = COLOR.g * COLOR.g * COLOR.g;
-	EMISSION = a * mix(1.0, o.r, 0.8) * (minima + g * luz_ceu);
+	EMISSION = a * mix(1.0, o.r, 0.8) * (minima * ao_ar_livre.rgb + g * luz_ceu * ao_ar_livre.a);
 }

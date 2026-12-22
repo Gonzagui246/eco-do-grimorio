@@ -134,3 +134,10 @@
 - Escolha do Claude, o Guilherme pode mudar: na noite da luz só dá para segui-la; os objetos da casa se examinam no dia seguinte.
 - O trecho atual termina antes da conversa com o velho; ela e a caça da lebre com a lança são o próximo.
 - Desempenho: cada luz com sombra redesenha tudo o que alcança. As camadas em `mundo.gd` (mata, casa por fora, interior) dizem quem entra na sombra de qual luz; as construções são separadas por lugar (`blender/casa/reparte.py`). Dentro de casa caiu de 26 para 9 milhões de triângulos por quadro.
+
+## 22/12/2026 — Atmosfera sombria ao ar livre
+- Vale para todo cenário externo: pouca luz mínima, névoa que o luar atravessa em feixes, contraluz atrás das construções, folhagem escura fechando os lados e o alto da trilha, poças, bordas da imagem escuras. As cores da noite foram medidas contra a referência que o Guilherme mandou.
+- O interior da casa, já aprovado, fica como estava: a névoa não entra e a cor da imagem muda quando a câmera passa pela porta (`Atmosfera.ficar_dentro`).
+- Escolha do Claude, o Guilherme pode mudar: o entardecer (rotina e treino) seguiu o mesmo clima, só um pouco mais claro que a noite, para dar para ler o combate.
+- O modo leve não tem os feixes de luz; ele recebe névoa e luz mínima mais claras no lugar.
+- Os números de cada hora do dia ficam em `HORAS`, em `atmosfera.gd`.

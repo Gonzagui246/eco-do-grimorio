@@ -74,6 +74,7 @@ func _omni(p: Vector3, cor: Color, energia: float, alcance: float, sombra := fal
 	l.omni_range = alcance
 	l.omni_attenuation = 2.0
 	l.shadow_enabled = sombra
+	l.light_volumetric_fog_energy = 1.0 if sombra else 0.0      # sem sombra ela acenderia a névoa do outro lado da parede
 	add_child(l)
 	return l
 
@@ -197,7 +198,7 @@ func _colisoes() -> void:
 	# borda do esconderijo: o Lio para na beira em vez de cair
 	var b: Array = _dados.furo
 	_borda = _caixa(b[0] - 0.02, b[1] + 0.02, 0, 0.30, -b[3] - 0.02, -b[2] + 0.02)
-	# folha da porta, entreaberta para fora (um pouco menor que a visível, para a passagem não prender)
+	# folha da porta, entreaberta para fora (mais curta que a visível: o Lio batia de frente na ponta e parava)
 	var a := deg_to_rad(54)
-	var c := Vector3(1.77, 1.0, -3.13) + Vector3(-cos(a), 0, -sin(a)) * 0.40
-	_caixa(c.x - 0.40, c.x + 0.40, 0, 2.05, c.z - 0.045, c.z + 0.045, Vector3(0, -a, 0))
+	var c := Vector3(1.77, 1.0, -3.13) + Vector3(-cos(a), 0, -sin(a)) * 0.26
+	_caixa(c.x - 0.26, c.x + 0.26, 0, 2.05, c.z - 0.045, c.z + 0.045, Vector3(0, -a, 0))

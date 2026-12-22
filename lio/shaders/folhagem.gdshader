@@ -5,6 +5,8 @@ render_mode ambient_light_disabled, cull_disabled;
 
 global uniform float casa_fogo;
 global uniform vec3 luz_ceu;          // cor e força do céu na hora do dia (atmosfera.gd)
+global uniform vec4 ao_ar_livre;      // rgb = quanto resta da luz mínima lá fora, a = quanto resta do céu
+uniform float fora = 0.0;             // 1 = peça ao ar livre
 uniform sampler2D cor : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D alfa : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform sampler2D relevo : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -40,5 +42,5 @@ void fragment() {
 	SPECULAR = brilho;
 	BACKLIGHT = a * contraluz;
 	vec3 l = COLOR.rgb * COLOR.rgb * COLOR.rgb;
-	EMISSION = a * mix(1.0, o.r, 0.8) * (minima + l.r * f_fogo * casa_fogo * cor_fogo + l.g * luz_ceu + l.b * f_vela * cor_vela);
+	EMISSION = a * mix(1.0, o.r, 0.8) * (minima * mix(vec3(1.0), ao_ar_livre.rgb, fora) + l.r * f_fogo * casa_fogo * cor_fogo + l.g * luz_ceu * mix(1.0, ao_ar_livre.a, fora) + l.b * f_vela * cor_vela);
 }

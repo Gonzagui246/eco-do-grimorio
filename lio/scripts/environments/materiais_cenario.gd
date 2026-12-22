@@ -18,10 +18,12 @@ static var leve := RenderingServer.get_current_rendering_method() == "gl_compati
 
 var _dados: Dictionary
 var _feitos := {}
+var _fora: bool
 
 
-func _init(dados: Dictionary) -> void:
+func _init(dados: Dictionary, ao_ar_livre := false) -> void:
 	_dados = dados
+	_fora = ao_ar_livre
 
 
 ## Troca os materiais de todas as malhas dentro do nó.
@@ -44,6 +46,7 @@ func material(nome: String) -> ShaderMaterial:
 	m.resource_name = nome
 	m.shader = load("res://shaders/folhagem.gdshader" if FOLHAGEM.has(nome) else "res://shaders/cenario.gdshader")
 	texturas(m, d.tex)
+	m.set_shader_parameter("fora", 1.0 if _fora else 0.0)
 	m.set_shader_parameter("tinta", Vector3(d.cor[0], d.cor[1], d.cor[2]))
 	m.set_shader_parameter("aspereza", d.aspereza)
 	m.set_shader_parameter("metal", d.metal)

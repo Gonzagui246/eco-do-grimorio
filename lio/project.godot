@@ -36,6 +36,10 @@ common/physics_interpolation=true
 
 [shader_globals]
 
+ao_ar_livre={
+"type": "vec4",
+"value": Vector4(1, 1, 1, 1)
+}
 casa_fogo={
 "type": "float",
 "value": 1.0
