@@ -179,3 +179,4 @@
 - Cada aldeia tem uma regra só. Moinho: o peso não some, só muda de lugar. Antes do chefe, as pedras com runa emprestam o poder só naquele lugar; depois do chefe ele é do Lio.
 - Dicas sem seta, nesta ordem: o lugar mostra, o cajado puxa e liga com fio dourado, Lio pensa alto, um escrito explica.
 - Mapas desenhados por código em `docs/mapas/` (abrir o .html no navegador).
+- Ordem no Moinho: 1 e 2 livres, juntos abrem o portão da ponte 3; 4 e 5 livres, juntos liberam a roda grande 6 e a torre 7. A ponte de cima começa caída, então o 5 só se alcança pelo outro lado do rio. Entre aldeias a ordem é fixa na primeira vez e livre na volta.
