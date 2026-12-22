@@ -55,8 +55,25 @@ static func chamas(n: int, vida: float, tam: Vector2, vel: float, raio: float, b
 	return g
 
 
+## Solta uma vez as partículas `g` em `pai` (na posição que elas já têm) e as apaga depois de `dura` segundos.
+static func uma_vez(pai: Node, g: GPUParticles3D, dura: float) -> void:
+	g.one_shot = true
+	g.explosiveness = maxf(g.explosiveness, 0.92)
+	g.preprocess = 0.0
+	g.local_coords = false
+	pai.add_child(g)
+	g.emitting = true
+	pai.get_tree().create_timer(dura, false).timeout.connect(func() -> void:
+		if is_instance_valid(g):
+			g.queue_free())
+
+
+static var _bolas := {}
+
 ## Ponto de luz macio; `quente` concentra o brilho no meio.
 static func bolinha(quente := false) -> GradientTexture2D:
+	if _bolas.has(quente):
+		return _bolas[quente]
 	var t := GradientTexture2D.new()
 	t.fill = GradientTexture2D.FILL_RADIAL
 	t.fill_from = Vector2(0.5, 0.5)
@@ -66,4 +83,5 @@ static func bolinha(quente := false) -> GradientTexture2D:
 	if quente:
 		t.gradient.offsets = PackedFloat32Array([0.0, 0.10, 0.28, 0.55, 1.0])
 		t.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.75), Color(1, 1, 1, 0.24), Color(1, 1, 1, 0.06), Color(1, 1, 1, 0)])
+	_bolas[quente] = t
 	return t

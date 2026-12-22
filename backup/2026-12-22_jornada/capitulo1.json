@@ -1,0 +1,204 @@
+{
+	"sonho": [
+		[
+			9.8,
+			3.2,
+			"Aqui, meu amor. Entra."
+		],
+		[
+			17.2,
+			3.4,
+			"Não faça barulho. Nem um som."
+		],
+		[
+			21.4,
+			4.2,
+			"Aconteça o que acontecer, não saia daqui."
+		],
+		[
+			27.2,
+			2.8,
+			"Eu volto para te buscar."
+		],
+		[
+			36.0,
+			2.0,
+			"Lio..."
+		]
+	],
+	"objetivos": {
+		"rastro": "Procure sinais de perigo na ruína dos vizinhos",
+		"voltar_treino": "Volte ao quintal e treine nos bonecos",
+		"treino": "Treine nos bonecos",
+		"luz": "Siga a luz",
+		"juntar": "Junte a lenha rachada",
+		"galpao": "Leve a lenha ao galpão, ao lado da casa",
+		"lareira": "Entre e acenda a lareira",
+		"descanso": "A noite é sua. Durma quando quiser"
+	},
+	"pensamentos": {
+		"acordou": [
+			"Se há mais alguém nesta mata, há rastro. Vou olhar."
+		],
+		"lareira": [
+			"Lenha seca. Vai até de manhã."
+		],
+		"escritos": [
+			"Letras da minha família. Passei a vida olhando para elas.",
+			"Nunca entendi uma linha."
+		],
+		"bau": [
+			"Um casaco de criança. Uma colher. O que coube nos braços."
+		],
+		"cama_cedo": [
+			"Ainda há luz. Descanso depois."
+		],
+		"pele": [
+			"Mais dois dias e está curtida."
+		],
+		"carvalho": [
+			"Aqui dentro parecia maior.",
+			"Ela disse que voltava."
+		],
+		"boneco_pequeno": [
+			"Este era o meu. Eu mal alcançava os ombros dele."
+		],
+		"cavalinho": [
+			"O menino daqui me emprestava este cavalo.",
+			"Nunca pude devolver."
+		],
+		"chamine": [
+			"Só a chaminé ficou de pé. Pedra não corre."
+		],
+		"rastro": [
+			"Três dedos. Fundo na terra. Isto passou aqui hoje.",
+			"Vieram mais perto do que no inverno passado."
+		],
+		"rastro_depois": [
+			"Meu braço está enferrujado. É melhor não esperar."
+		],
+		"longe": [
+			"Escurece logo. Não vou mais longe do que isto."
+		],
+		"antes_do_treino": [
+			"Construíram para eu brincar. Depois foi só o que me restou para aprender."
+		],
+		"golpe_ok": [
+			"O braço ainda lembra."
+		],
+		"forte_ok": [
+			"Com o corpo todo. Assim."
+		],
+		"esquiva_ok": [
+			"Os joelhos reclamam. Mas obedecem."
+		],
+		"treino_fim": [
+			"Chega por hoje. Está escurecendo."
+		],
+		"cajado": [
+			"Velho e quebrado. Como eu."
+		],
+		"antes_de_dormir": [
+			"Mais um dia."
+		],
+		"desperta": [
+			"Essa voz..."
+		],
+		"decide": [
+			"Eu conheço essa voz. De onde?"
+		],
+		"floresta": [
+			"Nenhum grilo. Nada."
+		],
+		"tronco": [
+			"Dá para passar por baixo."
+		],
+		"poco": [
+			"Por que aqui?"
+		],
+		"rosnado": [
+			"Não olhe para trás. Continue."
+		],
+		"casa_velha": [
+			"Uma casa. Aqui? Eu conheço cada pedra desta mata."
+		],
+		"chegou": [
+			"Tem alguém aí?"
+		],
+		"mesa_posta": [
+			"Fogo alto, a mesa posta para dois. Quem mora aqui estava esperando alguém."
+		],
+		"sonho_de_novo": [
+			"De novo esse sonho. E nunca lembro do rosto dela."
+		],
+		"manha": [
+			"Não foi sonho. Ainda há barro da mata nas minhas botas."
+		],
+		"inverno": [
+			"Mais um inverno.",
+			"A casa aguenta.",
+			"Eu também."
+		],
+		"esta_fica": [
+			"Esta fica. Esta vem comigo."
+		],
+		"casa_fria": [
+			"Mais frio aqui dentro do que lá fora."
+		],
+		"mora_alguem": [
+			"Pronto. Agora parece que mora alguém aqui."
+		],
+		"tabua": [
+			"Preciso pregar isto."
+		]
+	},
+	"luz": {
+		"desperta": "Ajude-me...",
+		"caminho": "Venha...",
+		"casa": "Ajude-me..."
+	},
+	"licoes": {
+		"golpe": [
+			"Golpe rápido",
+			"Botão esquerdo do mouse",
+			"Encadeie três golpes no boneco"
+		],
+		"golpe_forte": [
+			"Golpe forte",
+			"Q ou botão do meio do mouse",
+			"Acerte três golpes fortes"
+		],
+		"esquivar": [
+			"Esquiva",
+			"Espaço, com uma direção",
+			"Esquive três vezes"
+		],
+		"livre": [
+			"Combine tudo",
+			"",
+			"Golpeie, esquive e golpeie de novo"
+		]
+	},
+	"fim": [
+		"Continua",
+		"Cozinhar, a conversa com o velho e a volta para casa vêm no próximo trecho."
+	],
+	"preambulo": [
+		"Esta floresta já teve vozes.",
+		"Havia um poço. Crianças disputavam quem puxava o balde.",
+		"Depois vieram as criaturas. E o silêncio.",
+		"Faz tanto tempo que quase não lembro os nomes."
+	],
+	"velho_depois": "A conversa com o velho entra no próximo trecho. Na tarde seguinte...",
+	"campo": {
+		"objetivo": "Campo de prova: algo se mexe na mata",
+		"outro": "Desfeito. Outros vão sentir o cheiro",
+		"golpes": ["Combos", "Botão esquerdo e Q, em ordens diferentes", "Tab abre o caderno com todas as sequências"],
+    "poderes": ["Poderes do cajado", "1 a 4 escolhem, F solta", "R mastiga uma erva"],
+    "fogo": [
+			"Fogo",
+			"Mire com o botão direito e clique",
+			"O alvo é quem estiver perto do centro da tela"
+		]
+	}
+}

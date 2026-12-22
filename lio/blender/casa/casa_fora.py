@@ -1,5 +1,5 @@
 """Exterior da casa do Lio: paredes de pedra empilhada com reboco velho, empenas de tábua, telhado de lascas de madeira
-arqueado, varanda, chaminé de pedra, telheiro de ferramentas e os apetrechos de caça. Veste a casa por fora; o interior não muda.
+arqueado, varanda, chaminé de pedra, galpão da lenha e os apetrechos de caça. Veste a casa por fora; o interior não muda.
 """
 import numpy as np
 
@@ -265,26 +265,99 @@ def varanda(M):
         peca(M, (CX + x, YF - .10, zb + .2), (CX + x + r.uniform(-.02, .02), YF - .10, zb + .22 + a), .24, .026, "telha", cima=(0, 1, 0), chanfro=.005, nx=2, ny=1, tinta=.34 + r.uniform(-.08, .08), quebra=(.05, .01))
 
 
-def telheiro(M, Z):
-    """Meia-água na lateral direita: lenha seca, ferramentas e barril."""
-    x0, x1, y0, y1 = L + .36, 5.35, -1.7, 2.55
-    for y in (y0 + .1, .45, y1 - .1):
-        g = Z(x1 - .15, y)
-        viga(M, (x1 - .15, y, g - .3), (x1 - .13, y + r.uniform(-.05, .05), 1.72), .13, .13, torto=.04, bruto=.016, tinta=.36)
-        viga(M, (x0, y, 2.22), (x1 + .12, y, 1.76), .09, .11, tinta=.32)
-    viga(M, (x1 - .14, y0 - .15, 1.74), (x1 - .14, y1 + .2, 1.76), .13, .14, torto=.03)
-    d = np.array([x1 - x0 + .3, 0, -.60])
+GALPAO = (L + .36, 5.75, -1.75, 2.75)          # x0, x1, y0, y1; a frente (y1) é aberta
+LAMPIAO_GALPAO = (4.62, 1.95, 1.66)
+VAGA = (5.32, 1.30)                             # onde o Lio empilha a lenha nova
+
+
+def galpao(M, Z, col):
+    """Galpão de tábuas na lateral direita: lenha seca contra a parede de fora, bancada, ferramentas e um lampião."""
+    x0, x1, y0, y1 = GALPAO
+    alto = lambda x: 2.36 - (x - x0) * .165                # água do telhado
+    ys = (y0 + .08, .50, y1 - .08)
+    for y in ys:
+        g = Z(x1, y)
+        viga(M, (x1 - .06, y, g - .3), (x1 - .05, y + r.uniform(-.03, .03), alto(x1) - .12), .14, .14, torto=.03, bruto=.016, tinta=.36)
+        viga(M, (x0 - .02, y, alto(x0) - .12), (x1 + .14, y, alto(x1 + .14) - .12), .10, .12, tinta=.32)
+    viga(M, (x0 + .06, y1 - .06, Z(x0, y1) - .3), (x0 + .05, y1 - .06, alto(x0) - .14), .13, .13, torto=.03, bruto=.015, tinta=.36)
+    viga(M, (x1 - .05, y0 - .2, alto(x1) - .11), (x1 - .05, y1 + .25, alto(x1) - .10), .13, .14, torto=.03)
+    # mão-francesa na frente
+    viga(M, (x1 - .08, y1 - .08, alto(x1) - .75), (x1 - .60, y1 - .08, alto(x1 - .6) - .18), .08, .08, torto=.02)
+    # telhado de lascas
+    d = np.array([x1 - x0 + .42, 0, -(x1 - x0 + .42) * .165])
     c = np.linalg.norm(d)
-    lascas_madeira(M, (x0 - .02, y0 - .2, 2.34), (0, 1, 0), d / c, np.array([.60, 0, x1 - x0 + .3]) / c, y1 - y0 + .42, c, lambda m, t: -.05 * np.sin(np.pi * m / 4.6), passo=.27)
-    for k in range(54):                                  # pilha de lenha
-        n, i = divmod(k, 13)
-        if n > 3 and r.random() < .5:
-            continue
-        yy = y0 + .35 + i * .165 + .08 * (n % 2)
-        zz = -.02 + n * .148
-        lenha(M, (x0 + .10, yy, zz), (x0 + .52 + r.uniform(-.03, .03), yy, zz), r.uniform(.066, .086), .40 + r.uniform(-.05, .05))
-    prop("wine_barrel_01", (x1 - .62, y1 - .45, Z(x1 - .6, y1 - .4) - .02), (0, 0, 1.2), .95, tris=5000, tinta=.36, obj="fora")
-    prop("wooden_crate_01", (x0 + .45, y1 - .42, -.08), (0, 0, .12), .9, tris=3000, tinta=.36, obj="fora")
+    lascas_madeira(M, (x0 - .02, y0 - .22, 2.40), (0, 1, 0), d / c, np.array([.165, 0, 1]) / np.hypot(1, .165), y1 - y0 + .55, c, lambda m, t: -.04 * np.sin(np.pi * m / 5.0), passo=.27)
+    # tábuas em pé, com frestas: parede de fora e do fundo
+    def tabuas(a, b, topo):
+        a, b = np.array(a, float), np.array(b, float)
+        n = np.linalg.norm(b - a)
+        e = (b - a) / n
+        fora = (e[1], -e[0], 0)
+        s = .02
+        while s < n - .05:
+            w = r.uniform(.15, .23)
+            p = a + e * (s + w / 2)
+            g = Z(*p)
+            h = topo(p[0]) - r.uniform(.0, .03)
+            if r.random() > .05:
+                peca(M, (*p, g - .12 + r.uniform(0, .08)), (*(p + e * r.uniform(-.012, .012)), h), w - .014, .030, "telha", cima=fora, chanfro=.005, nx=2, ny=1, torto=.006, bruto=.005,
+                     tinta=.37 + r.uniform(-.09, .09), quebra=(.03, .02))
+            s += w + r.uniform(0, .018)
+        for k in (.55, 1.45):                              # travessas por dentro
+            q = [np.array([*(a - np.array(fora[:2]) * .05), 0]), np.array([*(b - np.array(fora[:2]) * .05), 0])]
+            viga(M, q[0] + [0, 0, Z(*a) + k], q[1] + [0, 0, Z(*b) + k], .05, .09, tinta=.34)
+    tabuas((x1 + .04, y0), (x1 + .04, y1), lambda x: alto(x1) - .02)
+    tabuas((x0, y0 - .02), (x1, y0 - .02), lambda x: alto(x) - .14)
+    # lenha seca contra a parede de fora; a vaga no meio é da lenha de hoje
+    for y in (y0 + .30, .72, 1.92):
+        for x in (x1 - .52, x1 - .16):
+            viga(M, (x, y, Z(x, y) - .2), (x, y, Z(x, y) + 1.18), .055, .055, tinta=.34)
+    for ini, fim, altura in ((y0 + .42, .66, 8), (2.0, y1 - .22, 5)):
+        n = int((fim - ini) / .152)
+        for h in range(altura):
+            for i in range(n - (h % 2)):
+                if h == altura - 1 and r.random() < .45:
+                    continue
+                y = ini + (i + .5 + .5 * (h % 2)) * .152
+                zz = Z(x1 - .3, y) + .07 + h * .134
+                lenha(M, (x1 - .54 + r.uniform(-.03, .02), y, zz), (x1 - .10, y, zz), r.uniform(.060, .078), .42 + r.uniform(-.06, .06))
+    # bancada encostada na casa, com ferramentas
+    for y in (-1.05, .15):
+        for x in (x0 + .10, x0 + .50):
+            viga(M, (x, y, Z(x, y) - .1), (x, y, .80), .07, .07, tinta=.35)
+    for k in range(3):
+        viga(M, (x0 + .11 + k * .19, -1.25, .83), (x0 + .11 + k * .19, .35, .83), .185, .045, tinta=.40 + r.uniform(-.05, .05))
+    prop("wooden_bucket_01", (x0 + .30, .02, .855), (0, 0, .3), .70, tris=2200, tinta=.38, obj="fora")
+    prop("wicker_basket_01", (x0 + .30, -.92, .855), (0, 0, 1.2), .62, tris=2400, tinta=.38, obj="fora")
+    prop("wine_barrel_01", (x0 + .48, y0 + .42 - .08, Z(x0 + .5, y0 + .4) - .02), (0, 0, 1.2), .82, tris=5000, tinta=.36, obj="fora")
+    prop("wooden_crate_01", (x0 + .42, .92, Z(x0 + .4, .9) - .02), (0, 0, .12), .85, tris=3000, tinta=.36, obj="fora")
+    prop("rusted_spade_01", (x0 + .10, 1.55, Z(x0 + .1, 1.5)), (-.10, 0, np.pi / 2), 1.1, tris=1500, tinta=.42, obj="fora")
+    # serra de arco, corda e foice penduradas no fundo
+    y = y0 + .10
+    for k in range(4):
+        t = np.linspace(0, 2 * np.pi, 21)
+        cano(M, [(4.95 + (.13 + .006 * k) * np.cos(a), y + .02 + .012 * k, 1.42 + (.18 + .01 * k) * np.sin(a)) for a in t], .010, "cordame", 6, .34, trança=.18, liso=2, fecha=False)
+    a = np.linspace(.15, np.pi - .15, 12)
+    cano(M, [(4.35 + .30 * np.cos(q), y + .03, 1.38 + .22 * np.sin(q)) for q in a], .013, "viga", 7, .46, liso=2)
+    peca(M, (4.06, y + .03, 1.41), (4.64, y + .03, 1.41), .035, .004, "ferro", cima=(0, 1, 0), chanfro=.001, nx=1, ny=1, tinta=.55)
+    # lampião pendurado na viga do meio
+    X, Y, H = LAMPIAO_GALPAO
+    prop("wooden_lantern_01", (X, Y, H), (0, 0, .9), .85, tris=4000, tinta=.42, obj="fora")
+    cano(M, [(X, Y, alto(X) - .06), (X, Y, H + .30)], .007, "ferro", 6, .5, liso=1)
+    viga(M, (X, .50, alto(X) - .06), (X, y1 - .08, alto(X) - .06), .07, .07, tinta=.33)
+    # cavacos e casca pelo chão
+    for k in range(70):
+        x, y = r.uniform(x0 + .5, x1 - .5), r.uniform(y0 + .2, y1 + .5)
+        t = r.uniform(0, 3.1)
+        z = Z(x, y) + .012
+        l_ = r.uniform(.03, .09)
+        peca(M, (x - l_ * np.cos(t), y - l_ * np.sin(t), z), (x + l_ * np.cos(t), y + l_ * np.sin(t), z + r.uniform(0, .012)), r.uniform(.02, .045), .008, "viga", passo=1, chanfro=.002, nx=1, ny=1, tinta=r.uniform(.42, .62))
+    col(x1, (y0 + y1) / 2, -.4, 2.4, .16, y1 - y0)
+    col((x0 + x1) / 2, y0, -.4, 2.4, x1 - x0, .16)
+    col(x1 - .32, -.52, -.4, 1.2, .55, 2.36)
+    col(x1 - .32, 2.28, -.4, 1.0, .55, .60)
+    col(x0 + .30, -.62, -.4, .90, .60, 2.2)
+    col(x0 + .40, .92, -.4, .6, .62, .55)
 
 
 def apetrechos(M, Z):
@@ -352,7 +425,6 @@ def apetrechos(M, Z):
         cano(M, [e + [(.12 + .006 * k) * np.sin(a), .035 + .011 * k, (.17 + .01 * k) * np.cos(a) - .15] for a in t], .0095, "cordame", 6, .32, trança=.18, liso=2, fecha=False)
     prop("wicker_basket_01", (CX - .92, L + .62, -.01), (0, 0, .5), .85, tris=3000, tinta=.38, obj="fora")
     prop("wooden_bucket_01", (CX + 1.02, YF + .32, Z(CX + 1.0, YF + .3) - .01), (0, 0, .9), .95, tris=2600, tinta=.38, obj="fora")
-    prop("painted_wooden_bench", (4.0, 3.95, Z(4.0, 3.95) - .02), (0, 0, np.pi + .06), .9, tris=2500, tinta=.30, obj="fora")
     prop("wooden_lantern_01", (LAMPIAO[0], LAMPIAO[1], LAMPIAO[2]), (0, 0, .4), .95, tris=4500, tinta=.42, obj="fora")
     cano(M, [(CX + 1.14, YF - .19, 2.20), (LAMPIAO[0], LAMPIAO[1], 2.22), (LAMPIAO[0], LAMPIAO[1], 2.05)], .009, "ferro", 6, .5, liso=2)
 
@@ -374,7 +446,7 @@ def monta(M, Z, col):
     telhado(M)
     chamine(M)
     varanda(M)
-    telheiro(M, Z)
+    galpao(M, Z, col)
     apetrechos(M, Z)
     for sx in (-1, 1):
         col(CX + sx * 1.15, YF - .17, -.3, 2.5, .22, .22)
@@ -383,4 +455,3 @@ def monta(M, Z, col):
     col(-2.1, FACE + .42, -.3, .60, 1.95, .55)
     col(-.52, FACE + .32, -.3, 1.05, 1.1, .34)
     col(.12, FACE + .26, -.3, 1.9, .42, .28)
-    col(4.0, 3.95, -.3, .5, 1.3, .4)

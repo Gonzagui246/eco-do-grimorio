@@ -860,9 +860,23 @@ Definido pelo Guilherme:
 * Magos poderosos das aldeias foram tomados pelo mago do mal. Lio os derrota e aprende uma habilidade nova ou um aprimoramento.
 * O mercador traz mercadorias de outras regiões, que melhoram a vida de Lio e outros indicadores.
 * A história dos reinos dos magos é descoberta com o tempo.
+* O que move Lio: entender o passado, o paradeiro da mãe e os magos, aprendendo tudo o que desconhecia, e enfrentando inimigos.
+* Lio desbloqueia partes que completam o cajado; são poderes que ele conjura nas batalhas. Os poderes pela mão também são desbloqueados, mas o cajado conjura coisas mais fortes.
+* As partes do cajado vêm dos magos das aldeias: símbolos como runas saem do mago derrotado, vão até o cajado e contêm o poder dele.
+* No começo Lio só tem o fogo pelas mãos; com os chefes vai aprimorando o cajado. A experiência dos monstros derrotados desbloqueia sequências de combos, mais fortes e de maior escala. Os poderes do cajado são selecionáveis, no espírito das lâminas de God of War 3.
+* A experiência é controlada, e o jogador desbloqueia os combos no menu.
+* O avô de Lio era o mais poderoso porque conseguia mesclar poderes. Por isso o mago do mal está atrás dele.
+* Enigmas são resolvidos com o cajado e os poderes dos chefes; atrás deles, baús com moedas que o mercador aceita e recursos que aumentam a vida.
+* Lio tem uma barra de especial, que cresce com escritos de concentração. Ela o transforma em um mago um pouco gigante, feito de luz amarela com runas: a luz que o guia assume o corpo dele. Algo que ele encontra no caminho desperta esse poder. Referência: contexto/referencias/lio_mago_de_luz_22-12.jpg.
+* Os poderes têm efeitos especiais descomunais, absurdos, visivelmente poderosos.
+* O cajado tem poderes para selecionar e habilidades que os complementam. Divisão atual: selecionar Chama, Peso, Travessia e Voz; complementar com Reflexo (multiplica), Guarda (devolve) e Remendo (prende e cura).
+* O jogo deve ter pelo menos umas 7 horas de história.
+* Os escritos tratam da história dele e dos antepassados, dos monstros, das curas com ervas, e dos magos e seus poderes.
 
-Proposto pelo Claude, a confirmar: Carvalhal (chama), Vau (travessia), Moinho (peso), Santa Pedra (guarda), Olmo (remendo), Ribeira (reflexo), Alta (voz); a força de Lio é juntar duas artes; o mago do mal arranca as artes à força, Lio as recebe de quem as guardava.
+Proposto pelo Claude, a confirmar: Carvalhal (chama), Vau (travessia), Moinho (peso), Santa Pedra (guarda), Olmo (remendo), Ribeira (reflexo), Alta (voz); a força de Lio é juntar duas artes, como só o avô fazia; o mago do mal arranca as artes à força, Lio as recebe de quem as guardava. As artes arrancadas não se misturam: falta ao mago do mal o dom de mesclar, que passa pelo sangue (avô, mãe, Lio). Cada mestre luta com a própria arte, e a luta ensina a vencê-la: marca no chão (travessia), pedras atraídas de volta (peso), provocar e bater na abertura (guarda), cortar os fios (remendo), achar a cópia que tem sombra (reflexo), seguir os gestos e não o som (voz).
 
 ## ADENDO DE 22/12/2026 — Capítulo 1
 
 A sequência do Capítulo 1 (cenas 1 a 5 acima) foi substituída pela do Guilherme de 22/12. Roteiro com falas: https://claude.ai/artifact/NKSWcaUdqksQrhgCwtYuKu. O diário mostra só um avô que sabia do perigo e deixou um mapa; que ele era um grande mago continua para perto do final.
+
+* O mapa precisa dar sentido aos enigmas (Guilherme, 22/12, 14:29): eles dão as horas de jogo e a intuição do personagem, das magias e do mapa. Proposta do vale e do Moinho em `contexto/DECISOES.md`, "Mapa e enigmas".

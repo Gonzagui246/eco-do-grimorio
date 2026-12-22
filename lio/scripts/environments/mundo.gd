@@ -11,9 +11,12 @@ const CAMADA_VIVA := 2     ## camada visual do Lio e dos inimigos: recebe as luz
 @onready var lio: PlayerController = $Player
 @onready var casa: Node3D = $Casa
 var arredores := Arredores.new()
+var jornada: Jornada                ## a segunda região; só existe depois que a história a abre
+var regiao: Regiao                  ## onde o Lio está agora
 var atmosfera: Atmosfera
 var capitulo := Capitulo1.new()
 var menu := Menu.new()
+var caderno: Caderno
 var em_jogo := false
 
 
@@ -24,7 +27,7 @@ func _ready() -> void:
 	add_child(atmosfera)
 	add_child(arredores)
 	arredores.montar(atmosfera)
-	arredores.lio = lio
+	_fica_so(arredores)
 	atmosfera.mudar("noite")
 	_ar_da_casa()
 	for m: VisualInstance3D in lio.find_children("*", "VisualInstance3D", true, false):
@@ -45,9 +48,25 @@ func _ready() -> void:
 		add_child(capitulo)
 		add_child(load("res://testes/teste_campo.gd").new())
 		return
+	if args.contains("--luta"):
+		casa.esconderijo(false)
+		capitulo.mundo = self
+		add_child(capitulo)
+		add_child(load("res://testes/filma_luta.gd").new())
+		return
 	if args.contains("--mede"):
 		casa.esconderijo(false)
 		add_child(load("res://testes/mede.gd").new())
+		return
+	if args.contains("--transforma"):
+		add_child(load("res://testes/filma_transformacao.gd").new())
+		return
+	if args.contains("--especial"):
+		add_child(load("res://testes/filma_especial.gd").new())
+		return
+	if args.contains("--jornada"):
+		casa.esconderijo(false)
+		add_child(load("res://testes/fotos_jornada.gd").new())
 		return
 	if args.contains("--fotos"):
 		add_child(load("res://testes/fotos_casa.gd").new())
@@ -69,6 +88,37 @@ func _ready() -> void:
 		_inicio()
 
 
+## Começa a ler o mapa da jornada em segundo plano, para a troca de região não travar o jogo.
+func preparar_jornada() -> void:
+	if not jornada:
+		ResourceLoader.load_threaded_request("res://assets/environments/jornada/jornada.glb")
+
+
+## Leva o jogo para a jornada (ou de volta para os arredores da casa). Chame com a tela escura: montar leva um instante.
+func ir_para_jornada() -> void:
+	if not jornada:
+		jornada = Jornada.new()
+		add_child(jornada)
+		jornada.montar(atmosfera)
+	_fica_so(jornada)
+
+
+func voltar_para_casa() -> void:
+	_fica_so(arredores)
+
+
+## Uma região por vez: a outra some da tela, do som e da física.
+func _fica_so(qual: Regiao) -> void:
+	regiao = qual
+	for r: Regiao in [arredores, jornada]:
+		if r:
+			r.lio = lio if r == qual else null
+			r.visible = r == qual
+			r.process_mode = Node.PROCESS_MODE_INHERIT if r == qual else Node.PROCESS_MODE_DISABLED
+	casa.visible = qual == arredores
+	casa.process_mode = Node.PROCESS_MODE_INHERIT if qual == arredores else Node.PROCESS_MODE_DISABLED
+
+
 ## A névoa fica lá fora: dentro das duas casas o ar continua limpo.
 func _ar_da_casa() -> void:
 	if MateriaisCenario.leve:
@@ -85,16 +135,21 @@ func _ar_da_casa() -> void:
 		add_child(v)
 
 
+## Entre as paredes da casa do Lio; `folga` empurra a da frente para fora.
+static func na_casa(p: Vector3, folga := 0.0) -> bool:
+	return p.z > -3.3 - folga and absf(p.x) < 3.3
+
+
 ## Dentro da casa do Lio ou da casa do velho.
 func _abrigado(p: Vector3) -> bool:
-	return p.z > -3.3 or arredores.velho.contem(p)
+	return na_casa(p) or arredores.velho.contem(p)
 
 
 func _process(dt: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if MateriaisCenario.leve:
-		casa.aquecer_lio(lio.global_position.z > -3.3)
-		arredores.casca.visible = cam == null or cam.global_position.z < -2.9
+		casa.aquecer_lio(na_casa(lio.global_position))
+		arredores.casca.visible = cam == null or not na_casa(cam.global_position, -0.4)
 	var visto := atmosfera.visto if cam == null else 1.0 if _abrigado(cam.global_position) else 0.0
 	atmosfera.ficar_dentro(
 		move_toward(atmosfera.dentro, 1.0 if _abrigado(lio.global_position) else 0.0, dt * 0.9),
@@ -104,6 +159,7 @@ func _process(dt: float) -> void:
 ## Tela inicial sobre a vista da casa ao entardecer.
 func _inicio() -> void:
 	lio.controlavel = false
+	Progresso.entrar_na_prova(false)
 	atmosfera.mudar("entardecer")
 	casa.forca_fogo = 0.6
 	var cena := capitulo.cena
@@ -128,6 +184,8 @@ func _inicio() -> void:
 		c.capitulo = capitulo
 		add_child(c)
 		return
+	if e == "novo":
+		Progresso.novo_jogo()
 	await capitulo.jogar(salvo if e == "continuar" else 0)
 	get_tree().reload_current_scene()
 
@@ -135,14 +193,29 @@ func _inicio() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if em_jogo and e.is_action_pressed("soltar_mouse"):
 		_pausa()
+	elif em_jogo and e.is_action_pressed("caderno") and lio.controlavel:
+		_abrir_caderno()
+
+
+func _abrir_caderno() -> void:
+	if not caderno:
+		caderno = Caderno.new()
+		caderno.lio = lio
+		add_child(caderno)
+	get_tree().paused = true
+	caderno.abrir()
+	await caderno.fechou
+	get_tree().paused = false
 
 
 func _pausa() -> void:
 	get_tree().paused = true
-	menu.abrir("Pausa", "", {"voltar": "Voltar ao jogo", "menu": "Tela inicial", "sair": "Sair"})
+	menu.abrir("Pausa", "", {"voltar": "Voltar ao jogo", "caderno": "Caderno", "menu": "Tela inicial", "sair": "Sair"})
 	var o: String = await menu.escolheu
 	get_tree().paused = false
-	if o == "menu":
+	if o == "caderno":
+		_abrir_caderno()
+	elif o == "menu":
 		get_tree().reload_current_scene()
 	elif o == "sair":
 		get_tree().quit()

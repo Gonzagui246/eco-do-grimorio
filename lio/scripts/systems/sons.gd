@@ -7,6 +7,14 @@ var _musica: AudioStreamPlayer
 var _nome_musica := ""
 
 
+## Na luta, muitos sons batem juntos: o limitador segura o pico para não estourar a caixa de som.
+func _enter_tree() -> void:
+	if AudioServer.get_bus_effect_count(0) == 0:
+		var l := AudioEffectHardLimiter.new()
+		l.ceiling_db = -1.0
+		AudioServer.add_bus_effect(0, l)
+
+
 func som(nome: String, repete := false) -> AudioStream:
 	var s: AudioStreamWAV = load(PASTA + nome + ".wav")
 	if repete:

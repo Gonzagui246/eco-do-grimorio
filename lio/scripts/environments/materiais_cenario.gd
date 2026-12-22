@@ -10,7 +10,7 @@ const COR_FOGO := Vector3(1.0, 0.60, 0.31)
 const COR_VELA := Vector3(1.0, 0.62, 0.32)
 ## Plantas: recorte pela transparência, duas faces e vento (metros por metro de altura).
 const FOLHAGEM := {"nettle_plant": 0.05, "fern_02": 0.05, "grass_medium_01": 0.10, "shrub_02": 0.035, "galho": 0.004,
-	"periwinkle_plant": 0.03, "weed_plant_02": 0.05}
+	"periwinkle_plant": 0.03, "weed_plant_02": 0.05, "capim": 0.13, "junco": 0.05, "hera": 0.012}
 
 ## O que fica ao ar livre cria musgo.
 const MUSGO := {"muro": 0.75, "telha": 0.6, "caiado": 0.35, "viga": 0.25, "entulho": 0.75, "tronco": 0.65, "carvalho": 0.8, "palha": 0.55, "rock_moss_set_02": 0.4, "dead_tree_trunk": 0.6, "tree_stump_01": 0.5,
@@ -18,6 +18,7 @@ const MUSGO := {"muro": 0.75, "telha": 0.6, "caiado": 0.35, "viga": 0.25, "entul
 
 static var leve := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
+var musgo := MUSGO          ## cada região pode acrescentar os seus
 var _dados: Dictionary
 var _feitos := {}
 var _fora: bool
@@ -62,8 +63,8 @@ func material(nome: String) -> ShaderMaterial:
 	if FOLHAGEM.has(nome):
 		m.set_shader_parameter("vento", FOLHAGEM[nome])
 		m.set_shader_parameter("contraluz", 0.35)
-	elif MUSGO.has(nome):
-		m.set_shader_parameter("musgo", MUSGO[nome])
+	elif musgo.has(nome):
+		m.set_shader_parameter("musgo", musgo[nome])
 	match nome:
 		"tabuas", "galho":       # quinas finas do telhado e agulhas cintilavam
 			m.set_shader_parameter("brilho", 0.0)

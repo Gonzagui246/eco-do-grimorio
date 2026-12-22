@@ -125,14 +125,15 @@ def mistura_trilha(x, y):
 ALT = altura("old_stone_wall")
 
 
-def muro(M, p0, p1, topo, esp=.42, furos=(), tinta=.42, mat="muro", pedras=True, base_=-.35):
-    """Parede de pedra de p0 a p1 com o topo na altura topo(s), s em metros; duas faces e pedras soltas na borda."""
+def muro(M, p0, p1, topo, esp=.42, furos=(), tinta=.42, mat="muro", pedras=True, base_=-.35, malha=.07, chao_=None):
+    """Parede de pedra de p0 a p1 com o topo na altura topo(s), s em metros; duas faces e pedras soltas na borda.
+    malha: tamanho do quadrado do relevo; chao_: altura do chão, quando não é a do terreno no meio da parede."""
     p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
     d = p1 - p0
     c = np.linalg.norm(d)
     d /= c
     n = np.array([-d[1], d[0]])
-    g = Z(*((p0 + p1) / 2)) + base_
+    g = (Z(*((p0 + p1) / 2)) if chao_ is None else chao_) + base_
     s = np.linspace(0, c, 60)
     hs = np.array([topo(v) for v in s])
     alto = hs.max() - base_ + .02
@@ -160,7 +161,7 @@ def muro(M, p0, p1, topo, esp=.42, furos=(), tinta=.42, mat="muro", pedras=True,
         def corta(P, dd):
             q = (P[:, :2] - p0) @ d
             return P[:, 2] - g + base_ > np.interp(q, s, hs)
-        grade(M, (*o, g), (*d, 0), (0, 0, 1), int(c / .07), int(alto / .07), c, alto, mat, rel, 1.8, of, fz, t, corta, vira=lado > 0)
+        grade(M, (*o, g), (*d, 0), (0, 0, 1), int(c / malha), int(alto / malha), c, alto, mat, rel, 1.8, of, fz, t, corta, vira=lado > 0)
     # topo, pontas e vãos fechados por pedras
     if pedras:
         q = 0.0
@@ -369,10 +370,10 @@ def casa_do_velho(M):
 
 # ------------------------------------------------------------------ quintal
 
-def boneco(M, x, y, k):
+def boneco(M, x, y, k, olha=(1.0, 3.0)):
     """Boneco de treino entalhado num tronco: cabeça lascada, braços de galho, cordas, couro gasto e marcas de golpe."""
     g = Z(x, y)
-    vira = np.arctan2(1.0 - x, -(3.0 - y))          # de frente para a casa
+    vira = np.arctan2(olha[0] - x, -(olha[1] - y))          # de frente para a casa, no quintal
     c, s = np.cos(vira * .5), np.sin(vira * .5)
     p = lambda a, b, z: np.array([x + (a * c - b * s) * k, y + (a * s + b * c) * k, g + z * k])
     peca(M, p(0, 0, -.35), p(0, 0, .62), .15 * k, .15 * k, "madeira", chanfro=.035 * k, bruto=.012, tinta=.34)
@@ -502,8 +503,8 @@ def quintal(M):
     # suporte com varas de treino e cepo com machado
     x, y = -4.0, 13.0
     # lenha rachada junto da casa, cepo e machado
+    # o machado é peça solta: o Lio usa (blender/casa/lenha.py)
     prop("tree_stump_01", (-4.6, 4.9, Z(-4.6, 4.9) - .08), (0, 0, .5), .55, tris=4500, tinta=.42, obj="fora")
-    prop("wooden_axe", (-4.55, 4.85, Z(-4.6, 4.9) + .02), (np.pi - .42, 0, .7), 1.15, tris=2200, tinta=.45, obj="fora")
     for k in range(9):
         X, Y = -4.4 + r.normal(0, .5), 5.5 + r.normal(0, .4)
         a = r.uniform(0, 3.1)
@@ -691,6 +692,10 @@ def espalha():
         n += 1
     plantas += detalhes.espalha_miudezas(DET, CURVA, Z, mistura_trilha)
     plantas = [p for p in plantas if abs(p[0] - VELHO[0]) > 2.75 or abs(p[1] - VELHO[1]) > 2.45]
+    gx0, gx1, gy0, gy1 = casa_fora.GALPAO
+    dentro = lambda p, m: gx0 - m < p[0] < gx1 + m and gy0 - m < p[1] < gy1 + m
+    plantas = [p for p in plantas if not dentro(p, .15) and np.hypot(p[0] + 4.6, p[1] - 4.9) > .85]
+    perto = [p for p in perto if not dentro(p, .9)]
     return perto, longe, plantas
 
 
@@ -782,6 +787,6 @@ if __name__ == "__main__":
         "caixas": [[*f(v2(c[0])), *f((c[1][0], c[1][2], c[1][1])), round(float(c[2]), 4), round(float(c[3]) if len(c) > 3 else 0.0, 4)] for c in COL],
         "bonecos": [origens["boneco_%d" % k] + [e] for k, (_, _, e) in enumerate(BONECOS)],
         "lugares": {"carvalho": v2((*CARVALHO, Z(*CARVALHO))), "ruina": v2((*RUINA, Z(*RUINA))), "poco": v2((*RUINA2, Z(*RUINA2))), "tronco": v2((*TRONCO, Z(*TRONCO))),
-                    "cavalinho": v2((RUINA[0] - 1.1, RUINA[1] - 1.2, Z(RUINA[0] - 1.1, RUINA[1] - 1.2))), "velho": v2((*VELHO, 0)), "lampiao": v2(casa_fora.LAMPIAO), "varal": v2((5.05, 5.55, 0)),
+                    "cavalinho": v2((RUINA[0] - 1.1, RUINA[1] - 1.2, Z(RUINA[0] - 1.1, RUINA[1] - 1.2))), "velho": v2((*VELHO, 0)), "lampiao": v2(casa_fora.LAMPIAO), "lampiao_galpao": v2(casa_fora.LAMPIAO_GALPAO), "vaga": v2((*casa_fora.VAGA, Z(*casa_fora.VAGA))), "cepo": v2((-4.6, 4.9, Z(-4.6, 4.9))), "varal": v2((5.05, 5.55, 0)),
                     **{n: v2((*DET.lado(i, d), Z(*DET.lado(i, d)))) for n, i, d in (("portao", 77, 0), ("ponte", detalhes.PONTE, 0), ("carroca", 333, -2.9), ("amuletos", 355, 0))}, "marco": v2((-8.35, 33.25, Z(-8.35, 33.25)))}}, origens, ("trilha",), {"nettle_plant": (.60, .66, .58), "fern_02": (.46, .50, .46)})
     reparte.reparte()

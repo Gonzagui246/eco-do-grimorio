@@ -11,6 +11,9 @@ func _ready() -> void:
 	var mundo: Mundo = get_parent()
 	mundo.atmosfera.mudar(OS.get_environment("HORA") if OS.has_environment("HORA") else "noite")
 	mundo.arredores.acender_velho(mundo.atmosfera.hora == "noite")
+	if OS.has_environment("FOGO"):                # força do fogo e das velas; 0 = casa apagada
+		mundo.casa.forca_fogo = OS.get_environment("FOGO").to_float()
+		mundo.casa.forca_velas = mundo.casa.forca_fogo
 	var so := OS.get_environment("FOTO").split(",", false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var cam := Camera3D.new()
@@ -36,6 +39,12 @@ func _ready() -> void:
 			["porta", Vector3(-0.6, 1.5, 0.3), Vector3(1.4, 1.1, -3), 50.0, Vector3(4.5, 0, -7), Vector3(0, 0, -1)],
 			["furo", Vector3(-0.3, 1.3, 2.0), Vector3(0.75, -0.05, 0.4), 44.0, Vector3(4.5, 0, -7), Vector3(0, 0, -1)],
 			["cama", Vector3(-1.6, 1.7, -1.6), Vector3(1.6, 0.6, 2.6), 56.0, Vector3(4.5, 0, -7), Vector3(0, 0, -1)],
+			["galpao", Vector3(3.2, 1.6, -7.6), Vector3(4.4, 1.0, -1.5), 60.0, Vector3(4.4, 0, -4.2), Vector3(0, 0, 1)],
+			["galpao2", Vector3(4.15, 1.6, -3.4), Vector3(4.9, 0.8, 1.0), 66.0, Vector3(1.0, 0, -7.2), Vector3(0, 0, 1)],
+			["galpao3", null, 0.0, 0.0, Vector3(4.6, 0, -2.6), Vector3(0.2, 0, 1)],
+			["cepo", Vector3(-2.2, 1.5, -7.6), Vector3(-4.6, 0.5, -4.9), 50.0, Vector3(-3.7, 0, -5.2), Vector3(-1, 0, 0.3)],
+			["carrega", Vector3(2.9, 1.35, -6.6), Vector3(4.3, 0.95, -4.4), 46.0, Vector3(4.2, 0, -4.7), Vector3(-0.7, 0, -1)],
+			["racha", Vector3(-3.3, 1.2, -6.5), Vector3(-5.0, 0.75, -4.9), 48.0, Vector3(-5.5, 0, -4.9), Vector3(1, 0, 0)],
 			["fora", Vector3(-1.3, 1.5, -8.2), Vector3(0.9, 1.3, -3), 52.0, Vector3(1.0, 0, -5.4), Vector3(-0.2, 0, 1)],
 			["jogo1", null, 0.0, 0.0, Vector3(0.55, 0, 1.6), Vector3(-0.35, 0, -1)],
 			["jogo2", null, 0.5, 0.0, Vector3(-0.7, 0, 0.5), Vector3(-1, 0, -0.9)],
@@ -69,6 +78,11 @@ func _ready() -> void:
 			mundo.arredores.acender_velho(true)
 		lio.teleportar(f[4] + Vector3(0, 0.02, 0), atan2(d.x, d.z))
 		lio.camera.pitch = deg_to_rad(-6)
+		if f[0] in ["carrega", "racha"]:
+			lio.cajado_visivel(false)
+			lio.carregar(PecasLenha.criar("bracada") if f[0] == "carrega" else null)
+			lio.na_mao(PecasLenha.criar("machado") if f[0] == "racha" else null)
+			await _quadros(30)
 		await _quadros(8)
 		if luz:
 			luz.colocar(f[4] + d.normalized() * (1.05 if f[0] == "luz" else 4.2) + Vector3(0, 1.5, 0) + (d.normalized().cross(Vector3.UP) * (0.0 if f[0] == "luz" else 0.5)))

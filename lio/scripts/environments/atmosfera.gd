@@ -21,6 +21,18 @@ const HORAS := {
 		"astro": Color(0.70, 0.84, 0.96), "energia": 0.62, "ceu": Vector3(1.18, 1.97, 3.28), "longe": Vector3(0.028, 0.045, 0.058),
 		"vivo": Color(0.50, 0.56, 0.68), "vivo_e": 0.45, "saturacao": 0.95, "satur_fora": 0.85, "bancos": Color(0.050, 0.078, 0.098),
 		"fora": Color(0.26, 0.31, 0.36, 0.34), "vivo_fora": 0.16, "ar": 0.034, "ar_cor": Color(0.84, 0.94, 1.0), "ar_astro": 1.1, "contraste": 1.0, "vinheta": 0.60, "luar": 1.7},
+	# a noite acabando: cinza-azulado, com um fio de claridade morna rente ao chão
+	"amanhecer": {
+		"topo": Color(0.165, 0.205, 0.250), "horizonte": Color(0.430, 0.425, 0.410), "nevoa": Color(0.255, 0.290, 0.320), "fim": 38.0, "leve": 1.4,
+		"astro": Color(0.98, 0.88, 0.78), "energia": 1.0, "ceu": Vector3(7.4, 8.1, 9.0), "longe": Vector3(0.31, 0.34, 0.37),
+		"vivo": Color(0.60, 0.67, 0.76), "vivo_e": 0.8, "saturacao": 0.88, "satur_fora": 0.76, "bancos": Color(0.38, 0.41, 0.44),
+		"fora": Color(0.98, 1.04, 1.12, 0.62), "vivo_fora": 0.62, "ar": 0.022, "ar_cor": Color(0.96, 0.96, 0.96), "ar_astro": 1.2, "contraste": 1.08, "vinheta": 0.42, "luar": 1.7},
+	# na montanha o ar é mais limpo: vê-se o templo inteiro contra o paredão
+	"templo": {
+		"topo": Color(0.018, 0.030, 0.050), "horizonte": Color(0.085, 0.125, 0.170), "nevoa": Color(0.058, 0.090, 0.124), "fim": 84.0, "leve": 2.4,
+		"astro": Color(0.68, 0.82, 0.98), "energia": 0.70, "ceu": Vector3(1.75, 2.55, 3.75), "longe": Vector3(0.050, 0.075, 0.098),
+		"vivo": Color(0.50, 0.58, 0.72), "vivo_e": 0.5, "saturacao": 0.95, "satur_fora": 0.88, "bancos": Color(0.070, 0.105, 0.140),
+		"fora": Color(0.40, 0.48, 0.56, 0.40), "vivo_fora": 0.22, "ar": 0.016, "ar_cor": Color(0.80, 0.92, 1.0), "ar_astro": 1.0, "contraste": 1.02, "vinheta": 0.55, "luar": 1.5},
 }
 
 var hora := "noite"
@@ -41,6 +53,7 @@ func _init(direcao: Vector3) -> void:
 	var e := ambiente
 	e.background_mode = Environment.BG_SKY
 	e.sky = Sky.new()
+	e.sky.radiance_size = Sky.RADIANCE_SIZE_32       # nada reflete o céu, e ele é refeito enquanto a hora muda
 	e.sky.sky_material = _ceu
 	# o cenário ignora a luz ambiente (já calculada); ela só atinge o Lio
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -93,6 +106,12 @@ func _init(direcao: Vector3) -> void:
 	astro.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	astro.directional_shadow_blend_splits = true
 	add_child(astro)
+
+
+## Aplica de novo a hora atual: para luzes e névoas que acabaram de nascer.
+func repor() -> void:
+	if not _atual.is_empty():
+		aplicar(_atual)
 
 
 ## Muda a hora do dia em `s` segundos (0 = na hora).

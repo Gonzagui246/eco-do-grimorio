@@ -6,17 +6,37 @@ extends AnimationTree
 signal pisou(forca: float)
 
 const PASSADA := {"andar": 1.36, "correr": 2.25, "disparar": 3.25, "agachado_andar": 1.02, "andar_tras": 1.0, "andar_esquerda": 0.72, "andar_direita": 0.72}
-const CICLOS := ["parado", "agachado_parado", "andar", "correr", "disparar", "agachado_andar", "andar_tras", "andar_esquerda", "andar_direita"]
+const CICLOS := ["solto_parado", "solto_andar", "solto_correr", "solto_disparar", "bracada", "machado_pronto", "lanca_mira", "sentado_fogo", "assa", "guarda", "parado", "agachado_parado", "andar", "correr", "disparar", "agachado_andar", "andar_tras", "andar_esquerda", "andar_direita"]
 ## Gestos de corpo inteiro: nome, segundos para entrar e para sair.
-const GESTOS := [["parar", 0.10, 0.28], ["virar", 0.08, 0.20], ["golpe_1", 0.07, 0.25], ["golpe_2", 0.09, 0.25], ["golpe_3", 0.09, 0.30], ["golpe_forte", 0.10, 0.30],
-	["esquiva", 0.05, 0.20], ["esquiva_tras", 0.05, 0.20], ["abaixar", 0.25, 0.30], ["alcancar", 0.25, 0.30], ["proteger", 0.20, 0.40], ["conjurar", 0.08, 0.28], ["apanhar", 0.05, 0.22], ["cair", 0.08, 0.40], ["acordar", 0.0, 0.40]]
-const VEL := {"andar": 1.5, "correr": 3.5, "disparar": 5.4}
+const GESTOS := [["ajeita", 0.45, 0.45], ["parar", 0.10, 0.28], ["virar", 0.06, 0.18],
+	["golpe_1", 0.06, 0.24], ["golpe_2", 0.08, 0.24], ["golpe_3", 0.08, 0.28], ["golpe_forte", 0.08, 0.28],
+	["giro", 0.07, 0.24], ["ascende", 0.07, 0.24], ["queda", 0.08, 0.28], ["finca", 0.08, 0.30], ["estocada", 0.06, 0.22], ["agulhas", 0.06, 0.24],
+	["moinho", 0.07, 0.24], ["investida", 0.06, 0.22], ["contra", 0.05, 0.24], ["palma", 0.06, 0.24],
+	["conj_chama", 0.08, 0.28], ["conj_peso", 0.08, 0.30], ["conj_travessia", 0.05, 0.22], ["conj_voz", 0.08, 0.30],
+	["esquiva", 0.04, 0.18], ["esquiva_tras", 0.04, 0.18], ["abaixar", 0.25, 0.30], ["alcancar", 0.25, 0.30], ["proteger", 0.20, 0.40], ["conjurar", 0.08, 0.28], ["apanhar", 0.05, 0.22], ["cair", 0.08, 0.40], ["acordar", 0.0, 0.40], ["rachar", 0.10, 0.25], ["acender", 0.30, 0.35],
+	["arremesso", 0.06, 0.28], ["talhar", 0.30, 0.35], ["come_carne", 0.35, 0.35], ["fogo_peito", 0.22, 0.30], ["fogo_circulo", 0.20, 0.30], ["fogo_palma", 0.10, 0.30], ["feitico", 0.25, 0.35], ["queimou", 0.15, 0.35], ["abafa", 0.10, 0.30]]
+const DESCANSO := Vector2(9.0, 17.0)    ## parado este tempo, ele ajeita o cajado e o cachecol
+## Ossos que mudam quando o Lio não leva o cajado, e quando carrega lenha.
+const BRACO := ["Shoulder", "UpperArm", "LowerArm", "Hand", "Index", "Middle", "Ring", "Little", "Thumb"]
+const VEL := {"andar": 1.5, "correr": 3.7, "disparar": 6.0}
 
 var _corpo: PlayerController
 var _esqueleto: Skeleton3D
 var _pe := {}
 var _v := 0.0
 var _lado := Vector2.ZERO
+var maos_livres := 0.0                  ## 1 = sem cajado: o braço direito balança solto
+var bracada := 0.0                      ## 1 = carregando lenha nos dois braços
+var machado := 0.0                      ## 1 = parado diante do cepo, com o machado nas mãos
+var ritmo := 1.0:                       ## velocidade de todas as animações; o gigante se mexe mais devagar
+	set(v):
+		ritmo = v
+		callback_mode_process = ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS if v == 1.0 else ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+var mira := 0.0                         ## 1 = braços erguidos com a lança, prontos para arremessar
+var _parado_ha := 0.0
+var _proximo_descanso := 11.0
+var _misturas := {}
+var _trilhas: Array[NodePath] = []
 
 
 func preparar(c: PlayerController) -> void:
@@ -26,6 +46,10 @@ func preparar(c: PlayerController) -> void:
 	_esqueleto = modelo.find_child("Skeleton3D", true, false)
 	for n in CICLOS:
 		tocador.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+	var a := tocador.get_animation("solto_andar")
+	for i in a.get_track_count():
+		if not a.track_get_path(i) in _trilhas:
+			_trilhas.append(a.track_get_path(i))
 	anim_player = get_path_to(tocador)
 	tree_root = _montar()
 	active = true
@@ -37,6 +61,21 @@ func _anima(n: String) -> AnimationNodeAnimation:
 	var a := AnimationNodeAnimation.new()
 	a.animation = n
 	return a
+
+
+## Mistura que só mexe nos braços dos lados pedidos.
+func _so_bracos(lados: Array, com_a_arma := false) -> AnimationNodeBlend2:
+	var b := AnimationNodeBlend2.new()
+	b.sync = true
+	b.filter_enabled = true
+	for t in _trilhas:
+		var osso := t.get_concatenated_subnames()
+		if com_a_arma and osso == "Cajado":
+			b.set_filter_path(t, true)
+		for l: String in lados:
+			if osso.begins_with(l) and BRACO.any(func(p: String) -> bool: return osso.trim_prefix(l).begins_with(p)):
+				b.set_filter_path(t, true)
+	return b
 
 
 func _montar() -> AnimationNodeBlendTree:
@@ -53,16 +92,36 @@ func _montar() -> AnimationNodeBlendTree:
 	foco.sync = true
 	for par in [["andar", Vector2(0, 1)], ["andar_tras", Vector2(0, -1)], ["andar_esquerda", Vector2(-1, 0)], ["andar_direita", Vector2(1, 0)]]:
 		foco.add_blend_point(_anima(par[0]), par[1], -1, par[0])
-	t.add_node("livre", livre)
+	var livre_solto := AnimationNodeBlendSpace1D.new()
+	livre_solto.min_space = 0.0
+	livre_solto.max_space = VEL.disparar
+	livre_solto.sync = true
+	for n in VEL:
+		livre_solto.add_blend_point(_anima("solto_" + n), VEL[n], -1, n)
+	t.add_node("livre_cajado", livre)
+	t.add_node("livre_solto", livre_solto)
+	t.add_node("livre", _so_bracos(["Right"]))
+	t.connect_node("livre", 0, "livre_cajado")
+	t.connect_node("livre", 1, "livre_solto")
 	t.add_node("foco", foco)
-	t.add_node("parado", _anima("parado"))
+	t.add_node("parado_cajado", _anima("parado"))
+	t.add_node("parado_solto", _anima("solto_parado"))
+	t.add_node("parado", _so_bracos(["Right"]))
+	t.connect_node("parado", 0, "parado_cajado")
+	t.connect_node("parado", 1, "parado_solto")
 	t.add_node("parado_foco", _anima("parado"))
+	# diante de um inimigo o descanso vira postura de luta
+	for n in ["parado", "parado_foco"]:
+		t.add_node(n + "_guarda_anim", _anima("guarda"))
+		t.add_node(n + "_guarda", AnimationNodeBlend2.new())
+		t.connect_node(n + "_guarda", 0, n)
+		t.connect_node(n + "_guarda", 1, n + "_guarda_anim")
 	t.add_node("agachado_andar", _anima("agachado_andar"))
 	t.add_node("agachado_parado", _anima("agachado_parado"))
 	for n in ["livre", "foco", "agachado_andar"]:
 		t.add_node("ritmo_" + n, AnimationNodeTimeScale.new())
 		t.connect_node("ritmo_" + n, 0, n)
-	for par in [["mexe_livre", "parado", "ritmo_livre"], ["mexe_foco", "parado_foco", "ritmo_foco"], ["mexe_agachado", "agachado_parado", "ritmo_agachado_andar"]]:
+	for par in [["mexe_livre", "parado_guarda", "ritmo_livre"], ["mexe_foco", "parado_foco_guarda", "ritmo_foco"], ["mexe_agachado", "agachado_parado", "ritmo_agachado_andar"]]:
 		var b := AnimationNodeBlend2.new()
 		t.add_node(par[0], b)
 		t.connect_node(par[0], 0, par[1])
@@ -74,8 +133,20 @@ func _montar() -> AnimationNodeBlendTree:
 		modo.add_input(n)
 	for i in 3:
 		t.connect_node("modo", i, ["mexe_livre", "mexe_foco", "mexe_agachado"][i])
+	t.add_node("bracada_anim", _anima("bracada"))
+	t.add_node("bracos", _so_bracos(["Left", "Right"]))
+	t.connect_node("bracos", 0, "modo")
+	t.connect_node("bracos", 1, "bracada_anim")
+	t.add_node("pronto_anim", _anima("machado_pronto"))
+	t.add_node("pronto", AnimationNodeBlend2.new())
+	t.add_node("mira_anim", _anima("lanca_mira"))
+	t.add_node("mira", _so_bracos(["Left", "Right"], true))
+	t.connect_node("mira", 0, "bracos")
+	t.connect_node("mira", 1, "mira_anim")
+	t.connect_node("pronto", 0, "mira")
+	t.connect_node("pronto", 1, "pronto_anim")
 	# gestos de corpo inteiro por cima da locomoção
-	var ultimo := "modo"
+	var ultimo := "pronto"
 	for par in GESTOS:
 		var o := AnimationNodeOneShot.new()
 		o.fadein_time = par[1]
@@ -94,6 +165,11 @@ func tocar(gesto: String) -> void:
 		if g[0] != gesto:
 			_cancelar(g[0])
 	set("parameters/%s/request" % gesto, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+
+## Postura de corpo inteiro em que ele fica enquanto `machado` vale 1: "machado_pronto", "sentado_fogo"...
+func postura(nome: String) -> void:
+	((tree_root as AnimationNodeBlendTree).get_node("pronto_anim") as AnimationNodeAnimation).animation = nome
 
 
 ## Interrompe qualquer gesto.
@@ -115,7 +191,7 @@ func _physics_process(dt: float) -> void:
 	if not _corpo:
 		return
 	var k := 1.0 - exp(-12.0 * dt)
-	_v = lerpf(_v, _corpo.velocidade_plana(), k)
+	_v = lerpf(_v, _corpo.velocidade_plana() / _corpo.escala, k)          # num corpo maior, a mesma passada cobre mais chão
 	if _corpo.comando().length() > 0.1:
 		_cancelar("parar")
 	var foco := _corpo.em_foco()
@@ -128,19 +204,40 @@ func _physics_process(dt: float) -> void:
 		passada = lerpf(PASSADA.andar, PASSADA.correr, clampf(inverse_lerp(VEL.andar, VEL.correr, _v), 0, 1))
 	else:
 		passada = lerpf(PASSADA.correr, PASSADA.disparar, clampf(inverse_lerp(VEL.correr, VEL.disparar, _v), 0, 1))
-	set("parameters/livre/blend_position", clampf(_v, VEL.andar, VEL.disparar))
-	set("parameters/ritmo_livre/scale", clampf(_v / passada, 0.55, 2.4))
+	set("parameters/livre_cajado/blend_position", clampf(_v, VEL.andar, VEL.disparar))
+	set("parameters/livre_solto/blend_position", clampf(_v, VEL.andar, VEL.disparar))
+	var guarda := 1.0 if _corpo.encarando() and maos_livres < 0.5 and _corpo.controlavel else 0.0
+	_descansar(dt, guarda)
+	mira = 1.0 if _corpo.lanca and foco else 0.0
+	for par in [["mira", mira], ["livre", maos_livres], ["parado", maos_livres], ["bracos", bracada], ["pronto", machado], ["parado_guarda", guarda], ["parado_foco_guarda", guarda]]:
+		_misturas[par[0]] = move_toward(_misturas.get(par[0], 0.0), par[1], dt * 4.5)
+		set("parameters/%s/blend_amount" % par[0], smoothstep(0.0, 1.0, _misturas[par[0]]))
+	set("parameters/ritmo_livre/scale", clampf(_v / passada, 0.55, 2.4) / ritmo)
 	set("parameters/mexe_livre/blend_amount", smoothstep(0.12, 0.85, _v))
 	var local := Basis(Vector3.UP, _corpo.rumo).inverse() * _corpo.velocity
 	var d := Vector2(-local.x, local.z)
 	_lado = _lado.lerp(d.normalized() if d.length() > 0.15 else _lado, k)
 	set("parameters/foco/blend_position", _lado)
 	var passo_foco := lerpf(PASSADA.andar_direita, PASSADA.andar if _lado.y > 0 else PASSADA.andar_tras, absf(_lado.y))
-	set("parameters/ritmo_foco/scale", clampf(_v / passo_foco, 0.6, 2.2))
+	set("parameters/ritmo_foco/scale", clampf(_v / passo_foco, 0.6, 2.2) / ritmo)
 	set("parameters/mexe_foco/blend_amount", smoothstep(0.10, 0.7, _v))
 	set("parameters/ritmo_agachado_andar/scale", clampf(_v / PASSADA.agachado_andar, 0.5, 1.6))
 	set("parameters/mexe_agachado/blend_amount", smoothstep(0.08, 0.6, _v))
+	if ritmo != 1.0:
+		advance(dt * ritmo)
 	_passos()
+
+
+## Parado e em paz, de vez em quando ele se mexe como gente.
+func _descansar(dt: float, guarda: float) -> void:
+	var quieto := _corpo.controlavel and guarda < 0.5 and _v < 0.1 and _corpo.estados.atual == PlayerStateMachine.State.IDLE and maos_livres < 0.5 and bracada < 0.5 and machado < 0.5
+	_parado_ha = _parado_ha + dt if quieto else 0.0
+	if not quieto:
+		_cancelar("ajeita")
+	elif _parado_ha > _proximo_descanso:
+		_parado_ha = -duracao("ajeita")
+		_proximo_descanso = randf_range(DESCANSO.x, DESCANSO.y)
+		set("parameters/ajeita/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 
 ## O som sai quando o pé realmente encosta no chão.

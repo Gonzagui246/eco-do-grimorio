@@ -260,6 +260,72 @@ def lenha():
     return x
 
 
+def machadada():
+    """Machado que racha a acha no cepo: a batida surda, o rasgo da madeira e as metades caindo."""
+    x = np.zeros(int(R * 1.1))
+    for q, f, a in ((0, 118, 1), (.27, 240, .22), (.36, 205, .16)):
+        b = batida(f, .5, 3.4)
+        i = int(q * R)
+        k = min(len(b), len(x) - i)
+        x[i:i + k] += b[:k] * a
+    n = int(.16 * R)
+    t = np.arange(n) / R
+    x[:n] += filtro(r.normal(0, 1, n) * (r.random(n) < .06), 700, 6000) * 9 * np.exp(-t / .045)
+    return x
+
+
+def pederneira():
+    """Aço raspando na pedra."""
+    n = int(.45 * R)
+    t = np.arange(n) / R
+    raspa = filtro(r.normal(0, 1, n), 2500, 9500) * np.exp(-((t - .035) / .022) ** 2) * (1 + .7 * np.sin(2 * np.pi * 210 * t))
+    tinido = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / c) for f, a, c in ((3150, .22, .05), (4870, .14, .035), (7300, .08, .02)))
+    return sala(raspa + tinido, .5, .14, 5000)
+
+
+def fervura():
+    """Caldo grosso borbulhando na panela; emenda o fim com o começo."""
+    n = int(6 * R)
+    x = np.zeros(n)
+    for _ in range(95):
+        f, d, a = r.uniform(170, 520), r.uniform(.03, .09), r.uniform(.15, 1) ** 2
+        m = int(d * 4 * R)
+        t = np.arange(m) / R
+        b = a * np.sin(2 * np.pi * (f * t + f * .9 * t * t / d)) * np.exp(-t / d) * np.minimum(1, t / .004)
+        x[(int(r.integers(n)) + np.arange(m)) % n] += b
+    chia = filtro(r.normal(0, 1, n), 1800, 6000) * lento(n, 3, .02, .07)
+    return sala(x + chia, .5, .15, 3000, True)
+
+
+def corte():
+    """Faca que atravessa a raiz e para na tábua."""
+    n = int(.32 * R)
+    t = np.arange(n) / R
+    entra = filtro(r.normal(0, 1, n), 900, 5200) * np.exp(-((t - .022) / .014) ** 2) * .55
+    q = np.maximum(0, t - .045)
+    para = (t > .045) * (np.sin(2 * np.pi * 310 * q) * np.exp(-q / .022) + .5 * np.sin(2 * np.pi * 790 * q) * np.exp(-q / .012) + .3 * r.normal(0, 1, n) * np.exp(-q / .004))
+    return sala(entra + para, .4, .14, 4200)
+
+
+def mexe():
+    """Colher de pau raspando o fundo do caldeirão, meia volta."""
+    n = int(1.1 * R)
+    t = np.arange(n) / R
+    raspa = filtro(r.normal(0, 1, n), 350, 1700) * np.sin(np.pi * t / 1.1) ** 1.6 * lento(n, 14, .35, 1)
+    tine = .22 * np.sin(2 * np.pi * 940 * t) * np.exp(-np.maximum(0, t - .62) / .07) * (t > .62)
+    return sala(raspa + tine, .5, .18, 2800)
+
+
+def rangido():
+    """Tábua solta sob o pé."""
+    n = int(.9 * R)
+    t = np.arange(n) / R
+    f = 190 + 120 * np.sin(np.pi * t / .9) ** 2 + 14 * lento(n, 18)
+    dente = np.maximum(0, np.sin(2 * np.pi * np.cumsum(f / 7) / R)) ** 14
+    x = filtro(dente * r.normal(1, .35, n), 260, 3400) * np.sin(np.pi * t / .9) ** 1.5
+    return sala(x, .6, .18, 2600)
+
+
 def aviso():
     n = int(R * 1.6)
     t = np.arange(n) / R
@@ -413,14 +479,119 @@ def fogo_bate():
     return sala(np.tanh(x * 1.4), 2.2, .32, 2600)
 
 
+def impacto():
+    """Madeira dura em carne seca: estalo, corpo grave e lascas."""
+    n = int(R * .42)
+    t = np.arange(n) / R
+    return 1.2 * np.sin(2 * np.pi * (125 * t - 110 * t * t)) * np.exp(-t / .05) + .8 * filtro(r.normal(0, 1, n), 1200, 6500) * np.exp(-t / .012) + .45 * filtro(r.normal(0, 1, n), 300, 1500) * np.exp(-t / .06)
+
+
+def chao_bate():
+    n = int(R * 1.3)
+    t = np.arange(n) / R
+    x = 1.5 * np.sin(2 * np.pi * (62 * t - 20 * t * t)) * np.exp(-t / .20) + .8 * filtro(r.normal(0, 1, n), 50, 900) * np.exp(-t / .10)
+    x += .4 * filtro(r.normal(0, 1, n) * (r.random(n) < .012), 400, 5000) * 6 * np.exp(-t / .35)
+    return sala(np.tanh(x * 1.5), 1.6, .25, 2000)
+
+
+def tom(fs, dur, sobe, cai, brilho=3):
+    n = int(R * dur)
+    t = np.arange(n) / R
+    x = sum(np.sin(2 * np.pi * f * k * t + r.random() * 6) / k ** 1.4 for f in fs for k in range(1, brilho + 1))
+    return x * np.minimum(1, t / sobe) * np.exp(-np.maximum(0, t - sobe) / cai)
+
+
+def selo():
+    x = tom((147, 220, 294, 441), 1.6, .02, .5, 4)
+    t = np.arange(len(x)) / R
+    return sala(x + 2.0 * filtro(r.normal(0, 1, len(x)), 2500, 9000) * np.exp(-t / .25) * .5, 2.4, .45, 4500)
+
+
+def peso_sobe():
+    n = int(R * .95)
+    t = np.arange(n) / R
+    k = t / .95
+    f = np.cumsum(38 + 60 * k ** 2) / R
+    x = 1.4 * np.sin(2 * np.pi * f) * k ** .5 + .5 * np.sin(2 * np.pi * f * 3.01) * k + .5 * filtro(r.normal(0, 1, n), 80, 600) * k ** 2
+    x += .25 * filtro(r.normal(0, 1, n) * (r.random(n) < .006), 500, 4000) * 9 * k
+    return sala(x * np.minimum(1, (.95 - t) / .04), 1.4, .3, 1800)
+
+
+def peso_bate():
+    n = int(R * 2.2)
+    t = np.arange(n) / R
+    x = 1.8 * np.sin(2 * np.pi * (48 * t - 9 * t * t)) * np.exp(-t / .38) + 1.0 * filtro(r.normal(0, 1, n), 40, 1200) * np.exp(-t / .14)
+    x += .6 * filtro(r.normal(0, 1, n) * (r.random(n) < .010), 300, 4500) * 7 * np.exp(-t / .5)
+    return sala(np.tanh(x * 1.8), 2.8, .35, 1700)
+
+
+def travessia():
+    n = int(R * .7)
+    t = np.arange(n) / R
+    f = 300 + 1500 * np.exp(-((t - .24) / .10) ** 2)
+    x = filtro(r.normal(0, 1, n), 700, 7000) * np.exp(-((t - .25) / .09) ** 2) + .5 * np.sin(2 * np.pi * np.cumsum(f) / R) * np.exp(-((t - .27) / .12) ** 2)
+    return sala(x, 1.8, .4, 5000)
+
+
+def corte_luz():
+    x = tom((1320, 1980, 2790), .5, .002, .09, 2)
+    t = np.arange(len(x)) / R
+    return sala(x * .5 + 1.5 * filtro(r.normal(0, 1, len(x)), 2500, 11000) * np.exp(-t / .03) + np.sin(2 * np.pi * 110 * t) * np.exp(-t / .06), 1.2, .35, 6500)
+
+
+def voz_grita():
+    """Um grito humano grave empilhado em coro, com o ar rasgando por cima."""
+    a = garganta(1.1, 130, 92, .55, 2400, 3.0, 9)
+    b = coro(1.6, (98, 147, 196, 294), .03, .5, .3)
+    n = max(len(a), len(b))
+    x = np.pad(a / np.abs(a).max(), (0, n - len(a))) + .9 * np.pad(b / np.abs(b).max(), (0, n - len(b)))
+    t = np.arange(n) / R
+    return np.tanh(1.5 * (x + 1.2 * np.sin(2 * np.pi * (70 * t - 14 * t * t)) * np.exp(-t / .3) + .5 * filtro(r.normal(0, 1, n), 300, 3500) * np.exp(-t / .25)))
+
+
+def sombra_seta():
+    n = int(R * .8)
+    t = np.arange(n) / R
+    x = filtro(r.normal(0, 1, n), 150, 1400) * np.exp(-t / .2) * np.minimum(1, t / .02) + .7 * np.sin(2 * np.pi * np.cumsum(170 - 110 * t + 14 * np.sin(2 * np.pi * 31 * t)) / R) * np.exp(-t / .25)
+    return sala(x, 1.8, .4, 1800)
+
+
+def sombra_estoura():
+    n = int(R * .9)
+    t = np.arange(n) / R
+    x = filtro(r.normal(0, 1, n), 120, 2600) * np.exp(-t / .10) + np.sin(2 * np.pi * (140 * t - 90 * t * t)) * np.exp(-t / .12) + .3 * filtro(r.normal(0, 1, n), 2500, 8000) * np.exp(-t / .22) * lento(n, 40)
+    return sala(x, 1.6, .35, 2600)
+
+
+def sombra_passo():
+    n = int(R * .75)
+    t = np.arange(n) / R
+    return sala(filtro(r.normal(0, 1, n), 200, 2200) * np.exp(-((t - .22) / .15) ** 2) + .5 * np.sin(2 * np.pi * np.cumsum(80 + 90 * t) / R) * np.exp(-((t - .28) / .16) ** 2), 1.8, .5, 1600)
+
+
+def espinho():
+    n = int(R * .4)
+    t = np.arange(n) / R
+    return filtro(r.normal(0, 1, n), 500, 5200) * np.exp(-t / .045) * np.minimum(1, t / .008) + .9 * np.sin(2 * np.pi * (105 * t - 60 * t * t)) * np.exp(-t / .07) + .5 * filtro(r.normal(0, 1, n) * (r.random(n) < .03), 900, 6000) * 4 * np.exp(-t / .12)
+
+
+def rebate():
+    x = tom((520, 783, 1311, 2090), .9, .001, .16, 3)
+    t = np.arange(len(x)) / R
+    return sala(x + 2.0 * filtro(r.normal(0, 1, len(x)), 1500, 9000) * np.exp(-t / .015) + 1.5 * np.sin(2 * np.pi * 95 * t) * np.exp(-t / .07), 1.8, .35, 6000)
+
+
 SONS = {
+    "impacto": (impacto, .95), "chao_bate": (chao_bate, .95), "selo": (selo, .6), "peso_sobe": (peso_sobe, .8), "peso_bate": (peso_bate, .98), "travessia": (travessia, .75), "corte_luz": (corte_luz, .8),
+    "voz_grita": (voz_grita, .95), "sombra_seta": (sombra_seta, .7), "sombra_estoura": (sombra_estoura, .75), "sombra_passo": (sombra_passo, .6), "espinho": (espinho, .7), "rebate": (rebate, .8),
+    "alma": (lambda: sala(tom((587, 880, 1174), .7, .01, .18, 2), 1.6, .5, 6000), .4), "cura": (lambda: sala(tom((294, 370, 440, 587), 1.4, .12, .4, 2), 2.0, .5, 4000), .5), "aprende": (lambda: sala(tom((196, 294, 392, 587, 784), 2.0, .05, .6, 3), 2.6, .5, 5000), .6),
     "criatura_grito": (lambda: garganta(1.7, 95, 210, 1.1, 2600, 3.4), .9), "criatura_arma": (lambda: garganta(.7, 60, 120, .8, 1200, 1.2, 24), .6), "criatura_dano": (lambda: garganta(.45, 210, 120, 1., 2400, 1.4), .7),
     "criatura_morte": (criatura_morte, .85), "criatura_bate": (criatura_bate, .9), "fogo_junta": (fogo_junta, .6), "fogo_lanca": (fogo_lanca, .8), "fogo_bate": (fogo_bate, .95),
     "coracao": (coracao, .8), "respira": (respira, .35), "passos": (passos, .7), "incendio": (incendio, .6), "ninar": (ninar, .5), "susto": (susto, .9),
     "fogo": (fogo, .5), "vento": (vento, .6), "riacho": (riacho, .5), "noite": (noite, .5), "madeira_1": (lambda: batida(175, .4, 2.2), .9), "madeira_2": (lambda: batida(205, .4, 2.6), .9),
     "madeira_3": (lambda: batida(150, .5, 3.0), .95), "assobio_1": (lambda: assobio(.42, 620), .5), "assobio_2": (lambda: assobio(.42, 760), .5), "assobio_forte": (lambda: assobio(.7, 380), .7),
     "quietude": (quietude, .55), "chamado": (chamado, .6), "luz_presenca": (luz_presenca, .5), "luz_surge": (luz_surge, .8), "voz_1": (lambda: voz((196, 294), 2.6), .6),
-    "voz_2": (lambda: voz((220, 330), 2.2), .6), "estranho": (estranho, .7), "rosnado": (rosnado, .6), "porta": (porta, .5), "lenha": (lenha, .7), "aviso": (aviso, .5), "titulo": (titulo, .85)}
+    "voz_2": (lambda: voz((220, 330), 2.2), .6), "estranho": (estranho, .7), "rosnado": (rosnado, .6), "porta": (porta, .5), "lenha": (lenha, .7), "aviso": (aviso, .5), "machadada": (machadada, .95), "pederneira": (pederneira, .55), "rangido": (rangido, .6), "fervura": (fervura, .5), "corte": (corte, .7), "mexe": (mexe, .4), "titulo": (titulo, .85)}
 
 if __name__ == "__main__":
     os.makedirs(SAIDA, exist_ok=True)

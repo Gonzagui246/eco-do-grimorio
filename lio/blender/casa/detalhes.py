@@ -17,6 +17,8 @@ ANTIGAS = [(100, 3.1, 1.0, 1), (152, -2.75, .92, 1), (174, 2.7, 1.1, 0), (221, -
 
 
 class Trilha:
+    PONTA = 2                   # alisamento dos galhos mais finos
+
     def __init__(self, curva, fora):
         self.c, self.fora = curva, fora
         self.Z = self.col = None
@@ -132,7 +134,7 @@ class Trilha:
             d = d + r.normal(0, .17, 3) + [0, 0, .03]
             d /= np.linalg.norm(d)
             p.append(p[-1] + d * c / (k - 1))
-        cano(M, p, np.linspace(rr, rr * .22, k), "carvalho", 8 if nivel > 1 else 5, .36, metros=.8, trança=.05, liso=2)
+        cano(M, p, np.linspace(rr, rr * .22, k), "carvalho", 8 if nivel > 1 else 5, .36, metros=.8, trança=.05, liso=2 if nivel else self.PONTA)
         if nivel:
             for i in (2, 3, 4, 5):
                 self.galho(M, np.array(p[i]), an + r.choice([-1, 1]) * r.uniform(.5, 1.1), sobe + r.uniform(-.35, .35), c * r.uniform(.32, .5), rr * .42 * (1 - i * .08), nivel - 1)

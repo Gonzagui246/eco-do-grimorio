@@ -13,6 +13,13 @@ const TECLAS := {
 	"interagir": [KEY_E],
 	"golpe_forte": [KEY_Q],
 	"feitico": [KEY_F],
+	"especial": [KEY_X],
+	"poder_1": [KEY_1],
+	"poder_2": [KEY_2],
+	"poder_3": [KEY_3],
+	"poder_4": [KEY_4],
+	"erva": [KEY_R],
+	"caderno": [KEY_TAB],
 	"esquivar": [KEY_SPACE],
 	"pular_cena": [KEY_ENTER],
 	"soltar_mouse": [KEY_ESCAPE],
@@ -27,9 +34,11 @@ const EIXOS := {
 }
 const BOTOES := {
 	"disparar": JOY_BUTTON_LEFT_STICK, "agachar": JOY_BUTTON_B, "interagir": JOY_BUTTON_Y, "golpe": JOY_BUTTON_X,
-	"golpe_forte": JOY_BUTTON_RIGHT_SHOULDER, "feitico": JOY_BUTTON_LEFT_SHOULDER, "esquivar": JOY_BUTTON_A, "pular_cena": JOY_BUTTON_START,
+	"golpe_forte": JOY_BUTTON_RIGHT_SHOULDER, "feitico": JOY_BUTTON_LEFT_SHOULDER, "especial": JOY_BUTTON_RIGHT_STICK, "esquivar": JOY_BUTTON_A, "pular_cena": JOY_BUTTON_START,
+	"caderno": JOY_BUTTON_BACK, "erva": JOY_BUTTON_DPAD_DOWN, "poder_seguinte": JOY_BUTTON_DPAD_RIGHT, "poder_anterior": JOY_BUTTON_DPAD_LEFT,
 }
-const MOUSE := {"foco": MOUSE_BUTTON_RIGHT, "golpe": MOUSE_BUTTON_LEFT, "golpe_forte": MOUSE_BUTTON_MIDDLE}
+const MOUSE := {"foco": MOUSE_BUTTON_RIGHT, "golpe": MOUSE_BUTTON_LEFT, "golpe_forte": MOUSE_BUTTON_MIDDLE,
+	"poder_anterior": MOUSE_BUTTON_WHEEL_UP, "poder_seguinte": MOUSE_BUTTON_WHEEL_DOWN}
 
 
 static func registrar() -> void:

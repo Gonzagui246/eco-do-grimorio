@@ -1,4 +1,5 @@
 ## Confere o campo de prova. Sem janela, o Lio luta sozinho: godot --headless --fixed-fps 60 --path lio -- --campo --teste
+## SO=especial confere só o mago gigante.
 ## Com FOTO=<nomes> e --fotos=<pasta>, monta as cenas da criatura e do fogo e as fotografa.
 extends Node
 
@@ -22,7 +23,11 @@ func _ready() -> void:
 	if OS.has_environment("FOTO"):
 		await _fotos()
 	else:
-		await _luta()
+		if OS.get_environment("SO") == "especial":
+			campo._chega()
+			await _especial()
+		else:
+			await _luta()
 		print("RESULTADO: ", "TUDO OK" if _falhas == 0 else "%d falha(s)" % _falhas)
 	get_tree().quit(_falhas)
 
@@ -77,11 +82,168 @@ func _luta() -> void:
 	_confere(tiros < 12, "o fogo mata (%d lançados, vida inicial %.0f)" % [tiros, vida])
 	_confere(await _ate(func() -> bool: return not is_instance_valid(c), 9.0), "ela se desfaz")
 	_confere(await _ate(func() -> bool: return is_instance_valid(campo.criatura), 15.0), "vem outra")
+	await _golpes_e_poderes()
+	await _especial()
 	# o Lio cai e volta
 	combate.vida = 1.0
 	combate.apanhar(10, lio.global_position + Vector3.FORWARD)
 	_confere(viu[2] > 0 and lio.estados.atual == PlayerStateMachine.State.DEAD, "o Lio cai")
 	_confere(await _ate(func() -> bool: return lio.estados.livre() and combate.vida == combate.VIDA, 6.0), "e recomeça inteiro")
+
+
+## Cada sequência de botões tem de virar o golpe certo, e cada poder tem de sair e ferir.
+func _golpes_e_poderes() -> void:
+	await _ate(func() -> bool: return campo.criatura != null and campo.criatura.is_on_floor(), 3.0)
+	var c := campo.criatura
+	c.vida = 1e6
+	for outra in campo.criaturas:
+		if outra != c and is_instance_valid(outra):
+			outra.set_physics_process(false)        # a segunda da onda só assiste
+	var saiu: Array[String] = []
+	var acertos := [0]
+	combate.comecou_golpe.connect(func(g: String, _s: String) -> void: saiu.append(g))
+	combate.golpeou.connect(func(_g: String, n: int) -> void: acertos[0] += n)
+	for s: String in Golpes.CADEIAS:
+		await _ate(func() -> bool: return lio.estados.livre() and combate._fim_do_golpe > CombatComponent.VOLTA_A_CORRENTE, 4.0)
+		saiu.clear()
+		acertos[0] = 0
+		_encosta(c)
+		for i in s.length():
+			combate.pedir({"L": "golpe", "P": "golpe_forte", "F": "feitico"}[s[i]])
+			await _ate(func() -> bool: return saiu.size() > i, 2.0)
+			combate.vida = combate.VIDA
+		var quer: Array[String] = []
+		for i in s.length():
+			quer.append(Golpes.CADEIAS[s.left(i + 1)])
+		await _ate(func() -> bool: return lio.estados.livre(), 2.0)
+		_confere(saiu == quer and acertos[0] > 0, "%s: %s, %d acertos" % [s, " > ".join(saiu), acertos[0]])
+	for p: String in Poderes.FICHAS:
+		await _ate(func() -> bool: return lio.estados.livre() and combate.magia._espera <= 0.0, 4.0)
+		Progresso.poder = p
+		Progresso.mudou.emit()
+		combate.concentracao = 100.0
+		combate.vida = combate.VIDA
+		_encosta(c, 3.0)
+		c._some = 0.0
+		var antes := c.vida
+		combate.magia.pedir("")
+		_confere(await _ate(func() -> bool: return c.vida < antes - 15.0, 3.0), "poder %s fere (%.0f)" % [p, antes - c.vida])
+	# seta de sombra rebatida
+	await _ate(func() -> bool: return lio.estados.livre(), 3.0)
+	_encosta(c, 6.0)
+	c.set_physics_process(false)
+	SetaSombra.lancar(mundo, c.global_position + Vector3.UP * 1.3, c, lio, 13, c.ficha.cor)
+	var seta: SetaSombra = get_tree().get_nodes_in_group("projetil")[-1]
+	await _ate(func() -> bool: return not is_instance_valid(seta) or seta.global_position.distance_to(lio.global_position) < 4.2, 3.0)
+	combate.pedir("golpe")
+	_confere(await _ate(func() -> bool: return is_instance_valid(seta) and seta.rebatida, 1.0), "o cajado rebate a seta de sombra")
+	await _ate(func() -> bool: return not is_instance_valid(seta), 2.0)
+	c.set_physics_process(true)
+	for q: String in FichasMonstros.PODERES:
+		combate.vida = combate.VIDA
+		_encosta(c, 4.5)
+		c._larga()
+		c._poder = q
+		c._bateu = false
+		if q == "passo":
+			c._planeja_passo()
+		c._troca(Caminhante.E.PODER)
+		var levou := [0]
+		var ouve := func(d: int) -> void: levou[0] += d
+		combate.apanhou.connect(ouve)
+		var vulto := c._vulto
+		await _ate(func() -> bool: return levou[0] > 0, 3.0)
+		combate.apanhou.disconnect(ouve)
+		_confere(levou[0] > 0 or q == "passo" and c.global_position.distance_to(vulto) < 3.0, "poder de sombra %s (%d de dano)" % [q, levou[0]])
+	Diretor.recomecar()
+	print("  força da luta: %.2f" % Diretor.forca)
+
+
+## O especial: conjura, cresce, luta como gigante e volta ao tamanho dele.
+func _especial() -> void:
+	await _ate(func() -> bool: return campo.criatura != null and campo.criatura.is_on_floor(), 3.0)
+	var c := campo.criatura
+	var e := combate.especial
+	var livre := func() -> bool: return lio.estados.livre() and combate.magia._espera <= 0.0
+	c.vida = 1e6
+	await _ate(livre, 4.0)
+	e.carga = 60.0
+	e.pedir()
+	await _ate(func() -> bool: return e.fase != EspecialLuz.F.COMUM, 0.5)
+	_confere(e.fase == EspecialLuz.F.COMUM, "com a barra pela metade ele não se transforma")
+	_encosta(c, 1.6)
+	e.carga = 60.0
+	combate.pedir("golpe")
+	await _ate(func() -> bool: return e.carga > 60.0, 1.5)
+	_confere(e.carga > 60.0, "a barra enche acertando golpes (%.0f)" % e.carga)
+	await _ate(livre, 3.0)
+	_encosta(c, 4.0)
+	combate.vida = combate.VIDA
+	e.carga = 100.0
+	var antes := c.vida
+	e.pedir()
+	_confere(await _ate(func() -> bool: return e.fase == EspecialLuz.F.GIGANTE, 4.0) and absf(lio.escala - EspecialLuz.TAMANHO) < 0.05, "vira o gigante, %.1f vezes o tamanho" % lio.escala)
+	_confere(c.vida < antes, "a transformação empurra quem está perto (%.0f)" % (antes - c.vida))
+	await _ate(livre, 3.0)
+	var osso := e._gigante._para.find_bone("RightHand")
+	var mao: Vector3 = e._gigante._para.global_transform * e._gigante._para.get_bone_global_pose(osso).origin
+	var dele: Skeleton3D = e._gigante._de
+	_confere(mao.distance_to(dele.global_transform * dele.get_bone_global_pose(dele.find_bone("RightHand")).origin) < 0.25, "o corpo de luz segue o corpo dele (mão a %.1f m do chão)" % (mao.y - lio.global_position.y))
+	var de := lio.global_position
+	Input.action_press("mover_frente")
+	await _ate(func() -> bool: return false, 1.0)
+	Input.action_release("mover_frente")
+	_confere(lio.global_position.distance_to(de) > 2.5, "ele anda (%.1f m em um segundo)" % lio.global_position.distance_to(de))
+	for s: String in ["LLL", "PP"]:
+		await _ate(livre, 3.0)
+		_encosta(c, 4.2)
+		var acertos := [0]
+		var conta := func(_g: String, n: int) -> void: acertos[0] += n
+		combate.golpeou.connect(conta)
+		antes = c.vida
+		for i in s.length():
+			var g := combate._golpe
+			combate.pedir({"L": "golpe", "P": "golpe_forte"}[s[i]])
+			await _ate(func() -> bool: return combate._golpe != g and combate._golpe != "", 2.5)
+		await _ate(livre, 3.0)
+		combate.golpeou.disconnect(conta)
+		_confere(acertos[0] >= s.length() - 1, "%s de gigante, a 4 m: %d acertos, %.0f de dano" % [s, acertos[0], antes - c.vida])
+	var luz := e.carga
+	var vida := combate.vida
+	combate.apanhar(20, c.global_position)
+	_confere(combate.vida == vida and e.carga < luz and lio.estados.livre(), "um golpe nele gasta a luz, não a vida")
+	_encosta(c, 6.0)
+	antes = c.vida
+	combate.magia.pedir("")
+	_confere(await _ate(func() -> bool: return c.vida < antes - 60.0, 3.0), "chuva de luz (%.0f de dano)" % (antes - c.vida))
+	await _ate(livre, 3.0)
+	_encosta(c, 6.0)
+	antes = c.vida
+	e.pedir()
+	_confere(await _ate(func() -> bool: return c.vida < antes - 150.0, 3.0), "clarão (%.0f de dano)" % (antes - c.vida))
+	_confere(await _ate(func() -> bool: return e.fase == EspecialLuz.F.COMUM and lio.estados.livre(), 4.0) and lio.escala == 1.0 and e.carga == 0.0 and not EfeitosGolpe.sem_ar, "volta ao tamanho dele")
+	_confere(e._malhas.all(func(m: MeshInstance3D) -> bool: return m.visible and m.material_overlay == null) and not e._gigante.visible, "e o corpo comum reaparece inteiro")
+	# deixada acabar, a luz se desfaz sozinha
+	e.carga = 100.0
+	e.pedir()
+	await _ate(func() -> bool: return e.fase == EspecialLuz.F.GIGANTE, 4.0)
+	e.carga = 2.0
+	_confere(await _ate(func() -> bool: return e.fase == EspecialLuz.F.COMUM, 5.0) and lio.escala == 1.0, "sem luz, ele encolhe sozinho")
+
+
+func _encosta(c: Caminhante, longe := 1.7) -> void:
+	lio.teleportar(Vector3(0.4, 0.05, -7.0), PI)
+	c.global_position = lio.global_position + Vector3(0, 0.05, -longe)
+	c.velocity = Vector3.ZERO
+	c._rumo = 0.0
+	c._descanso_poder = INF
+	c._seguidos = -99                    # sem escapar no meio da conferência
+	c._suspeita = 1.0
+	if not c.acordada:
+		c._troca(Caminhante.E.PERSEGUE)
+	Diretor.recomecar()
+	Diretor.forca = 0.2
+	Diretor._atacando[lio.get_instance_id()] = true         # a vez é de outro: ela só cerca
 
 
 # ------------------------------------------------------------------ fotos

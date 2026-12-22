@@ -166,3 +166,62 @@
 - Pedido do Guilherme: vários agentes ao mesmo tempo. A regra antiga "uma sessão por vez nesta pasta" virou "cada agente na sua pasta e no seu ramo", e o envio direto para `main` virou envio para o ramo do agente. O agente de teste junta tudo em `lio/equipe`; `main` só com o ok dele.
 - Escolhas do Claude, ele pode mudar: ferramentas portáteis dentro de `D:\Jogo Mago\Ferramentas` (sem pedir administrador); complementos do Godot guardados, entram no jogo só quando melhorarem algo; no jogo só licença que permita vender (`docs/FERRAMENTAS_ABERTAS.md`, `docs/LICENCAS.md`).
 - Economia (22/12, 14:07): o Claude escreve a tarefa e a prova e revisa em lote; um modelo gratuito do OpenCode executa no PC de casa; testes e FPS rodam sem IA. O operário não roda comandos, só muda os arquivos listados na tarefa e nunca junta em `lio/equipe`. Cenário, luz, animação e história continuam com o Claude.
+## 22/12/2026 — Cenas 1 e 2: a lenha e a lareira
+- O jogo começa com o machado: a imagem abre na terceira batida, o jogador racha três toras, leva a braçada ao galpão e volta com a lenha da noite. Carregando, o Lio só anda.
+- A casa começa apagada e azulada. Um só comando acende; as duas primeiras faíscas falham e a terceira pega.
+- Lampião no chão junto do cepo, para a cena não ficar escura demais sem perder a atmosfera.
+- A etapa DESCANSO já deixa a casa livre e a tábua que range; falta a cutscene de cozinhar (cena 3).
+- Enquanto a volta do senhor não existe, o cajado aparece na manhã do treino.
+- Progresso salvo antigo não vale mais (arquivo novo), porque a ordem das etapas mudou.
+- Câmera encostada no Lio: ele some de uma vez, em vez de ficar meio transparente.
+- As labaredas da lareira ficaram mais fortes; o resto do interior aprovado não mudou.
+
+## Mapa e enigmas (22/12, proposta a confirmar)
+- Pedido do Guilherme: o mapa precisa fazer sentido para encaixar os enigmas; são eles que dão as horas de jogo e a intuição do Lio, das magias e do mapa.
+- Vale ligado pelo rio: o que Lio conserta em uma aldeia abre a seguinte (a chama abre as raízes no caminho do Moinho; rodas do Moinho erguem o portão de Santa Pedra; a muralha solta a água e cobre o Vau; a água enche a Ribeira; o reflexo mostra a escada da Alta; os sinos guiam ao Olmo; Lio remenda a ponte do castelo).
+- DECISÃO do Guilherme (15:05 e 15:06): a viagem termina no castelo, com o mago do mal, e começa pela aldeia do fogo (Carvalhal). Ela é a mais distante do castelo, porque o monstro foi longe até encontrar a família do Lio. Lio mora perto dela. Ordem: Carvalhal, Moinho, Santa Pedra, Vau, Ribeira, Alta, Olmo, castelo.
+- Proposta: o chefe do Carvalhal é o monstro que segue mãe e filho na fumaça do sonho; ali a Chama entra no cajado. O Olmo vem por último e o Remendo termina de refazer o cajado e a ponte para o castelo.
+- Cada aldeia tem uma regra só. Moinho: o peso não some, só muda de lugar. Antes do chefe, as pedras com runa emprestam o poder só naquele lugar; depois do chefe ele é do Lio.
+- Dicas sem seta, nesta ordem: o lugar mostra, o cajado puxa e liga com fio dourado, Lio pensa alto, um escrito explica.
+- Mapas desenhados por código em `docs/mapas/` (abrir o .html no navegador).
+- DECISÃO do Guilherme (15:02): seguir a numeração, em ordem fixa. O poder ganho em uma fase ajuda nos enigmas e desafios da fase seguinte. Vale entre as aldeias e dentro de cada uma.
+- Entre aldeias (proposta): Chama queima as raízes do Moinho; Peso move os contrapesos de Santa Pedra; Guarda segura a correnteza no Vau; Travessia entra no reflexo da Ribeira; Reflexo toca dois sinos ao mesmo tempo na Alta; Voz acalma os fios vivos do Olmo; Remendo refaz a ponte do castelo.
+- Dentro do Moinho (proposta): 1 passar o peso, 2 fazer cair, 3 ficar leve, 4 ficar pesado, 5 dividir o peso, 6 juntar tudo, 7 o mestre. Cada lugar tem um portão que abre com o anterior. A ponte de cima começa caída.
+- DECISÃO do Guilherme (15:10): dois níveis de mapa. Macro = vale inteiro; micro = um mapa por região, com tudo dentro. O templo dos magos de luz fica na primeira região: ali o Lio aprende a primeira técnica de fogo, pela mão (bíblia, cenas 9 e 10).
+- Região do Carvalhal (proposta): 1 casa do Lio (golpes), 2 casa do senhor (ler o inimigo), 3 campo da lebre (lança), 4 lago das criaturas (esquiva), 5 cabana abandonada (manual), 6 templo (fogo da mão), 7 aldeia queimada (Chama no cajado). Uns 85 min, contando o Capítulo 1. O fogo abre as raízes: atalho para casa e estrada do Moinho. O templo fica na montanha do mapa do diário.
+- Templo (proposta sobre a imagem do Guilherme): dois murais mostram gestos, a parede caída levou o terceiro, e ele está no manual da cabana. Na visão, os magos de luz repetem os gestos. O jogador faz os três na ordem: falha duas vezes e o fogo sai na terceira.
+
+## Combate novo (22/12, a partir do pedido das 15:36)
+- Decisão do Guilherme: combos por sequência de botões, cada um com animação própria; poderes no cajado; sem agarrar; monstros com vida, poderes e IA que regula a força.
+- Três botões: golpe rápido, golpe forte e magia. 17 sequências com 13 golpes; mais a investida (correndo) e a resposta (logo depois da esquiva). O básico vem do treino; o resto se compra com experiência no caderno (Tab).
+- O poder aceso muda a cor e o efeito dos golpes: Chama queima, Peso desequilibra, Travessia alcança mais longe, Voz desequilibra um pouco e o grito deixa tonto. Sem poder, o cajado é só madeira: nenhum brilho, só o ar cortado.
+- Poderes gastam concentração, que volta batendo. Esquiva no último instante deixa o tempo lento.
+- Monstros: vida e equilíbrio à vista; seta de sombra (o cajado rebate), espinhos no chão e passo de sombra. O Diretor (`diretor.gd`) aperta quem domina, alivia quem apanha e faz as criaturas recuarem de golpes repetidos.
+- Vida, inventário e barras só aparecem na luta; andando em paz a tela fica limpa.
+- Movimento: resposta quase imediata; peso só na corrida máxima. Parado, ele se ajeita e olha em volta; diante de um inimigo, fica em guarda.
+
+## 22/12, 18:15: o mago gigante de luz (decisão do Guilherme)
+- "Ele usará como um poder normal, como os feitiços que ele conjura. Porém, será um especial que fará o Lio crescer e usar o mago como personagem." O especial é jogável, não é cena.
+- 18:19: o visual e os feitiços são os do vídeo da batalha (colunas, chuva de luz e explosão).
+- Do Claude, a confirmar: tecla X; barra que enche lutando e dura 18 s; golpe no gigante gasta a luz, não a vida; X de novo solta o clarão e encerra.
+- 19:00: "Não precisa ter som" e "Vou fazer o audiovisual no final". Som, trilha e cutscenes ficam para o final, com o Guilherme; até lá só o jogo, e os vídeos de conferência vão mudos.
+
+## 22/12, 20h: a volta para casa (propostas do Claude, a confirmar com o Guilherme)
+- A conversa com o senhor está jogável em legendas: a câmera fica no Lio, no fogo e na mesa, e do senhor só se tem a voz (azulada). A cena de verdade é filmada no fim, com ele.
+- Quando a conversa acaba o fogo morre: Lio está sozinho numa casa fria, com uma vela na mão, e só sai depois de ler as quatro folhas. A última está dentro do relógio parado, que bate uma vez.
+- Papéis se leem de perto, com letra de mão de cada dono, e ficam na aba Escritos do caderno. Objetos se giram com o mouse.
+- O mapa do avô só mostra o caminho se o jogador segurar o botão direito, o mesmo de mirar: é a primeira vez que ele "se concentra", e é o que a voz vai pedir no templo.
+- O mapa volta na partida, com o caminho andando da casa até o campo.
+- Nova hora do dia, "amanhecer": clara, enevoada e sem cor. O dia entra pela porta aberta e bate no buraco do piso.
+
+## 22/12, 20h04: cenas no PC de casa (decisão do Guilherme)
+- "É pra rodar localmente a criação das cenas." Cada cena é um arquivo em `lio/scripts/historia/cenas/`; o guia está em `lio/CENAS.md`. A nuvem e o PC mexem em arquivos diferentes, no mesmo ramo.
+- 22/12 20:13 (Guilherme): todo o trabalho do Lio passa a rodar no PC de casa (D:\\Jogo Mago); nada mais é feito na nuvem.
+- 22/12 20:15 (Guilherme): o projeto continua no Claude Code do PC de casa, aberto em `D:\Jogo Mago\EcoDoGrimorio`, no ramo `claude/project-thread-7kzhe8`. Uma sessão por vez nessa pasta.
+
+## 22/12, 20h50 (PC de casa): a luz do mapa calculada na placa de vídeo
+- O Cycles usa a GTX 1660 pelo OptiX (`saida.placa()`, chamada por `prepara()`); sem OptiX, tenta CUDA. `LIO_PLACA=CPU`, `CUDA` ou `OPTIX` escolhe à mão.
+- Medido na jornada: 4 amostras em 9 s e 48 amostras em 22 s de cálculo, com a placa a 98% e 2,6 GB de memória de vídeo. O script inteiro leva uns 100 s, quase tudo montando o mapa.
+- Luz final da jornada com 48 amostras (`jornada.glb`, 76 MB). Cópia da versão de 4 amostras em `backup\2026-12-22_jornada_48\`, só neste PC.
+- A lista do Poly Haven ganhou o que a jornada já usava e faltava (`rock_08`, `WoodenChair_01`, `wooden_barrels_01`) e tenta de novo quando a rede trava.
+- Texturas feitas por código (afresco, galho, papel, mapa): numa máquina nova o `base.py` copia a imagem que o jogo já usa, em vez de desenhar papel no lugar.

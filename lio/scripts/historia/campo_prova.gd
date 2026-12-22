@@ -1,13 +1,20 @@
-## Campo de prova: o quintal à noite, com todos os golpes e o fogo liberados, e um Caminhante Sombrio que sai da mata.
+## Campo de prova: o quintal à noite, com todos os golpes e poderes liberados. As criaturas vêm em ondas cada vez mais duras.
 ## Fica fora da história: nada aqui é salvo.
 class_name CampoProva
 extends Node
 
 const COMECO := Vector3(1.2, 0.02, -5.6)
+const ONDAS := [["caminhante"], ["caminhante", "caminhante"], ["caminhante_velho"], ["caminhante_velho", "caminhante"]]
 const DE_ONDE := [Vector3(1.0, 0, -18.2), Vector3(-0.6, 0, -21.4)]        ## na trilha, longe da vista
 
 var capitulo: Capitulo1
-var criatura: Caminhante
+var criaturas: Array[Caminhante] = []
+var criatura: Caminhante:                ## a primeira que ainda está de pé
+	get:
+		for c in criaturas:
+			if is_instance_valid(c) and c.estado != Caminhante.E.MORTO:
+				return c
+		return null
 var _vez := 0
 var _textos: Dictionary
 
@@ -17,8 +24,8 @@ var _textos: Dictionary
 
 
 func _ready() -> void:
-	_textos = capitulo._textos.campo
-	capitulo._objetos_da_noite(true)
+	_textos = capitulo.textos.campo
+	capitulo.examinaveis([])
 	mundo.atmosfera.mudar("noite")
 	mundo.casa.forca_fogo = 0.5
 	mundo.arredores.limite_z = -INF
@@ -26,10 +33,13 @@ func _ready() -> void:
 	for g: String in combate.liberado:
 		combate.liberar(g)
 	combate.magia.liberado = true
+	Progresso.entrar_na_prova(true)
+	combate.especial.carga = 100.0          # para experimentar logo
+	Diretor.recomecar()
 	combate.apanhou.connect(func(_d: int) -> void: capitulo.tela.ferir(combate.vida / combate.VIDA))
 	combate.caiu.connect(_caiu)
 	Sons.ate(capitulo._vento, -20.0, 1.0)
-	Sons.ate(capitulo._noite, -24.0, 1.0)
+	Sons.ate(capitulo.som_da_noite, -24.0, 1.0)
 	_recomecar()
 
 
@@ -38,33 +48,45 @@ func _process(_dt: float) -> void:
 
 
 func _recomecar() -> void:
-	capitulo._volta_ao_jogo("noite", COMECO, Vector3(0, 0, -1))
+	capitulo.volta_ao_jogo("noite", COMECO, Vector3(0, 0, -1))
 	lio.cajado_visivel(true)
 	capitulo.tela.objetivo(_textos.objetivo)
-	capitulo.tela.licao(_textos.fogo[0], _textos.fogo[1], _textos.fogo[2])
+	_licoes()
 	await _espera(9.0)
-	capitulo.tela.fecha_licao()
-	if not is_instance_valid(criatura):
+	if criatura == null:
 		_chega()
 
 
+func _licoes() -> void:
+	for l: String in ["golpes", "poderes", "mago", "fogo"]:
+		capitulo.tela.licao(_textos[l][0], _textos[l][1], _textos[l][2])
+		await _espera(5.5)
+	capitulo.tela.fecha_licao()
+
+
 func _chega() -> void:
-	criatura = Caminhante.new()
-	criatura.lio = lio
-	criatura.limites = mundo.arredores.fora
-	criatura.ronda = [Vector3(1.6, 0, -13.4), Vector3(-4.6, 0, -9.6), Vector3(4.4, 0, -10.4), Vector3(1.8, 0, -15.5)] as Array[Vector3]
-	criatura.position = DE_ONDE[_vez % DE_ONDE.size()] + Vector3(0, 0.15, 0)
+	for tipo: String in ONDAS[mini(_vez, ONDAS.size() - 1)]:
+		var c := Caminhante.new()
+		c.tipo = tipo
+		c.lio = lio
+		c.limites = mundo.arredores.fora
+		c.ronda = [Vector3(1.6, 0, -13.4), Vector3(-4.6, 0, -9.6), Vector3(4.4, 0, -10.4), Vector3(1.8, 0, -15.5)] as Array[Vector3]
+		c.position = DE_ONDE[(_vez + criaturas.size()) % DE_ONDE.size()] + Vector3(0, 0.15, 0)
+		c.percebeu.connect(func() -> void: Sons.ate(capitulo.som_da_noite, -60.0, 0.6))
+		c.morreu.connect(_venceu)
+		mundo.add_child(c)
+		criaturas.append(c)
+		Sons.tocar("rosnado", c.position + Vector3.UP * 1.7, 6.0)
 	_vez += 1
-	criatura.percebeu.connect(func() -> void: Sons.ate(capitulo._noite, -60.0, 0.6))
-	criatura.morreu.connect(_venceu)
-	mundo.add_child(criatura)
-	Sons.tocar("rosnado", criatura.position + Vector3.UP * 1.7, 6.0)
 
 
 func _venceu() -> void:
-	Sons.ate(capitulo._noite, -24.0, 6.0)
+	if criatura != null:
+		return
+	criaturas.clear()
+	Sons.ate(capitulo.som_da_noite, -24.0, 6.0)
 	capitulo.tela.objetivo(_textos.outro)
-	await _espera(9.0)
+	await _espera(7.0)
 	_chega()
 
 
@@ -72,9 +94,12 @@ func _caiu() -> void:
 	await _espera(1.5)
 	capitulo.tela.escurecer(1.0, 1.0)
 	await _espera(1.3)
-	if is_instance_valid(criatura):
-		criatura.queue_free()
-		criatura = null
+	for c in criaturas:
+		if is_instance_valid(c):
+			c.queue_free()
+	criaturas.clear()
+	_vez = maxi(0, _vez - 1)
+	Diretor.recomecar()
 	combate.reviver()
 	_recomecar()
 

@@ -18,6 +18,10 @@ var rumo := 0.0                         ## para onde o corpo aponta (radianos)
 var giro_atual := 0.0
 var freio_da_acao := 14.0               ## quanto o impulso de um golpe ou esquiva se perde, em m/s²
 var caminho: Array[Vector3] = []        ## nas cutscenes, por onde o Lio anda sozinho
+var levando: Node3D                     ## braçada de lenha nos braços: anda devagar, sem correr nem agachar
+var lanca: Node3D                       ## na mão direita, no lugar do cajado: mira com o botão direito, mesmo agachado
+var escala := 1.0                       ## tamanho do corpo; no especial ele cresce até virar o gigante
+var virou_luz := 0.0                    ## 1 = o corpo comum sumiu dentro do corpo de luz
 var _capsula: CapsuleShape3D
 var _rumo_alvo := 0.0
 var _andar_travado := false
@@ -37,23 +41,36 @@ func _ready() -> void:
 	visual.basis = Basis(Vector3.UP, rumo)
 	camera.preparar(self)
 	animador.preparar(self)
+	var olhar := OlharLio.new()
+	olhar.lio = self
+	(visual.find_child("Skeleton3D", true, false) as Skeleton3D).add_child(olhar)
 
 
 func _unhandled_input(e: InputEvent) -> void:
 	if not controlavel:
 		return
-	if e.is_action_pressed("agachar"):
+	if e.is_action_pressed("agachar") and not levando and escala < 1.1:
 		alternar_agachado()
 	elif e.is_action_pressed("andar"):
 		_andar_travado = not _andar_travado
 
 
 func em_foco() -> bool:
-	return controlavel and not agachado and Input.is_action_pressed("foco")
+	return controlavel and (not agachado or lanca != null) and not levando and Input.is_action_pressed("foco")
 
 
 func velocidade_plana() -> float:
 	return Vector2(velocity.x, velocity.z).length()
+
+
+## Quanto o tamanho pesa no andar: o gigante cobre mais chão, mas a passada é lenta.
+func passo() -> float:
+	return 1.0 + (escala - 1.0) * 0.13
+
+
+## Metros do centro do Lio até onde o corpo dele termina, além do tamanho comum: os monstros param na barra do manto.
+func sobra() -> float:
+	return maxf(0.0, escala - 1.0) * 0.55
 
 
 ## Direção pedida pelo jogador, relativa à câmera; o tamanho vem do analógico.
@@ -76,10 +93,19 @@ func _seguir_caminho() -> Vector3:
 
 
 ## Vira o corpo para um ponto do mundo, sem sair do lugar.
-func virar_para(p: Vector3) -> void:
+## `ja` = quase de uma vez, para o começo de um golpe.
+func virar_para(p: Vector3, ja := false) -> void:
 	var d := p - global_position
 	if Vector2(d.x, d.z).length() > 0.05:
 		_rumo_alvo = atan2(d.x, d.z)
+		if ja:
+			rumo = lerp_angle(rumo, _rumo_alvo, 0.65)
+
+
+## O inimigo que ele encara, se estiver perto o bastante para mudar a postura.
+func encarando(longe := 7.0) -> Node3D:
+	var a: Variant = $CombatComponent.alvo          # pode ter acabado de se desfazer
+	return a if is_instance_valid(a) and not levando and a.global_position.distance_to(global_position) < longe else null
 
 
 func _physics_process(dt: float) -> void:
@@ -109,7 +135,7 @@ func _locomover(d: Vector3, dt: float) -> void:
 		estados.trocar(S.RUN if forca > 0.1 else S.IDLE, true)
 
 	if forca < 0.1:
-		if not agachado and v > dados.velocidade_minima and estados.atual in [S.RUN, S.SPRINT]:
+		if not agachado and escala < 1.1 and v > dados.velocidade_parada and estados.atual in [S.RUN, S.SPRINT]:
 			estados.trocar(S.STOP)
 			animador.tocar("parar")
 		elif agachado:
@@ -118,16 +144,18 @@ func _locomover(d: Vector3, dt: float) -> void:
 			estados.trocar(S.IDLE)
 		_acelerar(Vector3.ZERO, dados.freio * (0.62 if estados.atual == S.STOP else 0.8), dt)
 		if em_foco():
-			_rumo_alvo = camera.yaw + PI
+			_olhar_na_luta()
+		elif encarando():
+			virar_para(encarando().global_position)
 		return
 
 	if em_foco():
-		estados.trocar(S.WALK)
-		_rumo_alvo = camera.yaw + PI
-		_acelerar(d * dados.foco, dados.aceleracao, dt)
+		estados.trocar(S.CROUCH if agachado else S.WALK)
+		_olhar_na_luta()
+		_acelerar(d * (dados.agachado * 0.7 if agachado else dados.foco) * passo() * (1.25 if encarando() else 1.0), dados.aceleracao, dt)
 		return
 
-	if not agachado and v > dados.velocidade_minima and rad_to_deg(plana.angle_to(d)) > dados.angulo_meia_volta:
+	if not agachado and escala < 1.1 and v > dados.velocidade_minima and rad_to_deg(plana.angle_to(d)) > dados.angulo_meia_volta:
 		estados.trocar(S.TURN)
 		animador.tocar("virar")
 		return
@@ -136,6 +164,9 @@ func _locomover(d: Vector3, dt: float) -> void:
 	if agachado:
 		alvo = dados.agachado
 		estados.trocar(S.CROUCH)
+	elif levando:
+		alvo = dados.andar * 0.92
+		estados.trocar(S.WALK)
 	elif Input.is_action_pressed("disparar") and forca > 0.6:
 		alvo = dados.disparar
 		estados.trocar(S.SPRINT)
@@ -144,11 +175,22 @@ func _locomover(d: Vector3, dt: float) -> void:
 		estados.trocar(S.WALK)
 	else:
 		estados.trocar(S.RUN)
+	alvo *= passo()
 	_rumo_alvo = atan2(d.x, d.z)
-	# o corpo anda para onde aponta: em curva fechada ele abre um pouco, com peso
+	# responde na hora; só correndo no máximo a curva abre um pouco, com peso
 	var frente := Vector3(sin(rumo), 0, cos(rumo))
 	var alinhado := clampf(frente.dot(d.normalized()), 0.0, 1.0)
-	_acelerar(d.normalized().lerp(frente, 0.55).normalized() * alvo * lerpf(0.35, 1.0, alinhado), dados.aceleracao, dt)
+	_acelerar(d.normalized().lerp(frente, 0.30 if estados.atual == S.SPRINT else 0.08).normalized() * alvo * lerpf(0.70, 1.0, alinhado), dados.aceleracao, dt)
+
+
+## Mirando, ele olha para onde a câmera aponta; com um inimigo quase no centro, olha para ele.
+func _olhar_na_luta() -> void:
+	_rumo_alvo = camera.yaw + PI
+	var a := encarando()
+	if a:
+		var d := a.global_position - global_position
+		if absf(angle_difference(_rumo_alvo, atan2(d.x, d.z))) < 0.7:
+			_rumo_alvo = atan2(d.x, d.z)
 
 
 func _acelerar(alvo: Vector3, a: float, dt: float) -> void:
@@ -162,12 +204,13 @@ func _girar(dt: float) -> void:
 	var maximo := lerpf(dados.giro, dados.giro_disparado, smoothstep(dados.correr, dados.disparar, v))
 	if estados.atual == S.TURN:
 		maximo = PI / dados.tempo_meia_volta
+	maximo /= 1.0 + (escala - 1.0) * 0.35
 	var falta := angle_difference(rumo, _rumo_alvo)
-	var passo := clampf(falta * 11.0, -maximo, maximo)
-	giro_atual = lerpf(giro_atual, passo, 1.0 - exp(-14.0 * dt))
+	var quanto := clampf(falta * 11.0, -maximo, maximo)
+	giro_atual = lerpf(giro_atual, quanto, 1.0 - exp(-14.0 * dt))
 	rumo = wrapf(rumo + (giro_atual * dt if absf(giro_atual * dt) < absf(falta) or signf(giro_atual) != signf(falta) else falta), -PI, PI)
 	var deita := deg_to_rad(dados.inclinacao) * clampf(giro_atual / 4.0, -1, 1) * smoothstep(1.5, dados.disparar, v)
-	visual.basis = Basis(Vector3.UP, rumo) * Basis(Vector3.BACK, -deita)
+	visual.basis = (Basis(Vector3.UP, rumo) * Basis(Vector3.BACK, -deita)).scaled(Vector3.ONE * escala)
 
 
 func alternar_agachado() -> void:
@@ -199,7 +242,98 @@ func _altura(h: float) -> void:
 
 ## Nas cenas em que ele está de mãos vazias.
 func cajado_visivel(sim: bool) -> void:
-	$Equipment.visible = sim
+	$Equipment/Staff/Cajado.visible = sim
+	animador.maos_livres = 0.0 if sim else 1.0
+
+
+## Põe uma peça na mão direita, no lugar do cajado; null tira.
+func na_mao(peca: Node3D) -> void:
+	var osso: Node3D = $Equipment/Staff
+	for f in osso.get_children():
+		if not f.name in [&"Cajado", &"Rastro"]:
+			f.queue_free()
+	if peca:
+		osso.add_child(peca)
+	animador.postura("machado_pronto")
+	animador.machado = 1.0 if peca else 0.0
+
+
+## Leva algo em pé no punho direito, como leva o cajado, sem perder o jeito de andar: uma vela, um machado baixo.
+func empunhar(peca: Node3D) -> void:
+	na_mao(peca)
+	$Equipment/Staff/Cajado.visible = false
+	animador.machado = 0.0
+	animador.maos_livres = 0.0 if peca else 1.0
+
+
+## Troca o cajado pela lança: ele vai para as costas. null devolve o cajado à mão.
+func pegar_lanca(peca: Node3D) -> void:
+	empunhar(peca)
+	lanca = peca
+	if peca:
+		nas_costas(preload("res://assets/characters/lio/cajado.glb").instantiate(), Transform3D(Basis(Vector3.BACK, 0.50) * Basis(Vector3.RIGHT, 0.10), Vector3(0.02, 0.02, -0.215)))
+	else:
+		nas_costas(null)
+		cajado_visivel(true)
+
+
+## Solta a lança da mão sem devolver o cajado, que continua nas costas.
+func soltar_lanca() -> void:
+	empunhar(null)
+	lanca = null
+
+
+## Prende uma peça às costas (medidas a partir do peito, com o corpo em pé); null tira.
+func nas_costas(peca: Node3D, onde := Transform3D()) -> void:
+	_prende("Costas", "UpperChest", peca, onde)
+
+
+## O mesmo na cintura.
+func na_cintura(peca: Node3D, onde := Transform3D()) -> void:
+	_prende("Cintura", "Hips", peca, onde)
+
+
+func _prende(nome: String, osso: String, peca: Node3D, onde: Transform3D) -> void:
+	var e: Skeleton3D = visual.find_child("Skeleton3D", true, false)
+	var velho := e.get_node_or_null(nome)
+	if velho:
+		velho.name = nome + "_velho"
+		velho.queue_free()
+	if not peca:
+		return
+	var a := BoneAttachment3D.new()
+	a.name = nome
+	a.bone_name = osso
+	e.add_child(a)
+	a.add_child(peca)
+	var desc := e.get_bone_global_rest(e.find_bone(osso))
+	peca.transform = desc.affine_inverse() * Transform3D(onde.basis, desc.origin + onde.origin)
+
+
+## Senta (ou levanta) onde está. O assento fica a uns 43 cm do chão.
+func sentar(sim: bool) -> void:
+	animador.postura("sentado_fogo" if sim else "machado_pronto")
+	animador.machado = 1.0 if sim else 0.0
+
+
+## Enche (ou esvazia, com null) os braços do Lio.
+func carregar(peca: Node3D) -> void:
+	if levando:
+		levando.queue_free()
+	levando = peca
+	animador.bracada = 1.0 if peca else 0.0
+	if peca:
+		if agachado:
+			alternar_agachado()
+		var a := BoneAttachment3D.new()
+		var e: Skeleton3D = visual.find_child("Skeleton3D", true, false)
+		a.bone_name = "UpperChest"
+		e.add_child(a)
+		levando = a
+		a.add_child(peca)
+		# de frente para o peito, na altura da barriga, qualquer que seja a orientação do osso
+		var desc := e.get_bone_global_rest(e.find_bone("UpperChest"))
+		peca.transform = desc.affine_inverse() * Transform3D(Basis().scaled(Vector3(1, 1, 0.82)), desc.origin + Vector3(0, -0.15, 0.30))
 
 
 ## Coloca o Lio num ponto, sem deslizar a câmera até lá.
@@ -209,7 +343,7 @@ func teleportar(p: Vector3, rumo_novo: float) -> void:
 	rumo = rumo_novo
 	_rumo_alvo = rumo_novo
 	giro_atual = 0.0
-	visual.basis = Basis(Vector3.UP, rumo)
+	visual.basis = Basis(Vector3.UP, rumo).scaled(Vector3.ONE * escala)
 	reset_physics_interpolation()
 	camera.yaw = rumo_novo + PI
 	camera.encaixar()
