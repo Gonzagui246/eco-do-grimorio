@@ -26,3 +26,6 @@ function page(W,H,extra=''){document.body.innerHTML=`<svg xmlns="http://www.w3.o
 <radialGradient id="vig" r=".75"><stop offset=".55" stop-color="#2a1a0a" stop-opacity="0"/><stop offset="1" stop-color="#2a1a0a" stop-opacity=".62"/></radialGradient></defs>
 <rect width="100%" height="100%" fill="#d6c39a"/><rect width="100%" height="100%" filter="url(#pap)" opacity=".75"/><g filter="url(#wob)">${out}</g><rect width="100%" height="100%" filter="url(#gr)" opacity=".5"/><rect width="100%" height="100%" fill="url(#vig)"/>
 <rect x="22" y="22" width="${W-44}" height="${H-44}" fill="none" stroke="${INK}" stroke-width="3" opacity=".7"/>${top_}${extra}</svg>`}
+
+function band(a,W,t){top_+=`<rect x="0" y="1200" width="${W}" height="130" fill="#2a2118"/><text x="${W/2}" y="1236" font-size="25" font-style="italic" text-anchor="middle" fill="#cdb98c">${t}</text>`;
+const w=(W-70)/a.length;a.forEach((q,i)=>{const x=60+i*w;N(x,1283,q[0]);top_+=`<text x="${x+33}" y="1292" font-size="27" fill="#eadcb8">${q[1]}</text>`;if(i<a.length-1)top_+=`<path d="M${x+w-44},1274l9,9l-9,9" fill="none" stroke="#cdb98c" stroke-width="3" stroke-linecap="round"/>`})}

@@ -179,4 +179,6 @@
 - Cada aldeia tem uma regra só. Moinho: o peso não some, só muda de lugar. Antes do chefe, as pedras com runa emprestam o poder só naquele lugar; depois do chefe ele é do Lio.
 - Dicas sem seta, nesta ordem: o lugar mostra, o cajado puxa e liga com fio dourado, Lio pensa alto, um escrito explica.
 - Mapas desenhados por código em `docs/mapas/` (abrir o .html no navegador).
-- Ordem no Moinho: 1 e 2 livres, juntos abrem o portão da ponte 3; 4 e 5 livres, juntos liberam a roda grande 6 e a torre 7. A ponte de cima começa caída, então o 5 só se alcança pelo outro lado do rio. Entre aldeias a ordem é fixa na primeira vez e livre na volta.
+- DECISÃO do Guilherme (15:02): seguir a numeração, em ordem fixa. O poder ganho em uma fase ajuda nos enigmas e desafios da fase seguinte. Vale entre as aldeias e dentro de cada uma.
+- Entre aldeias (proposta): Chama queima as raízes do Moinho; Peso move os contrapesos de Santa Pedra; Guarda segura a correnteza no Vau; Travessia entra no reflexo da Ribeira; Reflexo toca dois sinos ao mesmo tempo na Alta; Voz acalma os fios vivos do Olmo; Remendo refaz a ponte do Carvalhal.
+- Dentro do Moinho (proposta): 1 passar o peso, 2 fazer cair, 3 ficar leve, 4 ficar pesado, 5 dividir o peso, 6 juntar tudo, 7 o mestre. Cada lugar tem um portão que abre com o anterior. A ponte de cima começa caída.
