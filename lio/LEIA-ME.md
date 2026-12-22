@@ -32,6 +32,8 @@ O corpo parte da malha do MakeHuman, cujos recursos gráficos são CC0 (domínio
 Texturas e objetos escaneados: [Poly Haven](https://polyhaven.com), CC0 (domínio público, sem obrigação de crédito). Lista em `blender/casa/baixa_polyhaven.py`.
 
 O lado de fora é `blender/casa/arredores.py` (casa, quintal, trilha, casa do velho, clareira do carvalho); o interior já aprovado não muda.
+
+O interior da cabana do velho é `blender/casa/velho.py` (`python casa/velho.py 96`, uns 6 minutos; com 4 sai um rascunho em 45 s) e, no Godot, `scripts/environments/casa_velho.gd`. `acender(true/false)` liga e apaga fogo, velas e a luz guardada na malha.
 O que enfeita a trilha está em `blender/casa/detalhes.py`; os símbolos da magia, em `blender/runas.py`.
 A mãe e o Lio criança são de `blender/familia.py`; os sons, de `blender/sons.py`.
 

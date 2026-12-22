@@ -84,7 +84,10 @@ def terreno(x, y):
     z = -.10 + plano * (ruido(P, 3.4, 70, 3) * .15 + ruido(P, .5, 72, 2) * .022)
     z -= .07 * np.exp(-(t / .75) ** 2) * suave(.1, 1.0, casa_)
     z += suave(.4, 6, f) * (1.0 + ruido(P, 6, 71, 2) * .9) + suave(8, 26, f) * 2.2 * (1 + ruido(P, 11, 74, 2) * .7)
-    return DET.relevo(x, y, z, t, f)
+    z = DET.relevo(x, y, z, t, f)
+    # embaixo da casa do velho o chão afunda, para não furar o assoalho
+    d = np.maximum(np.abs(x - VELHO[0]) - 2.35, np.abs(y - VELHO[1]) - 2.05)
+    return np.where(d < .28, np.minimum(z, -.40 + .40 * suave(0, .28, d)), z)
 
 
 Z = lambda x, y: float(terreno(x, y)[0])
@@ -300,10 +303,10 @@ def casa_do_velho(M):
     peca(M, (x0 + 3.86, y0 - .10, 1.30), (x0 + 4.70, y0 - .10, 1.30), .05, .05, chanfro=.01)
     peca(M, (x0 + 2.05, y0 - .1, -.07), (x0 + 3.25, y0 - .1, -.07), .42, .08, chanfro=.02, bruto=.01)
     # folha da porta, aberta para dentro
-    ang = np.radians(62)
+    ang = np.radians(97)
     e = np.array([-np.cos(ang), np.sin(ang), 0])
     n = np.array([-np.sin(ang), -np.cos(ang), 0])
-    o = np.array([x0 + 3.12, y0 + .02, -.04])
+    o = np.array([x0 + 3.12, y0 + .30, .01])
     for k in range(5):
         q = o + e * (.095 + k * .19)
         peca(M, q, q + [0, 0, 1.98], .185, .036, "madeira", cima=n, chanfro=.006, nx=3, ny=1, torto=.003, tinta=.44 + r.uniform(-.06, .06), esc=.7)
@@ -339,7 +342,16 @@ def casa_do_velho(M):
     for s in (-1, 1):
         COL.append(((cx, cy + s * 1.5, 3.3), (2 * a + .9, .30, 3.6), 0.0, s * np.arctan2(b, cume - h)))
     peca(M, (cx - a - .5, cy, cume + .30), (cx + a + .5, cy, cume + .30), .26, .20, "palha", chanfro=.07, bruto=.03, torto=.02, tinta=.36, esc=.5)
-    # interior escuro com um painel no fundo, para a porta não mostrar o vazio
+    # chaminé de pedra que sai da palha (a lareira está em velho.py)
+    guarda = r.bit_generator.state          # o sorteio do resto do mapa não pode mudar
+    z = cume - (cume - h) / b * .95 - .1
+    while z < cume + .75:
+        q = r.uniform(.12, .19)
+        for lx, ly, tx, ty in ((-.26, 0, .24, .60), (.26, 0, .24, .60), (0, -.24, .38, .22), (0, .24, .38, .22)):
+            pedra(M, (cx - a + .42 + lx + r.uniform(-.01, .01), cy + .55 + ly, z + q / 2), (tx, ty, q + .01), bruto=.09, lascas=9, mat="entulho", tinta=.38 + r.uniform(-.08, .08))
+        z += q
+    r.bit_generator.state = guarda
+    # por dentro quem manda é velho.py; aqui fica só o fundo escuro embaixo do assoalho dele
     grade(M, (cx - a, y0, -.05), (1, 0, 0), (0, 1, 0), 20, 18, 2 * a, 2 * b, "assoalho", lambda P, U: ruido(P, .3, 5) * .004, 2.0)
     # lenha, banco e lampião na frente
     for k in range(11):
@@ -552,8 +564,11 @@ def trilha(M):
         f = fora(np.array([x]), np.array([y]))[0]
         if f < .5 or f > 5 or y < 4:
             continue
-        prop("rock_moss_set_02", (x, y, Z(x, y) - .22), (0, 0, r.uniform(0, 6.2)), r.uniform(.5, 1.25), partes=[pedras_[n % 6]], tris=1500, tinta=r.uniform(.36, .46), obj="fora")
+        giro, esc, tom = r.uniform(0, 6.2), r.uniform(.5, 1.25), r.uniform(.36, .46)
         n += 1
+        if abs(x - VELHO[0]) < 3.2 and abs(y - VELHO[1]) < 2.9:      # nenhuma dentro da casa do velho
+            continue
+        prop("rock_moss_set_02", (x, y, Z(x, y) - .22), (0, 0, giro), esc, partes=[pedras_[(n - 1) % 6]], tris=1500, tinta=tom, obj="fora")
     for x, y, g_, e in ((-2.6, 21.6, .9, 1.0), (4.8, 41.6, 2.2, 1.1), (-9.4, 36.6, .2, .9)):
         prop("dead_tree_trunk", (x, y, Z(x, y) - .03), (0, 0, g_), e, tris=4000, tinta=.42, obj="fora")
         col(x, y, Z(x, y) - .3, Z(x, y) + .45, 2.6 * e, .5, g_)
@@ -675,6 +690,7 @@ def espalha():
         plantas.append((x, y, Z(x, y) - .02, s, q.uniform(0, 6.28), tipo * 4 + int(q.integers(4)), q.uniform(.34, .5)))
         n += 1
     plantas += detalhes.espalha_miudezas(DET, CURVA, Z, mistura_trilha)
+    plantas = [p for p in plantas if abs(p[0] - VELHO[0]) > 2.75 or abs(p[1] - VELHO[1]) > 2.45]
     return perto, longe, plantas
 
 

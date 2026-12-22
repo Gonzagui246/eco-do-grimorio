@@ -50,6 +50,11 @@ func _ready() -> void:
 			["trilha2", null, 0.0, 0.0, Vector3(-5.6, 0, -29.0), Vector3(-0.3, 0, -1)],
 			["poco", Vector3(-7.2, 1.7, -29.2), Vector3(-12.5, 0.7, -31), 60.0, Vector3(-9.2, 0, -31.4), Vector3(-1, 0, 0.1)],
 			["velho", Vector3(3.0, 1.7, -51.0), Vector3(5.2, 1.6, -58), 58.0, Vector3(4.6, 0, -53.6), Vector3(0.1, 0, -1)],
+			["cabana1", Vector3(5.0, 1.62, -58.55), Vector3(4.2, 1.15, -61.6), 74.0, Vector3(4.9, 0, -54.0), Vector3(0, 0, -1)],
+			["cabana2", Vector3(6.9, 1.55, -61.0), Vector3(3.3, 1.0, -60.7), 66.0, Vector3(4.9, 0, -54.0), Vector3(0, 0, -1)],
+			["cabana3", Vector3(3.6, 1.55, -61.4), Vector3(7.0, 0.95, -59.5), 66.0, Vector3(4.9, 0, -54.0), Vector3(0, 0, -1)],
+			["cabana4", null, 0.0, 0.0, Vector3(4.95, 0, -59.0), Vector3(-0.35, 0, -1)],
+			["cabana5", Vector3(6.35, 1.35, -61.3), Vector3(4.1, 1.0, -60.4), 48.0, Vector3(3.95, 0, -59.55), Vector3(0.1, 0, -1)],
 			["alto", Vector3(-2, 16, 6), Vector3(0, 0, -14), 62.0, Vector3(0.6, 0, -7.4), Vector3(-0.2, 0, -1)],
 			["portao", Vector3(1.0, 1.6, -9.6), Vector3(2.2, 1.6, -14.6), 58.0, Vector3(2.2, 0, -12.6), Vector3(0, 0, -1)],
 			["marco", Vector3(-6.0, 1.45, -30.9), Vector3(-8.4, 0.75, -33.3), 48.0, Vector3(-7.5, 0, -31.6), Vector3(-0.8, 0, -1)],
@@ -60,6 +65,8 @@ func _ready() -> void:
 		if so and not f[0] in so:
 			continue
 		var d: Vector3 = f[5]
+		if f[0].begins_with("cabana"):
+			mundo.arredores.acender_velho(true)
 		lio.teleportar(f[4] + Vector3(0, 0.02, 0), atan2(d.x, d.z))
 		lio.camera.pitch = deg_to_rad(-6)
 		await _quadros(8)

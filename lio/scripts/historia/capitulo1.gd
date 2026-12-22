@@ -568,7 +568,15 @@ func _a_casa_do_velho() -> void:
 	cena.plano(Vector3(4.35, 1.35, -52.4), Vector3(4.95, 1.25, -58), Vector3(4.6, 1.45, -53.4), Vector3(4.95, 1.25, -58), 9.0, 40, 34)
 	_voz("casa", "voz_2")
 	await cena.espera(4.2)
-	await cena.fala(_textos.pensamentos.chegou[0], 0.4)
+	# por dentro: fogo alto, a mesa posta para dois e ninguém
+	lio.teleportar(porta + Vector3(-0.05, 0.03, -0.35), PI)
+	lio.caminho = [porta + Vector3(-0.05, 0, -1.15)]
+	cena.plano(Vector3(6.75, 1.70, -61.2), Vector3(4.4, 1.05, -58.6), Vector3(6.55, 1.60, -61.0), Vector3(4.3, 1.05, -58.9), 7.0, 58, 52)
+	await cena.espera(2.2)
+	await cena.fala(_textos.pensamentos.chegou[0], 0.8)
+	cena.plano(Vector3(5.85, 1.25, -59.75), Vector3(4.2, 0.62, -61.0), Vector3(5.55, 1.05, -60.0), Vector3(4.15, 0.62, -61.1), 8.0, 46, 40)
+	await cena.espera(1.6)
+	await cena.fala(_textos.pensamentos.mesa_posta[0], 0.8)
 	tela.escurecer(1.0, 2.0)
 	await cena.espera(2.6)
 	tela.escurecer(1.0, 0.0)

@@ -69,19 +69,25 @@ func _ready() -> void:
 		_inicio()
 
 
-## A névoa fica lá fora: dentro de casa o ar continua limpo.
+## A névoa fica lá fora: dentro das duas casas o ar continua limpo.
 func _ar_da_casa() -> void:
 	if MateriaisCenario.leve:
 		return
-	var v := FogVolume.new()
-	v.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
-	v.position = Vector3(0, 1.6, 0)
-	v.size = Vector3(6.6, 4.2, 6.4)
-	var m := FogMaterial.new()
-	m.density = -1.0
-	m.edge_fade = 0.05
-	v.material = m
-	add_child(v)
+	for a: Array in [[Vector3(0, 1.6, 0), Vector3(6.6, 4.2, 6.4)], [arredores.velho.position + Vector3(0, 1.6, 0), Vector3(5.2, 4.0, 4.6)]]:
+		var v := FogVolume.new()
+		v.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
+		v.position = a[0]
+		v.size = a[1]
+		var m := FogMaterial.new()
+		m.density = -1.0
+		m.edge_fade = 0.05
+		v.material = m
+		add_child(v)
+
+
+## Dentro da casa do Lio ou da casa do velho.
+func _abrigado(p: Vector3) -> bool:
+	return p.z > -3.3 or arredores.velho.contem(p)
 
 
 func _process(dt: float) -> void:
@@ -89,9 +95,9 @@ func _process(dt: float) -> void:
 	if MateriaisCenario.leve:
 		casa.aquecer_lio(lio.global_position.z > -3.3)
 		arredores.casca.visible = cam == null or cam.global_position.z < -2.9
-	var visto := atmosfera.visto if cam == null else 1.0 if cam.global_position.z > -3.3 else 0.0
+	var visto := atmosfera.visto if cam == null else 1.0 if _abrigado(cam.global_position) else 0.0
 	atmosfera.ficar_dentro(
-		move_toward(atmosfera.dentro, 1.0 if lio.global_position.z > -3.3 else 0.0, dt * 0.9),
+		move_toward(atmosfera.dentro, 1.0 if _abrigado(lio.global_position) else 0.0, dt * 0.9),
 		move_toward(atmosfera.visto, visto, dt * 1.5))
 
 

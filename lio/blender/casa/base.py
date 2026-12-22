@@ -646,7 +646,7 @@ def prop(nome, pos, giro=(0, 0, 0), escala=1.0, partes=None, tris=None, tinta=0.
     v = v @ R.T + np.asarray(pos, float)
     o.data.vertices.foreach_set("co", v.astype(np.float32).ravel())
     o.data.update()
-    vidro = [i for i, m in enumerate(o.data.materials) if m.name.endswith("_glass")]
+    vidro = [i for i, m in enumerate(o.data.materials) if m.name.endswith(("_glass", "_flame", "_lamp"))]
     if vidro:                    # vidros opacos tampariam a chama
         b = bmesh.new()
         b.from_mesh(o.data)

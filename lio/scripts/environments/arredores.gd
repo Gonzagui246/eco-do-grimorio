@@ -18,7 +18,7 @@ var limite_z := -INF                ## até onde a história deixa ir agora
 var lio: PlayerController
 var _dados: Dictionary
 var _area: Array[PackedFloat32Array] = []
-var _luzes_velho: Array[Light3D] = []
+var velho := CasaVelho.new()
 var _lampiao: Array[Node3D] = []
 var casca: MeshInstance3D                   ## modo leve: pedras e telhas da casa, que de dentro não se veem
 var luares: Array[SpotLight3D] = []         ## contraluz das clareiras; a atmosfera muda a força
@@ -414,30 +414,12 @@ func _nevoa(atmosfera: Atmosfera) -> void:
 # ------------------------------------------------------------------ casa do velho
 
 func _casa_do_velho() -> void:
-	var c: Vector3 = lugares.velho
-	for d in [[Vector3(0.3, 1.5, -0.4), 2.6, 6.0], [Vector3(1.5, 1.3, 1.6), 1.6, 3.2], [Vector3(-0.85, 1.75, 2.75), 0.7, 3.2]]:
-		var l := OmniLight3D.new()
-		l.position = c + d[0]
-		l.light_color = Color(1.0, 0.60, 0.31)
-		l.set_meta("energia", d[1])
-		l.light_volumetric_fog_energy = 1.0 if _luzes_velho.is_empty() else 0.0
-		l.omni_range = d[2]
-		l.shadow_enabled = _luzes_velho.is_empty() and not MateriaisCenario.leve
-		l.shadow_caster_mask = 0xFFFFF & ~(Mundo.CAMADA_MATA | Mundo.CAMADA_CASA)
-		add_child(l)
-		_luzes_velho.append(l)
-	acender_velho(false)
+	velho.position = lugares.velho
+	add_child(velho)
 
 
 func acender_velho(sim: bool, s := 0.0) -> void:
-	for l in _luzes_velho:
-		var e: float = l.get_meta("energia") if sim else 0.0
-		l.visible = true
-		if s > 0.0:
-			create_tween().tween_property(l, "light_energy", e, s).set_trans(Tween.TRANS_SINE)
-		else:
-			l.light_energy = e
-			l.visible = sim
+	velho.acender(sim, s)
 
 
 # ------------------------------------------------------------------ lampião na varanda do Lio

@@ -16,7 +16,11 @@ TEXTURAS = {
 MODELOS = ["treasure_chest", "wicker_basket_01", "wooden_spoon", "fish_knife", "wooden_crate_01", "wine_barrel_01", "wooden_bucket_01", "wooden_broom", "wooden_axe",
            "wooden_lantern_01", "nettle_plant", "dry_branches_medium_01", "ornate_medieval_dagger", "rock_moss_set_02", "dead_tree_trunk", "tree_stump_01", "fern_02", "grass_medium_01", "shrub_02", "shrub_04",
            "single_root", "rusted_spade_01", "painted_wooden_bench",
-           "pine_roots", "root_cluster_01", "dead_tree_trunk_02", "rock_moss_set_01", "periwinkle_plant", "weed_plant_02", "bark_debris_01", "wooden_bowl_01"]
+           "pine_roots", "root_cluster_01", "dead_tree_trunk_02", "rock_moss_set_01", "periwinkle_plant", "weed_plant_02", "bark_debris_01", "wooden_bowl_01",
+           # casa do velho
+           "Rockingchair_01", "GothicCabinet_01", "wooden_bookshelf_worn", "wooden_stool_01", "round_wooden_table_01", "wooden_table_02", "spinning_wheel_01", "brass_candleholders",
+           "wooden_candlestick", "brass_pot_01", "wooden_bowl_02", "wicker_basket_02", "vintage_grandfather_clock_01", "lantern_chandelier_01", "seadogs_compass",
+           "book_encyclopedia_set_01", "carved_wooden_plate"]
 
 
 def pega(url):

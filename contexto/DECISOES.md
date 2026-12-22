@@ -150,3 +150,14 @@
 - Escolha do Claude, o Guilherme pode mudar: o feitiço e o Caminhante aparecem num Campo de prova, no menu inicial. Na história o fogo continua só no fim do capítulo e as criaturas só no lago.
 - A criatura não usa imagem pronta: o shader `criatura.gdshader` desenha a pele e as rachaduras a partir da posição de cada ponto do corpo. Se ele mandar um modelo do Tripo, o esqueleto, os movimentos e o comportamento são aproveitados.
 - **Modo leve do Lio (22/12)**: só vale com `jogar_lio.bat leve`; o modo normal não muda. Sem sombra em tempo real (menos a da lareira, desenhada uma vez), malhas grandes já simplificadas, menos mato e névoa, imagem 3D de 480 linhas que sobe ou desce sozinha pelos quadros por segundo. Medido na nuvem, dentro de casa: de 10,6 milhões de triângulos por quadro para 0,73 milhão, e de 1432 desenhos para 221.
+
+## 22/12/2026 — Interior da cabana do velho
+- Escolhas do Claude, o Guilherme pode mudar. O cômodo conta a história sem palavras: duas cadeiras frente a frente e duas tigelas na mesa (ele esperava alguém), relógio parado, estante cheia, mapa e bússola na mesa, nenhuma cama.
+- A casa parece morta até a luz chegar: fogo e velas acendem com ela. Depois que o velho sumir, a mesma sala volta apagada (`CasaVelho.acender(false)`).
+- Capítulo 1: depois da silhueta na porta, o Lio entra e vê a mesa posta para dois. A conversa com o velho ainda não existe.
+- Mesma receita da casa do Lio: peças escaneadas CC0, madeira escurecida, luz rebatida calculada no Blender.
+
+## 22/12/2026 — Roteiro novo do Capítulo 1 (proposta, aguardando ok do Guilherme)
+- Decisão dele: a ordem das cenas de 13:07 vale no lugar da anterior e da bíblia (cenas 1 a 5).
+- Propostas do Claude: uma visita só ao senhor; o cajado só aparece no fim (Lio começa com o machado); o senhor morreu há anos e deixou escritos; três perguntas movem o Lio (quem cavou o oco, por que a mãe voltou para o fogo, quem as criaturas procuravam).
+- Em aberto com ele: quanto o diário revela sobre o avô.
