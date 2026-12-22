@@ -121,3 +121,4 @@
 - Cenários usam texturas e objetos escaneados do Poly Haven (CC0) em vez de texturas feitas por ruído: é o que dá o realismo pedido.
 - A luz rebatida é calculada no Blender e guardada nos vértices: fica realista e barata, e funciona também no modo leve.
 - Personagem: tentar um modelo gerado da arte (imagem para 3D, como o Tripo) e aproveitar o esqueleto e as animações já prontos.
+- 21/12, Guilherme, sobre o método da casa: "Perfeito. Vamos seguir essa lógica." Vale para o resto do jogo: partir da arte de referência, usar materiais e objetos escaneados, modelar com relevo real e calcular a luz com cuidado, comparando com a arte antes de mostrar.
