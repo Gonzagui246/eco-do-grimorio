@@ -91,8 +91,8 @@ void fragment() {
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	luz += vec3(0.10, 0.12, 0.15) * fres * 0.30 * (0.3 + oc);
 	// fogo agarrado
-	float lingua = smoothstep(0.52, 0.80, tri(ruido, p * vec3(3.0, 3.0, 1.6) - vec3(0.0, 0.0, TIME * 0.7), w) + queima * 0.30 - 0.10);
-	luz += vec3(1.0, 0.30, 0.05) * lingua * queima * 2.0 + vec3(1.0, 0.55, 0.30) * clarao * (0.15 + fres * 1.4);
+	float lingua = smoothstep(0.60, 0.88, tri(ruido, p * vec3(3.0, 3.0, 1.6) - vec3(0.0, 0.0, TIME * 0.7), w) + queima * 0.18 - 0.08);
+	luz += vec3(1.0, 0.30, 0.05) * lingua * queima * 1.6 + mix(brasa, vec3(1.0), 0.35) * clarao * (fio * 1.6 + fres * 0.7);
 	luz += brasa * some * 6.0;
 	ALBEDO = c * (1.0 - 0.7 * COLOR.b);
 	ROUGHNESS = mix(0.72, 0.42, alt * oc);

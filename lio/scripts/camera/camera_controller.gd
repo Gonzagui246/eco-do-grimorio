@@ -38,6 +38,8 @@ var _dist := 2.35
 var _livre := 2.35                         # alcance do braço depois de uma parede
 var _fase := 0.0
 var _tremor := 0.0
+var _empurrao := 0.0
+var _campo := 54.0
 var _malhas: Array[Node]
 
 
@@ -68,6 +70,12 @@ func tremer(forca: float) -> void:
 	_tremor = maxf(_tremor, forca)
 
 
+## A câmera avança (positivo) ou recua com o golpe e volta sozinha; `quanto` é fração do campo de visão.
+func empurrar(quanto: float) -> void:
+	if absf(quanto) > absf(_empurrao):
+		_empurrao = quanto
+
+
 func virar(h: float, v: float) -> void:
 	yaw = wrapf(yaw + h, -PI, PI)
 	pitch = clampf(pitch + v * (-1.0 if inverter_y else 1.0), deg_to_rad(olhar_baixo_max), deg_to_rad(olhar_cima_max))
@@ -83,6 +91,7 @@ func encaixar() -> void:
 	_dist = perfil.distancia
 	_livre = _dist
 	cam.fov = perfil.campo
+	_campo = perfil.campo
 	global_position = _alvo.global_position + Vector3.UP * _altura
 	rotation = Vector3(_pitch, _yaw, 0)
 	braco.position.x = _ombro
@@ -111,10 +120,14 @@ func _process(dt: float) -> void:
 
 	var kp := 1.0 - exp(-perfil.suavizacao * dt)
 	_altura = lerpf(_altura, perfil.altura, kp)
-	_dist = lerpf(_dist, perfil.distancia, kp)
+	# na luta ela abre: cabem o Lio, o alvo e o que vem do lado
+	var luta := 0.0 if perfil == agachado or not _alvo.encarando(8.0) else 1.0
+	_dist = lerpf(_dist, perfil.distancia + 0.95 * luta, kp)
 	var v := _alvo.velocidade_plana()
 	var pressa := smoothstep(_alvo.dados.correr, _alvo.dados.disparar, v)
-	cam.fov = lerpf(cam.fov, perfil.campo + 5.0 * pressa, kp)
+	_campo = lerpf(_campo, perfil.campo + 6.0 * pressa, kp)
+	_empurrao *= exp(-7.0 * dt)
+	cam.fov = _campo * (1.0 - _empurrao)
 
 	# segue o corpo: rápido no plano, mais macio na altura (degraus não sacodem a imagem)
 	var p := _alvo.get_global_transform_interpolated().origin + Vector3.UP * _altura

@@ -58,6 +58,11 @@ MATERIAIS = {
     "folha": ("forest_leaves_03", "1k", (0.62, 0.50, 0.38), 1.0, 0.0),
     "laje": ("rock_pitted_mossy", "1k", (0.34, 0.40, 0.42), 1.0, 0.0),
     "osso": ("clay_plaster", "1k", (0.72, 0.68, 0.58), 0.8, 0.0),
+    "raiz": ("clay_plaster", "1k", (0.86, 0.68, 0.42), 0.8, 0.0),
+    "caldo": ("clay_plaster", "1k", (0.34, 0.20, 0.08), 0.4, 0.0),
+    "ardosia": ("castle_wall_slates", "2k", (0.34, 0.39, 0.42), 1.0, 0.0),
+    "penhasco": ("rock_08", "1k", (0.40, 0.44, 0.46), 1.0, 0.0),
+    "afresco": ("*afresco", "1k", (0.80, 0.80, 0.80), 1.0, 0.0),
     "cogumelo": ("clay_plaster", "1k", (0.50, 0.44, 0.36), 0.8, 0.0),
 }
 

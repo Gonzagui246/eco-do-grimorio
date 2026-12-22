@@ -62,7 +62,7 @@ func preparar(malha: Node3D, tamanho: float) -> void:
 	add_child(_lascas)
 
 
-func levar_golpe(golpe: String, de_onde: Vector3, dano: int) -> void:
+func levar_golpe(golpe: String, de_onde: Vector3, dano: int, _como := {}) -> void:
 	var d := global_position - de_onde
 	d.y = 0.0
 	d = d.normalized()

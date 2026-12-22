@@ -38,6 +38,9 @@ func _ready() -> void:
 	visual.basis = Basis(Vector3.UP, rumo)
 	camera.preparar(self)
 	animador.preparar(self)
+	var olhar := OlharLio.new()
+	olhar.lio = self
+	(visual.find_child("Skeleton3D", true, false) as Skeleton3D).add_child(olhar)
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -77,10 +80,19 @@ func _seguir_caminho() -> Vector3:
 
 
 ## Vira o corpo para um ponto do mundo, sem sair do lugar.
-func virar_para(p: Vector3) -> void:
+## `ja` = quase de uma vez, para o começo de um golpe.
+func virar_para(p: Vector3, ja := false) -> void:
 	var d := p - global_position
 	if Vector2(d.x, d.z).length() > 0.05:
 		_rumo_alvo = atan2(d.x, d.z)
+		if ja:
+			rumo = lerp_angle(rumo, _rumo_alvo, 0.65)
+
+
+## O inimigo que ele encara, se estiver perto o bastante para mudar a postura.
+func encarando(longe := 7.0) -> Node3D:
+	var a: Node3D = $CombatComponent.alvo
+	return a if is_instance_valid(a) and not levando and a.global_position.distance_to(global_position) < longe else null
 
 
 func _physics_process(dt: float) -> void:
@@ -110,7 +122,7 @@ func _locomover(d: Vector3, dt: float) -> void:
 		estados.trocar(S.RUN if forca > 0.1 else S.IDLE, true)
 
 	if forca < 0.1:
-		if not agachado and v > dados.velocidade_minima and estados.atual in [S.RUN, S.SPRINT]:
+		if not agachado and v > dados.velocidade_parada and estados.atual in [S.RUN, S.SPRINT]:
 			estados.trocar(S.STOP)
 			animador.tocar("parar")
 		elif agachado:
@@ -119,13 +131,15 @@ func _locomover(d: Vector3, dt: float) -> void:
 			estados.trocar(S.IDLE)
 		_acelerar(Vector3.ZERO, dados.freio * (0.62 if estados.atual == S.STOP else 0.8), dt)
 		if em_foco():
-			_rumo_alvo = camera.yaw + PI
+			_olhar_na_luta()
+		elif encarando():
+			virar_para(encarando().global_position)
 		return
 
 	if em_foco():
 		estados.trocar(S.WALK)
-		_rumo_alvo = camera.yaw + PI
-		_acelerar(d * dados.foco, dados.aceleracao, dt)
+		_olhar_na_luta()
+		_acelerar(d * dados.foco * (1.25 if encarando() else 1.0), dados.aceleracao, dt)
 		return
 
 	if not agachado and v > dados.velocidade_minima and rad_to_deg(plana.angle_to(d)) > dados.angulo_meia_volta:
@@ -149,10 +163,20 @@ func _locomover(d: Vector3, dt: float) -> void:
 	else:
 		estados.trocar(S.RUN)
 	_rumo_alvo = atan2(d.x, d.z)
-	# o corpo anda para onde aponta: em curva fechada ele abre um pouco, com peso
+	# responde na hora; só correndo no máximo a curva abre um pouco, com peso
 	var frente := Vector3(sin(rumo), 0, cos(rumo))
 	var alinhado := clampf(frente.dot(d.normalized()), 0.0, 1.0)
-	_acelerar(d.normalized().lerp(frente, 0.55).normalized() * alvo * lerpf(0.35, 1.0, alinhado), dados.aceleracao, dt)
+	_acelerar(d.normalized().lerp(frente, 0.30 if estados.atual == S.SPRINT else 0.08).normalized() * alvo * lerpf(0.70, 1.0, alinhado), dados.aceleracao, dt)
+
+
+## Mirando, ele olha para onde a câmera aponta; com um inimigo quase no centro, olha para ele.
+func _olhar_na_luta() -> void:
+	_rumo_alvo = camera.yaw + PI
+	var a := encarando()
+	if a:
+		var d := a.global_position - global_position
+		if absf(angle_difference(_rumo_alvo, atan2(d.x, d.z))) < 0.7:
+			_rumo_alvo = atan2(d.x, d.z)
 
 
 func _acelerar(alvo: Vector3, a: float, dt: float) -> void:
@@ -211,7 +235,7 @@ func cajado_visivel(sim: bool) -> void:
 func na_mao(peca: Node3D) -> void:
 	var osso: Node3D = $Equipment/Staff
 	for f in osso.get_children():
-		if f.name != &"Cajado":
+		if not f.name in [&"Cajado", &"Rastro"]:
 			f.queue_free()
 	if peca:
 		osso.add_child(peca)

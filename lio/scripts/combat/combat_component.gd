@@ -1,39 +1,54 @@
-## Golpes de cajado e esquiva. Cada um só funciona depois de liberado pela história.
-## Alvos: nós no grupo "alvo" com o método `levar_golpe(golpe, de_onde)`.
+## Golpes de cajado, sequências de botões, esquiva e a vida do Lio. Cada coisa só funciona depois de liberada pela história.
+## As fichas dos golpes estão em golpes.gd. Alvos: nós no grupo "alvo" com `levar_golpe(golpe, de_onde, dano, como)`.
 class_name CombatComponent
 extends Node
 
 signal golpeou(golpe: String, acertos: int)
+signal comecou_golpe(golpe: String, sequencia: String)
 signal esquivou
+signal esquiva_perfeita
 signal apanhou(dano: int)
 signal caiu
 
 const S := PlayerStateMachine.State
-## acerto e fim em segundos; passo = impulso para a frente (m/s); pausa = congelamento no impacto (s).
-const GOLPES := {
-	"golpe_1": {"acerto": 0.38, "emenda": 0.50, "fim": 0.74, "alcance": 1.75, "abre": 70.0, "passo": 2.6, "dano": 10, "pausa": 0.05, "tremor": 0.012, "som": "assobio_1"},
-	"golpe_2": {"acerto": 0.35, "emenda": 0.50, "fim": 0.74, "alcance": 1.75, "abre": 75.0, "passo": 2.6, "dano": 10, "pausa": 0.05, "tremor": 0.012, "som": "assobio_2"},
-	"golpe_3": {"acerto": 0.50, "emenda": 0.74, "fim": 0.92, "alcance": 1.85, "abre": 40.0, "passo": 3.0, "dano": 18, "pausa": 0.08, "tremor": 0.022, "som": "assobio_1"},
-	"golpe_forte": {"acerto": 0.82, "emenda": 1.05, "fim": 1.25, "alcance": 2.0, "abre": 85.0, "passo": 3.6, "dano": 32, "pausa": 0.11, "tremor": 0.035, "som": "assobio_forte"},
-}
-const SEQUENCIA := ["golpe_1", "golpe_2", "golpe_3"]
-const ESQUIVA := {"fim": 0.52, "velocidade": 7.2, "livre_de": 0.05, "livre_ate": 0.36}
-const VIDA := 100.0
+const ESQUIVA := {"fim": 0.46, "velocidade": 8.6, "livre_de": 0.02, "livre_ate": 0.34}
 const TONTO := 0.50                     ## segundos sem controle ao levar um golpe
-const LEMBRA := 0.35                    ## um botão apertado cedo ainda vale por este tempo
+const LEMBRA := 0.45                    ## um botão apertado cedo ainda vale por este tempo
+const VOLTA_A_CORRENTE := 0.55          ## depois do fim de um golpe, a sequência ainda continua por este tempo
+const CONTRA := 0.40                    ## depois da esquiva, o golpe rápido vira a resposta
+const FOCO_POR_ACERTO := 5.0
 
 var liberado := {"golpe": false, "golpe_forte": false, "esquivar": false}
 var intocavel := false                  ## durante a esquiva, nada acerta o Lio
-var vida := VIDA
+var vida := 100.0
+var concentracao := 100.0               ## alimenta os poderes; sobe a cada golpe que acerta
+var acertos_seguidos := 0
+var alvo: Node3D                        ## quem o Lio encara na luta
+var VIDA: float:
+	get: return Progresso.vida_maxima()
 var _ileso_ha := 0.0                    ## segundos desde o último golpe levado
 var _golpe := ""
-var _bateu := false
+var _sequencia := ""
+var _bateu := 0                         ## quantos acertos da ficha já aconteceram
+var _andou := 0                         ## quantos passos da ficha já foram dados
+var _fim_do_golpe := 0.0
+var _saiu_da_esquiva := INF
+var _sem_acerto := 0.0
 var _pedido := ""
 var _pedido_ha := 0.0
 var _parado_ate := 0
+var _ritmo := 1.0                       ## tempo do mundo fora das pausas de impacto
 
 @onready var lio: PlayerController = get_parent()
 @onready var magia: MagicComponent = lio.get_node("MagicComponent")
+@onready var rastro := RastroCajado.new()
+
+
+func _ready() -> void:
+	vida = VIDA
+	rastro.combate = self
+	rastro.name = "Rastro"
+	lio.get_node("Equipment/Staff").add_child(rastro)
 
 
 func liberar(qual: String) -> void:
@@ -45,11 +60,40 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	for a: String in liberado:
 		if liberado[a] and e.is_action_pressed(a):
-			# mirando, o golpe leve vira feitiço
+			# mirando, o golpe leve vira o fogo da mão
 			if a == "golpe" and magia.liberado and lio.em_foco():
-				magia.pedir()
+				magia.pedir("mao")
 			else:
 				pedir(a)
+	if e.is_action_pressed("feitico") and (magia.liberado or Progresso.poder != ""):
+		if lio.estados.atual in [S.ATTACK_LIGHT, S.ATTACK_HEAVY] and magia.liberado and Golpes.proximo(_sequencia, "F", Progresso.sabe)[0] != "":
+			pedir("feitico")
+		else:
+			magia.pedir("")
+	for i in 4:
+		if e.is_action_pressed("poder_%d" % (i + 1)):
+			Progresso.escolher(i)
+	if Progresso.poderes.size() > 1:
+		var i := Progresso.poderes.find(Progresso.poder)
+		if e.is_action_pressed("poder_seguinte"):
+			Progresso.escolher((i + 1) % Progresso.poderes.size())
+		elif e.is_action_pressed("poder_anterior"):
+			Progresso.escolher(posmod(i - 1, Progresso.poderes.size()))
+	if e.is_action_pressed("erva"):
+		usar_erva()
+
+
+func usar_erva(item := "erva") -> bool:
+	var p: Dictionary = Progresso.PERTENCES[item]
+	var cheio := vida >= VIDA if p.has("cura") else concentracao >= 100.0
+	if not p.usa or lio.estados.atual == S.DEAD or cheio or not Progresso.gastar(item):
+		return false
+	vida = minf(VIDA, vida + p.get("cura", 0.0))
+	concentracao = minf(100.0, concentracao + p.get("foco", 0.0))
+	Sons.tocar("cura", lio.global_position + Vector3.UP * 1.5, -4.0)
+	var brilho := Efeitos.particulas(Vector3.UP * 0.9, 40, 1.4, Vector2(0.02, 0.02), Color(0.45, 1.0, 0.5), Color(0.1, 0.6, 0.2, 0.0), 0.9, 0.45, 5.0, Vector3(0, 0.8, 0))
+	Efeitos.uma_vez(lio, brilho, 2.0)
+	return true
 
 
 func pedir(acao: String) -> void:
@@ -60,40 +104,75 @@ func pedir(acao: String) -> void:
 func _physics_process(dt: float) -> void:
 	_pedido_ha += dt
 	_ileso_ha += dt
+	_sem_acerto += dt
+	_saiu_da_esquiva += dt
+	concentracao = minf(100.0, concentracao + 3.0 * dt)
+	if _sem_acerto > 3.0:
+		acertos_seguidos = 0
 	if _ileso_ha > 7.0 and lio.estados.atual != S.DEAD:
-		vida = minf(VIDA, vida + 7.0 * dt)
-	if _pedido != "" and _pedido_ha > LEMBRA:
+		vida = minf(VIDA, vida + 5.0 * dt)
+	# no meio de um golpe o próximo botão fica guardado até a hora da emenda
+	if _pedido != "" and _pedido_ha > LEMBRA and _golpe == "":
 		_pedido = ""
+	_encarar()
 	var t := lio.estados.tempo
 	match lio.estados.atual:
 		S.ATTACK_LIGHT, S.ATTACK_HEAVY:
-			var g: Dictionary = GOLPES[_golpe]
-			if not _bateu and t >= g.acerto:
-				_bateu = true
-				_acertar(g)
-			if _pedido != "" and t >= g.emenda:
+			var g: Dictionary = Golpes.FICHAS[_golpe]
+			while _andou < g.passos.size() and t >= g.passos[_andou][0]:
+				_avancar(g.passos[_andou][1])
+				_andou += 1
+			while _bateu < g.acertos.size() and t >= g.acertos[_bateu]:
+				_bateu += 1
+				_acertar(g, _bateu == g.acertos.size())
+			if t > g.acertos[0] - 0.17 and t < g.acertos[-1] + 0.06:
+				_rebater(g)
+			# a esquiva corta o golpe a partir do primeiro acerto; os outros botões, na hora da emenda
+			if _pedido == "esquivar" and (_bateu > 0 or t < 0.12) or _pedido != "" and t >= g.emenda:
 				_atender()
 			elif t >= g.fim:
 				_terminar()
 		S.DODGE:
 			intocavel = t > ESQUIVA.livre_de and t < ESQUIVA.livre_ate
-			if t >= ESQUIVA.fim:
+			if t >= ESQUIVA.fim or t > 0.24 and _pedido in ["golpe", "golpe_forte"]:
+				_saiu_da_esquiva = 0.0
 				_terminar()
 		S.HIT:
 			intocavel = false
 			if t >= TONTO:
 				_terminar()
-		S.DEAD:
+		S.DEAD, S.CAST:
 			pass
 		_:
 			intocavel = false
+			_fim_do_golpe += dt
+			if _fim_do_golpe > VOLTA_A_CORRENTE:
+				_sequencia = ""
 			if _pedido != "" and lio.estados.livre() and lio.controlavel and lio.is_on_floor():
 				_atender()
+
+
+## Quem está mais perto e acordado é quem o Lio encara; os bonecos só contam bem de perto.
+func _encarar() -> void:
+	if is_instance_valid(alvo) and alvo.is_in_group("criatura") and alvo.is_in_group("alvo") and _dist(alvo) < 10.0 and Engine.get_physics_frames() % 20 != 0:
+		return
+	alvo = null
+	var nota := INF
+	for a: Node3D in get_tree().get_nodes_in_group("alvo"):
+		var d := _dist(a)
+		if a.is_in_group("criatura") and d < 9.0 and a.get("acordada") and d < nota:
+			nota = d
+			alvo = a
+
+
+func _dist(a: Node3D) -> float:
+	return Vector2(a.global_position.x - lio.global_position.x, a.global_position.z - lio.global_position.z).length()
 
 
 func _terminar() -> void:
 	intocavel = false
 	_golpe = ""
+	_fim_do_golpe = 0.0
 	lio.freio_da_acao = 14.0
 	lio.estados.trocar(S.IDLE, true)
 	if _pedido != "":
@@ -109,36 +188,57 @@ func _atender() -> void:
 			return
 	if p == "esquivar":
 		_esquivar()
-	elif p == "golpe_forte":
-		_golpear("golpe_forte", S.ATTACK_HEAVY)
-	else:
-		_golpear(SEQUENCIA[(SEQUENCIA.find(_golpe) + 1) % 3], S.ATTACK_LIGHT)
+		return
+	if p == "golpe" and _sequencia == "":
+		if _saiu_da_esquiva < CONTRA and Progresso.sabe("contra"):
+			_golpear("contra", "L")
+			return
+		if lio.velocidade_plana() > lio.dados.correr * 1.12 and Progresso.sabe("investida"):
+			_golpear("investida", "L")
+			return
+	var r := Golpes.proximo(_sequencia, {"golpe": "L", "golpe_forte": "P", "feitico": "F"}[p], Progresso.sabe)
+	if r[0] != "":
+		_golpear(r[0], r[1])
 
 
-func _golpear(nome: String, estado: PlayerStateMachine.State) -> void:
-	var g: Dictionary = GOLPES[nome]
+func _golpear(nome: String, sequencia: String) -> void:
+	var g: Dictionary = Golpes.FICHAS[nome]
 	_golpe = nome
-	_bateu = false
+	_sequencia = sequencia
+	_bateu = 0
+	_andou = 0
+	intocavel = false
 	lio.estados.trocar(S.IDLE, true)
-	lio.estados.trocar(estado, true)
+	lio.estados.trocar(S.ATTACK_HEAVY if sequencia.ends_with("P") else S.ATTACK_LIGHT, true)
 	lio.animador.tocar(nome)
-	Sons.tocar(g.som, lio.global_position + Vector3.UP * 1.2, -8.0, randf_range(0.92, 1.08), g.acerto - 0.20)
+	for a: float in g.acertos:
+		Sons.tocar(g.som, lio.global_position + Vector3.UP * 1.2, -8.0, randf_range(0.92, 1.08), maxf(0.01, a - 0.20))
 	# vira para o alvo mais próximo da direção pedida; sem alvo, golpeia para onde o jogador aponta
 	var d := lio.comando()
 	if d.length() < 0.1:
 		d = Vector3(sin(lio.rumo), 0, cos(lio.rumo))
-	var a := _alvo_perto(d)
-	var perto := INF
-	if a:
-		var ate := a.global_position - lio.global_position
+	_mirado = _alvo_perto(d)
+	if _mirado:
+		d = _mirado.global_position - lio.global_position
+	lio.virar_para(lio.global_position + d, true)
+	_rumo_do_golpe = Vector3(d.x, 0, d.z).normalized()
+	lio.freio_da_acao = 7.0
+	comecou_golpe.emit(nome, sequencia)
+
+
+var _mirado: Node3D
+var _rumo_do_golpe := Vector3.FORWARD
+
+
+## O passo leva o Lio até o alvo, mas para antes de atropelar.
+func _avancar(v: float) -> void:
+	if is_instance_valid(_mirado) and _mirado.is_in_group("alvo"):
+		var ate := _mirado.global_position - lio.global_position
 		ate.y = 0.0
-		perto = ate.length()
-		d = ate
-	lio.virar_para(lio.global_position + d)
-	# o passo para antes de atropelar o alvo
-	var passo: float = minf(g.passo, maxf(0.0, (perto - 1.15) * 4.0))
-	lio.freio_da_acao = 5.5
-	lio.velocity = d.normalized() * passo + Vector3(0, lio.velocity.y, 0)
+		_rumo_do_golpe = ate.normalized()
+		lio.virar_para(lio.global_position + ate)
+		v = minf(v * 1.35, maxf(0.0, (ate.length() - 1.25) * 5.0))
+	lio.velocity = _rumo_do_golpe * v + Vector3(0, lio.velocity.y, 0)
 
 
 func _alvo_perto(d: Vector3) -> Node3D:
@@ -148,35 +248,70 @@ func _alvo_perto(d: Vector3) -> Node3D:
 		var v := a.global_position - lio.global_position
 		v.y = 0.0
 		var ang := rad_to_deg(v.angle_to(d))
-		if v.length() < 3.2 and ang < 95.0 and v.length() + ang * 0.02 < nota:
-			nota = v.length() + ang * 0.02
+		if v.length() < 4.2 and ang < 100.0 and v.length() + ang * 0.025 < nota:
+			nota = v.length() + ang * 0.025
 			melhor = a
 	return melhor
 
 
-func _acertar(g: Dictionary) -> void:
+func _acertar(g: Dictionary, ultimo: bool) -> void:
 	var frente := Vector3(sin(lio.rumo), 0, cos(lio.rumo))
+	var poder: Dictionary = Poderes.FICHAS.get(Progresso.poder, {})
+	var dano := roundi(g.dano * (1.0 + minf(acertos_seguidos, 12) * 0.02))
+	var como := {"postura": g.postura * poder.get("postura", 1.0), "ergue": g.get("ergue", 0.0), "empurra": g.get("empurra", 0.0), "poder": "chama" if g.efeito == "palma" else Progresso.poder}
 	var n := 0
 	for a: Node3D in get_tree().get_nodes_in_group("alvo"):
 		var v := a.global_position - lio.global_position
+		var alto := absf(v.y)
 		v.y = 0.0
-		if v.length() < g.alcance and rad_to_deg(v.angle_to(frente)) < g.abre:
-			a.levar_golpe(_golpe, lio.global_position, g.dano)
+		if v.length() < g.alcance + poder.get("alcance", 0.0) and alto < 2.6 and rad_to_deg(v.angle_to(frente)) < g.abre:
+			a.levar_golpe(_golpe, lio.global_position, dano, como)
+			EfeitosGolpe.faisca(lio.get_parent(), a.global_position + Vector3.UP * 1.2 - v.normalized() * 0.35, v.normalized(), rastro.cor, clampf(dano / 22.0, 0.5, 1.8), rastro.magia)
 			n += 1
+	EfeitosGolpe.do_golpe(lio, g, frente, rastro.cor, rastro.magia)
 	if n > 0:
+		acertos_seguidos += n
+		_sem_acerto = 0.0
+		concentracao = minf(100.0, concentracao + FOCO_POR_ACERTO * n)
 		lio.camera.tremer(g.tremor)
-		_congelar(g.pausa)
+		lio.camera.empurrar(g.tremor * 1.4)
+		_congelar(g.pausa * (1.0 if ultimo else 0.6))
+	elif g.efeito in ["onda", "runas"]:
+		lio.camera.tremer(g.tremor * 0.7)
 	golpeou.emit(_golpe, n)
+
+
+## Uma seta de sombra ao alcance do cajado em movimento volta para quem mandou.
+func _rebater(g: Dictionary) -> void:
+	var frente := Vector3(sin(lio.rumo), 0, cos(lio.rumo))
+	for a: Node3D in get_tree().get_nodes_in_group("projetil"):
+		var v := a.global_position - lio.global_position
+		v.y = 0.0
+		if a.rebatida or v.length() > g.alcance + 0.6 or rad_to_deg(v.angle_to(frente)) > maxf(g.abre, 75.0):
+			continue
+		a.rebater(rastro.cor if rastro.magia > 0.0 else Color(1.0, 0.86, 0.66))
+		EfeitosGolpe.faisca(lio.get_parent(), a.global_position, -v.normalized(), rastro.cor, 1.5, 1.0)
+		Sons.tocar("rebate", a.global_position, 2.0)
+		Diretor.esquivou_bem()
+		_congelar(0.08)
+		lio.camera.tremer(0.03)
 
 
 ## O Lio leva um golpe. Devolve falso se ele esquivou.
 func apanhar(dano: int, de_onde: Vector3) -> bool:
-	if intocavel or lio.estados.atual == S.DEAD or not lio.controlavel:
+	if lio.estados.atual == S.DEAD or not lio.controlavel:
+		return false
+	if intocavel:
+		if lio.estados.atual == S.DODGE and _perfeita_ha < 0.0:
+			_perfeita()
 		return false
 	vida = maxf(0.0, vida - dano)
+	Diretor.levou(dano)
 	_ileso_ha = 0.0
 	_golpe = ""
+	_sequencia = ""
 	_pedido = ""
+	acertos_seguidos = 0
 	var d := lio.global_position - de_onde
 	d.y = 0.0
 	lio.virar_para(de_onde)
@@ -188,6 +323,7 @@ func apanhar(dano: int, de_onde: Vector3) -> bool:
 	if vida <= 0.0:
 		lio.estados.trocar(S.DEAD, true)
 		lio.animador.tocar("cair")
+		Diretor.caiu()
 		caiu.emit()
 	else:
 		lio.estados.trocar(S.HIT, true)
@@ -199,6 +335,7 @@ func apanhar(dano: int, de_onde: Vector3) -> bool:
 ## Depois de cair: de pé e inteiro outra vez.
 func reviver() -> void:
 	vida = VIDA
+	concentracao = 100.0
 	lio.animador.soltar()
 	lio.estados.trocar(S.IDLE, true)
 
@@ -209,10 +346,27 @@ func _congelar(s: float) -> void:
 	Engine.time_scale = 0.06
 
 
-func _process(_dt: float) -> void:
+var _perfeita_ha := -1.0                ## segundos (de relógio) que ainda faltam de câmera lenta
+
+
+## Esquivou no último instante: o mundo desacelera e a resposta sai com tudo.
+func _perfeita() -> void:
+	_perfeita_ha = 0.9
+	concentracao = minf(100.0, concentracao + 25.0)
+	Sons.tocar("luz_surge", Vector3.INF, -12.0, 1.5)
+	Diretor.esquivou_bem()
+	esquiva_perfeita.emit()
+
+
+func _process(dt: float) -> void:
+	var de_relogio := dt / maxf(Engine.time_scale, 0.01)
+	if _perfeita_ha >= 0.0:
+		_perfeita_ha -= de_relogio
+	_ritmo = lerpf(1.0, 0.32, smoothstep(0.0, 0.25, _perfeita_ha))
 	if _parado_ate > 0 and Time.get_ticks_msec() >= _parado_ate:
 		_parado_ate = 0
-		Engine.time_scale = 1.0
+	if _parado_ate == 0 and Engine.time_scale != _ritmo:
+		Engine.time_scale = _ritmo
 
 
 func _exit_tree() -> void:
@@ -224,13 +378,16 @@ func _esquivar() -> void:
 	var tras := d.length() < 0.1
 	if tras:
 		d = -Vector3(sin(lio.rumo), 0, cos(lio.rumo))
-	else:
-		lio.virar_para(lio.global_position + d)
+	elif not alvo:
+		lio.virar_para(lio.global_position + d, true)
 	_golpe = ""
+	_sequencia = ""
 	lio.estados.trocar(S.IDLE, true)
 	lio.estados.trocar(S.DODGE, true)
-	lio.animador.tocar("esquiva_tras" if tras else "esquiva")
-	lio.freio_da_acao = 13.0
-	lio.velocity = d.normalized() * ESQUIVA.velocidade * (0.8 if tras else 1.0) + Vector3(0, lio.velocity.y, 0)
+	var frente := Vector3(sin(lio.rumo), 0, cos(lio.rumo))
+	lio.animador.tocar("esquiva_tras" if tras or d.dot(frente) < -0.4 else "esquiva")
+	lio.freio_da_acao = 17.0
+	lio.velocity = d.normalized() * ESQUIVA.velocidade * (0.85 if tras else 1.0) + Vector3(0, lio.velocity.y, 0)
 	Sons.tocar("assobio_2", lio.global_position + Vector3.UP, -14.0, 0.75)
+	EfeitosGolpe.esquiva(lio, rastro.cor, rastro.magia)
 	esquivou.emit()

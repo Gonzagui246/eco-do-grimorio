@@ -1,17 +1,16 @@
-## Caminhante Sombrio: ronda, desconfia, percebe, persegue e ataca de perto. Todo golpe tem uma preparação visível
-## (o corpo recua e as rachaduras acendem), e depois dele a criatura fica aberta por um instante.
+## Caminhante Sombrio: ronda, desconfia, percebe, persegue, ataca de perto e usa os poderes da ficha dele (fichas_monstros.gd).
+## Todo golpe tem uma preparação visível (o corpo recua e as rachaduras acendem), e depois dele a criatura fica aberta por um instante.
+## Quem diz o quanto ele aperta é o Diretor.
 class_name Caminhante
 extends CharacterBody3D
 
 signal morreu
 signal percebeu
 
-enum E { RONDA, DESCONFIA, RUGE, PERSEGUE, GOLPE, ESPREITA, DANO, ATORDOADO, MORTO }
+enum E { RONDA, DESCONFIA, RUGE, PERSEGUE, GOLPE, ESPREITA, DANO, ATORDOADO, MORTO, PODER, NO_AR, RECUA }
 
 const CORPO := preload("res://assets/characters/criaturas/caminhante.glb")
 const ROXO := Color(0.70, 0.28, 1.0)
-const VIDA := 130.0
-const POSTURA := 58.0                   ## quanto apanha antes de ficar atordoado
 const PASSADA := {"andar": 1.45, "correr": 3.1}         ## metros por ciclo de 1 s
 const VISAO := 15.0
 const GIRO := 4.2
@@ -25,9 +24,21 @@ const GOLPES := {
 var lio: PlayerController
 var limites := Callable()               ## (x, z) -> distância até a área livre; negativa = dentro
 var ronda: Array[Vector3] = []          ## pontos por onde anda enquanto não vê ninguém
+var tipo := "caminhante"
+var ficha: Dictionary
 var estado := E.RONDA
-var vida := VIDA
-var _postura := POSTURA
+var vida := 0.0
+var acordada: bool:                    ## já viu o Lio e está na luta
+	get: return not estado in [E.RONDA, E.DESCONFIA, E.MORTO]
+var _postura := 0.0                     ## quanto ainda aguenta antes de ficar atordoado
+var _poder := ""
+var _descanso_poder := 2.5
+var _cura_postura := 0.0
+var _suspenso := 0.0                    ## segundos que ainda fica pendurado no ar
+var _altura_suspenso := 0.0
+var _some := 0.0                        ## 0 = inteiro, 1 = desfeito em fumaça
+var _vulto := Vector3.ZERO              ## onde ele vai reaparecer
+var _seguidos := 0                      ## quantas vezes apanhou sem conseguir reagir
 var _t := 0.0                           ## segundos no estado
 var _golpe := ""
 var _bateu := false
@@ -54,6 +65,9 @@ static var _ruido: NoiseTexture2D
 
 
 func _ready() -> void:
+	ficha = FichasMonstros.FICHAS[tipo]
+	vida = ficha.vida
+	_postura = ficha.postura
 	collision_layer = 4
 	collision_mask = 1 | 2
 	floor_max_angle = 0.87
@@ -67,6 +81,7 @@ func _ready() -> void:
 	add_child(_visual)
 	var corpo := CORPO.instantiate()
 	_visual.add_child(corpo)
+	_visual.scale = Vector3.ONE * ficha.tamanho
 	_anim = corpo.find_child("AnimationPlayer", true, false)
 	_esqueleto = corpo.find_child("Skeleton3D", true, false)
 	for n in ["parado", "fareja", "atordoado", "andar", "correr"]:
@@ -76,6 +91,7 @@ func _ready() -> void:
 	_pele.shader = Leveza.shader("res://shaders/criatura.gdshader")
 	_pele.set_shader_parameter("fibra", preload("res://assets/efeitos/casca.jpg"))
 	_pele.set_shader_parameter("ruido", ruido())
+	_pele.set_shader_parameter("brasa", ficha.cor)
 	for m: MeshInstance3D in corpo.find_children("*", "MeshInstance3D", true, false):
 		m.material_override = _pele
 		m.layers |= Mundo.CAMADA_VIVA
@@ -90,7 +106,7 @@ func _ready() -> void:
 	add_to_group("criatura")
 	_rumo = rotation.y
 	rotation = Vector3.ZERO
-	_visual.rotation.y = _rumo
+	_girar_corpo()
 	for p in ["LeftFoot", "RightFoot"]:
 		_pe[p] = {"osso": _esqueleto.find_bone(p), "alto": false}
 	_toca("parado")
@@ -119,9 +135,9 @@ func _no_osso(osso: String) -> BoneAttachment3D:
 
 
 func _efeitos() -> void:
-	_raios.montar(_esqueleto, [["LeftLowerArm", "LeftMiddleDistal"], ["RightLowerArm", "RightMiddleDistal"], ["LeftUpperArm", "LeftHand"], ["RightUpperArm", "RightHand"], ["LeftLowerLeg", "LeftFoot"]], Color(0.62, 0.32, 1.0))
+	_raios.montar(_esqueleto, [["LeftLowerArm", "LeftMiddleDistal"], ["RightLowerArm", "RightMiddleDistal"], ["LeftUpperArm", "LeftHand"], ["RightUpperArm", "RightHand"], ["LeftLowerLeg", "LeftFoot"]], (ficha.cor as Color).lerp(Color(0.5, 0.4, 1.0), 0.3))
 	add_child(_raios)
-	_luz.light_color = ROXO
+	_luz.light_color = ficha.cor
 	_luz.light_energy = 0.16
 	_luz.light_specular = 0.15
 	_luz.omni_range = 4.0
@@ -230,6 +246,13 @@ func _frente() -> Vector3:
 
 func _physics_process(dt: float) -> void:
 	_t += dt
+	_descanso_poder -= dt
+	_cura_postura += dt
+	if _cura_postura > 4.0 and estado != E.ATORDOADO:
+		_postura = minf(ficha.postura, _postura + 14.0 * dt)
+	if _suspenso > 0.0 or estado == E.NO_AR:
+		_pairar(dt)
+		return
 	var quer := Vector3.ZERO            ## velocidade pedida
 	var olha := Vector3.ZERO            ## para onde virar
 	var giro := GIRO
@@ -274,7 +297,9 @@ func _physics_process(dt: float) -> void:
 			olha = _ate_lio()
 			var d := olha.length()
 			quer = _desvia((olha.normalized().cross(Vector3.UP) * _lado - olha.normalized() * smoothstep(3.6, 1.8, d)).normalized()) * 1.05
-			if _t > _descanso:
+			if _tenta_poder(d):
+				quer = Vector3.ZERO
+			elif _t > _descanso and (Diretor.pode_atacar(self) or d > 5.5):
 				_troca(E.PERSEGUE)
 		E.GOLPE:
 			quer = _golpear(dt)
@@ -283,12 +308,21 @@ func _physics_process(dt: float) -> void:
 				olha = _ate_lio()
 				giro = 5.5
 		E.DANO:
-			if _t > 0.50:
-				_troca(E.PERSEGUE)
+			if _t > 0.42:
+				_depois_de_apanhar()
+		E.RECUA:
+			olha = _ate_lio()
+			if _t > 0.34:
+				_troca(E.PERSEGUE if randf() < Diretor.entre(0.3, 0.8) else E.ESPREITA)
+				_descanso = 0.7
+		E.PODER:
+			olha = _ate_lio()
+			giro = 3.0
+			_conjurar()
 		E.ATORDOADO:
 			_toca("atordoado", 0.25)
-			if _t > 3.0:
-				_postura = POSTURA
+			if _t > Diretor.entre(3.4, 2.2):
+				_postura = ficha.postura
 				_troca(E.RUGE)
 				_toca("ruge", 0.2)
 				Sons.tocar("criatura_grito", global_position + Vector3.UP * 1.8, 0.0, randf_range(0.95, 1.05))
@@ -326,13 +360,23 @@ func _perseguir() -> Vector3:
 		_suspeita = 0.0
 		_troca(E.RONDA)
 		return Vector3.ZERO
-	if d < 2.0:
-		_ataca("garra_1" if randf() < 0.75 else "esmaga")
-	elif d < 4.6 and d > 3.2 and _t > 0.6 and randf() < 0.025:
+	if not Diretor.pode_atacar(self):
+		# outro está atacando: cerca de longe, mas ainda pode mandar um poder
+		if d < 5.0:
+			_descanso = randf_range(0.6, 1.2)
+			_troca(E.ESPREITA)
+			return Vector3.ZERO
+	elif d < 2.0:
+		_ataca("garra_1" if randf() < 0.72 else "esmaga")
+		return Vector3.ZERO
+	elif d < 4.6 and d > 3.2 and _t > 0.6 and randf() < Diretor.entre(0.008, 0.04):
 		_ataca("esmaga")
-	elif rad_to_deg(v.angle_to(_frente())) > 70.0:
+		return Vector3.ZERO
+	if _tenta_poder(d):
+		return Vector3.ZERO
+	if rad_to_deg(v.angle_to(_frente())) > 70.0:
 		return _frente() * 0.6
-	return _desvia(v.normalized()) * (4.3 if d > 3.0 else 2.4)
+	return _desvia(v.normalized()) * (Diretor.entre(3.9, 5.0) if d > 3.0 else Diretor.entre(2.2, 3.0))
 
 
 ## Vira um pouco para o lado livre quando há algo na frente.
@@ -348,22 +392,110 @@ func _desvia(d: Vector3) -> Vector3:
 	return -d
 
 
+# ------------------------------------------------------------------ poderes
+
+func _tenta_poder(d: float) -> bool:
+	if _descanso_poder > 0.0 or lio.estados.atual == PlayerStateMachine.State.DEAD:
+		return false
+	var da: Array = (ficha.poderes as Array).filter(func(p: String) -> bool:
+		return d > FichasMonstros.PODERES[p].de and d < FichasMonstros.PODERES[p].ate)
+	if da.is_empty() or randf() > Diretor.entre(0.012, 0.05):
+		return false
+	var p: String = da.pick_random()
+	if p != "passo" and not _caminho_livre():
+		return false
+	_poder = p
+	_bateu = false
+	_descanso_poder = FichasMonstros.PODERES[p].descanso * Diretor.entre(1.35, 0.7)
+	_troca(E.PODER)
+	_golpe = ""
+	if FichasMonstros.PODERES[p].anim != "":
+		_anim.stop(true)
+		_toca(FichasMonstros.PODERES[p].anim, 0.14, _ritmo())
+		Sons.tocar("criatura_arma", global_position + Vector3.UP * 1.7, 1.0, 0.7)
+	if p == "passo":
+		_planeja_passo()
+	return true
+
+
+func _caminho_livre() -> bool:
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.4, lio.global_position + Vector3.UP * 1.2, 1)).is_empty()
+
+
+## Animação mais rápida quando a luta está dura.
+func _ritmo() -> float:
+	return ficha.ritmo * Diretor.entre(0.88, 1.15)
+
+
+func _conjurar() -> void:
+	var p: Dictionary = FichasMonstros.PODERES[_poder]
+	var r := _ritmo() if p.anim != "" else 1.0
+	if _poder == "passo":
+		_some = smoothstep(0.0, p.solta, _t) if not _bateu else 1.0 - smoothstep(p.solta, p.fim, _t)
+	if not _bateu and _t * r >= p.solta:
+		_bateu = true
+		var dano := int(p.dano * ficha.dano * Diretor.entre(0.75, 1.3))
+		match _poder:
+			"seta":
+				SetaSombra.lancar(get_parent(), global_position + _frente() * 0.8 + Vector3.UP * 1.35, self, lio, dano, ficha.cor)
+			"espinhos":
+				EspinhosSombra.criar(get_parent(), global_position + _frente() * 0.6, lio, dano, ficha.cor)
+				Sons.tocar("chao_bate", global_position, 0.0, 0.8)
+			"passo":
+				_reaparece()
+	if _t * r >= p.fim:
+		_some = 0.0
+		if _poder == "passo" and Diretor.pode_atacar(self) and _ate_lio().length() < 3.0:
+			_ataca("garra_1")
+		else:
+			_descanso = Diretor.entre(1.6, 0.6)
+			_troca(E.ESPREITA)
+
+
+## Passo de sombra: some numa nuvem e volta ao lado ou atrás do Lio.
+func _planeja_passo() -> void:
+	var atras := -Vector3(sin(lio.rumo), 0, cos(lio.rumo))
+	_vulto = global_position
+	for a: float in [0.0, 0.7, -0.7, 1.4, -1.4, 2.2]:
+		var p := lio.global_position + atras.rotated(Vector3.UP, a) * 2.0
+		if limites.is_valid() and limites.call(p.x, p.z) > 0.0:
+			continue
+		var h := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.6, p + Vector3.DOWN * 1.6, 1))
+		if h and h.position.y < p.y + 0.6:
+			_vulto = h.position
+			break
+	Sons.tocar("sombra_passo", global_position + Vector3.UP, 0.0)
+	_solta(fumaca(34, 0.5), global_position + Vector3.UP * 0.9, 3.5)
+	EfeitosGolpe.selo(get_parent(), _vulto, 1.1, ficha.cor, 0.0, 0.9, 1.0)       # o chão avisa onde ele vai sair
+
+
+func _reaparece() -> void:
+	global_position = _vulto + Vector3.UP * 0.05
+	reset_physics_interpolation()
+	var v := _ate_lio()
+	_rumo = atan2(v.x, v.z)
+	_solta(fumaca(34, 0.5), global_position + Vector3.UP * 0.9, 3.5)
+	EfeitosGolpe.clarao(get_parent(), global_position + Vector3.UP * 1.1, ficha.cor, 1.8, 3.0)
+
+
 # ------------------------------------------------------------------ atacar
 
 func _ataca(g: String) -> void:
+	Diretor.ataca(self, true)
 	_golpe = g
 	_bateu = false
 	_troca(E.GOLPE)
 	_anim.stop(true)
-	_toca(g, 0.14)
+	_toca(g, 0.14, _ritmo())
 	Sons.tocar("criatura_arma", global_position + Vector3.UP * 1.7, 0.0, 0.8 if g == "esmaga" else randf_range(0.95, 1.1))
-	Sons.tocar("assobio_forte" if g == "esmaga" else "assobio_2", global_position + Vector3.UP * 1.4, -4.0, 0.8, GOLPES[g].acerto - 0.16)
+	Sons.tocar("assobio_forte" if g == "esmaga" else "assobio_2", global_position + Vector3.UP * 1.4, -4.0, 0.8, GOLPES[g].acerto / _ritmo() - 0.16)
 
 
 func _golpear(_dt: float) -> Vector3:
 	var g: Dictionary = GOLPES[_golpe]
 	var v := _ate_lio()
-	if not _bateu and _t >= g.acerto:
+	var t := _t * _ritmo()
+	if not _bateu and t >= g.acerto:
 		_bateu = true
 		if _golpe == "esmaga":
 			lio.camera.tremer(0.05 * smoothstep(8.0, 1.5, v.length()))
@@ -371,18 +503,19 @@ func _golpear(_dt: float) -> Vector3:
 			var p := Efeitos.particulas(Vector3.ZERO, 40, 0.9, Vector2(0.05, 0.05), Color(0.55, 0.2, 1.0), Color(0.3, 0.05, 0.8, 0.0), 3.2, 0.5, 3.0, Vector3(0, -5, 0))
 			_solta(p, global_position + _frente() * 1.3 + Vector3.UP * 0.1, 1.2)
 		if v.length() < g.alcance and rad_to_deg(v.angle_to(_frente())) < g.abre:
-			if lio.get_node("CombatComponent").apanhar(g.dano, global_position):
+			if lio.get_node("CombatComponent").apanhar(int(g.dano * ficha.dano * Diretor.entre(0.7, 1.3)), global_position):
 				Sons.tocar("criatura_bate", lio.global_position + Vector3.UP, -2.0, randf_range(0.95, 1.1))
-	if _t >= g.fim:
-		if g.emenda != "" and v.length() < 3.0:
+	if t >= g.fim:
+		if g.emenda != "" and v.length() < 3.0 and randf() < Diretor.entre(0.35, 1.0):
 			_ataca(g.emenda)
 		else:
-			_descanso = randf_range(1.0, 1.9)
+			Diretor.ataca(self, false)
+			_descanso = randf_range(0.8, 1.2) * Diretor.entre(2.0, 0.7)
 			_lado = 1.0 if randf() < 0.5 else -1.0
 			_troca(E.ESPREITA)
 	# o avanço acontece junto com a garra e para antes de atropelar
-	if _t > g.trava and _t < g.acerto + 0.08:
-		return _frente() * minf(g.pulo, maxf(0.0, (v.length() - 1.25) * 5.0))
+	if t > g.trava and t < g.acerto + 0.08:
+		return _frente() * minf(g.pulo * Diretor.entre(0.9, 1.2), maxf(0.0, (v.length() - 1.25) * 5.0))
 	return Vector3.ZERO
 
 
@@ -403,39 +536,132 @@ func _solta(p: GPUParticles3D, onde: Vector3, dura: float) -> void:
 
 # ------------------------------------------------------------------ apanhar
 
-func levar_golpe(golpe: String, de_onde: Vector3, dano: int) -> void:
-	if estado == E.MORTO:
+## `como`: postura (vezes o dano), ergue e empurra (m/s), poder, tonteia, derruba.
+func levar_golpe(golpe: String, de_onde: Vector3, dano: int, como := {}) -> void:
+	if estado == E.MORTO or _some > 0.5:
 		return
-	var fogo := golpe == "fogo"
-	var furtivo := estado in [E.RONDA, E.DESCONFIA]
-	vida -= dano * (1.6 if estado == E.ATORDOADO else 2.0 if furtivo else 1.0)
-	_postura -= dano * (1.4 if golpe == "golpe_forte" else 1.0)
-	_clarao = 1.0
-	_suspeita = 1.0
+	var poder: String = como.get("poder", "")
 	var d := global_position - de_onde
 	d.y = 0.0
-	velocity += d.normalized() * (1.5 + dano * 0.07)
+	d = d.normalized() if d.length() > 0.02 else -_frente()
+	# quem repete sempre o mesmo golpe acaba lido: ele recua na hora e fica fora do alcance
+	if estado in [E.PERSEGUE, E.ESPREITA] and Golpes.FICHAS.has(golpe) and como.get("ergue", 0.0) == 0.0 and randf() < Diretor.previsto(golpe) * Diretor.entre(0.1, 0.75):
+		_recua(d)
+		return
+	var furtivo := estado in [E.RONDA, E.DESCONFIA]
+	vida -= dano * (1.35 if estado == E.ATORDOADO else 2.0 if furtivo else 1.0)
+	_postura -= dano * como.get("postura", 1.0)
+	_cura_postura = 0.0
+	_clarao = 1.0
+	_suspeita = 1.0
+	_seguidos += 1
+	Diretor.acertou(golpe)
+	velocity += d * (1.5 + dano * 0.07 + como.get("empurra", 0.0))
 	var p := Efeitos.particulas(Vector3.ZERO, 26, 0.7, Vector2(0.035, 0.035), Color(0.72, 0.42, 1.0), Color(0.35, 0.06, 0.9, 0.0), 2.6, 0.10, 4.0, Vector3(0, -4.5, 0))
-	_solta(p, global_position + Vector3.UP * 1.25 - d.normalized() * 0.25, 1.0)
-	Sons.tocar("madeira_3", global_position + Vector3.UP, -2.0, randf_range(0.7, 0.8))
-	if fogo:
-		_queima = 3.2
-		_fogo.emitting = true
+	_solta(p, global_position + Vector3.UP * 1.25 - d * 0.25, 1.0)
+	Sons.tocar("impacto", global_position + Vector3.UP, clampf(dano * 0.12 - 3.0, -3.0, 3.0), randf_range(0.92, 1.08) * (1.15 if dano < 15 else 0.9))
+	if poder == "chama" and golpe != "rebatida":
+		queimar(3.2 if golpe == "fogo" else 1.6)
 	if vida <= 0.0:
 		_morrer()
-	elif _postura <= 0.0 and estado != E.ATORDOADO:
-		_postura = 0.0
+		return
+	var parava: bool = golpe in ["golpe_forte", "finca", "ascende", "palma", "voz", "peso", "fogo", "rebatida", "travessia", "contra"]
+	if como.get("ergue", 0.0) > 0.0 or como.get("derruba", false):
+		_larga()
+		_troca(E.NO_AR)
+		velocity.y = como.get("ergue", 1.5)
+		_anim.stop(true)
+		_toca("dano", 0.06, 0.6)
+		Sons.tocar("criatura_dano", global_position + Vector3.UP * 1.6, -1.0, randf_range(0.95, 1.1))
+	elif estado == E.NO_AR:
+		velocity.y = maxf(velocity.y, 2.4)          # no ar, cada golpe o segura mais um pouco
+	elif (_postura <= 0.0 or como.get("tonteia", false)) and estado != E.ATORDOADO:
+		_larga()
+		_postura = maxf(_postura, 0.0)
 		_troca(E.ATORDOADO)
 		Sons.tocar("criatura_dano", global_position + Vector3.UP * 1.6, 0.0, 0.8)
 	elif estado == E.ATORDOADO:
-		pass
-	elif estado == E.GOLPE and (_golpe == "esmaga" or _t > 0.4) and golpe != "golpe_forte" and not fogo:
+		_toca("atordoado", 0.1)
+	elif estado in [E.GOLPE, E.PODER] and (_golpe == "esmaga" or _poder == "espinhos" or _t > 0.4) and not parava:
 		pass                                 # no meio do ataque ele aguenta golpe leve
 	else:
+		_larga()
 		_troca(E.DANO)
 		_anim.stop(true)
 		_toca("dano", 0.06)
 		Sons.tocar("criatura_dano", global_position + Vector3.UP * 1.6, -2.0, randf_range(0.95, 1.15))
+
+
+## Solta a vez de atacar e o poder que estava preparando.
+func _larga() -> void:
+	Diretor.ataca(self, false)
+	_golpe = ""
+	_poder = ""
+	_some = 0.0
+
+
+## Apanhou vários golpes seguidos: conforme a força da luta, revida ou escapa para trás.
+func _depois_de_apanhar() -> void:
+	if _seguidos >= 3 and randf() < Diretor.entre(0.15, 0.6):
+		_seguidos = 0
+		_recua(-_ate_lio().normalized())
+	elif _seguidos >= 2 and randf() < Diretor.entre(0.1, 0.5) and _ate_lio().length() < 2.6 and Diretor.pode_atacar(self):
+		_seguidos = 0
+		_ataca("garra_2")
+	else:
+		_troca(E.PERSEGUE)
+
+
+func _recua(d: Vector3) -> void:
+	_larga()
+	_troca(E.RECUA)
+	var para := _desvia(d)
+	velocity = Vector3(para.x, 0, para.z) * 7.5
+	_toca("andar", 0.08, 2.0)
+	_solta(fumaca(14, 0.35), global_position + Vector3.UP * 0.8, 2.6)
+	Sons.tocar("sombra_passo", global_position + Vector3.UP, -8.0, 1.4)
+
+
+func queimar(s: float) -> void:
+	_queima = maxf(_queima, s)
+	_fogo.emitting = true
+
+
+## Preso no ar por `s` segundos, `alto` metros acima do chão (0 = só congela onde está).
+func suspender(s: float, alto: float) -> void:
+	if estado == E.MORTO:
+		return
+	_larga()
+	_suspenso = s
+	_altura_suspenso = alto
+	_troca(E.NO_AR)
+	_anim.stop(true)
+	_toca("atordoado" if alto > 0.0 else "dano", 0.10, 0.7 if alto > 0.0 else 0.15)
+	velocity = Vector3.ZERO
+
+
+## No ar: ou o poder o segura, ou ele cai e se estatela.
+func _pairar(dt: float) -> void:
+	if _suspenso > 0.0:
+		_suspenso -= dt
+		velocity = Vector3(0, _altura_suspenso * 2.6 * smoothstep(0.0, 0.5, _suspenso), 0)
+		_visual.rotation.z = sin(_t * 2.3) * 0.16 * signf(_altura_suspenso)
+	else:
+		velocity = Vector3(velocity.x * exp(-1.6 * dt), velocity.y - 15.0 * dt, velocity.z * exp(-1.6 * dt))
+	move_and_slide()
+	_girar_corpo()
+	if _suspenso > 0.0:
+		_visual.rotation.x = sin(_t * 1.7) * 0.22 * signf(_altura_suspenso)
+	if _suspenso <= 0.0 and is_on_floor() and _t > 0.12 and velocity.y <= 0.0:
+		EfeitosGolpe.poeira(get_parent(), global_position, 0.8, 9, 1.4)
+		Sons.tocar("criatura_bate", global_position, -4.0, 0.7)
+		if _postura <= 0.0:
+			_troca(E.ATORDOADO)
+		else:
+			_troca(E.DANO)
+			_toca("dano", 0.08)
+	_arder(dt)
+	_aparencia(dt)
 
 
 func _arder(dt: float) -> void:
@@ -452,6 +678,13 @@ func _arder(dt: float) -> void:
 
 func _morrer() -> void:
 	_troca(E.MORTO)
+	_larga()
+	Diretor.matou()
+	Progresso.ganhar(ficha.experiencia)
+	for i: Array in ficha.deixa:
+		if randf() < i[1]:
+			Progresso.guardar(i[0])
+	Almas.voar(get_parent(), global_position + Vector3.UP * 1.0, lio, ficha.cor)
 	remove_from_group("alvo")
 	collision_layer = 0
 	collision_mask = 1
@@ -472,6 +705,10 @@ func _morrer() -> void:
 
 # ------------------------------------------------------------------ corpo
 
+func _girar_corpo() -> void:
+	_visual.basis = Basis(Vector3.UP, _rumo).scaled(Vector3.ONE * ficha.tamanho)
+
+
 func _mover(quer: Vector3, olha: Vector3, giro: float, dt: float) -> void:
 	var p := Vector3(velocity.x, 0, velocity.z).move_toward(quer, (22.0 if estado == E.GOLPE else 9.0) * dt)
 	velocity = Vector3(p.x, -1.0 if is_on_floor() else velocity.y - 14.0 * dt, p.z)
@@ -479,7 +716,7 @@ func _mover(quer: Vector3, olha: Vector3, giro: float, dt: float) -> void:
 	if olha.length_squared() > 0.01:
 		var falta := angle_difference(_rumo, atan2(olha.x, olha.z))
 		_rumo = wrapf(_rumo + clampf(falta * 6.0, -giro, giro) * dt, -PI, PI)
-	_visual.rotation.y = _rumo
+	_girar_corpo()
 	# o passo sai da velocidade real, então o pé não escorrega
 	if estado in [E.RONDA, E.DESCONFIA, E.PERSEGUE, E.ESPREITA]:
 		var v := Vector2(velocity.x, velocity.z).length()
@@ -505,6 +742,7 @@ func _aparencia(dt: float) -> void:
 		E.RONDA: alvo = 0.7
 		E.RUGE: alvo = 2.4
 		E.GOLPE: alvo = 3.4 if not _bateu else 1.2
+		E.PODER: alvo = 4.6 if not _bateu else 1.4
 		E.ATORDOADO: alvo = 0.35
 		E.MORTO: alvo = 0.25
 	_energia = lerpf(_energia, alvo, 1.0 - exp(-(7.0 if alvo > _energia else 4.0) * dt))
@@ -512,6 +750,8 @@ func _aparencia(dt: float) -> void:
 	_pele.set_shader_parameter("energia", _energia)
 	_pele.set_shader_parameter("clarao", _clarao)
 	_pele.set_shader_parameter("queima", clampf(_queima, 0.0, 1.0))
+	if estado != E.MORTO:
+		_pele.set_shader_parameter("sumindo", _some)
 	_raios.forca = 0.0 if estado == E.MORTO else _energia
 	_luz.light_energy = 0.16 * _energia * (1.0 + 0.2 * sin(Time.get_ticks_msec() * 0.013)) + 3.0 * clampf(_queima, 0.0, 1.0)
-	_luz.light_color = ROXO.lerp(Color(1.0, 0.45, 0.14), clampf(_queima, 0.0, 1.0) * 0.8)
+	_luz.light_color = (ficha.cor as Color).lerp(Color(1.0, 0.45, 0.14), clampf(_queima, 0.0, 1.0) * 0.8)

@@ -77,11 +77,95 @@ func _luta() -> void:
 	_confere(tiros < 12, "o fogo mata (%d lançados, vida inicial %.0f)" % [tiros, vida])
 	_confere(await _ate(func() -> bool: return not is_instance_valid(c), 9.0), "ela se desfaz")
 	_confere(await _ate(func() -> bool: return is_instance_valid(campo.criatura), 15.0), "vem outra")
+	await _golpes_e_poderes()
 	# o Lio cai e volta
 	combate.vida = 1.0
 	combate.apanhar(10, lio.global_position + Vector3.FORWARD)
 	_confere(viu[2] > 0 and lio.estados.atual == PlayerStateMachine.State.DEAD, "o Lio cai")
 	_confere(await _ate(func() -> bool: return lio.estados.livre() and combate.vida == combate.VIDA, 6.0), "e recomeça inteiro")
+
+
+## Cada sequência de botões tem de virar o golpe certo, e cada poder tem de sair e ferir.
+func _golpes_e_poderes() -> void:
+	await _ate(func() -> bool: return campo.criatura != null and campo.criatura.is_on_floor(), 3.0)
+	var c := campo.criatura
+	c.vida = 1e6
+	for outra in campo.criaturas:
+		if outra != c and is_instance_valid(outra):
+			outra.set_physics_process(false)        # a segunda da onda só assiste
+	var saiu: Array[String] = []
+	var acertos := [0]
+	combate.comecou_golpe.connect(func(g: String, _s: String) -> void: saiu.append(g))
+	combate.golpeou.connect(func(_g: String, n: int) -> void: acertos[0] += n)
+	for s: String in Golpes.CADEIAS:
+		await _ate(func() -> bool: return lio.estados.livre() and combate._fim_do_golpe > CombatComponent.VOLTA_A_CORRENTE, 4.0)
+		saiu.clear()
+		acertos[0] = 0
+		_encosta(c)
+		for i in s.length():
+			combate.pedir({"L": "golpe", "P": "golpe_forte", "F": "feitico"}[s[i]])
+			await _ate(func() -> bool: return saiu.size() > i, 2.0)
+			combate.vida = combate.VIDA
+		var quer: Array[String] = []
+		for i in s.length():
+			quer.append(Golpes.CADEIAS[s.left(i + 1)])
+		await _ate(func() -> bool: return lio.estados.livre(), 2.0)
+		_confere(saiu == quer and acertos[0] > 0, "%s: %s, %d acertos" % [s, " > ".join(saiu), acertos[0]])
+	for p: String in Poderes.FICHAS:
+		await _ate(func() -> bool: return lio.estados.livre() and combate.magia._espera <= 0.0, 4.0)
+		Progresso.poder = p
+		Progresso.mudou.emit()
+		combate.concentracao = 100.0
+		combate.vida = combate.VIDA
+		_encosta(c, 3.0)
+		c._some = 0.0
+		var antes := c.vida
+		combate.magia.pedir("")
+		_confere(await _ate(func() -> bool: return c.vida < antes - 15.0, 3.0), "poder %s fere (%.0f)" % [p, antes - c.vida])
+	# seta de sombra rebatida
+	await _ate(func() -> bool: return lio.estados.livre(), 3.0)
+	_encosta(c, 6.0)
+	c.set_physics_process(false)
+	SetaSombra.lancar(mundo, c.global_position + Vector3.UP * 1.3, c, lio, 13, c.ficha.cor)
+	var seta: SetaSombra = get_tree().get_nodes_in_group("projetil")[-1]
+	await _ate(func() -> bool: return not is_instance_valid(seta) or seta.global_position.distance_to(lio.global_position) < 4.2, 3.0)
+	combate.pedir("golpe")
+	_confere(await _ate(func() -> bool: return is_instance_valid(seta) and seta.rebatida, 1.0), "o cajado rebate a seta de sombra")
+	await _ate(func() -> bool: return not is_instance_valid(seta), 2.0)
+	c.set_physics_process(true)
+	for q: String in FichasMonstros.PODERES:
+		combate.vida = combate.VIDA
+		_encosta(c, 4.5)
+		c._larga()
+		c._poder = q
+		c._bateu = false
+		if q == "passo":
+			c._planeja_passo()
+		c._troca(Caminhante.E.PODER)
+		var levou := [0]
+		var ouve := func(d: int) -> void: levou[0] += d
+		combate.apanhou.connect(ouve)
+		var vulto := c._vulto
+		await _ate(func() -> bool: return levou[0] > 0, 3.0)
+		combate.apanhou.disconnect(ouve)
+		_confere(levou[0] > 0 or q == "passo" and c.global_position.distance_to(vulto) < 3.0, "poder de sombra %s (%d de dano)" % [q, levou[0]])
+	Diretor.recomecar()
+	print("  força da luta: %.2f" % Diretor.forca)
+
+
+func _encosta(c: Caminhante, longe := 1.7) -> void:
+	lio.teleportar(Vector3(0.4, 0.05, -7.0), PI)
+	c.global_position = lio.global_position + Vector3(0, 0.05, -longe)
+	c.velocity = Vector3.ZERO
+	c._rumo = 0.0
+	c._descanso_poder = INF
+	c._seguidos = -99                    # sem escapar no meio da conferência
+	c._suspeita = 1.0
+	if not c.acordada:
+		c._troca(Caminhante.E.PERSEGUE)
+	Diretor.recomecar()
+	Diretor.forca = 0.2
+	Diretor._atacando[lio.get_instance_id()] = true         # a vez é de outro: ela só cerca
 
 
 # ------------------------------------------------------------------ fotos

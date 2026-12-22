@@ -186,3 +186,12 @@
 - DECISÃO do Guilherme (15:10): dois níveis de mapa. Macro = vale inteiro; micro = um mapa por região, com tudo dentro. O templo dos magos de luz fica na primeira região: ali o Lio aprende a primeira técnica de fogo, pela mão (bíblia, cenas 9 e 10).
 - Região do Carvalhal (proposta): 1 casa do Lio (golpes), 2 casa do senhor (ler o inimigo), 3 campo da lebre (lança), 4 lago das criaturas (esquiva), 5 cabana abandonada (manual), 6 templo (fogo da mão), 7 aldeia queimada (Chama no cajado). Uns 85 min, contando o Capítulo 1. O fogo abre as raízes: atalho para casa e estrada do Moinho. O templo fica na montanha do mapa do diário.
 - Templo (proposta sobre a imagem do Guilherme): dois murais mostram gestos, a parede caída levou o terceiro, e ele está no manual da cabana. Na visão, os magos de luz repetem os gestos. O jogador faz os três na ordem: falha duas vezes e o fogo sai na terceira.
+
+## Combate novo (22/12, a partir do pedido das 15:36)
+- Decisão do Guilherme: combos por sequência de botões, cada um com animação própria; poderes no cajado; sem agarrar; monstros com vida, poderes e IA que regula a força.
+- Três botões: golpe rápido, golpe forte e magia. 17 sequências com 13 golpes; mais a investida (correndo) e a resposta (logo depois da esquiva). O básico vem do treino; o resto se compra com experiência no caderno (Tab).
+- O poder aceso muda a cor e o efeito dos golpes: Chama queima, Peso desequilibra, Travessia alcança mais longe, Voz desequilibra um pouco e o grito deixa tonto. Sem poder, o cajado é só madeira: nenhum brilho, só o ar cortado.
+- Poderes gastam concentração, que volta batendo. Esquiva no último instante deixa o tempo lento.
+- Monstros: vida e equilíbrio à vista; seta de sombra (o cajado rebate), espinhos no chão e passo de sombra. O Diretor (`diretor.gd`) aperta quem domina, alivia quem apanha e faz as criaturas recuarem de golpes repetidos.
+- Vida, inventário e barras só aparecem na luta; andando em paz a tela fica limpa.
+- Movimento: resposta quase imediata; peso só na corrida máxima. Parado, ele se ajeita e olha em volta; diante de um inimigo, fica em guarda.

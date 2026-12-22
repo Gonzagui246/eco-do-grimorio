@@ -71,6 +71,11 @@ func _ready() -> void:
 	_marca_texto = _texto(23, "500-normal", Control.PRESET_TOP_LEFT, 0, 0)
 	_marca_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_marca_texto.modulate.a = 1.0
+	if lio:
+		var painel := Painel.new()
+		painel.lio = lio
+		add_child(painel)
+		move_child(painel, _preto.get_index())          # o escurecer cobre as barras
 	# nada aqui é clicável: sem isto a tela preta do escurecer engole o mouse e a câmera não gira
 	for c: Control in find_children("*", "Control", true, false):
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE

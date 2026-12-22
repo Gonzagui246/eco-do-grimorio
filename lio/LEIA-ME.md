@@ -44,10 +44,26 @@ As três primeiras etapas ficam em `scripts/historia/inverno.gd`. A tora, a bra�
 Fotos da história: `FOTO_CADA=2 FOTO_DE=10 FOTO_ATE=30 FOTO_PASTA=pasta ETAPA=1 godot --path . --fixed-fps 20 -- --historia`.
 Cenas ao vivo usam `scripts/historia/cutscene.gd`; Enter pula.
 
+## Combate
+
+Controles: botão esquerdo = golpe rápido (L), Q ou botão do meio = golpe forte (P), F = poder, 1 a 4 ou a roda do mouse = escolher o poder, espaço = esquiva, R = erva, Tab = caderno. Mirar (botão direito) e clicar solta o fogo da mão.
+
+| Novo | Onde |
+| --- | --- |
+| Golpe | animação em `blender/lio_combate.py`, ficha e sequência em `scripts/combat/golpes.gd`, nome em `GESTOS` de `player_animator.gd` |
+| Poder do cajado | ficha em `scripts/magic/poderes.gd` e um arquivo `poder_*.gd` com `soltar(magia)` |
+| Monstro | ficha em `scripts/enemies/fichas_monstros.gd` (vida, dano, poderes, experiência, o que deixa) |
+| Pertence | `PERTENCES` em `scripts/systems/progresso.gd` |
+
+- `combat_component.gd` lê os botões e as sequências; `efeitos_golpe.gd` tem as peças dos efeitos (selo no chão, poeira, pedras, faíscas, ar que entorta, colunas); `rastro_cajado.gd` é a lâmina de luz do cajado.
+- `scripts/enemies/diretor.gd` regula a força da luta pelo desempenho do jogador.
+- `scripts/ui/painel.gd` (barras) e `scripts/ui/caderno.gd` (golpes, poderes e pertences).
+- Conferir poses: `ANIMA="giro,queda" SAIDA=/tmp/t.png godot --path . res://testes/Tira.tscn`. Fotografar lances: `FOTO=giro,peso godot --path . --fixed-fps 30 -- --luta --fotos=pasta`.
+
 ## Magia e criaturas
 
 - `scripts/magic/aneis_magia.gd` (anéis de símbolos) e `fitas_luz.gd` (fitas) são as peças de toda magia; a luz-guia e o fogo (`bola_fogo.gd`, `feitico_fogo.gd`, `impacto_fogo.gd`) só mudam cor, tamanho e ritmo.
-- `scripts/magic/magic_component.gd`: tecla F, ou mirar com o botão direito e clicar. Fica desligado até a história liberar.
+- `scripts/magic/magic_component.gd`: mira, preparo e disparo do fogo da mão e dos poderes. Fica desligado até a história liberar.
 - Caminhante Sombrio: modelo e movimentos em `blender/caminhante.py`, comportamento e números (vida, dano, tempo de cada golpe) no começo de `scripts/enemies/caminhante.gd`.
 - Campo de prova: opção no menu inicial (`scripts/historia/campo_prova.gd`). Teste: `godot --headless --fixed-fps 60 --path . -- --campo --teste`.
 
@@ -66,8 +82,8 @@ Para medir o peso de cada lugar: `godot --path . --rendering-method gl_compatibi
 
 1. Personagem e movimentação: movimentação pronta; o modelo do Lio será trocado por um gerado da arte
 2. Câmera: feita, aguardando avaliação do Guilherme na casa
-3. Combate físico: golpes liberados no treino com os bonecos
-4. Magia: primeiro feitiço (fogo) no campo de prova, aguardando avaliação
-5. Inimigos: Caminhante Sombrio no campo de prova, aguardando avaliação
+3. Combate físico: 13 golpes em 17 sequências, aguardando avaliação; o básico é liberado no treino com os bonecos
+4. Magia: fogo da mão e quatro poderes do cajado no campo de prova, aguardando avaliação
+5. Inimigos: Caminhante Sombrio (duas fichas, três poderes) no campo de prova, aguardando avaliação
 6. Cenário: interior da casa aprovado; exterior refeito, aguardando avaliação
 7. Narrativa: capítulo 1 do sonho até a casa do velho, mais rotina e treino

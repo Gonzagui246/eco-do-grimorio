@@ -13,6 +13,7 @@ boot_splash/bg_color=Color(0.02, 0.022, 0.026, 1)
 [autoload]
 
 Sons="*res://scripts/systems/sons.gd"
+Progresso="*res://scripts/systems/progresso.gd"
 
 [display]
 

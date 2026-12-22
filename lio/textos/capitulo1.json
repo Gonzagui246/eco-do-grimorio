@@ -192,10 +192,12 @@
 	"velho_depois": "A conversa com o velho entra no próximo trecho. Na tarde seguinte...",
 	"campo": {
 		"objetivo": "Campo de prova: algo se mexe na mata",
-		"outro": "Ele se desfez. Outro vai sentir o cheiro",
-		"fogo": [
+		"outro": "Desfeito. Outros vão sentir o cheiro",
+		"golpes": ["Combos", "Botão esquerdo e Q, em ordens diferentes", "Tab abre o caderno com todas as sequências"],
+    "poderes": ["Poderes do cajado", "1 a 4 escolhem, F solta", "R mastiga uma erva"],
+    "fogo": [
 			"Fogo",
-			"F, ou mire com o botão direito e clique",
+			"Mire com o botão direito e clique",
 			"O alvo é quem estiver perto do centro da tela"
 		]
 	}

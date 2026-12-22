@@ -20,7 +20,10 @@ MODELOS = ["treasure_chest", "wicker_basket_01", "wooden_spoon", "fish_knife", "
            # casa do velho
            "Rockingchair_01", "GothicCabinet_01", "wooden_bookshelf_worn", "wooden_stool_01", "round_wooden_table_01", "wooden_table_02", "spinning_wheel_01", "brass_candleholders",
            "wooden_candlestick", "brass_pot_01", "wooden_bowl_02", "wicker_basket_02", "vintage_grandfather_clock_01", "lantern_chandelier_01", "seadogs_compass",
-           "book_encyclopedia_set_01", "carved_wooden_plate"]
+           "book_encyclopedia_set_01", "carved_wooden_plate",
+           # a jornada até o templo
+           "mountainside", "namaqualand_cliff_01", "namaqualand_cliff_02", "rock_face_01", "rock_face_02", "boulder_01", "gothic_statue", "modular_wooden_pier", "modular_fort_01", "grass_medium_02", "old_bed_frame",
+           "vintage_oil_lamp", "wooden_ladder", "large_castle_door", "marble_bust_01"]
 
 
 def pega(url):

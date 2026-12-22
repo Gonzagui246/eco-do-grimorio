@@ -14,6 +14,7 @@ var arredores := Arredores.new()
 var atmosfera: Atmosfera
 var capitulo := Capitulo1.new()
 var menu := Menu.new()
+var caderno: Caderno
 var em_jogo := false
 
 
@@ -44,6 +45,12 @@ func _ready() -> void:
 		capitulo.mundo = self
 		add_child(capitulo)
 		add_child(load("res://testes/teste_campo.gd").new())
+		return
+	if args.contains("--luta"):
+		casa.esconderijo(false)
+		capitulo.mundo = self
+		add_child(capitulo)
+		add_child(load("res://testes/filma_luta.gd").new())
 		return
 	if args.contains("--mede"):
 		casa.esconderijo(false)
@@ -109,6 +116,7 @@ func _process(dt: float) -> void:
 ## Tela inicial sobre a vista da casa ao entardecer.
 func _inicio() -> void:
 	lio.controlavel = false
+	Progresso.entrar_na_prova(false)
 	atmosfera.mudar("entardecer")
 	casa.forca_fogo = 0.6
 	var cena := capitulo.cena
@@ -133,6 +141,8 @@ func _inicio() -> void:
 		c.capitulo = capitulo
 		add_child(c)
 		return
+	if e == "novo":
+		Progresso.novo_jogo()
 	await capitulo.jogar(salvo if e == "continuar" else 0)
 	get_tree().reload_current_scene()
 
@@ -140,14 +150,29 @@ func _inicio() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if em_jogo and e.is_action_pressed("soltar_mouse"):
 		_pausa()
+	elif em_jogo and e.is_action_pressed("caderno") and lio.controlavel:
+		_abrir_caderno()
+
+
+func _abrir_caderno() -> void:
+	if not caderno:
+		caderno = Caderno.new()
+		caderno.lio = lio
+		add_child(caderno)
+	get_tree().paused = true
+	caderno.abrir()
+	await caderno.fechou
+	get_tree().paused = false
 
 
 func _pausa() -> void:
 	get_tree().paused = true
-	menu.abrir("Pausa", "", {"voltar": "Voltar ao jogo", "menu": "Tela inicial", "sair": "Sair"})
+	menu.abrir("Pausa", "", {"voltar": "Voltar ao jogo", "caderno": "Caderno", "menu": "Tela inicial", "sair": "Sair"})
 	var o: String = await menu.escolheu
 	get_tree().paused = false
-	if o == "menu":
+	if o == "caderno":
+		_abrir_caderno()
+	elif o == "menu":
 		get_tree().reload_current_scene()
 	elif o == "sair":
 		get_tree().quit()
