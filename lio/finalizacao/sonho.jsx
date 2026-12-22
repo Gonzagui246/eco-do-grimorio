@@ -29,13 +29,17 @@ efeito(base, "ADBE Lumetri", {
     "Basic Correction/Saturation": 82, "Creative/Adjustments/Faded Film": 16,
     "Creative/Adjustments/Shadow Tint": [0.40, 0.49, 0.60, 1], "Creative/Adjustments/Highlight Tint": [0.58, 0.50, 0.42, 1]
 });
-base.property("Scale").expression =
-    "b = 0; if (time > " + OCO + ") { f = (time - " + OCO + ") % 0.6; g = linear(time, " + OCO + ", " + FECHA + ", 0.3, 1.6); b = g * (Math.exp(-f * 14) + 0.6 * Math.exp(-Math.abs(f - 0.2) * 16)); } [101.5 + b, 101.5 + b]";
+// na despedida, longa e parada, o quadro se aproxima dela bem devagar
+var PERTO = 11;                                          // por cento, do começo ao fim da despedida
+var APROXIMA = "z = time < " + VAI + " ? linear(time, " + OCO + ", " + VAI + ", 0, " + PERTO + ") : 0; ";
+base.property("Scale").expression = APROXIMA +
+    "b = 0; if (time > " + OCO + ") { f = (time - " + OCO + ") % 0.6; g = linear(time, " + OCO + ", " + FECHA + ", 0.3, 1.6); b = g * (Math.exp(-f * 14) + 0.6 * Math.exp(-Math.abs(f - 0.2) * 16)); } [101.5 + b + z, 101.5 + b + z]";
 
 // halo: a mesma imagem borrada por cima, clareando
 var halo = comp.layers.add(filme);
 halo.name = "Halo";
 halo.blendingMode = BlendingMode.SCREEN;
+halo.property("Scale").expression = APROXIMA + "[101.5 + z, 101.5 + z]";
 efeito(halo, "ADBE Gaussian Blur 2", {"Blurriness": 46, "Repeat Edge Pixels": 1});
 chaves(halo.property("Opacity"), [[0, 52], [OCO, 40], [VAI, 46], [FECHA, 70]]);
 
@@ -75,8 +79,9 @@ efeito(some, "ADBE Lumetri", {"Basic Correction/Tone/Exposure": -0.75, "Basic Co
 mascara(some, L / 2, A / 2, A * 0.44, A * 0.56, 150);
 for (var k = 0; k < ROSTO.length; k++) {
     var r = ROSTO[k];                                   // sem suavizar: o rastreio já vem de 1/8 em 1/8 de segundo
-    some.property("Position").setValueAtTime(r[0], [r[1] * L, (r[2] + 0.30 * r[3]) * A]);
-    some.property("Scale").setValueAtTime(r[0], [r[3] * 100, r[3] * 100]);
+    var z = 1.015 + PERTO / 100 * (r[0] - OCO) / (VAI - OCO);
+    some.property("Position").setValueAtTime(r[0], [L / 2 + (r[1] - 0.5) * L * z, A / 2 + (r[2] + 0.30 * r[3] - 0.5) * A * z]);
+    some.property("Scale").setValueAtTime(r[0], [r[3] * 100 * z, r[3] * 100 * z]);
 }
 
 // clarões que emendam os planos
@@ -99,11 +104,15 @@ for (var i = 0; i < 2; i++) {
     var s = i ? 1 : -1, longe = A / 2 + s * A * 1.15, perto = A / 2 + s * A * 0.40, meio = A / 2 + s * A * 0.66;
     chaves(p.property("Position"), [[VULTO, [L / 2, longe]], [VULTO + 0.35, [L / 2, meio]], [VULTO + 0.75, [L / 2, A / 2 + s * A * 0.80]], [FECHA, [L / 2, perto]]]);
 }
-var fio = comp.layers.addSolid([1, 0.72, 0.36], "Fio de luz", L, A, 1);
-fio.blendingMode = BlendingMode.ADD;
-fio.inPoint = FECHA;
-mascara(fio, L / 2, A / 2, 260, 5, 130);
-chaves(fio.property("Opacity"), [[FECHA, 0], [FECHA + 0.9, 46], [FECHA + 1.5, 20], [FECHA + 2.2, 62], [FECHA + 2.9, 0]]);
+for (var g = 0; g < 2; g++) {                           // o fio e a claridade em volta dele
+    var fio = comp.layers.addSolid(g ? [1, 0.55, 0.20] : [1, 0.84, 0.58], g ? "Claridade" : "Fio de luz", L, A, 1);
+    fio.blendingMode = BlendingMode.ADD;
+    fio.inPoint = FECHA;
+    if (g) mascara(fio, L / 2, A / 2, 250, 40, 260); else mascara(fio, L / 2, A / 2, 210, 4, 10);
+    efeito(fio, "ADBE Gaussian Blur 2", {"Blurriness": g ? 70 : 9});
+    var f = g ? 1 : 0.95;
+    chaves(fio.property("Opacity"), [[FECHA, 0], [FECHA + 0.9, 60 * f], [FECHA + 1.5, 22 * f], [FECHA + 2.2, 100 * f], [FECHA + 2.9, 0]]);
+}
 
 var preto = comp.layers.addSolid([0, 0, 0], "Abre do escuro", L, A, 1);
 preto.outPoint = 2.6;
