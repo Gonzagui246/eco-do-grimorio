@@ -413,8 +413,9 @@ def vira(f):
 # Cada gesto é uma lista de poses-chave; entre elas a curva é contínua (Catmull-Rom), sem paradas no meio do golpe.
 # q = quadril (deslocamento), h = giro, inclinação e queda do quadril, t = tronco (frente, lado, giro), c = cabeça (frente, giro),
 # e / d = pé esquerdo / direito (x, y, z, calcanhar), b = braço livre (frente, abre, cotovelo),
-# g = giro do braço livre (negativo = para dentro), m = mão do cajado (ponto), u = direção do cajado, j = quanto a mão esquerda segura o cajado (0 a 1)
-GUARDA = dict(q=(.0, .02, -.06), h=(-8, 4, 0), t=(8, 0, -8), c=(-4, 14), e=(-.02, -.20, 0, 0), d=(.01, .20, 0, 14), b=(18, 18, 58), m=(-.34, -.34, 1.12), u=(.10, -.30, .95), j=0, g=0)
+# g = giro do braço livre (negativo = para dentro), m = mão do cajado (ponto), u = direção do cajado, j = quanto a mão esquerda segura o cajado (0 a 1),
+# l = ponto da mão esquerda e k = quanto ela obedece a esse ponto em vez de b (0 a 1)
+GUARDA = dict(q=(.0, .02, -.06), h=(-8, 4, 0), t=(8, 0, -8), c=(-4, 14), e=(-.02, -.20, 0, 0), d=(.01, .20, 0, 14), b=(18, 18, 58), m=(-.34, -.34, 1.12), u=(.10, -.30, .95), j=0, g=0, l=(.20, -.30, 1.0), k=0)
 
 
 def _catmull(ks, f):
@@ -470,6 +471,13 @@ def gesto(*chaves):
             p.braco('Left', m - u * .36 + V((.05, .05, .02)), V((.8, .5, -.6)))
             for o, q0 in solto.items():
                 p.r[o] = q0.slerp(p.r[o], k['j'])
+            p.g.clear()
+            p.p.clear()
+        if k['k'] > .02:                                     # mão esquerda levada a um ponto
+            solto = {o: p.r[o].copy() for o in ('LeftUpperArm', 'LeftLowerArm')}
+            p.braco('Left', V(k['l']), V((.8, .5, -.6)))
+            for o, q0 in solto.items():
+                p.r[o] = q0.slerp(p.r[o], k['k'])
             p.g.clear()
             p.p.clear()
         c = [a + (b - a) * k['j'] for a, b in zip((26, 34, 20), PUNHO)]
@@ -586,6 +594,45 @@ ACENDER = gesto(                                             # ajoelha e bate a 
     (.86, dict(m=(-.26, -.36, .78), t=(26, 0, 4), c=(10, 0))), (1, _calmo))
 
 
+# ---- cozinhar e comer. Sentado: banco a 45 cm, mesa a 76 cm, a tigela uns 52 cm à frente dele
+_sentado = dict(q=(0, .02, -.425), h=(0, 2, 0), t=(14, 0, 0), c=(10, 0), e=(-.03, -.40, 0, 0), d=(.03, -.34, 0, 0), b=(30, 8, 70), g=-10, j=0, k=1, l=(.15, -.40, .85))
+_FACA = [(0, dict(_sentado, t=(20, 0, 0), c=(20, 2), l=(.085, -.47, .855), m=(-.13, -.42, .895), u=(.62, -.62, -.02)))]
+for _i, _f in enumerate((.10, .33, .56, .79)):               # quatro cortes; a raiz anda um pouco a cada um
+    _x = .006 * _i
+    _FACA += [(_f, dict(m=(-.13 + _x, -.405, .915), u=(.62, -.60, .10))), (_f + .055, dict(m=(-.13 + _x, -.44, .852), u=(.62, -.64, -.14), c=(22, 2))),
+              (_f + .10, dict(m=(-.125 + _x, -.43, .872), u=(.62, -.62, -.08), l=(.085 - _x, -.47, .855)))]
+CORTAR = gesto(*_FACA, (1, dict(m=(-.13, -.42, .895), u=(.62, -.62, -.02), c=(20, 2))))
+
+_panela = dict(q=(0, .06, -.46), h=(0, 14, 0), t=(26, 0, 4), c=(12, 0), e=(-.02, -.26, 0, 0), d=(.02, .22, 0, 56), b=(52, 0, 46), g=-8, j=0, k=0)
+_VOLTAS = []
+for _i in range(19):                                         # a colher dá duas voltas e pouco no caldeirão
+    _a = _i / 8 * PI2
+    _VOLTAS.append((.024 * _i, dict(_panela if _i == 0 else {}, m=(-.05 + .045 * math.sin(_a), -.56 + .040 * math.cos(_a), .80), u=(.10 + .10 * math.sin(_a), -.42 + .10 * math.cos(_a), -.86))))
+MEXER = gesto(*_VOLTAS,
+    (.50, dict(m=(-.10, -.52, .92), u=(.20, -.62, -.20), c=(8, 0))),
+    (.58, dict(m=(-.21, -.47, .98), u=(.60, .42, .30), t=(24, 0, 2), c=(2, -2))),                      # sopra
+    (.635, dict(m=(-.19, -.43, 1.00), u=(.60, .50, .52), c=(-2, -2))),
+    (.68, dict(m=(-.19, -.42, 1.01), u=(.60, .50, .56), c=(-6, -2))),                                  # prova
+    (.72, dict(m=(-.24, -.46, .94), u=(.50, .20, .50), t=(16, 0, 2), c=(-12, 10))),                    # e não gosta: a cabeça recua e nega
+    (.755, dict(c=(-6, -14), t=(18, 2, -2))), (.79, dict(c=(0, 9))), (.825, dict(c=(6, -3), m=(-.22, -.48, .90), u=(.40, -.20, .40))),
+    (.92, dict(m=(-.10, -.52, .86), u=(.18, -.55, -.55), t=(24, 0, 3), c=(14, 0))),
+    (1, dict(m=(-.05, -.54, .80), u=(.10, -.36, -.86), t=(26, 0, 4))))
+
+_na_tigela = dict(m=(-.115, -.43, 1.00), u=(.50, -.32, -.80), c=(16, 0), t=(16, 0, 0))
+_na_boca = dict(m=(-.16, -.375, 1.055), u=(.72, .50, .46), c=(8, 0), t=(18, 0, 0))
+COMER = gesto(                                               # uma colherada, o olhar no lugar vazio, a mão que vai e desiste
+    (0, dict(_sentado, **_na_tigela)),
+    (.05, dict(m=(-.10, -.46, .985))), (.09, dict(m=(-.13, -.42, 1.03), u=(.62, -.20, -.10))),
+    (.15, _na_boca), (.18, dict(c=(4, 0))), (.25, dict(_na_tigela, m=(-.14, -.40, 1.00), t=(12, 0, 0), c=(12, 0))),
+    (.36, dict(c=(10, 26), t=(12, 0, 5), l=(.17, -.38, .85))),
+    (.43, dict(c=(12, 34))),
+    (.54, dict(l=(.38, -.44, .92), t=(16, -3, 12), c=(12, 30))),                                       # quase toca a tigela dela
+    (.61, dict(l=(.40, -.45, .91))), (.66, dict(l=(.385, -.43, .915), c=(14, 28))),
+    (.77, dict(l=(.17, -.36, .85), t=(16, 0, 2), c=(20, 8))),
+    (.86, dict(l=(.14, -.36, .85), c=(24, 0), t=(20, 0, 0), m=(-.13, -.41, 1.00))),
+    (1, dict(c=(24, 0), m=(-.115, -.43, 1.00))))
+
+
 COLCHAO = .70                                                 # altura do corpo deitado na cama do Lio
 
 
@@ -634,7 +681,7 @@ def lista():
     c['parar'] = (freia, .7, False, V())
     c['virar'] = (vira, .5, False, V())
     for n, fn, seg in (('golpe_1', GOLPE_1, .80), ('golpe_2', GOLPE_2, .80), ('golpe_3', GOLPE_3, 1.0), ('golpe_forte', FORTE, 1.35), ('esquiva', ESQUIVA, .60), ('esquiva_tras', ESQUIVA_TRAS, .55),
-                       ('abaixar', ABAIXAR, 2.4), ('alcancar', ALCANCAR, 1.8), ('proteger', PROTEGE, 4.0), ('conjurar', CONJURA, 1.05), ('apanhar', APANHA, .60), ('cair', CAI, 1.8), ('rachar', RACHA, 1.9), ('acender', ACENDER, 5.2), ('acordar', acorda, 6.0)):
+                       ('abaixar', ABAIXAR, 2.4), ('alcancar', ALCANCAR, 1.8), ('proteger', PROTEGE, 4.0), ('conjurar', CONJURA, 1.05), ('apanhar', APANHA, .60), ('cair', CAI, 1.8), ('rachar', RACHA, 1.9), ('acender', ACENDER, 5.2), ('cortar', CORTAR, 3.6), ('mexer', MEXER, 9.0), ('comer', COMER, 13.0), ('acordar', acorda, 6.0)):
         c[n] = (fn, seg, False, V())
     return c
 

@@ -283,6 +283,39 @@ def pederneira():
     return sala(raspa + tinido, .5, .14, 5000)
 
 
+def fervura():
+    """Caldo grosso borbulhando na panela; emenda o fim com o começo."""
+    n = int(6 * R)
+    x = np.zeros(n)
+    for _ in range(95):
+        f, d, a = r.uniform(170, 520), r.uniform(.03, .09), r.uniform(.15, 1) ** 2
+        m = int(d * 4 * R)
+        t = np.arange(m) / R
+        b = a * np.sin(2 * np.pi * (f * t + f * .9 * t * t / d)) * np.exp(-t / d) * np.minimum(1, t / .004)
+        x[(int(r.integers(n)) + np.arange(m)) % n] += b
+    chia = filtro(r.normal(0, 1, n), 1800, 6000) * lento(n, 3, .02, .07)
+    return sala(x + chia, .5, .15, 3000, True)
+
+
+def corte():
+    """Faca que atravessa a raiz e para na tábua."""
+    n = int(.32 * R)
+    t = np.arange(n) / R
+    entra = filtro(r.normal(0, 1, n), 900, 5200) * np.exp(-((t - .022) / .014) ** 2) * .55
+    q = np.maximum(0, t - .045)
+    para = (t > .045) * (np.sin(2 * np.pi * 310 * q) * np.exp(-q / .022) + .5 * np.sin(2 * np.pi * 790 * q) * np.exp(-q / .012) + .3 * r.normal(0, 1, n) * np.exp(-q / .004))
+    return sala(entra + para, .4, .14, 4200)
+
+
+def mexe():
+    """Colher de pau raspando o fundo do caldeirão, meia volta."""
+    n = int(1.1 * R)
+    t = np.arange(n) / R
+    raspa = filtro(r.normal(0, 1, n), 350, 1700) * np.sin(np.pi * t / 1.1) ** 1.6 * lento(n, 14, .35, 1)
+    tine = .22 * np.sin(2 * np.pi * 940 * t) * np.exp(-np.maximum(0, t - .62) / .07) * (t > .62)
+    return sala(raspa + tine, .5, .18, 2800)
+
+
 def rangido():
     """Tábua solta sob o pé."""
     n = int(.9 * R)
@@ -453,7 +486,7 @@ SONS = {
     "fogo": (fogo, .5), "vento": (vento, .6), "riacho": (riacho, .5), "noite": (noite, .5), "madeira_1": (lambda: batida(175, .4, 2.2), .9), "madeira_2": (lambda: batida(205, .4, 2.6), .9),
     "madeira_3": (lambda: batida(150, .5, 3.0), .95), "assobio_1": (lambda: assobio(.42, 620), .5), "assobio_2": (lambda: assobio(.42, 760), .5), "assobio_forte": (lambda: assobio(.7, 380), .7),
     "quietude": (quietude, .55), "chamado": (chamado, .6), "luz_presenca": (luz_presenca, .5), "luz_surge": (luz_surge, .8), "voz_1": (lambda: voz((196, 294), 2.6), .6),
-    "voz_2": (lambda: voz((220, 330), 2.2), .6), "estranho": (estranho, .7), "rosnado": (rosnado, .6), "porta": (porta, .5), "lenha": (lenha, .7), "aviso": (aviso, .5), "machadada": (machadada, .95), "pederneira": (pederneira, .55), "rangido": (rangido, .6), "titulo": (titulo, .85)}
+    "voz_2": (lambda: voz((220, 330), 2.2), .6), "estranho": (estranho, .7), "rosnado": (rosnado, .6), "porta": (porta, .5), "lenha": (lenha, .7), "aviso": (aviso, .5), "machadada": (machadada, .95), "pederneira": (pederneira, .55), "rangido": (rangido, .6), "fervura": (fervura, .5), "corte": (corte, .7), "mexe": (mexe, .4), "titulo": (titulo, .85)}
 
 if __name__ == "__main__":
     os.makedirs(SAIDA, exist_ok=True)
