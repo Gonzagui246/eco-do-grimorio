@@ -38,7 +38,8 @@ function G {
 }
 function Limpa { $null = G reset --hard -q; $null = G clean -fdq }
 function Envia { if (-not $SemEnviar) { $null = G push -q origin HEAD:lio/operario; if (-not $script:GitOk) { Diz 'Sem envio agora (internet ou GitHub). Tento na proxima.' } } }
-function Mudados { @(G status --porcelain -uall | ForEach-Object { $_.Substring(3).Trim('"') }) }
+# Ignora o que o proprio Godot cria ao importar (.uid e .import novos).
+function Mudados { @(G status --porcelain -uall | Where-Object { $_ -notmatch '^\?\? .*\.(uid|import)"?$' } | ForEach-Object { $_.Substring(3).Trim('"') }) }
 function Permitido($arq, $lista) {
     foreach ($p in $lista) { if ($arq -like $p -or $arq -like "$p.uid") { return $true } }
     return $false
@@ -75,7 +76,7 @@ function Faz($arquivo) {
                 Diz 'Modelos gratuitos no limite. Volto em 30 minutos.'; Start-Sleep 1800; continue
             }
             $pedido = "Tarefa: $($t.titulo)`n`narquivos: $($t.arquivos -join ', ')`nprova: $($t.prova)`n`n$($t.corpo)"
-            if ($erro) { $pedido += "`n`nA tentativa anterior nao passou. O que deu errado:`n`n$erro`n`nCorrija os arquivos que ja existem." }
+            if ($erro) { $pedido += "`n`nA tentativa anterior nao passou. O que deu errado:`n`n$erro" }
             Escreve (Join-Path $Tar '_agora.md') $pedido
             Diz "  tentativa $($n + 1) com $modelo"
             $c = Roda $env:OPENCODE @('run', '--pure', '--agent', 'operario', '--model', $modelo, '--dir', $Pasta, 'Leia o arquivo tarefas/_agora.md e faca a tarefa inteira.') $Pasta $Log $MinutosPorTentativa
@@ -102,9 +103,10 @@ function Faz($arquivo) {
     }
     $destino = 'travadas'
     if ($feito) {
-        foreach ($m in @(Mudados)) { if (Permitido $m $t.arquivos) { $null = G add -- $m } }
-        $null = G stash push -q --keep-index --include-untracked   # sobras da importacao
-        if ($script:GitOk) { $null = G stash drop -q }
+        foreach ($m in @(Mudados)) {
+            if (Permitido $m $t.arquivos) { $null = G add -- $m; if (Test-Path -LiteralPath (Join-Path $Pasta "$m.uid")) { $null = G add -- "$m.uid" } }
+        }
+        $null = G checkout -q -- .   # sobras da importacao; o que passou ja esta no indice
         $destino = 'prontas'
     } else { Limpa }
     $null = G mv "tarefas/fila/$nome" "tarefas/$destino/$nome"
@@ -131,6 +133,31 @@ function Atualiza {
     }
 }
 
+# Sem uma base que passa nos testes, toda tarefa pareceria errada.
+$script:baseVista = ''
+function BaseBoa {
+    $v = [string](G rev-parse HEAD)
+    if ($v -eq $script:baseVista) { return $true }
+    Diz 'Conferindo se o jogo esta inteiro antes de comecar'
+    $c = Confere @()
+    Limpa
+    if ($c -eq 0) {
+        if (Test-Path -LiteralPath (Join-Path $Tar 'base_quebrada.md')) { $null = G rm -q tarefas/base_quebrada.md; $null = G commit -q -m 'Base consertada'; $v = [string](G rev-parse HEAD) }
+        $script:baseVista = $v
+        return $true
+    }
+    Diz 'O jogo ja chega com falhas. Nao mexo na fila ate o Claude consertar.'
+    $texto = "# O jogo chegou com falhas`n`n``````text`n$([IO.File]::ReadAllText($Conf))``````"
+    $arq = Join-Path $Tar 'base_quebrada.md'
+    if (-not (Test-Path -LiteralPath $arq) -or [IO.File]::ReadAllText($arq).Trim() -ne $texto.Trim()) {
+        Escreve $arq "$texto`n"
+        $null = G add -- tarefas/base_quebrada.md
+        $null = G commit -q -m 'Base com falhas: a fila espera'
+        Envia
+    }
+    return $false
+}
+
 # Testes e FPS da versao da equipe, uma vez por versao.
 function Saude {
     $v = [string](G rev-parse --short 'origin/lio/equipe')
@@ -155,7 +182,13 @@ try {
         Atualiza
         $prox = Get-ChildItem -LiteralPath (Join-Path $Tar 'fila') -Filter '*.md' -ErrorAction SilentlyContinue | Sort-Object Name |
             Where-Object { -not (Test-Path -LiteralPath (Join-Path $Tar "prontas/$($_.Name)")) -and -not (Test-Path -LiteralPath (Join-Path $Tar "travadas/$($_.Name)")) } | Select-Object -First 1
-        if ($prox) { $r = Faz $prox.FullName; if ($UmaVez) { break }; continue }
+        if ($prox) {
+            if (-not (BaseBoa)) { if ($UmaVez) { break }; Start-Sleep 1800; continue }
+            $r = Faz $prox.FullName
+            $script:baseVista = [string](G rev-parse HEAD)
+            if ($UmaVez) { break }
+            continue
+        }
         Saude
         if ($UmaVez) { break }
         Diz 'Fila vazia. Olho de novo em 15 minutos.'

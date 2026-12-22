@@ -4,7 +4,7 @@ O Claude pensa: divide o trabalho, escreve a tarefa e a prova, e revisa. Um mode
 
 - `fila/`: esperando, em ordem de número. `prontas/`: passaram nas provas e esperam a revisão do Claude. `travadas/`: não passaram depois de três tentativas, com o último erro no fim do arquivo.
 - `parar.txt` nesta pasta (ou `parar_trabalhador.cmd`) faz o trabalhador terminar depois da tarefa atual.
-- `relatorio.md`: uma linha por tarefa. `saude.md`: testes e FPS da última versão.
+- `relatorio.md`: uma linha por tarefa. `base_quebrada.md`: o jogo já chegou com falhas e a fila espera conserto. `saude.md`: testes e FPS da última versão.
 
 ## Escrever uma tarefa
 
