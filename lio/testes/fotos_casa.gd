@@ -8,6 +8,9 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--fotos="):
 			pasta = a.trim_prefix("--fotos=") + "/"
+	var mundo: Mundo = get_parent()
+	mundo.atmosfera.mudar(OS.get_environment("HORA") if OS.has_environment("HORA") else "noite")
+	mundo.arredores.acender_velho(mundo.atmosfera.hora == "noite")
 	var so := OS.get_environment("FOTO").split(",", false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var cam := Camera3D.new()
@@ -25,7 +28,17 @@ func _ready() -> void:
 			["fora", Vector3(-1.3, 1.5, -8.2), Vector3(0.9, 1.3, -3), 52.0, Vector3(1.0, 0, -5.4), Vector3(-0.2, 0, 1)],
 			["jogo1", null, 0.0, 0.0, Vector3(0.55, 0, 1.6), Vector3(-0.35, 0, -1)],
 			["jogo2", null, 0.5, 0.0, Vector3(-0.7, 0, 0.5), Vector3(-1, 0, -0.9)],
-			["jogo3", null, 0.0, 0.0, Vector3(1.2, 0, -4.6), Vector3(0.1, 0, -1)]]:
+			["jogo3", null, 0.0, 0.0, Vector3(1.2, 0, -4.6), Vector3(0.1, 0, -1)],
+			["quintal", Vector3(-1.6, 1.7, -5.2), Vector3(-7.0, 0.7, -10.0), 58.0, Vector3(-4.4, 0, -8.4), Vector3(-1, 0, 0.1)],
+			["boneco", Vector3(-4.9, 1.35, -7.0), Vector3(-6.6, 1.0, -7.6), 50.0, Vector3(1, 0, -6.4), Vector3(-1, 0, 0.1)],
+			["carvalho", Vector3(1.6, 1.6, -5.6), Vector3(7.4, 1.6, -8.8), 60.0, Vector3(4.9, 0, -7.0), Vector3(1, 0, -0.6)],
+			["casafora", Vector3(-2.6, 1.7, -12.5), Vector3(0.6, 1.4, -3), 58.0, Vector3(0.6, 0, -7.4), Vector3(-0.2, 0, -1)],
+			["ruina", Vector3(1.6, 1.7, -17.6), Vector3(7.0, 1.1, -22.4), 60.0, Vector3(4.4, 0, -20.4), Vector3(1, 0, -0.5)],
+			["trilha", null, 0.0, 0.0, Vector3(1.4, 0, -13.6), Vector3(-0.1, 0, -1)],
+			["trilha2", null, 0.0, 0.0, Vector3(-5.6, 0, -29.0), Vector3(-0.3, 0, -1)],
+			["poco", Vector3(-7.2, 1.7, -29.2), Vector3(-12.5, 0.7, -31), 60.0, Vector3(-9.2, 0, -31.4), Vector3(-1, 0, 0.1)],
+			["velho", Vector3(3.0, 1.7, -51.0), Vector3(5.2, 1.6, -58), 58.0, Vector3(4.6, 0, -53.6), Vector3(0.1, 0, -1)],
+			["alto", Vector3(-2, 16, 6), Vector3(0, 0, -14), 62.0, Vector3(0.6, 0, -7.4), Vector3(-0.2, 0, -1)]]:
 		if so and not f[0] in so:
 			continue
 		var d: Vector3 = f[5]

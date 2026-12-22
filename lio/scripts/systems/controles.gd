@@ -10,6 +10,10 @@ const TECLAS := {
 	"disparar": [KEY_SHIFT],
 	"andar": [KEY_CTRL],
 	"agachar": [KEY_C],
+	"interagir": [KEY_E],
+	"golpe_forte": [KEY_Q],
+	"esquivar": [KEY_SPACE],
+	"pular_cena": [KEY_ENTER],
 	"soltar_mouse": [KEY_ESCAPE],
 	"tela_cheia": [KEY_F11],
 }
@@ -20,11 +24,15 @@ const EIXOS := {
 	"olhar_esq": [JOY_AXIS_RIGHT_X, -1.0], "olhar_dir": [JOY_AXIS_RIGHT_X, 1.0],
 	"foco": [JOY_AXIS_TRIGGER_LEFT, 1.0],
 }
-const BOTOES := {"disparar": JOY_BUTTON_LEFT_STICK, "agachar": JOY_BUTTON_B}
+const BOTOES := {
+	"disparar": JOY_BUTTON_LEFT_STICK, "agachar": JOY_BUTTON_B, "interagir": JOY_BUTTON_Y, "golpe": JOY_BUTTON_X,
+	"golpe_forte": JOY_BUTTON_RIGHT_SHOULDER, "esquivar": JOY_BUTTON_A, "pular_cena": JOY_BUTTON_START,
+}
+const MOUSE := {"foco": MOUSE_BUTTON_RIGHT, "golpe": MOUSE_BUTTON_LEFT, "golpe_forte": MOUSE_BUTTON_MIDDLE}
 
 
 static func registrar() -> void:
-	for a in TECLAS.keys() + EIXOS.keys():
+	for a in TECLAS.keys() + EIXOS.keys() + BOTOES.keys():
 		if not InputMap.has_action(a):
 			InputMap.add_action(a, 0.18)
 	if InputMap.action_get_events("foco").size() > 1:
@@ -43,6 +51,7 @@ static func registrar() -> void:
 		var e := InputEventJoypadButton.new()
 		e.button_index = BOTOES[a]
 		InputMap.action_add_event(a, e)
-	var m := InputEventMouseButton.new()
-	m.button_index = MOUSE_BUTTON_RIGHT
-	InputMap.action_add_event("foco", m)
+	for a in MOUSE:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE[a]
+		InputMap.action_add_event(a, e)

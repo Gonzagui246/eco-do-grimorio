@@ -31,9 +31,24 @@ O corpo parte da malha do MakeHuman, cujos recursos gráficos são CC0 (domínio
 
 Texturas e objetos escaneados: [Poly Haven](https://polyhaven.com), CC0 (domínio público, sem obrigação de crédito). Lista em `blender/casa/baixa_polyhaven.py`.
 
+O lado de fora é `blender/casa/arredores.py` (casa, quintal, trilha, casa do velho, clareira do carvalho); o interior já aprovado não muda.
+A mãe e o Lio criança são de `blender/familia.py`; os sons, de `blender/sons.py`.
+
+## Capítulo 1
+
+`scenes/environments/Capitulo1.tscn` é a cena principal; `scripts/historia/capitulo1.gd` conduz as etapas (sonho, luz, rotina, treino, fogo) e `textos/capitulo1.json` guarda todas as falas, para mudar sem programar.
+Cenas ao vivo usam `scripts/historia/cutscene.gd`; Espaço pula.
+
+## Cutscenes em vídeo
+
+1. `testes/filma_sonho.gd` filma a cena no Godot: `godot --path . --fixed-fps 24 --write-movie pasta/q_.png -- --sonho`.
+2. `finalizacao/sonho.jsx` e `titulo.jsx` são scripts do After Effects, abertos no [EffectCraft](https://github.com/storytold/effectcraft) (livre, MIT/Apache): cor, halo, fumaça, brasas, foco e transições.
+3. `finalizacao/junta.sh sonho` monta tudo e grava `assets/filmes/sonho.ogv`. O som sai de `finalizacao/som_sonho.py`.
+
 ## Etapas (docs/LIO_DIRECAO_TECNICA.md)
 
 1. Personagem e movimentação: movimentação pronta; o modelo do Lio será trocado por um gerado da arte
 2. Câmera: feita, aguardando avaliação do Guilherme na casa
-3. Combate físico: depois da aprovação do visual
-6. Cenário: casa do Lio adiantada a pedido do Guilherme, aguardando avaliação
+3. Combate físico: golpes liberados no treino com os bonecos
+6. Cenário: interior da casa aprovado; exterior refeito, aguardando avaliação
+7. Narrativa: capítulo 1 do sonho até a casa do velho, mais rotina e treino

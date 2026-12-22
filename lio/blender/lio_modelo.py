@@ -15,7 +15,8 @@ from mathutils.bvhtree import BVHTree
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SOLA = .018                                   # espessura da sola: levanta o corpo inteiro
-Z = np.load(os.path.join(AQUI, 'dados', 'base_lio.npz'))
+CORPO = os.environ.get('LIO_CORPO', 'lio')       # o familia.py troca para a mãe ou o menino
+Z = np.load(os.path.join(AQUI, 'dados', 'base_%s.npz' % CORPO))
 VB = Z['v'].astype(float) + (0, 0, SOLA)
 OSSOS = [str(o) for o in Z['osso']]
 PAI = dict(zip(OSSOS, (str(p) for p in Z['pai'])))

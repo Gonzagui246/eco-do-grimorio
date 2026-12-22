@@ -23,9 +23,13 @@ func _ready() -> void:
 	_ok("pisa no terreno", lio.global_position.y > -0.5 and lio.is_on_floor(), "y = %.2f" % lio.global_position.y)
 	await _anda(Vector3(1.02, 0, -4.8), Vector3(0, 0, 1), 1.6)
 	_ok("volta para dentro", lio.global_position.z > -2.6 and lio.global_position.y > -0.03, str(lio.global_position.snapped(Vector3.ONE * 0.01)))
-	# a clareira tem limite
+	# a mata fecha dos lados da trilha e a história segura o Lio onde ainda não é hora de passar
+	var arredores: Node3D = get_parent().arredores
+	await _anda(Vector3(1.0, 0, -7.0), Vector3(1, 0, 0), 4.0)
+	_ok("não foge para a floresta", arredores.fora(lio.global_position.x, lio.global_position.z) < 0.1, str(lio.global_position.snapped(Vector3.ONE * 0.01)))
+	arredores.limite_z = -10.0
 	await _anda(Vector3(1.0, 0, -7.0), Vector3(0, 0, -1), 1.6)
-	_ok("não foge para a floresta", lio.global_position.z > -9.1, "z = %.2f" % lio.global_position.z)
+	_ok("respeita o limite da história", lio.global_position.z > -10.2, "z = %.2f" % lio.global_position.z)
 	# câmera: volta completa em vários cantos sem atravessar parede, teto ou móvel
 	var cam := lio.camera
 	var dentro := 0

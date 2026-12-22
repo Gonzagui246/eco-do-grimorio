@@ -1,0 +1,179 @@
+## Joga o primeiro trecho do Capítulo 1 sozinho, do sonho ao fim: anda, examina, treina e segue a luz.
+## Uso: godot --headless --path lio --fixed-fps 30 -- --historia   (com --pula, corta todas as cenas)
+## Com janela e FOTO_CADA=<segundos>, grava uma foto a cada tanto em FOTO_PASTA; FOTO_DE e FOTO_ATE limitam o tempo, ETAPA escolhe o começo.
+extends Node
+
+const LIMITE := 900.0                   ## segundos de jogo sem terminar = travou
+
+var mundo: Mundo
+var cap: Capitulo1
+var lio: PlayerController
+var falhas := 0
+var _t := 0.0
+var _parado := 0.0
+var _antes := Vector3.ZERO
+var _anda := false
+var _acao := 0.0
+var _terminou := false
+var _pula := false
+var _cada := OS.get_environment("FOTO_CADA").to_float()
+var _proxima := OS.get_environment("FOTO_DE").to_float()
+
+
+func _ready() -> void:
+	mundo = get_parent()
+	cap = mundo.capitulo
+	lio = mundo.lio
+	_pula = " ".join(OS.get_cmdline_user_args()).contains("--pula")
+	process_physics_priority = -20
+	cap.etapa_mudou.connect(func(e: int) -> void: print("%6.1f s  etapa %s  em %s" % [_t, Capitulo1.Etapa.keys()[e], lio.global_position.snapped(Vector3.ONE * 0.1)]))
+	await get_tree().process_frame
+	if _cada > 0.0:
+		_fotografa()
+	await cap.jogar(OS.get_environment("ETAPA").to_int())
+	_terminou = true
+	print("%6.1f s  chegou ao fim" % _t)
+	_soltar()
+	print("RESULTADO: ", "tudo certo" if falhas == 0 else "%d falha(s)" % falhas)
+	get_tree().quit(falhas)
+
+
+## Só desenha os quadros fotografados: o resto da história corre sem gastar vídeo.
+func _fotografa() -> void:
+	var ate := OS.get_environment("FOTO_ATE").to_float()
+	while _t < ate:
+		RenderingServer.render_loop_enabled = false
+		while _t < _proxima:
+			await get_tree().process_frame
+		_proxima += _cada
+		RenderingServer.render_loop_enabled = true
+		for i in 2:
+			await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg("%s/h_%06.1f.jpg" % [OS.get_environment("FOTO_PASTA"), _t])
+	get_tree().quit()
+
+
+func _physics_process(dt: float) -> void:
+	_t += dt
+	if _terminou:
+		return
+	if _t > LIMITE:
+		print("FALHOU: parou na etapa %s, em %s" % [Capitulo1.Etapa.keys()[cap.etapa], lio.global_position])
+		get_tree().quit(1)
+		_terminou = true
+		return
+	if cap.cena.ativa:
+		_soltar()
+		_parado = 0.0
+		# acelerado, o filme não acompanha o relógio do jogo: corta depois de um instante
+		cap.cena.pulou = _pula or cap.cena.pulou or (is_instance_valid(cap.tela._filme) and _t > 2.0)
+		return
+	var emendando: bool = cap.etapa == Capitulo1.Etapa.TREINO and cap.combate.liberado.golpe
+	if not lio.controlavel or not (lio.estados.livre() or emendando):
+		_soltar()
+		return
+	_acao -= dt
+	match cap.etapa:
+		Capitulo1.Etapa.LUZ:
+			var velho: Interagivel = cap._coisas.get("entrar")
+			if velho:
+				_usar(velho)
+			else:
+				_seguir_curva()
+		Capitulo1.Etapa.ROTINA:
+			_usar(cap._coisas.rastro if cap._coisas.has("rastro") else cap._coisas.get("lenha"))
+		Capitulo1.Etapa.TREINO:
+			_treinar()
+		Capitulo1.Etapa.FOGO:
+			_usar(cap._coisas.antes_de_dormir if cap._coisas.has("antes_de_dormir") else cap._coisas.get("fogo"))
+
+
+func _soltar() -> void:
+	Input.action_release("mover_frente")
+	_anda = false
+
+
+## Anda até o ponto passando pela porta quando troca de lado.
+func _ir(p: Vector3) -> bool:
+	var a := lio.global_position
+	if (a.z > -3.3) != (p.z > -3.3):
+		var porta := [Vector3(1.05, 0, -2.0), Vector3(1.05, 0, -4.9)]
+		if a.z < -3.3:
+			porta.reverse()
+		p = porta[1] if Vector2(a.x - porta[0].x, a.z - porta[0].z).length() < 0.45 or (a.z < -2.0 and a.z > -4.9 and absf(a.x - 1.05) < 0.5) else porta[0]
+	var d := Vector3(p.x - a.x, 0, p.z - a.z)
+	if d.length() < 0.35:
+		_soltar()
+		return true
+	lio.camera.yaw = atan2(d.x, d.z) + PI
+	Input.action_press("mover_frente")
+	# travou em alguma coisa: anota e contorna
+	if _anda and a.distance_to(_antes) < 0.004:
+		_parado += get_physics_process_delta_time()
+		if _parado > 1.5:
+			lio.camera.yaw += 1.1 * (1.0 if fmod(_parado, 2.0) < 1.0 else -1.0)
+		if _parado > 14.0:
+			falhas += 1
+			print("FALHOU: preso em %s indo para %s" % [a, p])
+			lio.teleportar(p + Vector3.UP * 0.3, 0.0)
+			_parado = 0.0
+	else:
+		_parado = maxf(0.0, _parado - get_physics_process_delta_time() * 0.4)
+	_antes = a
+	_anda = true
+	return false
+
+
+func _usar(i: Interagivel) -> void:
+	if not i or not i.ativo:
+		_soltar()
+		return
+	var it: InteractionComponent = lio.get_node("InteractionComponent")
+	if it.alvo == i and _acao <= 0.0:
+		_soltar()
+		_acao = 1.0
+		print("%6.1f s  usa: %s" % [_t, i.acao])
+		it.usar(i)
+	else:
+		_ir(i.global_position)
+
+
+func _seguir_curva() -> void:
+	var c := mundo.arredores.curva
+	if lio.global_position.z > -3.3:
+		_ir(c[0])
+		return
+	var i := 0
+	for k in c.size():
+		if c[k].distance_to(lio.global_position) < c[i].distance_to(lio.global_position):
+			i = k
+	var tronco: Vector3 = mundo.arredores.lugares.tronco
+	var perto := absf(lio.global_position.z - tronco.z) < 2.6
+	if perto != lio.agachado:
+		lio.alternar_agachado()
+	_ir(c[mini(i + 2, c.size() - 1)])
+
+
+func _treinar() -> void:
+	var b: Vector3 = cap._bonecos[0].position
+	var comb: CombatComponent = cap.combate
+	if not comb.liberado.golpe:
+		_ir(b + Vector3(1.6, 0, 0.0))
+		return
+	var d := lio.global_position - b
+	d.y = 0.0
+	if d.length() > 1.45:
+		_ir(b)
+		return
+	_soltar()
+	lio.camera.yaw = atan2(-d.x, -d.z) + PI
+	if _acao > 0.0:
+		return
+	lio.virar_para(b)
+	if comb.liberado.esquivar and randf() < 0.45:
+		comb.pedir("esquivar")
+	elif comb.liberado.golpe_forte and randf() < 0.5:
+		comb.pedir("golpe_forte")
+	else:
+		comb.pedir("golpe")
+	_acao = 0.25

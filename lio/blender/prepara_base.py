@@ -1,9 +1,9 @@
-"""Prepara a base anatômica do Lio (só precisa rodar de novo para mudar o corpo ou o rosto).
+"""Prepara a base anatômica do Lio, da mãe e dele criança (só precisa rodar de novo para mudar corpo ou rosto).
 
 Lê a malha humana e os ajustes de forma do MakeHuman (recursos gráficos CC0, domínio público),
-aplica idade, corpo e traços do Lio e grava dados/base_lio.npz, que o lio.py usa.
+aplica idade, corpo e traços e grava dados/base_<quem>.npz, que o lio.py e o familia.py usam.
 
-Uso: python prepara_base.py <human_full_size.json> <targets.npz>
+Uso: python prepara_base.py <human_full_size.json> <targets.npz> [lio | mae | menino]
 """
 import json
 import os
@@ -31,6 +31,12 @@ ROSTO = {
     'eyes/?-eye-bag-incr': .45, 'eyes/?-eye-eyefold-down': .15, 'eyes/?-eye-height2-decr': .05,
     'cheek/?-cheek-bones-incr': .4, 'cheek/?-cheek-volume-decr': .55, 'cheek/?-cheek-inner-decr': .2,
     'neck/neck-scale-horiz-incr': .2, 'torso/torso-vshape-incr': .25, 'stomach/stomach-tone-incr': .3,
+}
+
+# Figuras do sonho: (sexo, mistura de idades, altura, traços)
+OUTROS = {
+    'mae': ('female', {'young': 1.}, 1.67, {'head/head-oval': .4, 'cheek/?-cheek-volume-decr': .35, 'eyes/?-eye-bag-incr': .2}),
+    'menino': ('male', {'child': 1.}, 1.12, {}),
 }
 
 # Esqueleto do jogo (nomes do SkeletonProfileHumanoid do Godot) <- ossos da base que cada um absorve.
@@ -66,7 +72,7 @@ CENTRO = [
 ]
 
 
-def main(malha, alvos):
+def main(malha, alvos, quem='lio'):
     d = json.load(open(malha))
     z = np.load(alvos)
     v = np.array(d['vertices'], np.float64).reshape(-1, 3)
@@ -76,12 +82,15 @@ def main(malha, alvos):
             n = 'targets/' + nome.replace('?', lado)
             v[z[n + '.index']] += z[n + '.vector'] * 1e-3 * peso
 
-    for idade, pi in (('young', 1 - IDADE), ('old', IDADE)):
-        soma('macrodetails/caucasian-male-' + idade, pi)
-        for musc, pm in (('averagemuscle', 1 - MUSCULO), ('maxmuscle', MUSCULO)):
-            for gord, pg in (('averageweight', 1 - MAGREZA), ('minweight', MAGREZA)):
-                soma('macrodetails/universal-male-%s-%s-%s' % (idade, musc, gord), pi * pm * pg)
-    for n, p in ROSTO.items():
+    sexo, idades, altura, tracos = OUTROS.get(quem, ('male', {'young': 1 - IDADE, 'old': IDADE}, ALTURA, ROSTO))
+    musculo, magreza = (MUSCULO, MAGREZA) if quem == 'lio' else (0, .5)
+    for idade, pi in idades.items():
+        soma('macrodetails/caucasian-%s-%s' % (sexo, idade), pi)
+        for musc, pm in (('averagemuscle', 1 - musculo), ('maxmuscle', musculo)):
+            for gord, pg in (('averageweight', 1 - magreza), ('minweight', magreza)):
+                if pm * pg:
+                    soma('macrodetails/universal-%s-%s-%s-%s' % (sexo, idade, musc, gord), pi * pm * pg)
+    for n, p in tracos.items():
         soma(n, p)
 
     q = np.array(d['faces']).reshape(-1, 10)
@@ -129,19 +138,19 @@ def main(malha, alvos):
     # decímetros com Y para cima -> metros com Z para cima e frente em -Y; pés no chão
     corpo = q[q[:, 5] == grupos.index('body')]
     chao = v[np.unique(corpo[:, 1:5]), 1].min()
-    esc = ALTURA / (v[np.unique(corpo[:, 1:5]), 1].max() - chao)
+    esc = altura / (v[np.unique(corpo[:, 1:5]), 1].max() - chao)
     conv = lambda p: np.stack([p[..., 0], -p[..., 2], p[..., 1] - chao], -1) * esc
     uv = np.array(d['uvs'][0], np.float32).reshape(-1, 2)
     manter = [i for i, g in enumerate(grupos) if not g.startswith('joint')]
     q = q[np.isin(q[:, 5], manter)]
     np.savez_compressed(
-        os.path.join(AQUI, 'dados', 'base_lio.npz'), v=conv(v).astype(np.float32), quads=q[:, 1:5].astype(np.int32),
+        os.path.join(AQUI, 'dados', 'base_%s.npz' % quem), v=conv(v).astype(np.float32), quads=q[:, 1:5].astype(np.int32),
         grupo=q[:, 5].astype(np.int32), nomes_grupo=np.array(grupos[:max(manter) + 1]), uv=uv, uvq=q[:, 6:10].astype(np.int32),
         pesos=pesos.astype(np.float16), osso=np.array([o[0] for o in ossos]), pai=np.array([o[1] for o in ossos]),
         a=conv(np.array([o[2] for o in ossos])), b=conv(np.array([o[3] for o in ossos])))
     alt = conv(v)[np.unique(corpo[:, 1:5]), 2].max()
-    print('base_lio.npz: %d quads, %d ossos, altura %.2f m' % (len(q), len(ossos), alt))
+    print('base_%s.npz: %d quads, %d ossos, altura %.2f m' % (quem, len(q), len(ossos), alt))
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])

@@ -362,6 +362,168 @@ def vira(f):
     return p.fecha()
 
 
+# ---------------------------------------------------------------- golpes, esquiva e gestos
+# Cada gesto é uma lista de poses-chave; entre elas a curva é contínua (Catmull-Rom), sem paradas no meio do golpe.
+# q = quadril (deslocamento), h = giro, inclinação e queda do quadril, t = tronco (frente, lado, giro), c = cabeça (frente, giro),
+# e / d = pé esquerdo / direito (x, y, z, calcanhar), b = braço livre (frente, abre, cotovelo),
+# g = giro do braço livre (negativo = para dentro), m = mão do cajado (ponto), u = direção do cajado, j = quanto a mão esquerda segura o cajado (0 a 1)
+GUARDA = dict(q=(.0, .02, -.06), h=(-8, 4, 0), t=(8, 0, -8), c=(-4, 14), e=(-.02, -.20, 0, 0), d=(.01, .20, 0, 14), b=(18, 18, 58), m=(-.34, -.34, 1.12), u=(.10, -.30, .95), j=0, g=0)
+
+
+def _catmull(ks, f):
+    ts = [k[0] for k in ks]
+    i = max(0, min(len(ks) - 2, sum(t <= f for t in ts) - 1))
+    a, b = ks[i], ks[i + 1]
+    dt = b[0] - a[0]
+    x = min(1, max(0, (f - a[0]) / dt))
+    antes, depois = ks[max(0, i - 1)], ks[min(len(ks) - 1, i + 2)]
+    r = {}
+    for n, va in a[1].items():
+        if not isinstance(va, tuple):
+            r[n] = va + (b[1][n] - va) * suave(x)
+            continue
+        l = []
+        for v0, v1, v2, v3 in zip(antes[1][n], va, b[1][n], depois[1][n]):
+            m1 = (v2 - v0) / max(1e-6, b[0] - antes[0]) * dt if i > 0 else 0
+            m2 = (v3 - v1) / max(1e-6, depois[0] - a[0]) * dt if i + 2 < len(ks) else 0
+            l.append((2 * x ** 3 - 3 * x * x + 1) * v1 + (x ** 3 - 2 * x * x + x) * m1 + (-2 * x ** 3 + 3 * x * x) * v2 + (x ** 3 - x * x) * m2)
+        r[n] = tuple(l)
+    return r
+
+
+def gesto(*chaves):
+    """Função fase -> pose a partir de (instante, mudanças); o que não muda vem da chave anterior."""
+    ks, k = [], dict(GUARDA)
+    for t, mud in chaves:
+        k = {**k, **mud}
+        ks.append((t, k))
+
+    def pose(f):
+        k = _catmull(ks, f)
+        p = Pose()
+        p.quadril = V(k['q'])
+        p.poe('Hips', rot(ZZ, k['h'][0]) @ rot(Y, k['h'][2]) @ rot(X, k['h'][1]))
+        p.tronco(*k['t'])
+        p.cabeca(*k['c'])
+        for lado, n in (('Left', 'e'), ('Right', 'd')):
+            x, y, z, a = k[n]
+            p.perna(lado, V((x, y, max(0, z))), a, 10 if lado == 'Left' else 16)
+        m, u = V(k['m']), V(k['u']).normalized()
+        # a mão acompanha o antebraço, sem dobrar o punho além do natural
+        f_ = (m - V((-.30, .06, 1.16))).normalized() + V((0, 0, -.30))
+        f_ = f_ - u * f_.dot(u)
+        if f_.length < .25:
+            f_ += V((.2, -.3, -1)) - u * V((.2, -.3, -1)).dot(u)
+        p.poe('RightShoulder', rot(ZZ, -8 * max(-1, min(1, (m.y + .2) * 2))))
+        p.cajado(m, u, f_, V((-.7, .55, -.55)))
+        p.mao('Right', PUNHO, 34)
+        p.braco_solto('Left', *k['b'], k['g'])
+        if k['j'] > .02:                                     # segunda mão no cabo
+            solto = {o: p.r[o].copy() for o in ('LeftUpperArm', 'LeftLowerArm')}
+            p.braco('Left', m - u * .36 + V((.05, .05, .02)), V((.8, .5, -.6)))
+            for o, q0 in solto.items():
+                p.r[o] = q0.slerp(p.r[o], k['j'])
+            p.g.clear()
+            p.p.clear()
+        c = [a + (b - a) * k['j'] for a, b in zip((26, 34, 20), PUNHO)]
+        p.mao('Left', c, 20)
+        return p.fecha()
+    return pose
+
+
+GOLPE_1 = gesto(                                             # diagonal, da direita para a esquerda
+    (0, {}),
+    (.26, dict(q=(-.03, .07, -.08), h=(-24, 2, 0), t=(2, 4, -34), c=(0, 40), e=(-.02, -.22, .03, 0), d=(0, .20, 0, 6), b=(38, 26, 50), m=(-.52, .06, 1.44), u=(-.45, .62, .64))),
+    (.40, dict(q=(-.01, -.03, -.10), h=(-4, 6, 0), t=(12, 0, -8), c=(-4, 16), e=(-.02, -.36, .02, -8), d=(0, .22, 0, 20), b=(10, 30, 60), m=(-.32, -.52, 1.36), u=(-.55, -.80, .24))),
+    (.52, dict(q=(.03, -.10, -.14), h=(16, 8, 0), t=(20, -4, 24), c=(-10, -12), e=(-.02, -.38, 0, 0), d=(0, .24, 0, 40), b=(-14, 34, 66), m=(.10, -.60, 1.10), u=(.62, -.75, -.22))),
+    (.68, dict(q=(.04, -.10, -.14), h=(22, 8, 0), t=(20, -5, 34), c=(-10, -22), d=(0, .24, 0, 44), b=(-24, 34, 58), m=(.20, -.40, .98), u=(.93, -.12, -.34))),
+    (1, dict(q=(.02, -.04, -.10), h=(10, 6, 0), t=(12, -2, 18), c=(-6, -8), d=(0, .20, 0, 26), b=(0, 26, 54), m=(.04, -.44, 1.05), u=(.80, -.42, .30))))
+GOLPE_2 = gesto(                                             # volta de revés, da esquerda para a direita
+    (0, dict(q=(.02, -.04, -.10), h=(10, 6, 0), t=(12, -2, 18), c=(-6, -8), e=(-.02, -.38, 0, 0), d=(0, .20, 0, 26), b=(0, 26, 54), m=(.04, -.44, 1.05), u=(.80, -.42, .30))),
+    (.24, dict(q=(.05, .0, -.10), h=(24, 4, 0), t=(6, -6, 36), c=(-4, -34), d=(0, .16, .04, 20), b=(-10, 20, 80), m=(.10, -.34, 1.26), u=(.78, .40, .46))),
+    (.40, dict(q=(.0, -.08, -.13), h=(-2, 8, 0), t=(16, 0, 4), c=(-8, 0), d=(0, -.10, .05, 10), b=(16, 44, 40), m=(-.12, -.64, 1.22), u=(.42, -.90, .10))),
+    (.54, dict(q=(-.04, -.12, -.15), h=(-22, 8, 0), t=(16, 4, -26), c=(-8, 26), d=(0, -.22, 0, 0), b=(30, 52, 30), m=(-.58, -.42, 1.16), u=(-.84, -.52, -.05))),
+    (.70, dict(h=(-28, 7, 0), t=(14, 5, -36), c=(-8, 40), e=(-.02, -.34, 0, 20), b=(34, 50, 34), m=(-.66, -.14, 1.12), u=(-.93, .32, -.10))),
+    (1, dict(q=(-.02, -.05, -.10), h=(-16, 5, 0), t=(8, 2, -20), c=(-6, 26), b=(26, 30, 50), m=(-.50, -.16, 1.16), u=(-.50, .10, .80))))
+GOLPE_3 = gesto(                                             # de cima para baixo, com as duas mãos
+    (0, dict(q=(-.02, -.05, -.10), h=(-16, 5, 0), t=(8, 2, -20), c=(-6, 26), e=(-.02, -.34, 0, 20), d=(0, -.22, 0, 0), b=(26, 30, 50), m=(-.50, -.16, 1.16), u=(-.50, .10, .80))),
+    (.30, dict(q=(-.01, .02, -.02), h=(-8, -4, 0), t=(-14, 0, -8), c=(8, 10), e=(-.02, -.30, .12, 10), d=(0, -.02, 0, 10), b=(120, 14, 70), m=(-.12, -.10, 1.86), u=(-.16, .82, .50), j=1)),
+    (.42, dict(q=(0, -.08, -.08), h=(0, 6, 0), t=(8, 0, 0), c=(-4, 2), e=(-.02, -.52, .04, -10), d=(0, .16, 0, 26), m=(-.06, -.50, 1.62), u=(-.04, -.62, .78))),
+    (.52, dict(q=(.01, -.16, -.22), h=(4, 14, 0), t=(32, 0, 4), c=(-22, 0), e=(-.02, -.56, 0, 0), d=(0, .20, 0, 48), m=(-.02, -.62, 1.02), u=(0, -.96, -.18))),
+    (.66, dict(q=(.01, -.17, -.25), h=(4, 16, 0), t=(36, 0, 4), c=(-26, 0), m=(0, -.58, .84), u=(0, -.90, -.42))),
+    (1, dict(q=(0, -.06, -.12), h=(-2, 8, 0), t=(16, 0, -4), c=(-10, 6), e=(-.02, -.36, 0, 0), d=(0, .20, 0, 24), b=(20, 18, 58), m=(-.24, -.44, 1.08), u=(.05, -.50, .80), j=0)))
+FORTE = gesto(                                               # varredura larga com o corpo todo
+    (0, {}),
+    (.20, dict(q=(-.04, .08, -.14), h=(-30, 6, 0), t=(10, 5, -40), c=(-6, 58), d=(0, .30, 0, 0), b=(50, 10, 50), m=(-.44, .04, 1.16), u=(-.55, .78, .10), j=1)),
+    (.42, dict(q=(-.05, .11, -.18), h=(-40, 6, 0), t=(12, 6, -50), c=(-8, 74), e=(-.02, -.20, .0, 6), m=(-.42, .12, 1.10), u=(-.42, .90, -.04))),
+    (.53, dict(q=(-.01, -.04, -.17), h=(-12, 8, 0), t=(16, 0, -20), c=(-8, 28), e=(-.02, -.46, .03, -10), d=(0, .28, 0, 24), m=(-.46, -.36, 1.18), u=(-.86, -.48, .10))),
+    (.62, dict(q=(.03, -.14, -.19), h=(18, 10, 0), t=(20, -4, 18), c=(-10, -6), e=(-.02, -.50, 0, 0), d=(0, .26, 0, 44), m=(-.04, -.66, 1.18), u=(.12, -.99, .06))),
+    (.72, dict(q=(.06, -.15, -.20), h=(34, 9, 0), t=(18, -6, 42), c=(-10, -30), d=(0, .24, 0, 50), b=(-30, 44, 40), m=(.34, -.46, 1.12), u=(.92, -.38, -.04), j=.3)),
+    (.84, dict(h=(36, 8, 0), t=(16, -6, 50), c=(-8, -40), b=(-36, 46, 34), m=(.36, -.20, 1.10), u=(.86, .48, -.06), j=0)),
+    (1, dict(q=(.02, -.05, -.12), h=(14, 6, 0), t=(12, -2, 22), c=(-6, -8), d=(0, .20, 0, 26), b=(0, 26, 54), m=(.06, -.42, 1.08), u=(.72, -.40, .45))))
+ESQUIVA = gesto(                                             # avança baixo, pernas abertas, e assenta
+    (0, {}),
+    (.18, dict(q=(0, .0, -.24), h=(0, 22, 0), t=(26, 0, -6), c=(-30, 4), e=(-.02, -.40, .10, 0), d=(0, .34, 0, 50), b=(-30, 34, 50), m=(-.44, .02, .92), u=(.05, -.92, .20))),
+    (.45, dict(q=(0, -.04, -.34), h=(0, 26, 0), t=(30, 0, 0), c=(-38, 0), e=(-.02, -.56, .02, -6), d=(0, .52, .05, 58), b=(-44, 38, 40), m=(-.46, .08, .84), u=(.05, -.95, .12))),
+    (.70, dict(q=(0, .0, -.26), h=(0, 14, 0), t=(20, 0, 0), c=(-24, 4), e=(-.02, -.30, 0, 0), d=(0, .10, .10, 40), b=(4, 30, 60), m=(-.42, -.16, .98), u=(.06, -.80, .45))),
+    (1, GUARDA))
+ESQUIVA_TRAS = gesto(
+    (0, {}),
+    (.20, dict(q=(0, .10, -.20), h=(0, -4, 0), t=(16, 0, 0), c=(-12, 6), e=(-.02, -.10, .10, 0), d=(0, .50, .08, 20), b=(50, 40, 50), m=(-.38, -.36, 1.05), u=(.35, -.40, .80))),
+    (.48, dict(q=(0, .12, -.28), h=(0, 2, 0), t=(26, 0, 0), c=(-22, 6), e=(-.02, -.34, .0, -10), d=(0, .46, 0, 30), b=(56, 44, 44), m=(-.36, -.44, 1.00), u=(.40, -.45, .75))),
+    (1, GUARDA))
+_calmo = dict(q=(.02, .0, -.03), h=(3, 2, 0), t=(5, -2, -4), c=(0, 3), e=(-.06, -.02, 0, 0), d=(.04, -.04, 0, 0), b=(8, 11, 22), m=(-.360, -.300, 1.118), u=(.010, -.030, 1), j=0, g=0)
+ABAIXAR = gesto(                                             # ajoelha e toca o chão com a mão esquerda
+    (0, _calmo),
+    (.34, dict(q=(0, .06, -.44), h=(4, 20, 0), t=(34, -4, 10), c=(4, 4), e=(-.02, -.26, 0, 0), d=(.02, .22, 0, 56), b=(64, 6, 24), m=(-.42, -.26, .84), u=(-.36, .48, .74))),
+    (.68, dict(q=(0, .06, -.46), t=(38, -4, 14), c=(8, 2), b=(58, 4, 16), m=(-.42, -.26, .82))),
+    (1, _calmo))
+ALCANCAR = gesto(                                            # estende a mão esquerda para tocar algo à altura do peito
+    (0, _calmo),
+    (.32, dict(q=(.02, -.05, -.05), h=(-6, 5, 0), t=(12, -2, -10), c=(6, 8), e=(-.05, -.22, 0, 0), d=(.03, .06, 0, 14), b=(70, 6, 26))),
+    (.66, dict(t=(14, -2, -12), c=(8, 8), b=(74, 4, 18))),
+    (1, _calmo))
+PROTEGE = gesto(                                             # ergue o braço contra a claridade e vai baixando
+    (0, _calmo),
+    (.12, dict(q=(.02, .10, -.09), h=(4, -5, 0), t=(-6, 2, 10), c=(10, 12), e=(-.05, -.04, 0, 0), d=(.04, .20, 0, 0), b=(98, 2, 104), g=-34, m=(-.42, -.16, 1.10), u=(-.10, .10, 1))),
+    (.45, dict(q=(.02, .09, -.07), t=(-4, 2, 9), c=(6, 10), b=(92, 2, 100))),
+    (.75, dict(q=(.02, .02, -.04), h=(3, 0, 0), t=(3, -1, 0), c=(-2, 4), d=(.04, .04, 0, 0), b=(42, 10, 56), g=-8, m=(-.37, -.27, 1.115), u=(0, 0, 1))),
+    (1, _calmo))
+
+
+COLCHAO = .70                                                 # altura do corpo deitado na cama do Lio
+
+
+def acorda(f):
+    """Dorme de costas, o sonho sacode, e ele se senta de uma vez, sem ar."""
+    t = f * 6.
+    treme = suave((t - .5) / .5) * (1 - suave((t - 1.25) / .15))
+    s = suave((t - 1.25) / .34)                              # sentar é quase um tranco
+    volta = math.exp(-max(0, t - 1.60) * 2.6) * math.sin(max(0, t - 1.60) * 9)
+    ar = math.sin(PI2 * max(0, t - 1.5) / 1.05) * (1 - .55 * suave((t - 2.5) / 3)) * s
+    p = Pose()
+    p.quadril = V((0, .02 * s, COLCHAO + .12 - A['Hips'].z + .004 * ar))
+    p.poe('Hips', rot(Y, 5 * treme * onda(t * 2.1)) @ rot(X, -84 + 74 * s + 4 * volta))
+    p.tronco(-4 + 30 * s + 5 * volta + 3.2 * ar, 0, 6 * treme * onda(t * 1.7) - 10 * suave((t - 3.2) / .9) * s)
+    p.cabeca(6 - 8 * s - 4 * volta - 2.5 * ar, 22 * treme * onda(t * 1.3) - 26 * suave((t - 3.2) / .8), 0)
+    q = A['Hips'] + p.quadril
+    for lado, sg in (('Left', 1), ('Right', -1)):
+        j = (.14 if lado == 'Left' else .05) * s
+        p.membro(lado + 'UpperLeg', lado + 'LowerLeg', lado + 'Foot', V((.13 * sg, q.y - .86 + j, COLCHAO + .07)), V((.15 * sg, 0, 1)), Y)
+        p.fixa(lado + 'Foot', rot(ZZ, 8 * sg) @ rot(X, -72))
+    dorme = {'Left': V((.24, -.10, COLCHAO + .22)), 'Right': V((-.40, -.10, COLCHAO + .06))}
+    sobe = suave((t - 1.95) / .5) * s                        # a mão esquerda vai ao peito
+    p.fk('UpperChest')
+    peito = p.p['UpperChest'] + p.g['UpperChest'] @ V((-.02, -.23, .02))
+    e = dorme['Left'].lerp(V((.34, .10, COLCHAO + .04)), s).lerp(peito, sobe)
+    d = dorme['Right'].lerp(V((-.36, .12, COLCHAO + .04)), s)
+    p.braco('Left', e, V((.8, .5, -.4)))
+    p.braco('Right', d, V((-.8, .6, -.2)))
+    p.mao('Left', (30, 40, 26), 18)
+    p.mao('Right', (20, 26, 16), 14)
+    return p.fecha()
+
+
 # nome: (função, segundos, repete, velocidade em m/s que o ciclo representa)
 def lista():
     c = {}
@@ -371,6 +533,9 @@ def lista():
     c['agachado_parado'] = (agachado_parado, 3.6, True, V())
     c['parar'] = (freia, .7, False, V())
     c['virar'] = (vira, .5, False, V())
+    for n, fn, seg in (('golpe_1', GOLPE_1, .80), ('golpe_2', GOLPE_2, .80), ('golpe_3', GOLPE_3, 1.0), ('golpe_forte', FORTE, 1.35), ('esquiva', ESQUIVA, .60), ('esquiva_tras', ESQUIVA_TRAS, .55),
+                       ('abaixar', ABAIXAR, 2.4), ('alcancar', ALCANCAR, 1.8), ('proteger', PROTEGE, 4.0), ('acordar', acorda, 6.0)):
+        c[n] = (fn, seg, False, V())
     return c
 
 
@@ -498,6 +663,35 @@ def pano(poses, repete, vel, desc, dt):
 
 
 # ---------------------------------------------------------------- grava as ações
+def grava_acao(arm, nome, poses, saias, n, base):
+    """Uma lista de poses (e de ossos de pano) vira uma ação com chaves lineares."""
+    ac = bpy.data.actions.new(nome)
+    ac.use_fake_user = True
+    arm.animation_data.action = ac
+    ac.use_frame_range, ac.frame_start, ac.frame_end = True, 0, n
+    chaves = {}
+    for k in range(n + 1):
+        p, sa = poses[k % len(poses)], saias[k % len(poses)]
+        for o, q in list(p.r.items()) + list(sa.items()):
+            bq = base[o].inverted() @ q @ base[o]
+            l = chaves.setdefault(('pose.bones["%s"].rotation_quaternion' % o, 4, o), [])
+            if l and l[-1].dot(bq) < 0:
+                bq = -bq
+            l.append(bq)
+        chaves.setdefault(('pose.bones["Hips"].location', 3, 'Hips'), []).append(base['Hips'].inverted() @ p.quadril)
+    slot = ac.slots.new('OBJECT', arm.name)
+    arm.animation_data.action_slot = slot
+    saco = ac.layers.new('Base').strips.new(type='KEYFRAME').channelbag(slot, ensure=True)
+    for (dp, dim, o), vs in chaves.items():
+        for e in range(dim):
+            fc = saco.fcurves.new(dp, index=e)
+            fc.keyframe_points.add(len(vs))
+            fc.keyframe_points.foreach_set('co', [x for k, v in enumerate(vs) for x in (k, v[e])])
+            fc.keyframe_points.foreach_set('interpolation', [1] * len(vs))
+            fc.update()
+    print('animação %s: %d quadros' % (nome, n))
+
+
 def cria(arm, so=None):
     desc = _saia_descanso(arm)
     base = {b.name: b.matrix_local.to_quaternion() for b in arm.data.bones}
@@ -514,28 +708,4 @@ def cria(arm, so=None):
         n = int(round(seg * QPS))
         poses = [fn(k / n) for k in range(n if repete else n + 1)]
         saias = pano(poses, repete, vel, desc, 1 / QPS)
-        ac = bpy.data.actions.new(nome)
-        ac.use_fake_user = True
-        arm.animation_data.action = ac
-        ac.use_frame_range, ac.frame_start, ac.frame_end = True, 0, n
-        chaves = {}
-        for k in range(n + 1):
-            p, sa = poses[k % len(poses)], saias[k % len(poses)]
-            for o, q in list(p.r.items()) + list(sa.items()):
-                bq = base[o].inverted() @ q @ base[o]
-                l = chaves.setdefault(('pose.bones["%s"].rotation_quaternion' % o, 4, o), [])
-                if l and l[-1].dot(bq) < 0:
-                    bq = -bq
-                l.append(bq)
-            chaves.setdefault(('pose.bones["Hips"].location', 3, 'Hips'), []).append(base['Hips'].inverted() @ p.quadril)
-        slot = ac.slots.new('OBJECT', arm.name)
-        arm.animation_data.action_slot = slot
-        saco = ac.layers.new('Base').strips.new(type='KEYFRAME').channelbag(slot, ensure=True)
-        for (dp, dim, o), vs in chaves.items():
-            for e in range(dim):
-                fc = saco.fcurves.new(dp, index=e)
-                fc.keyframe_points.add(len(vs))
-                fc.keyframe_points.foreach_set('co', [x for k, v in enumerate(vs) for x in (k, v[e])])
-                fc.keyframe_points.foreach_set('interpolation', [1] * len(vs))
-                fc.update()
-        print('animação %s: %d quadros' % (nome, n))
+        grava_acao(arm, nome, poses, saias, n, base)

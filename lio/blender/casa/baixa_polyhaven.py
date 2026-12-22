@@ -11,9 +11,11 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 PASTA = os.environ.get("LIO_POLYHAVEN", os.path.join(AQUI, "polyhaven"))
 TEXTURAS = {
     "2k": ["old_stone_wall", "rough_plaster_broken", "rough_wood", "dark_wooden_planks", "weathered_brown_planks"],
-    "1k": ["rock_boulder_dry", "burned_ground_01", "rust_coarse_01", "clay_plaster", "brown_leather", "hessian_230", "forest_ground_04", "rock_surface", "pine_bark", "forest_leaves_03"]}
+    "1k": ["rock_boulder_dry", "burned_ground_01", "rust_coarse_01", "clay_plaster", "brown_leather", "hessian_230", "forest_ground_04", "rock_surface", "pine_bark", "forest_leaves_03",
+           "stony_dirt_path", "jolcham_oak_bark_01", "thatch_roof_angled"]}
 MODELOS = ["treasure_chest", "wicker_basket_01", "wooden_spoon", "fish_knife", "wooden_crate_01", "wine_barrel_01", "wooden_bucket_01", "wooden_broom", "wooden_axe",
-           "wooden_lantern_01", "nettle_plant", "dry_branches_medium_01", "ornate_medieval_dagger", "rock_moss_set_02", "dead_tree_trunk", "tree_stump_01", "fern_02", "grass_medium_01"]
+           "wooden_lantern_01", "nettle_plant", "dry_branches_medium_01", "ornate_medieval_dagger", "rock_moss_set_02", "dead_tree_trunk", "tree_stump_01", "fern_02", "grass_medium_01", "shrub_02", "shrub_04",
+           "single_root", "rusted_spade_01", "painted_wooden_bench"]
 
 
 def pega(url):

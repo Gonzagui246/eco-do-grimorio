@@ -37,6 +37,7 @@ var _ombro := 0.5
 var _dist := 2.35
 var _livre := 2.35                         # alcance do braço depois de uma parede
 var _fase := 0.0
+var _tremor := 0.0
 var _malhas: Array[Node]
 
 
@@ -52,16 +53,19 @@ func preparar(a: PlayerController) -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if e is InputEventMouseMotion and _alvo.controlavel and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var s := sensibilidade * (sensibilidade_foco if perfil == foco else 1.0)
 		virar(-e.screen_relative.x * s, -e.screen_relative.y * s)
-	elif e.is_action_pressed("soltar_mouse"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif e is InputEventMouseButton and e.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif e.is_action_pressed("tela_cheia"):
 		var cheia := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if cheia else DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+## Tranco curto de um impacto; `forca` em metros.
+func tremer(forca: float) -> void:
+	_tremor = maxf(_tremor, forca)
 
 
 func virar(h: float, v: float) -> void:
@@ -95,7 +99,7 @@ func _process(dt: float) -> void:
 	if not _alvo:
 		return
 	var o := Input.get_vector("olhar_esq", "olhar_dir", "olhar_cima", "olhar_baixo")
-	if o != Vector2.ZERO:
+	if o != Vector2.ZERO and _alvo.controlavel:
 		var s := sensibilidade_controle * dt * o.length()
 		virar(-o.x * s, -o.y * s * 0.7)
 	perfil = _escolher()
@@ -136,14 +140,15 @@ func _process(dt: float) -> void:
 
 	_fase += dt * (4.0 + v * 1.9)
 	var b := balanco * smoothstep(0.5, 5.0, v)
-	cam.h_offset = sin(_fase) * b
-	cam.v_offset = absf(cos(_fase)) * b
+	_tremor *= exp(-9.0 * dt)
+	cam.h_offset = sin(_fase) * b + randf_range(-1, 1) * _tremor
+	cam.v_offset = absf(cos(_fase)) * b + randf_range(-1, 1) * _tremor
 	_esmaecer(minf(bateu, braco.spring_length))
 
 
 ## Câmera encostada no Lio: ele some aos poucos em vez de tampar a visão.
 func _esmaecer(d: float) -> void:
-	var t := 1.0 - smoothstep(0.38, 0.80, d)
+	var t := 1.0 - smoothstep(0.38, 0.80, d) if cam.current else 0.0        # numa cutscene quem filma é outra câmera
 	for m: GeometryInstance3D in _malhas:
 		m.transparency = t
 

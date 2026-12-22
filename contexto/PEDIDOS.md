@@ -43,3 +43,12 @@
 - Pedido: visual do Lio pelas imagens em `contexto/referencias/` (`lio_referencia_21-12.png`, depois `lio_alvo_visual_casa_21-12.png` e `lio_alvo_cena4_esconderijo_21-12.png`). Status: modelo segue as duas últimas.
 - Pedido: a casa das imagens (lareira, tábua solta, esconderijo com diário, mapa e pergaminhos) é o alvo do primeiro cenário e da Cena 4. Status: guardado para as etapas 6 e 7.
 - Avaliação dele das etapas 1 e 2: "Horrível. Todo o cenário e o personagem. Está sem lógica esse cenário. Está feio." Status: o pátio saiu; o jogo começa na casa do Lio das artes, feita com materiais escaneados. Ele viu as fotos em 21/12: "Está ficando ótimo! Isso aí!". O personagem será refeito a partir de um modelo gerado da arte (GLB que ele vai enviar).
+
+## 21/12/2026 — Foco total no jogo do Lio, capítulo 1
+- Pedido: deixar o primeiro jogo (Eco do Grimório) de lado e focar neste, com a história bem feita. Trabalhar os cenários junto com a história. No começo, exploração acompanhando o preâmbulo; os ataques são liberados quando o Lio treina nos bonecos de madeira e, depois, quando chega aos magos. Status: em andamento, começando pelas cenas 1 e 2.
+- Pedido: caprichar nas cutscenes; se preciso, usar um programa livre do GitHub que ele chamou de "arterial efects" ("engenharia reversa do After Effects": é o EffectCraft, da ArtCraft, github.com/storytold/effectcraft, licença MIT ou Apache). Status: em uso desde 22/12 (ver abaixo).
+- Avaliação da casa (jogando no PC de casa, a 60 FPS): "Gostei bastante por dentro da casa. Mas por fora ainda está feio, sem sentido." Quer a casa por fora rústica, no estilo da interna, como em Resident Evil 4 Remake. Status: em andamento.
+- Pedido: abertura nova. Cutscene do Lio criança sendo deixado pela mãe na árvore (é um sonho, a memória dele); ele acorda no susto, vê a luz vindo em sua direção e ela o chama até a cabana do velho. Status: em andamento.
+- Pedido: a caça da lebre (Cena 6) jogável, como a caçada ao cervo com o Atreus em God of War. Status: depois da conversa com o velho.
+- Pedido: para a caça da lebre, o Lio tem algumas ferramentas de caça; a arma da caçada é a lança. Status: depois da conversa com o velho (a lança já aparece encostada na casa).
+- Pedido (21/12, 22:17): "Use o programa como o after effects para as cutscenes, se possível, para ficar mais elaborado." Status: feito no sonho da mãe e no título do capítulo (pasta `lio/finalizacao/`).

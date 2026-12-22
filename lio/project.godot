@@ -4,11 +4,15 @@ config_version=5
 [application]
 
 config/name="Lio — A Verdade Esquecida"
-config/description="Etapas 1 e 2 na casa do Lio"
-run/main_scene="res://scenes/environments/CasaLio.tscn"
+config/description="Capítulo 1: O Chamado"
+run/main_scene="res://scenes/environments/Capitulo1.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.02, 0.022, 0.026, 1)
+
+[autoload]
+
+Sons="*res://scripts/systems/sons.gd"
 
 [display]
 
@@ -35,6 +39,14 @@ common/physics_interpolation=true
 casa_fogo={
 "type": "float",
 "value": 1.0
+}
+luz_ceu={
+"type": "vec3",
+"value": Vector3(1.18, 1.97, 3.28)
+}
+luz_longe={
+"type": "vec3",
+"value": Vector3(0.1, 0.17, 0.27)
 }
 
 [rendering]

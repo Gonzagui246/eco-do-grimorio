@@ -1,0 +1,88 @@
+## Primeiro trecho do Capítulo 1: junta a casa do Lio, os arredores, a hora do dia e a história.
+class_name Mundo
+extends Node3D
+
+const CAMADA_VIVA := 2     ## camada visual do Lio e dos inimigos: recebe as luzes de preenchimento
+
+@onready var lio: PlayerController = $Player
+@onready var casa: Node3D = $Casa
+var arredores := Arredores.new()
+var atmosfera: Atmosfera
+var capitulo := Capitulo1.new()
+var menu := Menu.new()
+var em_jogo := false
+
+
+func _ready() -> void:
+	atmosfera = Atmosfera.new(casa.direcao_da_lua())
+	add_child(atmosfera)
+	add_child(arredores)
+	arredores.montar(atmosfera)
+	arredores.lio = lio
+	atmosfera.mudar("noite")
+	for m: VisualInstance3D in lio.find_children("*", "VisualInstance3D", true, false):
+		if not m is Light3D:
+			m.layers |= CAMADA_VIVA
+	lio.camera.exploracao = load("res://resources/camera/casa.tres")
+	lio.camera.encaixar()
+	var args := " ".join(OS.get_cmdline_user_args())
+	if args.contains("--fotos"):
+		add_child(load("res://testes/fotos_casa.gd").new())
+		return
+	if args.contains("--teste"):
+		casa.esconderijo(true)
+		add_child(load("res://testes/teste_casa.gd").new())
+		return
+	casa.esconderijo(false)
+	if args.contains("--sonho"):
+		add_child(load("res://testes/filma_sonho.gd").new())
+		return
+	capitulo.mundo = self
+	add_child(capitulo)
+	add_child(menu)
+	if args.contains("--historia"):
+		add_child(load("res://testes/teste_historia.gd").new())
+	else:
+		_inicio()
+
+
+## Tela inicial sobre a vista da casa ao entardecer.
+func _inicio() -> void:
+	lio.controlavel = false
+	atmosfera.mudar("entardecer")
+	casa.forca_fogo = 0.6
+	var cena := capitulo.cena
+	cena.ativa = true
+	cena.plano(Vector3(-2.2, 1.5, -14.5), Vector3(-1.4, 1.9, -3), Vector3(0.6, 1.6, -13.6), Vector3(-0.9, 1.9, -3), 60.0, 48, 48)
+	Sons.musica("quietude", -14.0, 3.0)
+	var salvo := Capitulo1.etapa_salva()
+	var o := {"novo": "Novo jogo", "sair": "Sair"}
+	if salvo > 0:
+		o = {"continuar": "Continuar", "novo": "Novo jogo", "sair": "Sair"}
+	menu.abrir("Lio", "A Verdade Esquecida", o)
+	var e: String = await menu.escolheu
+	if e == "sair":
+		get_tree().quit()
+		return
+	capitulo.tela.escurecer(1.0, 0.8)
+	await get_tree().create_timer(0.9).timeout
+	cena.ativa = false
+	em_jogo = true
+	await capitulo.jogar(salvo if e == "continuar" else 0)
+	get_tree().reload_current_scene()
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if em_jogo and e.is_action_pressed("soltar_mouse"):
+		_pausa()
+
+
+func _pausa() -> void:
+	get_tree().paused = true
+	menu.abrir("Pausa", "", {"voltar": "Voltar ao jogo", "menu": "Tela inicial", "sair": "Sair"})
+	var o: String = await menu.escolheu
+	get_tree().paused = false
+	if o == "menu":
+		get_tree().reload_current_scene()
+	elif o == "sair":
+		get_tree().quit()

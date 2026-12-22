@@ -16,6 +16,8 @@ var controlavel := true                 ## cutscenes e diálogos desligam
 var agachado := false
 var rumo := 0.0                         ## para onde o corpo aponta (radianos)
 var giro_atual := 0.0
+var freio_da_acao := 14.0               ## quanto o impulso de um golpe ou esquiva se perde, em m/s²
+var caminho: Array[Vector3] = []        ## nas cutscenes, por onde o Lio anda sozinho
 var _capsula: CapsuleShape3D
 var _rumo_alvo := 0.0
 var _andar_travado := false
@@ -57,14 +59,34 @@ func velocidade_plana() -> float:
 ## Direção pedida pelo jogador, relativa à câmera; o tamanho vem do analógico.
 func comando() -> Vector3:
 	if not controlavel:
-		return Vector3.ZERO
+		return _seguir_caminho()
 	var i := Input.get_vector("mover_esq", "mover_dir", "mover_frente", "mover_tras")
 	return (Basis(Vector3.UP, camera.yaw) * Vector3(i.x, 0, i.y)).limit_length(1.0)
+
+
+## Usado pelas cutscenes: anda devagar até cada ponto de `caminho`.
+func _seguir_caminho() -> Vector3:
+	while not caminho.is_empty():
+		var d := caminho[0] - global_position
+		d.y = 0.0
+		if d.length() > 0.18:
+			return d.normalized() * 0.5
+		caminho.pop_front()
+	return Vector3.ZERO
+
+
+## Vira o corpo para um ponto do mundo, sem sair do lugar.
+func virar_para(p: Vector3) -> void:
+	var d := p - global_position
+	if Vector2(d.x, d.z).length() > 0.05:
+		_rumo_alvo = atan2(d.x, d.z)
 
 
 func _physics_process(dt: float) -> void:
 	if estados.livre():
 		_locomover(comando(), dt)
+	else:
+		_acelerar(Vector3.ZERO, freio_da_acao, dt)
 	if is_on_floor() and velocity.y <= 0.0:
 		velocity.y = -1.0
 	else:
@@ -173,6 +195,11 @@ func cabe_em_pe() -> bool:
 func _altura(h: float) -> void:
 	_capsula.height = h
 	colisao.position.y = h * 0.5
+
+
+## Nas cenas em que ele está de mãos vazias.
+func cajado_visivel(sim: bool) -> void:
+	$Equipment.visible = sim
 
 
 ## Coloca o Lio num ponto, sem deslizar a câmera até lá.

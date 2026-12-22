@@ -39,6 +39,18 @@ MATERIAIS = {
     "brasa": ("burned_ground_01", "1k", (0.35, 0.30, 0.28), 1.0, 0.0),
     "terra": ("forest_ground_04", "1k", (0.42, 0.45, 0.44), 1.0, 0.0),
     "po": ("rock_surface", "1k", (0.62, 0.54, 0.47), 1.0, 0.0),
+    "trilha": ("stony_dirt_path", "1k", (0.50, 0.55, 0.56), 1.0, 0.0),
+    "tronco": ("pine_bark", "1k", (0.40, 0.47, 0.50), 1.0, 0.0),
+    "muro": ("old_stone_wall", "2k", (0.56, 0.60, 0.58), 1.0, 0.0),
+    "entulho": ("rock_surface", "1k", (0.50, 0.54, 0.54), 1.0, 0.0),
+    "caiado": ("rough_plaster_broken", "2k", (0.42, 0.46, 0.50), 1.0, 0.0),
+    "viga": ("rough_wood", "2k", (0.50, 0.47, 0.43), 1.0, 0.0),
+    "telha": ("weathered_brown_planks", "2k", (0.50, 0.52, 0.51), 1.0, 0.0),
+    "cordame": ("hessian_230", "1k", (0.52, 0.48, 0.42), 1.0, 0.0),
+    "pele": ("brown_leather", "1k", (0.40, 0.46, 0.48), 1.0, 0.0),
+    "carvalho": ("jolcham_oak_bark_01", "1k", (0.62, 0.60, 0.56), 1.0, 0.0),
+    "palha": ("thatch_roof_angled", "1k", (0.78, 0.66, 0.50), 1.0, 0.0),
+    "galho": ("*galho", "1k", (0.62, 0.70, 0.62), 1.0, 0.0),
     "casca": ("pine_bark", "1k", (0.60, 0.52, 0.46), 1.0, 0.0),
     "papel": ("*papel", "1k", (1.0, 1.0, 1.0), 1.0, 0.0),
     "mapa": ("*mapa", "1k", (1.0, 1.0, 1.0), 1.0, 0.0),
@@ -312,6 +324,7 @@ FAIXAS = {
     "tabuas": np.array([81, 237, 394, 552, 710, 869, 1025, 1181, 1338, 1496, 1653, 1813, 1973]) / 2048,
 }
 METROS = {"assoalho": 2.0, "tabuas": 1.8}
+FAIXAS["telha"], METROS["telha"] = FAIXAS["tabuas"], METROS["tabuas"]
 
 
 def peca(M, p0, p1, w, h, mat="madeira", gira=0.0, cima=(0, 0, 1), passo=0.10, chanfro=0.018,

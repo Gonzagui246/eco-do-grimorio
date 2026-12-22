@@ -122,3 +122,14 @@
 - A luz rebatida é calculada no Blender e guardada nos vértices: fica realista e barata, e funciona também no modo leve.
 - Personagem: tentar um modelo gerado da arte (imagem para 3D, como o Tripo) e aproveitar o esqueleto e as animações já prontos.
 - 21/12, Guilherme, sobre o método da casa: "Perfeito. Vamos seguir essa lógica." Vale para o resto do jogo: partir da arte de referência, usar materiais e objetos escaneados, modelar com relevo real e calcular a luz com cuidado, comparando com a arte antes de mostrar.
+- 21/12: o Eco do Grimório está encerrado por enquanto; todo o trabalho é no Lio.
+- Progressão do capítulo 1: começa só com exploração e história. Golpes físicos são liberados no treino com os bonecos do quintal (que ele fez quando criança, bíblia §3). A magia só vem no templo, com a visão dos antigos magos (cenas 9 e 10).
+- 21/12/2026: ordem do capítulo 1: sonho da mãe na árvore, Lio acorda no susto, a luz chama, caminhada até a cabana do velho, conversa. A exploração da rotina e o treino nos bonecos vêm depois dessa noite (preparação), e a caça da lebre na jornada.
+- 21/12/2026: interior da casa aprovado; não mexer nele. O exterior é um arquivo à parte (`blender/casa/arredores.py`).
+
+## 22/12/2026 — Cutscenes no EffectCraft e a nova abertura
+- O EffectCraft roda aqui por linha de comando com scripts no formato do After Effects (`.jsx`). Caminho: cena filmada no Godot quadro a quadro, acabamento no EffectCraft (cor, halo, fumaça, brasas, foco, grão, transições), vídeo `.ogv` tocado no jogo. Cenas que emendam com o controle do jogador continuam feitas ao vivo no Godot.
+- O rosto da mãe fica na sombra: o Lio nunca lembra dele. O que persegue os dois só aparece como vulto. Nada disso revela o avô, a ordem ou de quem é a voz da luz.
+- As falas do sonho são legendas do jogo, não ficam gravadas no vídeo (dá para corrigir o texto sem refilmar).
+- Escolha do Claude, o Guilherme pode mudar: na noite da luz só dá para segui-la; os objetos da casa se examinam no dia seguinte.
+- O trecho atual termina antes da conversa com o velho; ela e a caça da lebre com a lança são o próximo.

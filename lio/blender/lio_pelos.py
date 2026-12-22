@@ -164,13 +164,13 @@ def pelos(M, cabeca, roupas):
         for k in range(9):
             g = f0 + 3.9 * k / 8
             d = a * math.cos(g) + b * math.sin(g)
-            pts.append(COQUE + V((0, .010, .010)) + off + V((d.x * 1.12, d.y, d.z * .85)) * R)
+            pts.append(COQUE + V((0, -.004, -.012)) + off + V((d.x * 1.12, d.y, d.z * .85)) * R)
             nr.append((d + off * 8).normalized())
         lst.append((pts, nr, lambda t: .021 * (1 - .3 * abs(2 * t - 1)), col()))
     for i in range(12):                         # pontas que sobram do coque
         g = rnd.uniform(0, 6.3)
         d = V((math.cos(g) * .7, .75, math.sin(g) * .7)).normalized()
-        a = COQUE + V((0, .012, .010))
+        a = COQUE + V((0, -.002, -.012))
         pts = [a + d * (.010 + .052 * t) + V((0, 0, -.030 * t * t)) + V((rnd.gauss(0, .002), 0, rnd.gauss(0, .002))) for t in (0, .25, .5, .75, 1)]
         lst.append((pts, [d.orthogonal().normalized()] * 5, lambda t: .013 * (1 - .4 * t), rnd.randrange(5, 8)))
     o = tiras('Cabelo', lst, M['Pelo'])
@@ -234,7 +234,7 @@ def peso_longo(o):
 
 def adereco(M):
     """Tira de couro que prende o coque."""
-    c, e = COQUE + V((0, -.004, .003)), V((0, .75, .55)).normalized()
+    c, e = COQUE + V((0, -.012, -.012)), V((0, .75, .55)).normalized()
     a = e.orthogonal().normalized()
     b = e.cross(a)
     o = tubo('Laco', [c + e * (.004 * math.sin(3 * g)) + (a * math.cos(g) + b * math.sin(g)) * .0165 for g in [4 * math.pi * i / 40 for i in range(40)]], .0030, M['Corda'], 6)

@@ -883,73 +883,9 @@ def folha(M, c, s):
     M.junta(P, U, F[:, ::-1], "folha", t * .8)
 
 
-# ------------------------------------------------------------------ lado de fora
-
-def terreno(x, y):
-    d = np.maximum(np.maximum(np.abs(x) - 3.4, np.abs(y) - 3.4), 0)
-    P = np.column_stack([x, y, x * 0])
-    return -.10 + suave(.3, 3, d) * ruido(P, 3.2, 70, 3) * .16 + suave(5, 18, d) * (1.1 + ruido(P, 7, 71, 2) * 1.3)
-
-
-def quintal(M):
-    n = 150
-    s = np.linspace(-1, 1, n + 1)
-    g = np.sign(s) * (np.abs(s) ** 1.7) * 26
-    x, y = np.meshgrid(g, g + 5, indexing="ij")
-    x, y = x.ravel(), y.ravel()
-    P = np.column_stack([x, y, terreno(x, y)])
-    trilha = np.exp(-((x - 1.1 - .5 * np.sin(y * .5)) / .55) ** 2) * suave(2.6, 3.4, y)
-    P[:, 2] -= trilha * .035
-    P[:, 2] += ruido(P, .35, 72, 2) * .02 * suave(3.4, 4.5, np.maximum(np.abs(x), np.abs(y)))
-    i, j = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
-    A = (i * (n + 1) + j).ravel()
-    F = np.column_stack([A, A + n + 1, A + n + 2, A + 1])
-    c = P[F].mean(1)
-    F = F[~((np.abs(c[:, 0]) < 3.2) & (np.abs(c[:, 1]) < 3.2))]
-    us, inv = np.unique(F, return_inverse=True)
-    M.junta(P[us], P[us][:, :2] / 2.4, inv.reshape(F.shape), "terra", (.46 + .16 * trilha + ruido(P, 1.4, 73, 2) * .10)[us])
-    for k, (x, y, w) in enumerate(((1.25, 3.68, .62), (1.10, 4.35, .50), (1.42, 4.95, .55), (1.02, 5.6, .46), (1.45, 6.3, .5))):
-        pedra(M, (x, y, terreno(np.array([x]), np.array([y]))[0] + .01), (w, w * .72, .13), n=9, bruto=.10, lascas=7, tinta=.42)
-    # pedras com musgo, tronco, toco, samambaias e capim
-    z = lambda x, y: float(terreno(np.array([x]), np.array([y]))[0])
-    for i, (nm, x, y, g, e) in enumerate((("rock_moss_set_02_rock08", 3.3, 5.2, .5, .9), ("rock_moss_set_02_rock12", -1.7, 6.6, 1.2, .8), ("rock_moss_set_02_rock11", 4.9, 8.4, 2.4, 1.0),
-                                          ("rock_moss_set_02_rock09", -4.4, 5.4, .2, .9), ("rock_moss_set_02_rock10", -.6, 9.8, 3.0, 1.0), ("rock_moss_set_02_rock13", 2.6, 10.4, .8, .9))):
-        prop("rock_moss_set_02", (x, y, z(x, y) - .12), (0, 0, g), e, partes=[nm], tris=2600, tinta=.42, obj="fora")
-    prop("dead_tree_trunk", (-2.2, 5.0, z(-2.2, 5.0) - .03), (0, 0, .35), 1.15, tris=5000, tinta=.42, obj="fora")
-    prop("tree_stump_01", (3.0, 7.0, z(3.0, 7.0) - .05), (0, 0, .5), .75, tris=5000, tinta=.42, obj="fora")
-    fs = ("fern_02_a", "fern_02_b", "fern_02_c", "fern_02_d")
-    for k in range(34):
-        x, y = r.uniform(-7, 7), r.uniform(3.9, 12)
-        if abs(x - 1.2) < 1.0 and y < 8:
-            continue
-        prop("fern_02", (x, y, z(x, y) - .03), (0, 0, r.uniform(0, 6)), r.uniform(.7, 1.2), partes=[fs[k % 4]], tinta=r.uniform(.32, .46), obj="fora")
-    gs = ["grass_medium_01_tall_a_LOD0", "grass_medium_01_tall_b_LOD0", "grass_medium_01_tall_c_LOD0", "grass_medium_01_mid_b_LOD0", "grass_medium_01_small_a_LOD0"]
-    for k in range(760):
-        x, y = 1.2 + r.normal(0, 3.2), 3.55 + abs(r.normal(0, 3.0))
-        if abs(x - 1.2 - .5 * np.sin(y * .5)) < .42 and r.random() < .92:
-            continue
-        prop("grass_medium_01", (x, y, z(x, y) - .02), (r.uniform(-.1, .1), r.uniform(-.1, .1), r.uniform(0, 6)), r.uniform(1.3, 2.6), partes=[gs[k % 5]], tris=300, tinta=r.uniform(.34, .5), obj="fora")
-
-
-def pinheiros():
-    """Posições dos pinheiros (cartões com imagem); o Godot e a prévia usam a mesma lista."""
-    q = np.random.default_rng(8)
-    L_ = []
-    while len(L_) < 95:
-        x, y = q.uniform(-20, 20), q.uniform(-6, 26)
-        if y < 7.5 and abs(x) < 7.5:
-            continue
-        if abs(x - 1.5) < 1.3 and y < 13:
-            continue
-        if any((a[0] - x) ** 2 + (a[1] - y) ** 2 < 2.2 for a in L_):
-            continue
-        L_.append((x, y, float(terreno(np.array([x]), np.array([y]))[0]) - .15, q.uniform(7.5, 13), q.uniform(0, 3.14), int(q.integers(2))))
-    return L_
-
-
 def monta():
     chamas = []
-    A, B, C, S, P, Q = (Malha() for _ in range(6))
+    A, B, C, S, P = (Malha() for _ in range(5))
     d = paredes(A)
     ombreiras(A, d)
     estrutura(A)
@@ -976,6 +912,5 @@ def monta():
     vela(P, (-2.48, 2.24, 1.348), .09, .024, chamas)
     vela(P, (-.35, -2.52, .845), .07, .020, chamas)      # dentro da lanterna, em cima do barril
     cano(P, [(.42, 2.25, 2.62), (.44, 2.26, 2.36), (.47, 2.22, 2.22), (.52, 2.18, 2.20), (.55, 2.16, 2.34), (.53, 2.17, 2.62)], .007, "corda", 7, .42, trança=.18, liso=8)
-    quintal(Q)
-    obs = [A.objeto("casa_paredes"), B.objeto("casa_telhado"), C.objeto("casa_piso"), S.objeto("tabuas_soltas"), P.objeto("casa_objetos"), Q.objeto("fora_chao")]
+    obs = [A.objeto("casa_paredes"), B.objeto("casa_telhado"), C.objeto("casa_piso"), S.objeto("tabuas_soltas"), P.objeto("casa_objetos")]
     return obs, chamas

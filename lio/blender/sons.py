@@ -1,0 +1,361 @@
+"""Gera os sons do primeiro trecho em lio/assets/audio/, só com cálculo (nada baixado).
+
+Uso: python sons.py [nome ...]
+"""
+import os
+import sys
+import wave
+
+import numpy as np
+
+SAIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "audio")
+R = 32000
+r = np.random.default_rng(12)
+
+
+def filtro(x, baixo=0.0, alto=None, suave=.15):
+    """Passa-faixa por FFT com bordas macias (em oitavas)."""
+    f = np.fft.rfftfreq(len(x), 1 / R)
+    l = np.log2(np.maximum(f, 1e-3))
+    g = np.ones(len(f))
+    if baixo:
+        g *= 1 / (1 + np.exp(-(l - np.log2(baixo)) / suave))
+    if alto:
+        g *= 1 / (1 + np.exp((l - np.log2(alto)) / suave))
+    return np.fft.irfft(np.fft.rfft(x) * g, len(x))
+
+
+def lento(n, hz, lo=0.0, hi=1.0):
+    """Curva aleatória lenta que emenda o fim com o começo."""
+    k = max(3, int(n / R * hz))
+    p = r.random(k)
+    p = np.concatenate([p, p[:2]])
+    x = np.linspace(0, k, n, endpoint=False)
+    i = x.astype(int)
+    t = x - i
+    t = t * t * (3 - 2 * t)
+    return lo + (hi - lo) * (p[i] * (1 - t) + p[i + 1] * t)
+
+
+def sala(x, s=1.6, mistura=.35, escuro=3500, volta=False):
+    """Reverberação: convolução com ruído que decai; volta=True emenda a cauda no começo."""
+    n = int(s * R)
+    ir = filtro(r.normal(0, 1, n), 120, escuro) * np.exp(-np.arange(n) / R * 6.9 / s)
+    ir /= np.sqrt((ir ** 2).sum())
+    m = len(x) + n
+    y = np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(ir, m), m)
+    if volta:
+        y[:n] += y[len(x):]
+        return x * (1 - mistura) + y[:len(x)] * mistura
+    return np.concatenate([x, np.zeros(n)]) * (1 - mistura) + y * mistura
+
+
+def grava(nome, x, pico=.8):
+    x = np.asarray(x) / max(1e-9, np.abs(x).max()) * pico
+    with wave.open(os.path.join(SAIDA, nome + ".wav"), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(R)
+        w.writeframes((x * 32767).astype("<i2").tobytes())
+    print(nome, "%.1f s" % (len(x) / R))
+
+
+def env(n, sobe, cai):
+    t = np.arange(n) / R
+    return np.minimum(1, t / max(sobe, 1e-4)) * np.exp(-np.maximum(0, t - sobe) / cai)
+
+
+def fogo():
+    n = R * 14
+    x = filtro(r.normal(0, 1, n), 60, 420) * lento(n, 5, .4, 1) * 1.1 + filtro(r.normal(0, 1, n), 900, 5000) * lento(n, 9, .0, .22)
+    for _ in range(150):
+        k = int(r.integers(150, 900))
+        i = int(r.integers(0, n - k))
+        x[i:i + k] += filtro(r.normal(0, 1, k), r.uniform(700, 2500), 9000) * np.exp(-np.arange(k) / (k * .16)) * r.uniform(.6, 5) * r.random()
+    return x
+
+
+def vento():
+    n = R * 24
+    x = np.zeros(n)
+    for f, q, h in ((180, 1.0, .22), (420, .55, .30), (900, .20, .5)):
+        x += filtro(r.normal(0, 1, n), f * .7, f * 1.5, .25) * lento(n, h, .15, 1) ** 2 * q * 6
+    return x + filtro(r.normal(0, 1, n), 2500, 7000) * lento(n, .35, 0, 1) ** 3 * .5       # folhas
+
+
+def noite():
+    """Grilos longe e um chamado de coruja."""
+    n = R * 26
+    t = np.arange(n) / R
+    x = np.zeros(n)
+    for f, ritmo, v, ph in ((4100, 2.0, .05, 0), (3650, 1.5, .035, .4), (4500, 2.5, .022, .7)):
+        canto = np.clip(np.sin(2 * np.pi * ritmo * (t + ph)), 0, 1) ** .5 * (np.sin(2 * np.pi * 30 * t) > -.2)
+        x += np.sin(2 * np.pi * f * t) * filtro(canto, 0, 300) * v * lento(n, .3, .2, 1)
+    for quando in (6.0, 17.5):
+        for a, d, f0 in ((0, .32, 395), (.55, .14, 400), (.75, .55, 385)):
+            k = int(d * R)
+            tt = np.arange(k) / R
+            i = int((quando + a) * R)
+            x[i:i + k] += np.sin(2 * np.pi * (f0 * tt - 22 * tt ** 2)) * np.sin(np.pi * tt / d) ** .7 * .055
+    return sala(x, 2.2, .45, 5000, volta=True)
+
+
+def batida(f0, dur, estalo):
+    """Madeira contra madeira: modos inarmônicos curtos e um estalo."""
+    n = int(dur * R)
+    t = np.arange(n) / R
+    x = np.zeros(n)
+    for k, a, c in ((1, 1, .07), (2.32, .7, .045), (3.9, .5, .03), (5.6, .35, .018), (8.1, .2, .012)):
+        x += a * np.sin(2 * np.pi * f0 * k * t * (1 - .02 * t / dur) + r.uniform(0, 6)) * np.exp(-t / c)
+    x += filtro(r.normal(0, 1, n), 1200, 8000) * np.exp(-t / .006) * estalo
+    x += np.sin(2 * np.pi * (62 * t + 30 * np.exp(-t / .03) * .03)) * np.exp(-t / .07) * 1.1
+    return sala(x, .7, .16, 3000)
+
+
+def assobio(dur, f):
+    n = int(dur * R)
+    t = np.linspace(0, 1, n)
+    x = np.zeros(n)
+    for k in range(4):
+        c = f * (.6 + .25 * k)
+        x += filtro(r.normal(0, 1, n), c * .75, c * 1.3, .1) * np.exp(-((t - .42 - .05 * k) / .16) ** 2)
+    return x
+
+
+def acorde(notas, dur, ataque=2.5, brilho=5):
+    """Cordas graves e lentas: harmônicos com leve desafinação e respiração."""
+    n = int(dur * R)
+    t = np.arange(n) / R
+    x = np.zeros(n)
+    for f in notas:
+        for d in (-.0025, 0, .0031):
+            fase = 2 * np.pi * f * (1 + d) * t + .5 * np.sin(2 * np.pi * r.uniform(.08, .16) * t + r.uniform(0, 6))
+            for h in range(1, brilho + 1):
+                x += np.sin(fase * h + r.uniform(0, 6)) / h ** 1.9 / len(notas) * (1 + .25 * np.sin(2 * np.pi * r.uniform(.05, .2) * t + r.uniform(0, 6)))
+    e = np.minimum(1, t / ataque) * np.minimum(1, (dur - t) / ataque)
+    return x * np.clip(e, 0, 1) ** 1.3
+
+
+HZ = lambda m: 440 * 2 ** ((m - 69) / 12)
+
+
+def musica(partes, passo, brilho=5):
+    n = int(sum(d for _, d in partes) * R)
+    x = np.zeros(n)
+    i = 0
+    for notas, d in partes:
+        a = acorde([HZ(m) for m in notas], d + passo, passo, brilho)
+        k = np.arange(i, i + len(a)) % n
+        np.add.at(x, k, a)
+        i += int(d * R)
+    return x
+
+
+def quietude():
+    return sala(musica([((38, 50, 57), 9), ((36, 48, 55, 64), 9), ((41, 48, 57), 9), ((38, 50, 53, 62), 9)], 3.0), 3.5, .5, 2500, volta=True)
+
+
+def chamado():
+    """Tema da luz: quinta aberta e um sino distante."""
+    x = musica([((50, 57, 62), 8), ((46, 53, 62), 8), ((43, 50, 58, 62), 8), ((45, 52, 57, 64), 8)], 3.0, 4)
+    x /= np.abs(x).max()
+    n = len(x)
+    for q, m in ((1, 74), (4.2, 77), (6.0, 81), (9, 79), (13, 74), (17.4, 77), (19, 74), (25, 76), (28.4, 81)):
+        t = np.arange(int(4.5 * R)) / R
+        s = sum(a * np.sin(2 * np.pi * HZ(m) * k * t) * np.exp(-t / c) for k, a, c in ((1, 1, 1.4), (2.01, .35, .7), (2.99, .16, .4)))
+        k = (int(q * R) + np.arange(len(t))) % n
+        x[k] += s * .16 * np.minimum(1, t / .01)
+    return sala(x, 4.0, .5, 4500, volta=True)
+
+
+def coro(dur, f0s, sobe, cai, ar=.25):
+    """Vogal aberta e distante, feita de formantes; nenhuma palavra."""
+    n = int(dur * R)
+    t = np.arange(n) / R
+    x = np.zeros(n)
+    for f0 in f0s:
+        vib = np.cumsum(f0 * (1 + .006 * np.sin(2 * np.pi * 5.1 * t + r.uniform(0, 6)) * np.minimum(1, t))) / R
+        for h in range(1, 26):
+            f = f0 * h
+            g = sum(a * np.exp(-((f - c) / b) ** 2) for c, b, a in ((620, 140, 1), (1080, 170, .55), (2600, 260, .16), (3300, 300, .08))) + .02 / h
+            x += g * np.sin(2 * np.pi * h * vib + r.uniform(0, 6))
+    x = x / np.abs(x).max() + sum(filtro(r.normal(0, 1, n), c * .85, c * 1.15, .05) * a for c, a in ((620, 1), (1080, .7), (2600, .5))) * ar
+    e = np.minimum(1, t / sobe) * np.minimum(1, (dur - t) / cai)
+    return x * np.clip(e, 0, 1) ** 1.5
+
+
+def luz_presenca():
+    n = R * 12
+    t = np.arange(n) / R
+    x = np.zeros(n)
+    for m, a in ((62, 1), (69, .7), (74, .45), (81, .2)):
+        f = round(HZ(m) * 12) / 12
+        x += a * np.sin(2 * np.pi * f * t) * lento(n, .8, .3, 1)
+        x += a * .5 * np.sin(2 * np.pi * (f + 1 / 3) * t) * lento(n, .8, .3, 1)
+    return sala(x + filtro(r.normal(0, 1, n), 4000, 9000) * lento(n, 2, 0, .06), 2.5, .4, 6000, volta=True)
+
+
+def luz_surge():
+    x = np.concatenate([coro(5, (147, 220, 294), 3.2, 1.6, .3) * .8, np.zeros(R)])
+    t = np.arange(len(x)) / R
+    x += np.sin(2 * np.pi * (55 * t)) * np.exp(-((t - 3.2) / 1.0) ** 2) * .5
+    x += filtro(r.normal(0, 1, len(x)), 3000, 9000) * np.exp(-((t - 3.1) / .7) ** 2) * .15
+    return sala(x, 4, .5, 5000)
+
+
+def voz(f0s, dur):
+    return sala(coro(dur, f0s, .5, .9, .5), 3.5, .6, 4000)
+
+
+def estranho():
+    """O que o Lio escuta antes de acordar: um gemido grave, metálico, que não é bicho nem vento."""
+    n = R * 5
+    t = np.arange(n) / R
+    f = 58 + 9 * np.sin(2 * np.pi * .23 * t) - 3 * t
+    x = sum(np.sin(2 * np.pi * np.cumsum(f * k) / R + k) / k ** .8 for k in (1, 2.76, 4.1, 5.4)) * np.sin(np.pi * t / 5) ** 1.5
+    return sala(x, 4, .6, 1800)
+
+
+def rosnado():
+    n = int(R * 2.8)
+    t = np.arange(n) / R
+    f = 46 + 10 * np.sin(np.pi * t / 2.8)
+    p = np.cumsum(f) / R
+    x = (np.mod(p, 1) - .5) * (1 + .5 * r.normal(0, 1, n))
+    x = filtro(x, 60, 700) * np.sin(np.pi * t / 2.8) ** .7 * (1 + .4 * np.sin(2 * np.pi * 21 * t))
+    return sala(x, 3.5, .75, 900)
+
+
+def porta():
+    n = int(R * 1.8)
+    t = np.arange(n) / R
+    f = 210 + 120 * lento(n, 5) + 60 * t
+    grao = np.mod(np.cumsum(f * .35) / R, 1) < .12
+    x = filtro(grao * r.uniform(.5, 1, n), 300, 2600) * np.sin(np.pi * t / 1.8) ** .6
+    return sala(x, .9, .3, 3000)
+
+
+def lenha():
+    x = np.zeros(int(R * .9))
+    for q, f in ((0, 210), (.13, 260), (.31, 190)):
+        b = batida(f, .25, 1.5)
+        i = int(q * R)
+        k = min(len(b), len(x) - i)
+        x[i:i + k] += b[:k] * r.uniform(.6, 1)
+    return x
+
+
+def aviso():
+    n = int(R * 1.6)
+    t = np.arange(n) / R
+    return sala(sum(a * np.sin(2 * np.pi * HZ(m) * t) * np.exp(-t / .5) * (t > q) for m, a, q in ((62, 1, 0), (69, .7, .09))) * np.minimum(1, t / .01), 2, .4, 4000)
+
+
+def titulo():
+    n = R * 6
+    t = np.arange(n) / R
+    x = sum(np.sin(2 * np.pi * f * t + i) * np.exp(-t / c) * a for i, (f, a, c) in enumerate(((36.7, 1.4, 2.2), (73.4, 1, 1.8), (110, .5, 1.2), (146.8, .3, .9))))
+    return sala(x * np.minimum(1, t / .02) + filtro(r.normal(0, 1, n), 100, 900) * np.exp(-t / .12), 5, .45, 2500)
+
+
+def anel(x, passa):
+    """Emenda o fim no começo: os últimos `passa` segundos cruzam com os primeiros."""
+    k = int(passa * R)
+    f = np.linspace(0, 1, k)
+    if x.ndim > 1:
+        f = f[:, None]
+    y = x[:-k].copy()
+    y[:k] = y[:k] * f + x[-k:] * (1 - f)
+    return y
+
+
+def coracao():
+    """Batida dupla de medo, 100 por minuto; repete."""
+    n = int(R * 2.4)
+    x = np.zeros(n)
+    t = np.arange(int(R * .3)) / R
+    for q, a in ((.05, 1), (.25, .6), (.65, 1), (.85, .6), (1.25, 1), (1.45, .6), (1.85, 1), (2.05, .6)):
+        i = int(q * R)
+        x[i:i + len(t)] += a * np.sin(2 * np.pi * (52 * t - 30 * t * t)) * np.exp(-t / .055) * np.minimum(1, t / .006)
+    return x
+
+
+def respira():
+    """Criança escondida, prendendo o ar: inspira curto, solta tremido; repete."""
+    n = int(R * 4.2)
+    x = np.zeros(n)
+    for q, d, g, a in ((.1, .45, 2100, .8), (.75, .70, 1300, 1), (1.75, .35, 2300, .7), (2.0, .30, 2300, .8), (2.6, .95, 1200, .9)):
+        k = int(d * R)
+        t = np.arange(k) / R
+        e = np.sin(np.pi * t / d) ** 1.3 * (1 + .35 * np.sin(2 * np.pi * 11 * t))
+        i = int(q * R)
+        x[i:i + k] += a * filtro(r.normal(0, 1, k), g * .55, g * 1.9) * e
+    return x
+
+
+def passos():
+    """Duas pessoas correndo sobre folhas; repete a cada 2,96 s, no passo da animação."""
+    n = int(R * 2.96)
+    x = np.zeros(n + R)
+    for passo, peso, grave in ((.37, 1, 85), (.185, .45, 130)):
+        for k in range(int(round(2.96 / passo))):
+            i = int((k * passo + r.uniform(0, .012)) * R)
+            t = np.arange(int(R * .16)) / R
+            b = np.sin(2 * np.pi * grave * t) * np.exp(-t / .025) + .55 * filtro(r.normal(0, 1, len(t)), 900, 6500) * np.exp(-t / .045) * r.uniform(.6, 1.2)
+            x[i:i + len(t)] += b * peso * r.uniform(.8, 1)
+    x[:R] += x[n:]
+    return x[:n]
+
+
+def incendio():
+    """A aldeia queimando ao longe: rugido, estalos e madeira que cede; repete."""
+    n = R * 14
+    x = filtro(r.normal(0, 1, n), 40, 420) * (1 + .5 * lento(n, 1.5)) * 1.2 + filtro(r.normal(0, 1, n), 700, 3500) * (1 + .6 * lento(n, 4)) * .10
+    for _ in range(90):
+        i, t = r.integers(0, n - R), np.arange(int(R * .05)) / R
+        x[i:i + len(t)] += filtro(r.normal(0, 1, len(t)), 900, 7000) * np.exp(-t / .006) * r.uniform(.2, 1.1)
+    for q in (3.1, 8.7):
+        i, t = int(q * R), np.arange(int(R * 1.3)) / R
+        x[i:i + len(t)] += filtro(r.normal(0, 1, len(t)), 60, 600) * np.exp(-t / .35) * 2
+    return anel(x, 2.)
+
+
+def ninar():
+    """Canção de ninar em caixinha de música, no tom da voz da luz, com o fim em suspenso."""
+    comp = .52
+    notas = ((0, 74), (1, 69), (2, 77), (3, 76), (4, 74), (6, 72), (7, 69), (8, 70), (9, 69), (10, 65), (12, 67), (13, 69), (14, 64), (16, 74), (17, 69), (18, 77), (19, 81), (20, 79),
+             (22, 77), (23, 76), (24, 74), (25, 70), (26, 73))
+    baixo = ((0, 50), (4, 46), (8, 43), (12, 45), (16, 50), (20, 46), (24, 45))
+    n = int(R * (comp * 28 + 5))
+    x = np.zeros(n)
+    for lista, a, dec in ((notas, 1, 1.1), (baixo, .55, 2.6)):
+        for q, m in lista:
+            i = int((q * comp * (1 + .004 * q) + r.uniform(0, .02)) * R)
+            t = np.arange(min(n - i, int(R * 4))) / R
+            f = HZ(m) * (1 + r.normal(0, .0012))
+            x[i:i + len(t)] += a * r.uniform(.75, 1) * sum(g * np.sin(2 * np.pi * f * k * t) * np.exp(-t * k ** .7 / dec) for k, g in ((1, 1), (2.76, .22), (5.4, .07), (2, .12)))
+    return sala(x, 4.5, .55, 3800)
+
+
+def susto():
+    """O ar que entra de uma vez quando ele acorda, e o baque grave do coração."""
+    n = int(R * 2.2)
+    t = np.arange(n) / R
+    ar = filtro(r.normal(0, 1, n), 700, 3200) * np.clip(t / .32, 0, 1) ** 2 * (t < .36) + filtro(r.normal(0, 1, n), 500, 1900) * np.exp(-((t - .95) / .22) ** 2) * .5
+    baque = np.sin(2 * np.pi * (48 * t - 6 * t * t)) * np.exp(-t / .45) * np.minimum(1, t / .004)
+    return ar * .8 + baque * 1.1
+
+
+SONS = {
+    "coracao": (coracao, .8), "respira": (respira, .35), "passos": (passos, .7), "incendio": (incendio, .6), "ninar": (ninar, .5), "susto": (susto, .9),
+    "fogo": (fogo, .5), "vento": (vento, .6), "noite": (noite, .5), "madeira_1": (lambda: batida(175, .4, 2.2), .9), "madeira_2": (lambda: batida(205, .4, 2.6), .9),
+    "madeira_3": (lambda: batida(150, .5, 3.0), .95), "assobio_1": (lambda: assobio(.42, 620), .5), "assobio_2": (lambda: assobio(.42, 760), .5), "assobio_forte": (lambda: assobio(.7, 380), .7),
+    "quietude": (quietude, .55), "chamado": (chamado, .6), "luz_presenca": (luz_presenca, .5), "luz_surge": (luz_surge, .8), "voz_1": (lambda: voz((196, 294), 2.6), .6),
+    "voz_2": (lambda: voz((220, 330), 2.2), .6), "estranho": (estranho, .7), "rosnado": (rosnado, .6), "porta": (porta, .5), "lenha": (lenha, .7), "aviso": (aviso, .5), "titulo": (titulo, .85)}
+
+if __name__ == "__main__":
+    os.makedirs(SAIDA, exist_ok=True)
+    for nome, (fn, pico) in SONS.items():
+        if len(sys.argv) < 2 or nome in sys.argv[1:]:
+            r = np.random.default_rng(12 + len(nome))
+            grava(nome, fn(), pico)

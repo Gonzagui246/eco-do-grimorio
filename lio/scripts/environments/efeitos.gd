@@ -1,0 +1,56 @@
+## Peças visuais usadas em mais de um cenário: partículas e pontos de luz macios.
+class_name Efeitos
+extends RefCounted
+
+
+static func particulas(p: Vector3, n: int, vida: float, tam: Vector2, c0: Color, c1: Color, vel: float, raio: float, brilho: float, puxa: Vector3) -> GPUParticles3D:
+	var g := GPUParticles3D.new()
+	g.position = p
+	g.amount = n
+	g.lifetime = vida
+	g.preprocess = vida
+	var m := ParticleProcessMaterial.new()
+	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	m.emission_sphere_radius = raio
+	m.direction = Vector3.UP
+	m.spread = 35.0
+	m.initial_velocity_min = vel * 0.4
+	m.initial_velocity_max = vel
+	m.gravity = puxa
+	m.turbulence_enabled = true
+	m.turbulence_noise_strength = 0.5
+	m.turbulence_noise_scale = 1.4
+	var gr := Gradient.new()
+	gr.offsets = PackedFloat32Array([0.0, 0.15, 1.0])
+	gr.colors = PackedColorArray([Color(c0, 0.0), c0, c1])
+	var gt := GradientTexture1D.new()
+	gt.gradient = gr
+	m.color_ramp = gt
+	g.process_material = m
+	var q := QuadMesh.new()
+	q.size = tam
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_color = Color(brilho, brilho, brilho)
+	mat.albedo_texture = bolinha()
+	q.material = mat
+	g.draw_pass_1 = q
+	return g
+
+
+## Ponto de luz macio; `quente` concentra o brilho no meio.
+static func bolinha(quente := false) -> GradientTexture2D:
+	var t := GradientTexture2D.new()
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(0.5, 0.0)
+	t.gradient = Gradient.new()
+	t.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
+	if quente:
+		t.gradient.offsets = PackedFloat32Array([0.0, 0.10, 0.28, 0.55, 1.0])
+		t.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.75), Color(1, 1, 1, 0.24), Color(1, 1, 1, 0.06), Color(1, 1, 1, 0)])
+	return t
