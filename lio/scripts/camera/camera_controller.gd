@@ -146,11 +146,14 @@ func _process(dt: float) -> void:
 	_esmaecer(minf(bateu, braco.spring_length))
 
 
-## Câmera encostada no Lio: ele some aos poucos em vez de tampar a visão.
+## Câmera encostada no Lio: ele sai da frente de uma vez. Meio transparente, apareceria o corpo por baixo da roupa.
 func _esmaecer(d: float) -> void:
-	var t := 1.0 - smoothstep(0.38, 0.80, d) if cam.current else 0.0        # numa cutscene quem filma é outra câmera
+	var t := 1.0 if d < 0.58 and cam.current else 0.0        # numa cutscene quem filma é outra câmera
 	for m: GeometryInstance3D in _malhas:
 		m.transparency = t
+	if _alvo.levando:
+		for m: GeometryInstance3D in _alvo.levando.find_children("*", "GeometryInstance3D", true, false):
+			m.transparency = t
 
 
 func _raio(a: Vector3, b: Vector3) -> Dictionary:

@@ -39,8 +39,10 @@ A mãe e o Lio criança são de `blender/familia.py`; os sons, de `blender/sons.
 
 ## Capítulo 1
 
-`scenes/environments/Capitulo1.tscn` é a cena principal; `scripts/historia/capitulo1.gd` conduz as etapas (sonho, luz, rotina, treino, fogo) e `textos/capitulo1.json` guarda todas as falas, para mudar sem programar.
-Cenas ao vivo usam `scripts/historia/cutscene.gd`; Espaço pula.
+`scenes/environments/Capitulo1.tscn` é a cena principal; `scripts/historia/capitulo1.gd` conduz as etapas (lenha, lareira, descanso, sonho, luz, manhã, treino) e `textos/capitulo1.json` guarda todas as falas, para mudar sem programar.
+As três primeiras etapas ficam em `scripts/historia/inverno.gd`. A tora, a braçada, o machado e o lampião são de `blender/casa/lenha.py`; no Godot, `PecasLenha.criar("machado")`. `lio.na_mao(peça)` troca o cajado, `lio.carregar(peça)` enche os braços e `lio.cajado_visivel(false)` solta o braço direito.
+Fotos da história: `FOTO_CADA=2 FOTO_DE=10 FOTO_ATE=30 FOTO_PASTA=pasta ETAPA=1 godot --path . --fixed-fps 20 -- --historia`.
+Cenas ao vivo usam `scripts/historia/cutscene.gd`; Enter pula.
 
 ## Magia e criaturas
 

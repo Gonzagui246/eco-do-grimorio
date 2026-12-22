@@ -20,6 +20,7 @@ var _dados: Dictionary
 var _area: Array[PackedFloat32Array] = []
 var velho := CasaVelho.new()
 var _lampiao: Array[Node3D] = []
+var _lampiao_galpao: Array[Node3D] = []
 var casca: MeshInstance3D                   ## modo leve: pedras e telhas da casa, que de dentro não se veem
 var luares: Array[SpotLight3D] = []         ## contraluz das clareiras; a atmosfera muda a força
 var _materiais: MateriaisCenario
@@ -94,6 +95,7 @@ func montar(atmosfera: Atmosfera) -> void:
 	_velas_do_marco()
 	atmosfera.luares = luares
 	_lampiao_da_varanda()
+	_lampiao_do_galpao()
 
 
 func _corpo(f: Shape3D, t: Transform3D) -> void:
@@ -451,7 +453,27 @@ func _lampiao_da_varanda() -> void:
 	_lampiao = [l, m]
 
 
+## O do galpão é mais fraco e não projeta sombra: ele só tira a lenha do escuro.
+func _lampiao_do_galpao() -> void:
+	var p: Vector3 = lugares.lampiao_galpao + Vector3(0, 0.10, 0)
+	var l := OmniLight3D.new()
+	l.position = p
+	l.light_color = Color(1.0, 0.60, 0.30)
+	l.light_energy = 1.25
+	l.light_volumetric_fog_energy = 0.5
+	l.omni_range = 4.2
+	l.omni_attenuation = 1.1
+	l.light_cull_mask = 0xFFFFF & ~Mundo.CAMADA_CASA
+	add_child(l)
+	var m: MeshInstance3D = _lampiao[1].duplicate()
+	m.position = p
+	add_child(m)
+	_lampiao_galpao = [l, m]
+
+
 func acender_lampiao(sim: bool, s := 0.0) -> void:
+	for n in _lampiao_galpao:
+		n.visible = sim
 	var l: OmniLight3D = _lampiao[0]
 	for n in _lampiao:
 		n.visible = true

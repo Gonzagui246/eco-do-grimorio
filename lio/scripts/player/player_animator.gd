@@ -6,10 +6,12 @@ extends AnimationTree
 signal pisou(forca: float)
 
 const PASSADA := {"andar": 1.36, "correr": 2.25, "disparar": 3.25, "agachado_andar": 1.02, "andar_tras": 1.0, "andar_esquerda": 0.72, "andar_direita": 0.72}
-const CICLOS := ["parado", "agachado_parado", "andar", "correr", "disparar", "agachado_andar", "andar_tras", "andar_esquerda", "andar_direita"]
+const CICLOS := ["solto_parado", "solto_andar", "solto_correr", "solto_disparar", "bracada", "machado_pronto", "parado", "agachado_parado", "andar", "correr", "disparar", "agachado_andar", "andar_tras", "andar_esquerda", "andar_direita"]
 ## Gestos de corpo inteiro: nome, segundos para entrar e para sair.
 const GESTOS := [["parar", 0.10, 0.28], ["virar", 0.08, 0.20], ["golpe_1", 0.07, 0.25], ["golpe_2", 0.09, 0.25], ["golpe_3", 0.09, 0.30], ["golpe_forte", 0.10, 0.30],
-	["esquiva", 0.05, 0.20], ["esquiva_tras", 0.05, 0.20], ["abaixar", 0.25, 0.30], ["alcancar", 0.25, 0.30], ["proteger", 0.20, 0.40], ["conjurar", 0.08, 0.28], ["apanhar", 0.05, 0.22], ["cair", 0.08, 0.40], ["acordar", 0.0, 0.40]]
+	["esquiva", 0.05, 0.20], ["esquiva_tras", 0.05, 0.20], ["abaixar", 0.25, 0.30], ["alcancar", 0.25, 0.30], ["proteger", 0.20, 0.40], ["conjurar", 0.08, 0.28], ["apanhar", 0.05, 0.22], ["cair", 0.08, 0.40], ["acordar", 0.0, 0.40], ["rachar", 0.10, 0.25], ["acender", 0.30, 0.35]]
+## Ossos que mudam quando o Lio não leva o cajado, e quando carrega lenha.
+const BRACO := ["Shoulder", "UpperArm", "LowerArm", "Hand", "Index", "Middle", "Ring", "Little", "Thumb"]
 const VEL := {"andar": 1.5, "correr": 3.5, "disparar": 5.4}
 
 var _corpo: PlayerController
@@ -17,6 +19,11 @@ var _esqueleto: Skeleton3D
 var _pe := {}
 var _v := 0.0
 var _lado := Vector2.ZERO
+var maos_livres := 0.0                  ## 1 = sem cajado: o braço direito balança solto
+var bracada := 0.0                      ## 1 = carregando lenha nos dois braços
+var machado := 0.0                      ## 1 = parado diante do cepo, com o machado nas mãos
+var _misturas := {}
+var _trilhas: Array[NodePath] = []
 
 
 func preparar(c: PlayerController) -> void:
@@ -26,6 +33,10 @@ func preparar(c: PlayerController) -> void:
 	_esqueleto = modelo.find_child("Skeleton3D", true, false)
 	for n in CICLOS:
 		tocador.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+	var a := tocador.get_animation("solto_andar")
+	for i in a.get_track_count():
+		if not a.track_get_path(i) in _trilhas:
+			_trilhas.append(a.track_get_path(i))
 	anim_player = get_path_to(tocador)
 	tree_root = _montar()
 	active = true
@@ -37,6 +48,19 @@ func _anima(n: String) -> AnimationNodeAnimation:
 	var a := AnimationNodeAnimation.new()
 	a.animation = n
 	return a
+
+
+## Mistura que só mexe nos braços dos lados pedidos.
+func _so_bracos(lados: Array) -> AnimationNodeBlend2:
+	var b := AnimationNodeBlend2.new()
+	b.sync = true
+	b.filter_enabled = true
+	for t in _trilhas:
+		var osso := t.get_concatenated_subnames()
+		for l: String in lados:
+			if osso.begins_with(l) and BRACO.any(func(p: String) -> bool: return osso.trim_prefix(l).begins_with(p)):
+				b.set_filter_path(t, true)
+	return b
 
 
 func _montar() -> AnimationNodeBlendTree:
@@ -53,9 +77,23 @@ func _montar() -> AnimationNodeBlendTree:
 	foco.sync = true
 	for par in [["andar", Vector2(0, 1)], ["andar_tras", Vector2(0, -1)], ["andar_esquerda", Vector2(-1, 0)], ["andar_direita", Vector2(1, 0)]]:
 		foco.add_blend_point(_anima(par[0]), par[1], -1, par[0])
-	t.add_node("livre", livre)
+	var livre_solto := AnimationNodeBlendSpace1D.new()
+	livre_solto.min_space = 0.0
+	livre_solto.max_space = VEL.disparar
+	livre_solto.sync = true
+	for n in VEL:
+		livre_solto.add_blend_point(_anima("solto_" + n), VEL[n], -1, n)
+	t.add_node("livre_cajado", livre)
+	t.add_node("livre_solto", livre_solto)
+	t.add_node("livre", _so_bracos(["Right"]))
+	t.connect_node("livre", 0, "livre_cajado")
+	t.connect_node("livre", 1, "livre_solto")
 	t.add_node("foco", foco)
-	t.add_node("parado", _anima("parado"))
+	t.add_node("parado_cajado", _anima("parado"))
+	t.add_node("parado_solto", _anima("solto_parado"))
+	t.add_node("parado", _so_bracos(["Right"]))
+	t.connect_node("parado", 0, "parado_cajado")
+	t.connect_node("parado", 1, "parado_solto")
 	t.add_node("parado_foco", _anima("parado"))
 	t.add_node("agachado_andar", _anima("agachado_andar"))
 	t.add_node("agachado_parado", _anima("agachado_parado"))
@@ -74,8 +112,16 @@ func _montar() -> AnimationNodeBlendTree:
 		modo.add_input(n)
 	for i in 3:
 		t.connect_node("modo", i, ["mexe_livre", "mexe_foco", "mexe_agachado"][i])
+	t.add_node("bracada_anim", _anima("bracada"))
+	t.add_node("bracos", _so_bracos(["Left", "Right"]))
+	t.connect_node("bracos", 0, "modo")
+	t.connect_node("bracos", 1, "bracada_anim")
+	t.add_node("pronto_anim", _anima("machado_pronto"))
+	t.add_node("pronto", AnimationNodeBlend2.new())
+	t.connect_node("pronto", 0, "bracos")
+	t.connect_node("pronto", 1, "pronto_anim")
 	# gestos de corpo inteiro por cima da locomoção
-	var ultimo := "modo"
+	var ultimo := "pronto"
 	for par in GESTOS:
 		var o := AnimationNodeOneShot.new()
 		o.fadein_time = par[1]
@@ -128,7 +174,11 @@ func _physics_process(dt: float) -> void:
 		passada = lerpf(PASSADA.andar, PASSADA.correr, clampf(inverse_lerp(VEL.andar, VEL.correr, _v), 0, 1))
 	else:
 		passada = lerpf(PASSADA.correr, PASSADA.disparar, clampf(inverse_lerp(VEL.correr, VEL.disparar, _v), 0, 1))
-	set("parameters/livre/blend_position", clampf(_v, VEL.andar, VEL.disparar))
+	set("parameters/livre_cajado/blend_position", clampf(_v, VEL.andar, VEL.disparar))
+	set("parameters/livre_solto/blend_position", clampf(_v, VEL.andar, VEL.disparar))
+	for par in [["livre", maos_livres], ["parado", maos_livres], ["bracos", bracada], ["pronto", machado]]:
+		_misturas[par[0]] = move_toward(_misturas.get(par[0], 0.0), par[1], dt * 4.5)
+		set("parameters/%s/blend_amount" % par[0], smoothstep(0.0, 1.0, _misturas[par[0]]))
 	set("parameters/ritmo_livre/scale", clampf(_v / passada, 0.55, 2.4))
 	set("parameters/mexe_livre/blend_amount", smoothstep(0.12, 0.85, _v))
 	var local := Basis(Vector3.UP, _corpo.rumo).inverse() * _corpo.velocity

@@ -260,6 +260,39 @@ def lenha():
     return x
 
 
+def machadada():
+    """Machado que racha a acha no cepo: a batida surda, o rasgo da madeira e as metades caindo."""
+    x = np.zeros(int(R * 1.1))
+    for q, f, a in ((0, 118, 1), (.27, 240, .22), (.36, 205, .16)):
+        b = batida(f, .5, 3.4)
+        i = int(q * R)
+        k = min(len(b), len(x) - i)
+        x[i:i + k] += b[:k] * a
+    n = int(.16 * R)
+    t = np.arange(n) / R
+    x[:n] += filtro(r.normal(0, 1, n) * (r.random(n) < .06), 700, 6000) * 9 * np.exp(-t / .045)
+    return x
+
+
+def pederneira():
+    """Aço raspando na pedra."""
+    n = int(.45 * R)
+    t = np.arange(n) / R
+    raspa = filtro(r.normal(0, 1, n), 2500, 9500) * np.exp(-((t - .035) / .022) ** 2) * (1 + .7 * np.sin(2 * np.pi * 210 * t))
+    tinido = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / c) for f, a, c in ((3150, .22, .05), (4870, .14, .035), (7300, .08, .02)))
+    return sala(raspa + tinido, .5, .14, 5000)
+
+
+def rangido():
+    """Tábua solta sob o pé."""
+    n = int(.9 * R)
+    t = np.arange(n) / R
+    f = 190 + 120 * np.sin(np.pi * t / .9) ** 2 + 14 * lento(n, 18)
+    dente = np.maximum(0, np.sin(2 * np.pi * np.cumsum(f / 7) / R)) ** 14
+    x = filtro(dente * r.normal(1, .35, n), 260, 3400) * np.sin(np.pi * t / .9) ** 1.5
+    return sala(x, .6, .18, 2600)
+
+
 def aviso():
     n = int(R * 1.6)
     t = np.arange(n) / R
@@ -420,7 +453,7 @@ SONS = {
     "fogo": (fogo, .5), "vento": (vento, .6), "riacho": (riacho, .5), "noite": (noite, .5), "madeira_1": (lambda: batida(175, .4, 2.2), .9), "madeira_2": (lambda: batida(205, .4, 2.6), .9),
     "madeira_3": (lambda: batida(150, .5, 3.0), .95), "assobio_1": (lambda: assobio(.42, 620), .5), "assobio_2": (lambda: assobio(.42, 760), .5), "assobio_forte": (lambda: assobio(.7, 380), .7),
     "quietude": (quietude, .55), "chamado": (chamado, .6), "luz_presenca": (luz_presenca, .5), "luz_surge": (luz_surge, .8), "voz_1": (lambda: voz((196, 294), 2.6), .6),
-    "voz_2": (lambda: voz((220, 330), 2.2), .6), "estranho": (estranho, .7), "rosnado": (rosnado, .6), "porta": (porta, .5), "lenha": (lenha, .7), "aviso": (aviso, .5), "titulo": (titulo, .85)}
+    "voz_2": (lambda: voz((220, 330), 2.2), .6), "estranho": (estranho, .7), "rosnado": (rosnado, .6), "porta": (porta, .5), "lenha": (lenha, .7), "aviso": (aviso, .5), "machadada": (machadada, .95), "pederneira": (pederneira, .55), "rangido": (rangido, .6), "titulo": (titulo, .85)}
 
 if __name__ == "__main__":
     os.makedirs(SAIDA, exist_ok=True)

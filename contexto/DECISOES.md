@@ -161,3 +161,13 @@
 - Decisão dele: a ordem das cenas de 13:07 vale no lugar da anterior e da bíblia (cenas 1 a 5).
 - Propostas do Claude: uma visita só ao senhor; o cajado só aparece no fim (Lio começa com o machado); o senhor morreu há anos e deixou escritos; três perguntas movem o Lio (quem cavou o oco, por que a mãe voltou para o fogo, quem as criaturas procuravam).
 - O diário revela só um avô que deixou um mapa. Ele escreveu que Lio aprenderá o fogo com escritos do avô "que até então ele não conhece".
+
+## 22/12/2026 — Cenas 1 e 2: a lenha e a lareira
+- O jogo começa com o machado: a imagem abre na terceira batida, o jogador racha três toras, leva a braçada ao galpão e volta com a lenha da noite. Carregando, o Lio só anda.
+- A casa começa apagada e azulada. Um só comando acende; as duas primeiras faíscas falham e a terceira pega.
+- Lampião no chão junto do cepo, para a cena não ficar escura demais sem perder a atmosfera.
+- A etapa DESCANSO já deixa a casa livre e a tábua que range; falta a cutscene de cozinhar (cena 3).
+- Enquanto a volta do senhor não existe, o cajado aparece na manhã do treino.
+- Progresso salvo antigo não vale mais (arquivo novo), porque a ordem das etapas mudou.
+- Câmera encostada no Lio: ele some de uma vez, em vez de ficar meio transparente.
+- As labaredas da lareira ficaram mais fortes; o resto do interior aprovado não mudou.

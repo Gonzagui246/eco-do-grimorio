@@ -47,10 +47,13 @@ func _fotografa() -> void:
 	var ate := OS.get_environment("FOTO_ATE").to_float()
 	while _t < ate:
 		RenderingServer.render_loop_enabled = false
+		cap.tela.set_process(false)             # a marca de interação cria polígonos a cada quadro, e isso força o desenho
 		while _t < _proxima:
 			await get_tree().process_frame
 		_proxima += _cada
+		print("%6.1f s  foto  (%.0f s de relógio)" % [_t, Time.get_ticks_msec() / 1000.0])
 		RenderingServer.render_loop_enabled = true
+		cap.tela.set_process(true)
 		for i in 2:
 			await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg("%s/h_%06.1f.jpg" % [OS.get_environment("FOTO_PASTA"), _t])
@@ -72,24 +75,30 @@ func _physics_process(dt: float) -> void:
 		# acelerado, o filme não acompanha o relógio do jogo: corta depois de um instante
 		cap.cena.pulou = _pula or cap.cena.pulou or (is_instance_valid(cap.tela._filme) and _t > 2.0)
 		return
+	cap.inverno.pede_golpe()
 	var emendando: bool = cap.etapa == Capitulo1.Etapa.TREINO and cap.combate.liberado.golpe
 	if not lio.controlavel or not (lio.estados.livre() or emendando):
 		_soltar()
 		return
 	_acao -= dt
+	var c := cap._coisas
 	match cap.etapa:
+		Capitulo1.Etapa.LENHA:
+			_usar(c.empilhar if c.has("empilhar") else c.get("juntar"))
+		Capitulo1.Etapa.LAREIRA:
+			_usar(c.acender if c.has("acender") else c.get("por_lenha"))
+		Capitulo1.Etapa.DESCANSO:
+			_usar(c.bau if not c.bau.visto else c.get("antes_de_dormir"))
 		Capitulo1.Etapa.LUZ:
-			var velho: Interagivel = cap._coisas.get("entrar")
+			var velho: Interagivel = c.get("entrar")
 			if velho:
 				_usar(velho)
 			else:
 				_seguir_curva()
-		Capitulo1.Etapa.ROTINA:
-			_usar(cap._coisas.rastro if cap._coisas.has("rastro") else cap._coisas.get("lenha"))
+		Capitulo1.Etapa.MANHA:
+			_usar(c.get("rastro"))
 		Capitulo1.Etapa.TREINO:
 			_treinar()
-		Capitulo1.Etapa.FOGO:
-			_usar(cap._coisas.antes_de_dormir if cap._coisas.has("antes_de_dormir") else cap._coisas.get("fogo"))
 
 
 func _soltar() -> void:
@@ -100,7 +109,10 @@ func _soltar() -> void:
 ## Anda até o ponto passando pela porta quando troca de lado.
 func _ir(p: Vector3) -> bool:
 	var a := lio.global_position
-	if (a.z > -3.3) != (p.z > -3.3):
+	# a quina entre o galpão e a porta
+	if (a.x > 3.3 and a.z > -4.6) != (p.x > 3.3 and p.z > -4.6) and Vector2(a.x - 4.4, a.z + 5.0).length() > 0.45:
+		p = Vector3(4.4, 0, -5.0)
+	elif Mundo.na_casa(a) != Mundo.na_casa(p):
 		var porta := [Vector3(1.05, 0, -2.0), Vector3(1.05, 0, -4.9)]
 		if a.z < -3.3:
 			porta.reverse()

@@ -41,6 +41,7 @@ func _init(direcao: Vector3) -> void:
 	var e := ambiente
 	e.background_mode = Environment.BG_SKY
 	e.sky = Sky.new()
+	e.sky.radiance_size = Sky.RADIANCE_SIZE_32       # nada reflete o céu, e ele é refeito enquanto a hora muda
 	e.sky.sky_material = _ceu
 	# o cenário ignora a luz ambiente (já calculada); ela só atinge o Lio
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR

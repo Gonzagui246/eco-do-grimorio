@@ -27,20 +27,21 @@
 		]
 	],
 	"objetivos": {
-		"lenha": "Junte lenha ao lado da casa",
 		"rastro": "Procure sinais de perigo na ruína dos vizinhos",
 		"voltar_treino": "Volte ao quintal e treine nos bonecos",
 		"treino": "Treine nos bonecos",
-		"fogo": "Volte para casa e alimente o fogo",
-		"dormir": "Descanse",
-		"luz": "Siga a luz"
+		"luz": "Siga a luz",
+		"juntar": "Junte a lenha rachada",
+		"galpao": "Leve a lenha ao galpão, ao lado da casa",
+		"lareira": "Entre e acenda a lareira",
+		"descanso": "A noite é sua. Durma quando quiser"
 	},
 	"pensamentos": {
 		"acordou": [
-			"O fogo está baixo. Preciso de lenha antes que escureça."
+			"Se há mais alguém nesta mata, há rastro. Vou olhar."
 		],
 		"lareira": [
-			"Ainda dura uma hora. Talvez duas."
+			"Lenha seca. Vai até de manhã."
 		],
 		"escritos": [
 			"Letras da minha família. Passei a vida olhando para elas.",
@@ -52,20 +53,8 @@
 		"cama_cedo": [
 			"Ainda há luz. Descanso depois."
 		],
-		"cama_fogo": [
-			"Primeiro o fogo. A noite vai ser fria."
-		],
-		"lenha": [
-			"Isto basta para a noite."
-		],
-		"lenha_depois": [
-			"O bosque está quieto demais. Melhor olhar em volta."
-		],
 		"pele": [
 			"Mais dois dias e está curtida."
-		],
-		"machado": [
-			"O fio ainda está bom."
 		],
 		"carvalho": [
 			"Aqui dentro parecia maior.",
@@ -106,9 +95,6 @@
 		"treino_fim": [
 			"Chega por hoje. Está escurecendo."
 		],
-		"fogo": [
-			"Pronto."
-		],
 		"cajado": [
 			"Velho e quebrado. Como eu."
 		],
@@ -147,6 +133,23 @@
 		],
 		"manha": [
 			"Não foi sonho. Ainda há barro da mata nas minhas botas."
+		],
+		"inverno": [
+			"Mais um inverno.",
+			"A casa aguenta.",
+			"Eu também."
+		],
+		"esta_fica": [
+			"Esta fica. Esta vem comigo."
+		],
+		"casa_fria": [
+			"Mais frio aqui dentro do que lá fora."
+		],
+		"mora_alguem": [
+			"Pronto. Agora parece que mora alguém aqui."
+		],
+		"tabua": [
+			"Preciso pregar isto."
 		]
 	},
 	"luz": {
@@ -178,7 +181,7 @@
 	},
 	"fim": [
 		"Continua",
-		"A conversa com o velho e a caçada da lebre vêm no próximo trecho."
+		"Cozinhar, a conversa com o velho e a volta para casa vêm no próximo trecho."
 	],
 	"preambulo": [
 		"Esta floresta já teve vozes.",

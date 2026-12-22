@@ -17,8 +17,8 @@ var _textos: Dictionary
 
 
 func _ready() -> void:
-	_textos = capitulo._textos.campo
-	capitulo._objetos_da_noite(true)
+	_textos = capitulo.textos.campo
+	capitulo.examinaveis([])
 	mundo.atmosfera.mudar("noite")
 	mundo.casa.forca_fogo = 0.5
 	mundo.arredores.limite_z = -INF
@@ -29,7 +29,7 @@ func _ready() -> void:
 	combate.apanhou.connect(func(_d: int) -> void: capitulo.tela.ferir(combate.vida / combate.VIDA))
 	combate.caiu.connect(_caiu)
 	Sons.ate(capitulo._vento, -20.0, 1.0)
-	Sons.ate(capitulo._noite, -24.0, 1.0)
+	Sons.ate(capitulo.som_da_noite, -24.0, 1.0)
 	_recomecar()
 
 
@@ -38,7 +38,7 @@ func _process(_dt: float) -> void:
 
 
 func _recomecar() -> void:
-	capitulo._volta_ao_jogo("noite", COMECO, Vector3(0, 0, -1))
+	capitulo.volta_ao_jogo("noite", COMECO, Vector3(0, 0, -1))
 	lio.cajado_visivel(true)
 	capitulo.tela.objetivo(_textos.objetivo)
 	capitulo.tela.licao(_textos.fogo[0], _textos.fogo[1], _textos.fogo[2])
@@ -55,14 +55,14 @@ func _chega() -> void:
 	criatura.ronda = [Vector3(1.6, 0, -13.4), Vector3(-4.6, 0, -9.6), Vector3(4.4, 0, -10.4), Vector3(1.8, 0, -15.5)] as Array[Vector3]
 	criatura.position = DE_ONDE[_vez % DE_ONDE.size()] + Vector3(0, 0.15, 0)
 	_vez += 1
-	criatura.percebeu.connect(func() -> void: Sons.ate(capitulo._noite, -60.0, 0.6))
+	criatura.percebeu.connect(func() -> void: Sons.ate(capitulo.som_da_noite, -60.0, 0.6))
 	criatura.morreu.connect(_venceu)
 	mundo.add_child(criatura)
 	Sons.tocar("rosnado", criatura.position + Vector3.UP * 1.7, 6.0)
 
 
 func _venceu() -> void:
-	Sons.ate(capitulo._noite, -24.0, 6.0)
+	Sons.ate(capitulo.som_da_noite, -24.0, 6.0)
 	capitulo.tela.objetivo(_textos.outro)
 	await _espera(9.0)
 	_chega()

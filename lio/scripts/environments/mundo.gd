@@ -85,16 +85,21 @@ func _ar_da_casa() -> void:
 		add_child(v)
 
 
+## Entre as paredes da casa do Lio; `folga` empurra a da frente para fora.
+static func na_casa(p: Vector3, folga := 0.0) -> bool:
+	return p.z > -3.3 - folga and absf(p.x) < 3.3
+
+
 ## Dentro da casa do Lio ou da casa do velho.
 func _abrigado(p: Vector3) -> bool:
-	return p.z > -3.3 or arredores.velho.contem(p)
+	return na_casa(p) or arredores.velho.contem(p)
 
 
 func _process(dt: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if MateriaisCenario.leve:
-		casa.aquecer_lio(lio.global_position.z > -3.3)
-		arredores.casca.visible = cam == null or cam.global_position.z < -2.9
+		casa.aquecer_lio(na_casa(lio.global_position))
+		arredores.casca.visible = cam == null or not na_casa(cam.global_position, -0.4)
 	var visto := atmosfera.visto if cam == null else 1.0 if _abrigado(cam.global_position) else 0.0
 	atmosfera.ficar_dentro(
 		move_toward(atmosfera.dentro, 1.0 if _abrigado(lio.global_position) else 0.0, dt * 0.9),

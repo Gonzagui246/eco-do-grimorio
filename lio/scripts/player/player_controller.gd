@@ -18,6 +18,7 @@ var rumo := 0.0                         ## para onde o corpo aponta (radianos)
 var giro_atual := 0.0
 var freio_da_acao := 14.0               ## quanto o impulso de um golpe ou esquiva se perde, em m/s²
 var caminho: Array[Vector3] = []        ## nas cutscenes, por onde o Lio anda sozinho
+var levando: Node3D                     ## braçada de lenha nos braços: anda devagar, sem correr nem agachar
 var _capsula: CapsuleShape3D
 var _rumo_alvo := 0.0
 var _andar_travado := false
@@ -42,14 +43,14 @@ func _ready() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if not controlavel:
 		return
-	if e.is_action_pressed("agachar"):
+	if e.is_action_pressed("agachar") and not levando:
 		alternar_agachado()
 	elif e.is_action_pressed("andar"):
 		_andar_travado = not _andar_travado
 
 
 func em_foco() -> bool:
-	return controlavel and not agachado and Input.is_action_pressed("foco")
+	return controlavel and not agachado and not levando and Input.is_action_pressed("foco")
 
 
 func velocidade_plana() -> float:
@@ -136,6 +137,9 @@ func _locomover(d: Vector3, dt: float) -> void:
 	if agachado:
 		alvo = dados.agachado
 		estados.trocar(S.CROUCH)
+	elif levando:
+		alvo = dados.andar * 0.92
+		estados.trocar(S.WALK)
 	elif Input.is_action_pressed("disparar") and forca > 0.6:
 		alvo = dados.disparar
 		estados.trocar(S.SPRINT)
@@ -199,7 +203,39 @@ func _altura(h: float) -> void:
 
 ## Nas cenas em que ele está de mãos vazias.
 func cajado_visivel(sim: bool) -> void:
-	$Equipment.visible = sim
+	$Equipment/Staff/Cajado.visible = sim
+	animador.maos_livres = 0.0 if sim else 1.0
+
+
+## Põe uma peça na mão direita, no lugar do cajado; null tira.
+func na_mao(peca: Node3D) -> void:
+	var osso: Node3D = $Equipment/Staff
+	for f in osso.get_children():
+		if f.name != &"Cajado":
+			f.queue_free()
+	if peca:
+		osso.add_child(peca)
+	animador.machado = 1.0 if peca else 0.0
+
+
+## Enche (ou esvazia, com null) os braços do Lio.
+func carregar(peca: Node3D) -> void:
+	if levando:
+		levando.queue_free()
+	levando = peca
+	animador.bracada = 1.0 if peca else 0.0
+	if peca:
+		if agachado:
+			alternar_agachado()
+		var a := BoneAttachment3D.new()
+		var e: Skeleton3D = visual.find_child("Skeleton3D", true, false)
+		a.bone_name = "UpperChest"
+		e.add_child(a)
+		levando = a
+		a.add_child(peca)
+		# de frente para o peito, na altura da barriga, qualquer que seja a orientação do osso
+		var desc := e.get_bone_global_rest(e.find_bone("UpperChest"))
+		peca.transform = desc.affine_inverse() * Transform3D(Basis().scaled(Vector3(1, 1, 0.82)), desc.origin + Vector3(0, -0.15, 0.30))
 
 
 ## Coloca o Lio num ponto, sem deslizar a câmera até lá.

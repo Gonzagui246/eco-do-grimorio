@@ -1,40 +1,44 @@
-## Começo do Capítulo 1: o sonho com a mãe, a noite em que a luz o chama até a casa do velho, e o dia seguinte de
-## preparação (lenha, rastro, treino nos bonecos).
+## Capítulo 1: a lenha e a lareira (inverno.gd), o sonho com a mãe, a noite em que a luz o chama até a casa do velho,
+## e a manhã seguinte (rastro e treino nos bonecos).
 ## Cada etapa é uma função que espera o jogador; o progresso fica salvo entre elas. Os textos estão em textos/capitulo1.json.
 class_name Capitulo1
 extends Node
 
 signal etapa_mudou(etapa: int)
 
-enum Etapa { SONHO, LUZ, ROTINA, TREINO, FOGO, FIM }
-const SALVO := "user://capitulo1.json"
+enum Etapa { LENHA, LAREIRA, DESCANSO, SONHO, LUZ, MANHA, TREINO, FIM }
+const SALVO := "user://capitulo1_inverno.json"     ## o nome muda quando a ordem das etapas muda
 const TEXTOS := "res://textos/capitulo1.json"
 const FILMES := "res://assets/filmes/"
+const FIXAS := ["lareira", "escritos", "bau", "cama_cedo", "pele", "carvalho", "boneco_pequeno", "cavalinho", "chamine", "poco"]     ## o que existe no mundo o capítulo todo
 const CAMA := Vector3(2.45, 0, 2.02)              ## quadril do Lio deitado; a cabeça fica para o fundo da casa
 
 var mundo: Mundo
 var tela := Interface.new()
 var cena := Cutscene.new()
 var luz: LuzGuia
-var etapa := Etapa.SONHO
-var _textos: Dictionary
+var etapa := Etapa.LENHA
+var inverno := Inverno.new()
+var textos: Dictionary
 var _bonecos: Array[BonecoTreino] = []
 var _coisas := {}                       ## nome -> Interagivel
 var _falando := 0
 var _avisou_limite := false
 var _vento: AudioStreamPlayer
-var _noite: AudioStreamPlayer
+var som_da_noite: AudioStreamPlayer
 @onready var lio: PlayerController = mundo.lio
 @onready var combate: CombatComponent = lio.get_node("CombatComponent")
 
 
 func _ready() -> void:
-	_textos = JSON.parse_string(FileAccess.get_file_as_string(TEXTOS))
+	textos = JSON.parse_string(FileAccess.get_file_as_string(TEXTOS))
 	tela.lio = lio
 	add_child(tela)
 	cena.tela = tela
 	cena.lio = lio
 	add_child(cena)
+	inverno.cap = self
+	add_child(inverno)
 	for i in mundo.arredores.bonecos.size():
 		var b := BonecoTreino.new()
 		mundo.arredores.add_child(b)
@@ -42,13 +46,13 @@ func _ready() -> void:
 		_bonecos.append(b)
 	mundo.arredores.bateu_no_limite.connect(_no_limite)
 	_vento = Sons.fundo("vento", -20.0)
-	_noite = Sons.fundo("noite", -60.0)
+	som_da_noite = Sons.fundo("noite", -60.0)
 	_coisas_do_mundo()
 
 
 static func etapa_salva() -> int:
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SALVO)) if FileAccess.file_exists(SALVO) else null
-	return clampi(int(d.get("etapa", 0)), 0, Etapa.FOGO) if d is Dictionary else 0
+	return clampi(int(d.get("etapa", 0)), 0, Etapa.TREINO) if d is Dictionary else 0
 
 
 func _salvar(e: Etapa) -> void:
@@ -61,18 +65,18 @@ func _salvar(e: Etapa) -> void:
 
 ## Começa na etapa dada e segue até o fim.
 func jogar(desde: int) -> void:
-	_objetos_da_noite(desde <= Etapa.LUZ)
-	if desde > Etapa.TREINO:
-		for g: String in combate.liberado:
-			combate.liberar(g)
 	for e in range(desde, Etapa.FIM):
 		_salvar(e as Etapa)
+		examinaveis(_coisas.keys() if e >= Etapa.MANHA else [])
 		match e:
+			Etapa.LENHA: await inverno.lenha()
+			Etapa.LAREIRA: await inverno.lareira(desde == e)
+			Etapa.DESCANSO: await inverno.descanso()
 			Etapa.SONHO: await _sonho()
 			Etapa.LUZ: await _noite_da_luz(desde == e)
-			Etapa.ROTINA: await _rotina()
+			Etapa.MANHA: await _manha()
 			Etapa.TREINO: await _treino(desde == e)
-			Etapa.FOGO: await _fogo_e_sono(desde == e)
+	await _fim_do_trecho()
 	etapa = Etapa.FIM
 	etapa_mudou.emit(etapa)
 
@@ -83,31 +87,34 @@ func jogar(desde: int) -> void:
 func pensar(chave: String) -> void:
 	_falando += 1
 	var minha := _falando
-	for l: String in _textos.pensamentos[chave]:
+	for l: String in textos.pensamentos[chave]:
 		tela.legenda(l)
-		await _espera(Interface.leitura(l) + 0.9)
+		await espera(Interface.leitura(l) + 0.9)
 		if minha != _falando:
 			return
 
 
-func _objetivo(chave: String) -> void:
-	tela.objetivo(_textos.objetivos[chave] if chave != "" else "")
+func objetivo(chave: String) -> void:
+	tela.objetivo(textos.objetivos[chave] if chave != "" else "")
 
 
 func _voz(chave: String, som := "voz_1") -> void:
 	_falando += 1
 	Sons.tocar(som, Vector3.INF, -7.0)
 	luz.falar()
-	tela.legenda(_textos.luz[chave], 2.6, true)
+	tela.legenda(textos.luz[chave], 2.6, true)
 
 
-func _espera(s: float) -> void:
+func espera(s: float) -> void:
 	await get_tree().create_timer(s, false).timeout
 
 
-func _ate(condicao: Callable) -> void:
+## Espera a condição; com `depois`, serve para deixar algo combinado sem parar a história.
+func ate(condicao: Callable, depois := Callable()) -> void:
 	while not condicao.call():
 		await get_tree().physics_frame
+	if depois.is_valid():
+		depois.call()
 
 
 func _perto(p: Vector3, r: float) -> bool:
@@ -115,37 +122,36 @@ func _perto(p: Vector3, r: float) -> bool:
 
 
 func _no_limite() -> void:
-	if not _avisou_limite and etapa >= Etapa.ROTINA:
+	if not _avisou_limite and not etapa in [Etapa.SONHO, Etapa.LUZ]:
 		_avisou_limite = true
 		pensar("longe")
-		await _espera(14.0)
+		await espera(14.0)
 		_avisou_limite = false
 
 
 # ------------------------------------------------------------------ o que se pode examinar
 
-func _coisa(nome: String, onde: Vector3, alcance := 1.7, gesto := "alcancar", acao := "Examinar") -> Interagivel:
+func coisa(nome: String, onde: Vector3, alcance := 1.7, gesto := "alcancar", acao := "Examinar") -> Interagivel:
 	var i := Interagivel.criar(mundo, onde, acao, alcance, gesto)
 	_coisas[nome] = i
 	i.usado.connect(func() -> void:
-		if _textos.pensamentos.has(nome):
+		if textos.pensamentos.has(nome):
 			pensar(nome))
 	return i
 
 
 func _coisas_do_mundo() -> void:
 	var l := mundo.arredores.lugares
-	_coisa("lareira", Vector3(-2.35, 0.55, -1.72), 1.6, "abaixar")
-	_coisa("escritos", Vector3(-2.45, 0.92, 0.75), 1.5)
-	_coisa("bau", Vector3(-1.02, 0.55, -2.35), 1.5, "abaixar")
-	_coisa("cama_cedo", Vector3(2.30, 0.70, 1.80), 1.5, "", "Descansar")
-	_coisa("machado", Vector3(-4.6, 0.55, -4.9), 1.5)
-	_coisa("pele", l.varal + Vector3(0, 1.15, 0), 1.6)
-	_coisa("carvalho", l.carvalho + Vector3(-1.0, 1.0, 0.55), 2.0)
-	_coisa("boneco_pequeno", _bonecos[2].position + Vector3(0, 0.85, 0), 1.3)
-	_coisa("cavalinho", l.cavalinho + Vector3(0, 0.15, 0), 1.3, "abaixar")
-	_coisa("chamine", l.ruina + Vector3(1.75, 1.2, -0.9), 1.5)
-	_coisa("poco", l.poco + Vector3(0, 0.95, 0), 1.9)
+	coisa("lareira", Vector3(-2.35, 0.55, -1.72), 1.6, "abaixar")
+	coisa("escritos", Vector3(-2.45, 0.92, 0.75), 1.5)
+	coisa("bau", Vector3(-1.02, 0.55, -2.35), 1.5, "abaixar")
+	coisa("cama_cedo", Vector3(2.30, 0.70, 1.80), 1.5, "", "Descansar")
+	coisa("pele", l.varal + Vector3(0, 1.15, 0), 1.6)
+	coisa("carvalho", l.carvalho + Vector3(-1.0, 1.0, 0.55), 2.0)
+	coisa("boneco_pequeno", _bonecos[2].position + Vector3(0, 0.85, 0), 1.3)
+	coisa("cavalinho", l.cavalinho + Vector3(0, 0.15, 0), 1.3, "abaixar")
+	coisa("chamine", l.ruina + Vector3(1.75, 1.2, -0.9), 1.5)
+	coisa("poco", l.poco + Vector3(0, 0.95, 0), 1.9)
 
 
 ## Marcas de garra que vão da trilha até a ruína.
@@ -177,10 +183,10 @@ func _pegadas() -> void:
 
 # ------------------------------------------------------------------ o sonho e o despertar
 
-## Na noite da luz só interessa segui-la: o que se examina na rotina fica guardado para o dia seguinte.
-func _objetos_da_noite(noite: bool) -> void:
+## Cada etapa deixa à vista só o que faz sentido examinar nela.
+func examinaveis(nomes: Array) -> void:
 	for n: String in _coisas:
-		_coisas[n].ativo = not noite
+		_coisas[n].ativo = n in nomes and n in FIXAS
 
 
 ## O filme do sonho com as legendas no tempo certo; depois o Lio acorda de uma vez.
@@ -196,7 +202,7 @@ func _sonho() -> void:
 	lio.camera.cam.make_current()
 	if ResourceLoader.exists(FILMES + "sonho.ogv"):
 		var filme := tela.filme(FILMES + "sonho.ogv")
-		var falas: Array = _textos.sonho.duplicate()
+		var falas: Array = textos.sonho.duplicate()
 		while filme.is_playing() and not cena.pulou:
 			if falas and filme.stream_position >= falas[0][0]:
 				var f: Array = falas.pop_front()
@@ -220,9 +226,9 @@ func _acorda() -> void:
 	await cena.espera(0.9)
 	tela.escurecer(0.0, 0.25)
 	Sons.ate(_vento, -20.0, 2.0)
-	Sons.ate(_noite, -22.0, 2.0)
+	Sons.ate(som_da_noite, -22.0, 2.0)
 	await cena.espera(1.5)
-	tela.legenda(_textos.pensamentos.sonho_de_novo[0], 3.8)
+	tela.legenda(textos.pensamentos.sonho_de_novo[0], 3.8)
 	await cena.espera(3.1)
 	tela.escurecer(1.0, 0.4)
 	await cena.espera(1.0)
@@ -243,42 +249,34 @@ func _luz_nele(de: Vector3, cor: Color, forca: float) -> SpotLight3D:
 	return l
 
 
-# ------------------------------------------------------------------ a rotina, no dia seguinte
+# ------------------------------------------------------------------ a manhã seguinte
 
-func _rotina() -> void:
+func _manha() -> void:
 	mundo.atmosfera.mudar("entardecer")
 	mundo.casa.forca_fogo = 0.5
 	mundo.arredores.limite_z = -26.3
 	mundo.arredores.acender_velho(false)
 	mundo.arredores.acender_lampiao(true)
-	_objetos_da_noite(false)
+	lio.cajado_visivel(true)
 	lio.teleportar(Vector3(-0.9, 0.02, -0.7), deg_to_rad(-125))
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	_pegadas()
 	await _preambulo()
-	_objetivo("lenha")
-	var lenha := _coisa("lenha", Vector3(-2.2, 0.45, -3.80), 1.6, "abaixar", "Juntar lenha")
-	await lenha.usado
-	lenha.ativo = false
-	Sons.tocar("lenha", lenha.global_position, -4.0)
-	await _espera(3.6)
-	pensar("lenha_depois")
-	await _espera(2.0)
-	_objetivo("rastro")
-	var rastro := _coisa("rastro", Vector3(3.8, 0.05, -16.9), 2.0, "abaixar", "Examinar rastro")
+	objetivo("rastro")
+	var rastro := coisa("rastro", Vector3(3.8, 0.05, -16.9), 2.0, "abaixar", "Examinar rastro")
 	await rastro.usado
 	rastro.ativo = false
 	Sons.musica("", 0, 5.0)
-	await _espera(9.0)
+	await espera(9.0)
 	pensar("rastro_depois")
-	_objetivo("voltar_treino")
+	objetivo("voltar_treino")
 
 
 ## O bosque de dia e o que sobrou da aldeia, na voz do Lio.
 func _preambulo() -> void:
 	var l := mundo.arredores.lugares
-	var t: Array = _textos.preambulo
+	var t: Array = textos.preambulo
 	tela.escurecer(1.0, 0.0)
 	cena.comeca()
 	Sons.musica("quietude", -11.0, 5.0)
@@ -304,8 +302,8 @@ func _preambulo() -> void:
 	cena.acompanha(lio, Vector3(0, 1.45, 0), Vector3(-2.0, 1.25, -2.75), Vector3(-1.75, 1.4, -2.55), 7.0, 44, 40)
 	tela.escurecer(0.0, 2.0)
 	await cena.espera(1.6)
-	await cena.fala(_textos.pensamentos.manha[0], 0.4)
-	await cena.fala(_textos.pensamentos.acordou[0], 0.4)
+	await cena.fala(textos.pensamentos.manha[0], 0.4)
+	await cena.fala(textos.pensamentos.acordou[0], 0.4)
 	cena.termina()
 
 
@@ -314,22 +312,24 @@ func _preambulo() -> void:
 func _treino(retomou: bool) -> void:
 	mundo.arredores.limite_z = -26.3
 	if retomou:
-		_volta_ao_jogo("entardecer", Vector3(-1.2, 0.1, -8.4), Vector3(-1, 0, 0.0))
-		_objetivo("voltar_treino")
+		lio.cajado_visivel(true)
+		mundo.casa.forca_fogo = 0.5
+		volta_ao_jogo("entardecer", Vector3(-1.2, 0.1, -8.4), Vector3(-1, 0, 0.0))
+		objetivo("voltar_treino")
 	var meio := (_bonecos[0].position + _bonecos[1].position + _bonecos[2].position) / 3.0
-	await _ate(func() -> bool: return _perto(meio, 4.4) and lio.estados.livre())
+	await ate(func() -> bool: return _perto(meio, 4.4) and lio.estados.livre())
 	_coisas.boneco_pequeno.ativo = false
 	# por cima do ombro do boneco, o Lio chega
 	cena.comeca()
 	var b := _bonecos[0].position
 	lio.caminho = [b + (Vector3(1.0, 0, -0.3)) * 1.7]
 	cena.acompanha(lio, Vector3(0, 1.3, 0), b + Vector3(-1.5, 1.75, 0.9), b + Vector3(-1.2, 1.6, 0.4), 6.5, 40, 36)
-	await cena.fala(_textos.pensamentos.antes_do_treino[0], 0.2)
+	await cena.fala(textos.pensamentos.antes_do_treino[0], 0.2)
 	lio.caminho.clear()
 	lio.virar_para(b)
 	lio.camera.yaw = atan2(b.x - lio.global_position.x, b.z - lio.global_position.z) + PI
 	cena.termina()
-	_objetivo("treino")
+	objetivo("treino")
 	await _licao_de_golpe("golpe", "golpe_3", 2, "golpe_ok")
 	mundo.atmosfera.mudar("crepusculo", 45.0)
 	await _licao_de_golpe("golpe_forte", "golpe_forte", 3, "forte_ok")
@@ -337,11 +337,11 @@ func _treino(retomou: bool) -> void:
 	await _licao_livre()
 	pensar("treino_fim")
 	_coisas.boneco_pequeno.ativo = true
-	await _espera(3.0)
+	await espera(3.0)
 
 
 func _abre_licao(qual: String) -> String:
-	var t: Array = _textos.licoes[qual]
+	var t: Array = textos.licoes[qual]
 	Sons.tocar("aviso", Vector3.INF, -10.0)
 	tela.licao(t[0], t[1], t[2])
 	return t[2]
@@ -356,10 +356,10 @@ func _licao_de_golpe(qual: String, conta: String, vezes: int, depois: String) ->
 		if r[0] == conta and r[1] > 0:
 			n += 1
 			tela.contar("%s  %d/%d" % [texto, n, vezes])
-	await _espera(0.7)
+	await espera(0.7)
 	tela.fecha_licao()
 	pensar(depois)
-	await _espera(3.2)
+	await espera(3.2)
 
 
 func _licao_de_esquiva() -> void:
@@ -368,10 +368,10 @@ func _licao_de_esquiva() -> void:
 	for n in 3:
 		await combate.esquivou
 		tela.contar("%s  %d/3" % [texto, n + 1])
-	await _espera(0.7)
+	await espera(0.7)
 	tela.fecha_licao()
 	pensar("esquiva_ok")
-	await _espera(3.2)
+	await espera(3.2)
 
 
 func _licao_livre() -> void:
@@ -387,44 +387,20 @@ func _licao_livre() -> void:
 			n += 1
 			tela.contar("%s  %d/2" % [texto, n])
 	combate.esquivou.disconnect(marca)
-	await _espera(0.6)
+	await espera(0.6)
 	tela.fecha_licao()
 
 
-# ------------------------------------------------------------------ o fogo e o sono
-
-func _fogo_e_sono(retomou: bool) -> void:
-	mundo.arredores.limite_z = -26.3
-	if retomou:
-		mundo.casa.forca_fogo = 0.5
-		_volta_ao_jogo("crepusculo", Vector3(-1.2, 0.1, -8.4), Vector3(0.6, 0, 1))
-	Sons.ate(_noite, -24.0, 12.0)
-	_objetivo("fogo")
-	_coisas.lareira.ativo = false
-	var fogo := _coisa("fogo", Vector3(-2.35, 0.55, -1.72), 1.6, "abaixar", "Alimentar o fogo")
-	await fogo.usado
-	fogo.ativo = false
-	Sons.tocar("lenha", fogo.global_position, -6.0)
-	mundo.casa.avivar(1.0, 3.0)
-	mundo.atmosfera.mudar("noite", 9.0)
-	await _espera(2.4)
-	_objetivo("dormir")
-	_coisas.cama_cedo.ativo = false
-	var cama := _coisa("antes_de_dormir", Vector3(2.30, 0.70, 1.80), 1.5, "", "Dormir")
-	await cama.usado
-	cama.ativo = false
-	_objetivo("")
-	await _fim_do_trecho()
-
+# ------------------------------------------------------------------ o fim deste trecho
 
 func _fim_do_trecho() -> void:
 	cena.comeca()
 	tela.escurecer(1.0, 2.0)
 	Sons.musica("", 0, 4.0)
-	await _espera(2.6)
+	await espera(2.6)
 	Sons.tocar("titulo", Vector3.INF, -6.0)
-	tela.titulo(_textos.fim[0], _textos.fim[1], 8.0)
-	await _espera(8.4)
+	tela.titulo(textos.fim[0], textos.fim[1], 8.0)
+	await espera(8.4)
 	cena.termina()
 	lio.controlavel = false
 
@@ -432,7 +408,7 @@ func _fim_do_trecho() -> void:
 # ------------------------------------------------------------------ a noite da luz
 
 func _noite_da_luz(retomou: bool) -> void:
-	_objetivo("")
+	objetivo("")
 	luz = LuzGuia.new()
 	luz.lio = lio
 	mundo.add_child(luz)
@@ -452,14 +428,14 @@ func _a_luz_chama() -> void:
 	mundo.arredores.limite_z = -INF
 	mundo.arredores.acender_lampiao(true)
 	lio.teleportar(Vector3(1.25, 0.02, 1.35), deg_to_rad(-150))
-	lio.cajado_visivel(true)
-	Sons.ate(_noite, -22.0, 0.5)
+	lio.cajado_visivel(false)
+	Sons.ate(som_da_noite, -22.0, 0.5)
 	# a casa quieta, as brasas; lá fora o lampião falha e apaga
 	cena.plano(Vector3(-0.9, 0.55, -1.35), Vector3(-2.7, 0.35, -1.74), Vector3(-1.25, 0.50, -1.45), Vector3(-2.7, 0.35, -1.74), 5.0, 36, 34)
 	tela.escurecer(0.0, 0.8)
 	await cena.espera(2.6)
 	Sons.tocar("estranho", Vector3(1.2, 1, -7), 4.0)
-	Sons.ate(_noite, -60.0, 1.2)            # os grilos se calam
+	Sons.ate(som_da_noite, -60.0, 1.2)            # os grilos se calam
 	Sons.ate(_vento, -32.0, 1.2)
 	await cena.espera(1.8)
 	cena.plano(Vector3(0.2, 1.35, -9.4), Vector3(1.7, 1.75, -4.4), Vector3(0.5, 1.4, -8.7), Vector3(1.7, 1.75, -4.4), 5.0, 40, 38)
@@ -482,13 +458,13 @@ func _a_luz_chama() -> void:
 	cena.acompanha(lio, Vector3(0, 1.48, 0), Vector3(-0.15, 1.42, 0.05), Vector3(0.10, 1.50, 0.10), 6.5, 40, 34)
 	lio.animador.tocar("proteger")
 	await cena.espera(1.6)
-	await cena.fala(_textos.pensamentos.desperta[0], 1.0)
+	await cena.fala(textos.pensamentos.desperta[0], 1.0)
 	# ela sai; ele decide
 	luz.passear([Vector3(0.9, 1.6, -1.9), Vector3(1.22, 1.45, -3.5), Vector3(1.3, 1.6, -7.5)] as Array[Vector3], 5.5)
 	cena.plano(Vector3(1.55, 1.75, 2.75), Vector3(0.95, 1.35, -1.5), Vector3(1.45, 1.7, 2.45), Vector3(1.15, 1.3, -3.0), 7.0, 50, 46)
 	await cena.espera(1.2)
 	lio.virar_para(Vector3(1.2, 0, -3.5))
-	await cena.fala(_textos.pensamentos.decide[0], 0.6)
+	await cena.fala(textos.pensamentos.decide[0], 0.6)
 	if cena.pulou:
 		tela.escurecer(0.0, 0.8)
 	luz.forca = 1.0
@@ -518,32 +494,32 @@ func _titulo() -> void:
 
 func _seguir_a_luz() -> void:
 	var a := mundo.arredores
-	_objetivo("luz")
+	objetivo("luz")
 	Sons.musica("chamado", -13.0, 8.0)
 	Sons.ate(_vento, -20.0, 6.0)
 	luz.conduzir(a.curva)
-	await _ate(func() -> bool: return lio.global_position.z < -11.0)
+	await ate(func() -> bool: return lio.global_position.z < -11.0)
 	pensar("floresta")
-	await _ate(func() -> bool: return lio.global_position.z < -20.5)
+	await ate(func() -> bool: return lio.global_position.z < -20.5)
 	_voz("caminho", "voz_2")
-	await _ate(func() -> bool: return _perto(a.lugares.tronco, 5.5))
+	await ate(func() -> bool: return _perto(a.lugares.tronco, 5.5))
 	pensar("tronco")
 	tela.licao("Agachar", "C", "")
-	await _ate(func() -> bool: return lio.global_position.z < a.lugares.tronco.z - 1.4)
+	await ate(func() -> bool: return lio.global_position.z < a.lugares.tronco.z - 1.4)
 	tela.fecha_licao()
-	await _ate(func() -> bool: return lio.global_position.z < a.lugares.tronco.z - 5.0)
+	await ate(func() -> bool: return lio.global_position.z < a.lugares.tronco.z - 5.0)
 	Sons.tocar("rosnado", lio.global_position + Vector3(-3, 1, 16), 6.0)
-	await _espera(1.6)
+	await espera(1.6)
 	pensar("rosnado")
-	await _ate(func() -> bool: return lio.global_position.z < -45.5)
+	await ate(func() -> bool: return lio.global_position.z < -45.5)
 	_voz("caminho", "voz_1")
-	await _ate(func() -> bool: return lio.global_position.z < -50.0)
+	await ate(func() -> bool: return lio.global_position.z < -50.0)
 
 
 func _a_casa_do_velho() -> void:
 	var a := mundo.arredores
 	var porta := Vector3(4.95, 0, -58.0)
-	_objetivo("")
+	objetivo("")
 	cena.comeca()
 	lio.caminho = [Vector3(4.2, 0, -52.2)]
 	# a luz atravessa a porta e a casa acende por dentro
@@ -553,12 +529,12 @@ func _a_casa_do_velho() -> void:
 	a.acender_velho(true, 2.2)
 	Sons.tocar("luz_surge", porta, -6.0, 1.15)
 	luz.apagar(2.0)
-	await cena.fala(_textos.pensamentos.casa_velha[0], 0.4)
+	await cena.fala(textos.pensamentos.casa_velha[0], 0.4)
 	a.acender_velho(true)
 	luz.forca = 0.0
 	Sons.musica("", 0, 6.0)
 	cena.termina()
-	var bater := _coisa("entrar", porta + Vector3(0, 1.1, 0.3), 2.0, "", "Entrar")
+	var bater := coisa("entrar", porta + Vector3(0, 1.1, 0.3), 2.0, "", "Entrar")
 	await bater.usado
 	bater.ativo = false
 	cena.comeca()
@@ -573,14 +549,14 @@ func _a_casa_do_velho() -> void:
 	lio.caminho = [porta + Vector3(-0.05, 0, -1.15)]
 	cena.plano(Vector3(6.75, 1.70, -61.2), Vector3(4.4, 1.05, -58.6), Vector3(6.55, 1.60, -61.0), Vector3(4.3, 1.05, -58.9), 7.0, 58, 52)
 	await cena.espera(2.2)
-	await cena.fala(_textos.pensamentos.chegou[0], 0.8)
+	await cena.fala(textos.pensamentos.chegou[0], 0.8)
 	cena.plano(Vector3(5.85, 1.25, -59.75), Vector3(4.2, 0.62, -61.0), Vector3(5.55, 1.05, -60.0), Vector3(4.15, 0.62, -61.1), 8.0, 46, 40)
 	await cena.espera(1.6)
-	await cena.fala(_textos.pensamentos.mesa_posta[0], 0.8)
+	await cena.fala(textos.pensamentos.mesa_posta[0], 0.8)
 	tela.escurecer(1.0, 2.0)
 	await cena.espera(2.6)
 	tela.escurecer(1.0, 0.0)
-	tela.titulo("", _textos.velho_depois, 5.5)
+	tela.titulo("", textos.velho_depois, 5.5)
 	await cena.espera(5.8)
 	tela.apagar_titulo()
 	cena.termina()
@@ -588,7 +564,7 @@ func _a_casa_do_velho() -> void:
 
 # ------------------------------------------------------------------ retomar
 
-func _volta_ao_jogo(hora: String, onde: Vector3, olha: Vector3) -> void:
+func volta_ao_jogo(hora: String, onde: Vector3, olha: Vector3) -> void:
 	mundo.atmosfera.mudar(hora)
 	lio.teleportar(onde, atan2(olha.x, olha.z))
 	lio.controlavel = true

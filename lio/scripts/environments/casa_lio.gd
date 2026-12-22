@@ -13,10 +13,16 @@ const CAMADA_VIVA := 2     ## camada visual do Lio e dos inimigos: recebe as luz
 var _dados: Dictionary
 var _materiais: MateriaisCenario
 var _fogo: OmniLight3D
+var _frio: OmniLight3D
 var _preenche: OmniLight3D
 var _tempo := 0.0
 var forca_fogo := 1.0               ## 1 = fogo alto; perto de 0,4 = quase só brasa
+var forca_velas := 1.0
 var _labaredas: Array[Node3D] = []
+var _velas: Array[Node3D] = []      ## chama e luz de cada vela, aos pares
+var _velas_agora := 1.0
+var _faiscas: Array[GPUParticles3D] = []
+var _som_fogo: AudioStreamPlayer3D
 var _soltas: Node3D                 ## tábuas já arrancadas (Cena 4)
 var _tampa: Node3D                  ## as mesmas tábuas no lugar
 var _borda: Node3D
@@ -29,7 +35,7 @@ func _ready() -> void:
 	_luzes()
 	_chamas()
 	_colisoes()
-	Sons.ambiente("fogo", self, LAREIRA, -6.0, 9.0)
+	_som_fogo = Sons.ambiente("fogo", self, LAREIRA, -6.0, 9.0)
 
 
 func direcao_da_lua() -> Vector3:
@@ -113,6 +119,11 @@ func _luzes() -> void:
 	var fria := _omni(Vector3(1.2, 1.7, -2.7), COR_LUA, 1.1, 4.0)
 	fria.omni_attenuation = 1.0
 	fria.light_cull_mask = CAMADA_VIVA
+	# com a lareira morta, o fim de tarde azul que entra pela porta e pela janela
+	_frio = _omni(Vector3(0.4, 1.9, -1.9), Color(0.40, 0.60, 1.0), 0.0, 7.0)
+	_frio.omni_attenuation = 0.9
+	_frio.light_specular = 0.15
+	_frio.light_cull_mask = Mundo.CAMADA_CASA | CAMADA_VIVA
 
 
 # ------------------------------------------------------------------ fogo e velas
@@ -139,28 +150,70 @@ func _chama(p: Vector3, tam: Vector2, vela: bool, forca: float, sem: float) -> M
 func _chamas() -> void:
 	for i in 5:
 		var a: Array = [[-2.62, 0.0, 0.46, 0.52], [-2.68, 0.13, 0.34, 0.38], [-2.66, -0.15, 0.36, 0.42], [-2.52, 0.07, 0.24, 0.28], [-2.54, -0.10, 0.22, 0.24]][i]
-		_labaredas.append(_chama(Vector3(a[0], 0.10, -1.72 + a[1]), Vector2(a[2], a[3]), false, 1.25, i * 4.7))
+		_labaredas.append(_chama(Vector3(a[0], 0.10, -1.72 + a[1]), Vector2(a[2], a[3] * 1.12), false, 2.9, i * 4.7))
 	for c: Array in _dados.chamas:
 		var p := Vector3(c[0], c[1], c[2])
-		_chama(p - Vector3(0, 0.006, 0), Vector2(0.026, 0.052), true, 5.0, p.z * 9.0)
+		_velas.append(_chama(p - Vector3(0, 0.006, 0), Vector2(0.026, 0.052), true, 5.0, p.z * 9.0))
 		var l := _omni(p + Vector3(0, 0.06, 0), COR_VELA, MateriaisCenario.VELAS * 0.15, 2.6)
 		l.light_cull_mask = CAMADA_VIVA
-	add_child(Efeitos.particulas(LAREIRA + Vector3(0, -0.2, 0), 14, 2.2, Vector2(0.010, 0.010), Color(1.0, 0.55, 0.18), Color(1.0, 0.22, 0.04, 0.0), 0.75, 0.16, 5.0, Vector3(0.25, 0.5, 0)))
+		_velas.append(l)
+	_faiscas.append(Efeitos.particulas(LAREIRA + Vector3(0, -0.2, 0), 14, 2.2, Vector2(0.010, 0.010), Color(1.0, 0.55, 0.18), Color(1.0, 0.22, 0.04, 0.0), 0.75, 0.16, 5.0, Vector3(0.25, 0.5, 0)))
+	add_child(_faiscas[0])
 	# poeira no facho de luz da porta e brilho quente no ar
 	add_child(Efeitos.particulas(Vector3(0.6, 1.2, -1.6), 46, 9.0, Vector2(0.006, 0.006), Color(0.55, 0.70, 1.0, 0.5), Color(0.5, 0.6, 0.9, 0.0), 0.05, 1.3, 0.9, Vector3.ZERO))
 
 
 func _process(dt: float) -> void:
 	_tempo += dt
+	_aplicar_velas()
+	_som_fogo.volume_db = linear_to_db(clampf(forca_fogo * 0.5, 0.0001, 0.5))
+	_faiscas[0].emitting = forca_fogo > 0.15
 	for l in _labaredas:
-		l.scale = Vector3(lerpf(0.75, 1.0, forca_fogo), forca_fogo, 1.0)
+		l.visible = forca_fogo > 0.02
+		l.scale = Vector3(lerpf(0.75, 1.0, forca_fogo), maxf(forca_fogo, 0.01), 1.0)
 	var k := 1.0 + 0.09 * sin(_tempo * 9.0) * sin(_tempo * 5.3) + 0.05 * sin(_tempo * 23.0) + 0.06 * sin(_tempo * 2.1)
 	k *= forca_fogo
 	_fogo.light_energy = MateriaisCenario.FOGO * k
 	if not MateriaisCenario.leve:              # a sombra que dança custa redesenhar tudo a cada quadro
 		_fogo.position = LAREIRA + Vector3(0, 0.012 * sin(_tempo * 7.0), 0.015 * sin(_tempo * 5.1))
 	_preenche.light_energy = 2.2 * k
+	_frio.light_energy = (0.55 if not MateriaisCenario.leve else 1.1) * clampf(1.0 - forca_fogo * 2.5, 0.0, 1.0)
+	_frio.visible = _frio.light_energy > 0.0
 	RenderingServer.global_shader_parameter_set("casa_fogo", k)
+
+
+## A luz das velas guardada na malha acompanha as chamas.
+func _aplicar_velas() -> void:
+	if is_equal_approx(_velas_agora, forca_velas):
+		return
+	_velas_agora = forca_velas
+	for n: String in _dados.materiais:
+		var m := _materiais.material(n)
+		if not m.has_meta("f_vela"):
+			var v: Variant = m.get_shader_parameter("f_vela")
+			m.set_meta("f_vela", v if v != null else 0.0)
+		m.set_shader_parameter("f_vela", m.get_meta("f_vela") * forca_velas)
+		if n == "cera":                    # apagada, a cera não pode ser a coisa mais clara da sala
+			if not m.has_meta("tinta"):
+				m.set_meta("tinta", m.get_shader_parameter("tinta"))
+			m.set_shader_parameter("tinta", m.get_meta("tinta") * lerpf(0.32, 1.0, forca_velas))
+	for i in range(0, _velas.size(), 2):
+		_velas[i].visible = forca_velas > 0.02
+		_velas[i].scale = Vector3.ONE * maxf(forca_velas, 0.01)
+		(_velas[i + 1] as OmniLight3D).light_energy = MateriaisCenario.VELAS * 0.15 * forca_velas
+
+
+## Uma batida da pederneira: chuva de faíscas na boca da lareira.
+func faiscar(pega: bool) -> void:
+	var p := Efeitos.particulas(LAREIRA + Vector3(0.28, 0.12, 0.02), 26 if pega else 14, 0.55, Vector2(0.007, 0.007), Color(1.0, 0.80, 0.42), Color(1.0, 0.35, 0.06, 0.0), 1.3, 0.03, 9.0, Vector3(-1.0, -4.0, 0))
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.finished.connect(p.queue_free)
+	add_child(p)
+	var l := _omni(LAREIRA + Vector3(0.30, 0.10, 0), Color(1.0, 0.72, 0.42), 1.6 if pega else 0.9, 3.0)
+	var t := create_tween()
+	t.tween_property(l, "light_energy", 0.0, 0.16)
+	t.tween_callback(l.queue_free)
 
 
 # ------------------------------------------------------------------ colisões
