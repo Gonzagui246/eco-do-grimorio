@@ -168,6 +168,37 @@ def assa(obs, luzes, ceu, filtro, amostras):
     return r
 
 
+def assa_juntas(obs, luzes, ceu, filtro, amostras):
+    """O mesmo que `assa`, com todas as peças numa malha só: o Cycles monta a cena uma vez em vez de uma por peça."""
+    copias = []
+    for k, o in enumerate(obs):
+        c = o.copy()
+        c.data = o.data.copy()
+        bpy.context.scene.collection.objects.link(c)
+        n = len(c.data.vertices)
+        c.data.attributes.new("dono", "INT", "POINT").data.foreach_set("value", np.full(n, k, np.int32))
+        c.data.attributes.new("vez", "INT", "POINT").data.foreach_set("value", np.arange(n, dtype=np.int32))
+        o.hide_render = True
+        copias.append(c)
+    bpy.ops.object.select_all(action="DESELECT")
+    for c in copias:
+        c.select_set(True)
+    bpy.context.view_layer.objects.active = t = copias[0]
+    bpy.ops.object.join()
+    t.data.color_attributes.active_color = t.data.color_attributes["luz"]
+    luz = assa([t], luzes, ceu, filtro, amostras)[t.name]
+    dono, vez = (np.zeros(len(luz), np.int32) for _ in range(2))
+    t.data.attributes["dono"].data.foreach_get("value", dono)
+    t.data.attributes["vez"].data.foreach_get("value", vez)
+    ordem = np.lexsort((vez, dono))
+    fim = np.cumsum(np.bincount(dono, minlength=len(obs)))
+    r = {o.name: luz[ordem][f - len(o.data.vertices):f] for o, f in zip(obs, fim)}
+    bpy.data.objects.remove(t)
+    for o in obs:
+        o.hide_render = False
+    return r
+
+
 def suaviza(o, a, voltas=5):
     """Tira o chiado: média com os vizinhos de aresta, juntando vértices na mesma posição."""
     me = o.data

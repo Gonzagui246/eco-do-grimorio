@@ -600,7 +600,7 @@ def rolo(M, c, comp, r, d, mat="papel", voltas=2.6, tinta=0.5, fita=True, aberto
 
 # ---------------------------------------------------------------- objetos escaneados (Poly Haven)
 
-_props = {}
+_props, _simples = {}, {}
 
 
 SOLTOS = ("boulder_01",)          # vêm com os triângulos soltos: sem soldar, não dá para simplificar
@@ -636,26 +636,33 @@ def _carrega(nome):
 def prop(nome, pos, giro=(0, 0, 0), escala=1.0, partes=None, tris=None, tinta=0.5, base="chao", obj=None, mat=None):
     """Copia um objeto escaneado para a cena. base: 'chao' centra em x,y e apoia em z; None mantém a origem."""
     import mathutils
-    ms = _carrega(nome)
-    ks = [k for k in ms if partes is None or k in partes]
-    assert ks, (nome, list(ms))
-    obs = []
-    for k in ks:
-        o = bpy.data.objects.new(k, ms[k].copy())
-        bpy.context.scene.collection.objects.link(o)
-        obs.append(o)
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in obs:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = obs[0]
-    if len(obs) > 1:
-        bpy.ops.object.join()
-    o = bpy.context.view_layer.objects.active
-    n = sum(len(p.vertices) - 2 for p in o.data.polygons)
-    if tris and n > tris:
-        d = o.modifiers.new("d", "DECIMATE")
-        d.ratio = tris / n
-        bpy.ops.object.modifier_apply(modifier="d")
+    chave = (nome, tuple(partes) if partes else None, tris)
+    if chave not in _simples:                    # juntar e simplificar custa caro: uma vez por modelo
+        ms = _carrega(nome)
+        ks = [k for k in ms if partes is None or k in partes]
+        assert ks, (nome, list(ms))
+        obs = []
+        for k in ks:
+            o = bpy.data.objects.new(k, ms[k].copy())
+            bpy.context.scene.collection.objects.link(o)
+            obs.append(o)
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in obs:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = obs[0]
+        if len(obs) > 1:
+            bpy.ops.object.join()
+        o = bpy.context.view_layer.objects.active
+        n = sum(len(p.vertices) - 2 for p in o.data.polygons)
+        if tris and n > tris:
+            d = o.modifiers.new("d", "DECIMATE")
+            d.ratio = tris / n
+            bpy.ops.object.modifier_apply(modifier="d")
+        _simples[chave] = o.data
+        bpy.data.objects.remove(o)
+    o = bpy.data.objects.new(nome, _simples[chave].copy())
+    bpy.context.scene.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o
     v = np.zeros(len(o.data.vertices) * 3, np.float32)
     o.data.vertices.foreach_get("co", v)
     v = v.reshape(-1, 3)

@@ -6,14 +6,15 @@ extends AnimationTree
 signal pisou(forca: float)
 
 const PASSADA := {"andar": 1.36, "correr": 2.25, "disparar": 3.25, "agachado_andar": 1.02, "andar_tras": 1.0, "andar_esquerda": 0.72, "andar_direita": 0.72}
-const CICLOS := ["solto_parado", "solto_andar", "solto_correr", "solto_disparar", "bracada", "machado_pronto", "guarda", "parado", "agachado_parado", "andar", "correr", "disparar", "agachado_andar", "andar_tras", "andar_esquerda", "andar_direita"]
+const CICLOS := ["solto_parado", "solto_andar", "solto_correr", "solto_disparar", "bracada", "machado_pronto", "lanca_mira", "sentado_fogo", "assa", "guarda", "parado", "agachado_parado", "andar", "correr", "disparar", "agachado_andar", "andar_tras", "andar_esquerda", "andar_direita"]
 ## Gestos de corpo inteiro: nome, segundos para entrar e para sair.
 const GESTOS := [["ajeita", 0.45, 0.45], ["parar", 0.10, 0.28], ["virar", 0.06, 0.18],
 	["golpe_1", 0.06, 0.24], ["golpe_2", 0.08, 0.24], ["golpe_3", 0.08, 0.28], ["golpe_forte", 0.08, 0.28],
 	["giro", 0.07, 0.24], ["ascende", 0.07, 0.24], ["queda", 0.08, 0.28], ["finca", 0.08, 0.30], ["estocada", 0.06, 0.22], ["agulhas", 0.06, 0.24],
 	["moinho", 0.07, 0.24], ["investida", 0.06, 0.22], ["contra", 0.05, 0.24], ["palma", 0.06, 0.24],
 	["conj_chama", 0.08, 0.28], ["conj_peso", 0.08, 0.30], ["conj_travessia", 0.05, 0.22], ["conj_voz", 0.08, 0.30],
-	["esquiva", 0.04, 0.18], ["esquiva_tras", 0.04, 0.18], ["abaixar", 0.25, 0.30], ["alcancar", 0.25, 0.30], ["proteger", 0.20, 0.40], ["conjurar", 0.08, 0.28], ["apanhar", 0.05, 0.22], ["cair", 0.08, 0.40], ["acordar", 0.0, 0.40], ["rachar", 0.10, 0.25], ["acender", 0.30, 0.35]]
+	["esquiva", 0.04, 0.18], ["esquiva_tras", 0.04, 0.18], ["abaixar", 0.25, 0.30], ["alcancar", 0.25, 0.30], ["proteger", 0.20, 0.40], ["conjurar", 0.08, 0.28], ["apanhar", 0.05, 0.22], ["cair", 0.08, 0.40], ["acordar", 0.0, 0.40], ["rachar", 0.10, 0.25], ["acender", 0.30, 0.35],
+	["arremesso", 0.06, 0.28], ["talhar", 0.30, 0.35], ["come_carne", 0.35, 0.35], ["fogo_peito", 0.22, 0.30], ["fogo_circulo", 0.20, 0.30], ["fogo_palma", 0.10, 0.30], ["feitico", 0.25, 0.35], ["queimou", 0.15, 0.35], ["abafa", 0.10, 0.30]]
 const DESCANSO := Vector2(9.0, 17.0)    ## parado este tempo, ele ajeita o cajado e o cachecol
 ## Ossos que mudam quando o Lio não leva o cajado, e quando carrega lenha.
 const BRACO := ["Shoulder", "UpperArm", "LowerArm", "Hand", "Index", "Middle", "Ring", "Little", "Thumb"]

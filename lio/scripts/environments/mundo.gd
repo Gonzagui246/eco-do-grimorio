@@ -11,6 +11,8 @@ const CAMADA_VIVA := 2     ## camada visual do Lio e dos inimigos: recebe as luz
 @onready var lio: PlayerController = $Player
 @onready var casa: Node3D = $Casa
 var arredores := Arredores.new()
+var jornada: Jornada                ## a segunda região; só existe depois que a história a abre
+var regiao: Regiao                  ## onde o Lio está agora
 var atmosfera: Atmosfera
 var capitulo := Capitulo1.new()
 var menu := Menu.new()
@@ -25,7 +27,7 @@ func _ready() -> void:
 	add_child(atmosfera)
 	add_child(arredores)
 	arredores.montar(atmosfera)
-	arredores.lio = lio
+	_fica_so(arredores)
 	atmosfera.mudar("noite")
 	_ar_da_casa()
 	for m: VisualInstance3D in lio.find_children("*", "VisualInstance3D", true, false):
@@ -56,6 +58,10 @@ func _ready() -> void:
 		casa.esconderijo(false)
 		add_child(load("res://testes/mede.gd").new())
 		return
+	if args.contains("--jornada"):
+		casa.esconderijo(false)
+		add_child(load("res://testes/fotos_jornada.gd").new())
+		return
 	if args.contains("--fotos"):
 		add_child(load("res://testes/fotos_casa.gd").new())
 		return
@@ -74,6 +80,37 @@ func _ready() -> void:
 		add_child(load("res://testes/teste_historia.gd").new())
 	else:
 		_inicio()
+
+
+## Começa a ler o mapa da jornada em segundo plano, para a troca de região não travar o jogo.
+func preparar_jornada() -> void:
+	if not jornada:
+		ResourceLoader.load_threaded_request("res://assets/environments/jornada/jornada.glb")
+
+
+## Leva o jogo para a jornada (ou de volta para os arredores da casa). Chame com a tela escura: montar leva um instante.
+func ir_para_jornada() -> void:
+	if not jornada:
+		jornada = Jornada.new()
+		add_child(jornada)
+		jornada.montar(atmosfera)
+	_fica_so(jornada)
+
+
+func voltar_para_casa() -> void:
+	_fica_so(arredores)
+
+
+## Uma região por vez: a outra some da tela, do som e da física.
+func _fica_so(qual: Regiao) -> void:
+	regiao = qual
+	for r: Regiao in [arredores, jornada]:
+		if r:
+			r.lio = lio if r == qual else null
+			r.visible = r == qual
+			r.process_mode = Node.PROCESS_MODE_INHERIT if r == qual else Node.PROCESS_MODE_DISABLED
+	casa.visible = qual == arredores
+	casa.process_mode = Node.PROCESS_MODE_INHERIT if qual == arredores else Node.PROCESS_MODE_DISABLED
 
 
 ## A névoa fica lá fora: dentro das duas casas o ar continua limpo.

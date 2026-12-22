@@ -14,7 +14,7 @@ import base
 import detalhes
 from base import cano, grade, pedra, peca, prop, ruido, suave, torno, Malha
 from casa import lenha
-from saida import RAIZ, assa, diz, grava_cena, junta, prepara, primitivas, recebe_luz, suaviza, v2
+from saida import RAIZ, assa_juntas, diz, grava_cena, junta, prepara, primitivas, recebe_luz, suaviza, v2
 
 DX = 400.0
 base.rng = r = A.r = np.random.default_rng(311)
@@ -33,7 +33,7 @@ CAMINHO = np.array([(0, -4, 0), (0, 2, 0), (1.5, 8, .05), (-1, 15, .10), (1, 22,
                     (4, 72, -.30), (4.4, 79, -.30), (8, 88, .10), (14, 94, .75), (20, 99.5, 1.45), (19.6, 107, 1.85), (14, 115, 2.40), (7, 120, 3.05), (-2, 122.5, 3.75), (-9.5, 126, 4.8),
                     (-13.5, 133, 6.6), (-11.5, 141, 8.2), (-5, 147, 8.85), (0, 152, 9.2), (0, 160, 9.2)], float)
 AREA = [(*CAMPO, *CAMPO, 10.6), (*CAMPO, *p2(8, 43), 6.0), (*p2(13, 51), *ACAMPAMENTO, 2.0), (*ACAMPAMENTO, *ACAMPAMENTO, 3.6), (*p2(3.2, 68), *p2(4.2, 85), 4.4),
-        (*PIER[0], *PIER[1], .85), (*p2(20, 101), *p2(24, 101.2), 2.6), (*p2(25.0, 102.6), *CABANA, .75), (*(CABANA - [1.9, 0]), *(CABANA + [1.9, 0]), 1.95), (*p2(19.0, 103), *p2(18.8, 109), 2.6),
+        (*PIER[0], *(PIER[0] + (PIER[1] - PIER[0]) * .60), .85), (*p2(20, 101), *p2(24, 101.2), 2.6), (*p2(25.0, 102.6), *CABANA, .75), (*(CABANA - [1.9, 0]), *(CABANA + [1.9, 0]), 1.95), (*p2(19.0, 103), *p2(18.8, 109), 2.6),
         (*p2(-3, 154.6), *p2(3, 154.6), 5.2), (*p2(-4.6, 156.8), *p2(4.6, 156.8), 5.2), (*p2(-3.8, 162), *p2(3.8, 162), 3.2), (*p2(-5, 166.6), *p2(5, 166.6), 1.7),
         (*p2(-4.6, 172.4), *p2(4.6, 172.4), 3.1), (*p2(-5.35, 167), *p2(-5.35, 171), .62), (*p2(5.85, 167), *p2(5.85, 171), .62)]
 
@@ -100,6 +100,7 @@ def terreno(x, y):
     k = 1 - suave(.4, 3.6, dl)
     fundo = AGUA + .10 * dl - .24 * np.maximum(0, -dl - 2.6) + ruido(P, .9, 305, 2) * .035
     z = z * (1 - k) + np.maximum(fundo, AGUA - 1.9) * k
+    z = np.where(dl > 0, np.maximum(z, AGUA + .07 * suave(0, .5, dl)), z)               # sem poças: a água só aparece no lago
     # pisos planos: cabana, pátio, escada e templo
     d = retangulo(x, y, CABANA, CASA[0] / 2 + .3, CASA[1] / 2 + .3)
     z = z + (ALTO_CABANA - .07 - z) * (1 - suave(.1, 2.6, d))
@@ -180,11 +181,11 @@ def pela_trilha(M):
         i = int(r.integers(20, 905))
         x, y = T.lado(i, r.normal(0, .52))
         sobe = y > 118
-        if np.hypot(x - CAMPO[0], y - CAMPO[1]) < 11 or longe_lago(np.array([x]), np.array([y]))[0] < 1.6 or ruido(np.array([[i * .11, 0, 0.0]]), 3.2, 61, 2)[0] < r.uniform(-.5, .35) - .5 * sobe:
+        if np.hypot(x - CAMPO[0], y - CAMPO[1]) < 11 or 61 < y < 89 or ruido(np.array([[i * .11, 0, 0.0]]), 3.2, 61, 2)[0] < r.uniform(-.5, .35) - .5 * sobe:
             continue
         w, an, q = r.uniform(.24, .60), r.uniform(0, 3.1), r.normal(0, .06, 2)
         e = np.array([[np.cos(an), np.sin(an), q[0]], [-np.sin(an), np.cos(an), q[1]], [0, 0, 1.0]])
-        pedra(M, (x, y, Z(x, y) - .035 + r.uniform(-.012, .012)), (w * r.uniform(1.0, 1.5), w, .13), eixo=e, n=5, redondo=.2, bruto=.12, lascas=5, mat="laje", metros=.8, tinta=r.uniform(.34, .48))
+        pedra(M, (x, y, Z(x, y) - .035 + r.uniform(-.012, .012)), (w * r.uniform(1.0, 1.5), w, .13), eixo=e, n=5, redondo=.2, bruto=.12, lascas=5, mat="laje", metros=.8, tinta=r.uniform(.27, .39))
         n += 1
     # pilhas de pedra: quem fez o caminho marcou as curvas
     for y, d in ((3.5, -1.7), (26, 1.9), (46.5, -1.8), (65, 1.8), (90, -1.8), (111, 1.9), (124, -1.8), (138, 1.7)):
@@ -364,15 +365,15 @@ def lago(M):
     cx, cy = LAGO
     for k, (x, y, e) in enumerate(((-9.5, -6.8, 1.0), (-7.4, 7.6, .85), (-2.0, -8.5, 1.1), (3.0, 4.5, 1.0), (-4.4, 1.0, .75), (8.0, -3.0, 1.1), (-11.6, 3.8, .6))):
         seca(M, cx + x, cy + y, e, k)
-    # píer de tábuas: três trechos escaneados, o último caindo
+    # píer de tábuas: três trechos escaneados; o último cedeu e desce para dentro da água
     a, b = PIER
     d = (b - a) / np.linalg.norm(b - a)
     an = np.arctan2(d[1], d[0])
-    for k, parte in enumerate(("section_01", "section_02", "section_04")):
-        m = a + d * (1.55 + 3.05 * k)
-        prop("modular_wooden_pier", (*m, ALTO_PIER), (0, .05 * (k == 2), an - np.pi / 2), .92, partes=["modular_wooden_pier_" + parte], tris=6500, tinta=.40, base=None, obj="fora")
-    m = (a + b) / 2
-    col(*m, AGUA - 1.2, ALTO_PIER + .02, float(np.linalg.norm(b - a)), 2.0, an)
+    for k, (parte, meio) in enumerate((("section_01", 1.33), ("section_02", 4.31), ("section_04", 10.40))):
+        m = a + d * (1.55 + 3.05 * k - meio * .92)                       # no modelo o piso fica a 2,66 m e cada trecho tem o seu lugar no eixo y
+        prop("modular_wooden_pier", (*m, ALTO_PIER - 2.66 * .92), (0, 0, an - np.pi / 2), .92, partes=["modular_wooden_pier_" + parte], tris=6500, tinta=.40, base=None, obj="fora")
+    m = a + d * 3.15
+    col(*m, AGUA - 1.2, ALTO_PIER + .02, 6.3, 2.0, an)
     # prancha que sobe da areia
     q0, q1 = a - d * 1.55, a + d * .10
     z0 = Z(*q0)
@@ -734,7 +735,7 @@ def lajeado(M, x0, x1, y0, y1, z, w=1.05, d=.80, falta=.02):
             if b - a > .12 and r.random() > falta:
                 inc = r.normal(0, .010, 2)
                 e = np.array([[1, 0, inc[0]], [0, 1, inc[1]], [-inc[0], -inc[1], 1]])
-                pedra(M, ((a + b) / 2, y + h / 2, z - .07 + r.uniform(-.012, .008)), (b - a - .02, h - .02, .15), eixo=e, n=5, redondo=.12, bruto=.028, lascas=4, mat="laje", metros=1.1, tinta=r.uniform(.42, .56), sem=((2, -1),))
+                pedra(M, ((a + b) / 2, y + h / 2, z - .07 + r.uniform(-.012, .008)), (b - a - .02, h - .02, .15), eixo=e, n=5, redondo=.12, bruto=.028, lascas=4, mat="laje", metros=1.1, tinta=r.uniform(.36, .48), sem=((2, -1),))
             x += l
         y += h
         k += 1
@@ -748,7 +749,7 @@ def degraus(M, x0, x1, y0, y1, z0, z1, n):
             l = min(r.uniform(.8, 1.5), x1 - x)
             if x1 - x - l < .35:
                 l = x1 - x
-            bloco(M, (x + l / 2, y + p / 2 + .06 + r.uniform(-.015, .015), z - .14 + r.uniform(-.012, .006)), (l - .012, p + .14, .28), n=5, mat="laje", bruto=.03, tinta=r.uniform(.42, .55), sem=((2, -1),))
+            bloco(M, (x + l / 2, y + p / 2 + .06 + r.uniform(-.015, .015), z - .14 + r.uniform(-.012, .006)), (l - .012, p + .14, .28), n=5, mat="laje", bruto=.03, tinta=r.uniform(.36, .47), sem=((2, -1),))
             x += l
 
 
@@ -1151,7 +1152,97 @@ def espalha():
             longe.append((x[i], y[i], 0, q.uniform(9, 15), q.uniform(0, 3.14), int(q.integers(2))))
     perto, longe = np.array(perto), np.array(longe)
     perto[:, 2], longe[:, 2] = terreno(perto[:, 0], perto[:, 1]) - .05, terreno(longe[:, 0], longe[:, 1]) - .15
-    return perto, longe, plantas(q)
+    return perto, longe, np.concatenate([em_pe(plantas(q)), em_pe(np.column_stack([perto[:, :3], perto[:, 3:5], perto[:, 5] + 100, np.full(len(perto), .5)])), fecha_mata(q, perto)])
+
+
+def em_pe(l):
+    """De x, y, z, tamanho, giro, molde e tinta para a linha de cópia: molde, posição, três eixos e tinta, já nos eixos do Godot."""
+    co, s, o, e = np.cos(l[:, 4]), np.sin(l[:, 4]), l[:, 0] * 0, l[:, 3]
+    return np.column_stack([l[:, 5], l[:, 0], l[:, 2], -l[:, 1], co * e, o, -s * e, o, e, o, s * e, o, co * e, l[:, 6] / .5])
+
+
+def deitado(p, cima, gira, e, molde, tinta):
+    """Linha de cópia de um arbusto cujo topo aponta para `cima` (eixos do Godot)."""
+    c = np.asarray(cima, float) / np.linalg.norm(cima)
+    x = np.cross(c, [0, 0, 1.0] if abs(c[2]) < .9 else [1.0, 0, 0])
+    x /= np.linalg.norm(x)
+    x = x * np.cos(gira) + np.cross(c, x) * np.sin(gira)
+    z = np.cross(x, c)
+    e = np.broadcast_to(np.asarray(e, float), (3,))
+    return [molde, *p, *(x * e[0]), *(c * e[1]), *(z * e[2]), tinta]
+
+
+ABERTO = []                 # de onde as cenas filmam (x, y, raio): sem mato na frente
+
+
+def fecha_mata(q, arvores):
+    """O mato fecha dos dois lados da trilha e galhos com folhas se debruçam por cima (moldes 48 a 51, os arbustos de arredores)."""
+    caixas = np.array([(*c[0][:2], max(c[1][:2]) / 2 + .7) for c in A.COL])
+
+    def limpa(x, y, f):
+        """Onde o mato alto pode ficar: fora do campo, da água, das construções e do que se examina."""
+        ok = (longe_lago(x, y) > 1.3) & (retangulo(x, y, PATIO, 10.5, 8.6) > .5) & (retangulo(x, y, TEMPLO, 9.4, 6.0) > .8)
+        ok &= (np.hypot(x - CAMPO[0], y - CAMPO[1]) > 12.2) | (f > 1.9)
+        for a, b, c in list(caixas) + ABERTO:
+            ok &= np.hypot(x - a, y - b) > c
+        return ok & np.array([not T.livre(u, v, .1) for u, v in zip(x, y)], bool)
+    n, l = 30000, []
+    i = q.integers(0, len(CURVA), n)
+    x, y = CURVA[i, 0] + q.uniform(-13, 13, n), CURVA[i, 1] + q.uniform(-6, 6, n)
+    f = fora(x, y)
+    ok = (f > .55) & (f < 3.4) & (q.random(n) > .72 * suave(117, 134, y))
+    x, y, f = x[ok], y[ok], f[ok]
+    ok = limpa(x, y, f)
+    x, y, f = x[ok], y[ok], f[ok]
+    z, postos = terreno(x, y), {}
+    for k in range(len(x)):
+        c = (int(x[k]), int(y[k]))
+        if any((a - x[k]) ** 2 + (b - y[k]) ** 2 < .95 for u in (-1, 0, 1) for v in (-1, 0, 1) for a, b in postos.get((c[0] + u, c[1] + v), ())):
+            continue
+        postos.setdefault(c, []).append((x[k], y[k]))
+        e = np.interp(suave(.5, 2.2, f[k]), [0, 1], [.62, 1.55]) * q.uniform(.8, 1.25)
+        inc = q.uniform(-.14, .14, 2)
+        l.append(deitado((x[k], z[k] - .10, -y[k]), (inc[0], 1, inc[1]), q.uniform(0, 6.28), (e, e * q.uniform(.9, 1.25), e), 48 + q.integers(4), q.uniform(1.1, 1.9)))
+    # aveleiras: arbustos altos inclinados que fecham a trilha como um túnel
+    pts = []
+    for i in range(48, 700, 14):
+        for _ in range(2):
+            lado = 1 if (i // 14) % 2 else -1
+            pts.append((*(T.lado(i, lado * q.uniform(2.5, 3.3)) + T.t[i] * q.uniform(-.8, .8)), i, lado))
+    pts = np.array(pts)
+    ok = (fora(pts[:, 0], pts[:, 1]) > .5) & (pts[:, 1] < 119)
+    ok &= limpa(pts[:, 0], pts[:, 1], np.zeros(len(pts)))
+    for x_, y_, i, lado in pts[ok]:
+        t = T.t[int(i)]
+        n = np.array([-t[1], t[0]]) * lado          # para fora da trilha
+        c = np.array([0, 0, 1.0]) - np.array([*n, 0]) * q.uniform(.22, .50) + np.array([*t, 0]) * q.uniform(-.15, .15)
+        l.append(deitado((x_, Z(x_, y_) - .15, -y_), (c[0], c[2], -c[1]), q.uniform(0, 6.28), q.uniform(1.75, 2.35), 48 + q.integers(4), q.uniform(1.1, 1.9)))
+    f, dl = fora(arvores[:, 0], arvores[:, 1]), longe_lago(arvores[:, 0], arvores[:, 1])
+    for (x_, y_, z_, *_), f_, d_ in zip(arvores, f, dl):
+        if not 0 < f_ < 2.6 or y_ > 122 or np.hypot(x_ - CAMPO[0], y_ - CAMPO[1]) < 13.5:
+            continue
+        rumo = CURVA[np.hypot(*(CURVA - [x_, y_]).T).argmin()] - [x_, y_]
+        for _ in range(4):                      # o arbusto deitado vira um galho: a ponta aponta para a trilha e pende
+            a = np.arctan2(rumo[1], rumo[0]) + q.uniform(-.9, .9)
+            l.append(deitado((x_, z_ + q.uniform(2.7, 4.6), -y_), (np.cos(a), q.uniform(-.10, .28), -np.sin(a)), q.uniform(0, 6.28), q.uniform(1.0, 1.55), 48 + q.integers(4), q.uniform(1.1, 1.9)))
+    return np.array(l, float)
+
+
+def grava_copias(pasta, l):
+    """Agrupa as cópias por molde e quadrado do mapa, na ordem que o MultiMesh do Godot lê direto (12 números de posição e 4 de cor).
+    Dentro do grupo a ordem é sorteada: o modo leve usa só o começo de cada um."""
+    lado = np.where(l[:, 0] >= 100, 16.0, 8.0)
+    c = np.floor(l[:, [1, 3]] / lado[:, None]).astype(int)
+    o = np.lexsort((np.random.default_rng(3).random(len(l)), c[:, 1], c[:, 0], l[:, 0]))
+    l, c, lado = l[o], c[o], lado[o]
+    meio = (c + .5) * lado[:, None]
+    m = np.ones((len(l), 16), np.float32)
+    for k in range(3):                          # linha k da matriz: x, y e z de cada eixo e a posição
+        m[:, k * 4:k * 4 + 3] = l[:, [4 + k, 7 + k, 10 + k]]
+    m[:, 3], m[:, 7], m[:, 11], m[:, 15] = l[:, 1] - meio[:, 0], l[:, 2], l[:, 3] - meio[:, 1], l[:, 13]
+    m.astype("<f4").tofile(os.path.join(pasta, "copias.dat"))
+    _, ini, n = np.unique(np.column_stack([l[:, 0], c]), axis=0, return_index=True, return_counts=True)
+    return [[int(l[i, 0]), float(meio[i, 0]), float(meio[i, 1]), int(k)] for i, k in sorted(zip(ini, n))]
 
 
 def plantas(q):
@@ -1218,6 +1309,17 @@ def plantas(q):
 
 # ------------------------------------------------------------------ montagem
 
+def fatia(M, nome):
+    """Divide uma Malha em pedaços: a trilha em faixas de 24 m; o templo em pátio, paredes e telhado."""
+    r_, ini = {}, 0
+    for v, uv, t, f, m in zip(M.v, M.uv, M.t, M.f, M.m):
+        c = v.mean(0)
+        k = int((c[1] + 24) // 24) if nome == "trilha" else 0 if c[1] < FRENTE - 1.6 else 2 if M.mats[m[0]] in ("madeira", "ardosia") else 1
+        r_.setdefault("%s_%d" % (nome, k), Malha()).junta(v, uv, f - ini, M.mats[m[0]], t)
+        ini += len(v)
+    return dict(sorted(r_.items()))
+
+
 def reparte_soltos(obs):
     """Une os objetos escaneados por pedaço do mapa, para o Godot só desenhar o que está perto."""
     grupos = {}
@@ -1227,7 +1329,8 @@ def reparte_soltos(obs):
         o.data.vertices.foreach_get("co", p)
         c = p.reshape(-1, 3).mean(0)
         no_quarto = retangulo(c[0], c[1], CABANA, 3, 2.4) < .1
-        grupos.setdefault("cabana_moveis" if no_quarto else "escaneados_%02d" % int((c[1] + 24) // 24), []).append(o)
+        grande = any(q in o.name for q in ("mountainside", "cliff", "rock_face"))
+        grupos.setdefault("cabana_moveis" if no_quarto else "%s_%02d" % ("montanha" if grande else "escaneados", int((c[1] + 24) // 24)), []).append(o)
     return [junta(l, n) for n, l in sorted(grupos.items())]
 
 
@@ -1245,6 +1348,8 @@ if __name__ == "__main__":
     montanha()
     templo(partes["templo"], partes["templo_pintura"])
     diz("peças prontas")
+    for nome in ("trilha", "templo"):           # malhas compridas em pedaços, para o Godot só desenhar o que está perto
+        partes.update(fatia(partes.pop(nome), nome))
     feitas = [m.objeto(n) for n, m in partes.items()]
     bonecos, BONECOS = [], [p2(-3.4, 157.2), p2(.5, 154.4), p2(4.2, 157.8)]
     for k, c in enumerate(BONECOS):
@@ -1254,9 +1359,11 @@ if __name__ == "__main__":
     soltos = reparte_soltos([o for o in bpy.data.objects if o.type == "MESH" and o not in faixas + feitas + bonecos])
     alvo = faixas + feitas + soltos + bonecos
     diz("montado", {o.name: len(o.data.vertices) for o in alvo})
+    perto, longe, copias = espalha()
+    diz(len(perto), "árvores", len(longe), "ao longe", len(copias), "cópias")
     prepara()
     recebe_luz(alvo)
-    G = assa(alvo, [], .5, {"DIRECT", "INDIRECT"}, AMOSTRAS)
+    G = assa_juntas(alvo, [], .5, {"DIRECT", "INDIRECT"}, AMOSTRAS)
     diz("céu")
     g, origens = {}, {}
     for o in alvo:
@@ -1280,26 +1387,23 @@ if __name__ == "__main__":
         o.data.vertices.foreach_get("co", p)
         z = p.reshape(-1, 3)[:, 2]
         g[o.name] = primitivas(o, {"R": np.zeros(n), "G": .42 * (.45 + .55 * suave(0, .6, z)) * .48, "B": np.zeros(n)})
-    perto, longe, rasteiras = espalha()
-    diz(len(perto), "árvores", len(longe), "ao longe", len(rasteiras), "plantas")
     pasta = os.path.join(RAIZ, "jornada")
     os.makedirs(pasta, exist_ok=True)
-    for nome, l in (("arvores", perto), ("plantas", rasteiras)):
-        a = np.array(l, np.float32)
-        a[:, :3] = a[:, [0, 2, 1]] * [1, 1, -1]
-        a.astype("<f4").tofile(os.path.join(pasta, nome + ".dat"))
+    grupos = grava_copias(pasta, copias)
+    troncos = perto[fora(perto[:, 0], perto[:, 1]) < 3.0]
     f = lambda q: [round(float(v), 3) for v in q]
     chao_ = lambda c, h=0.0: f(v2((*c, Z(*c) + h)))
     toca = CAMPO + [7.6, 2.8]
     grava_cena("jornada", g, alvo + moldes, {
         "area": [f((x0, -y0, x1, -y1, a)) for x0, y0, x1, y1, a in AREA], "curva": [f(v2((*c, h))) for c, h in zip(CURVA[::8], ALTURA[::8])],
+        "copias": grupos, "troncos": [[*v2(c[:3]), round(.24 * float(c[3]), 3)] for c in troncos],
         "pinheiros": [[*v2(p[:3]), round(p[3], 2), round(p[4], 2), int(p[5])] for p in longe],
         "caixas": [[*f(v2(c[0])), *f((c[1][0], c[1][2], c[1][1])), round(float(c[2]), 4), round(float(c[3]) if len(c) > 3 else 0.0, 4)] for c in A.COL],
         "bonecos": [origens["boneco_%d" % k] + [1.08] for k in range(3)], "marcos": [f(v2(m)) for m in MARCOS], "velas": [f(v2(c)) for c in VELAS],
         "pedras": [[*chao_(c[:2]), round(c[2], 2)] for c in PEDRAS],
         "lago": {"centro": f(v2((*LAGO, AGUA))), "raio": list(LAGO_RAIO)},
         "lugares": {"entrada": chao_(CURVA[14]), "campo": chao_(CAMPO), "toca": chao_(toca), "acampamento": chao_(ACAMPAMENTO), "fogueira": chao_(FOGUEIRA), "cama": chao_(ACAMPAMENTO + [2.0, 1.2], .25),
-                    "praia": chao_(p2(3.6, 76)), "pier": f(v2((*PIER[0], ALTO_PIER))), "pier_fim": f(v2((*PIER[1], ALTO_PIER))), "cabana": f(v2((*CABANA, ALTO_CABANA))), "porta": f(v2((*(CABANA + [-.45, -CASA[1] / 2]), ALTO_CABANA))),
+                    "praia": chao_(p2(3.6, 76)), "pier": f(v2((*PIER[0], ALTO_PIER))), "pier_fim": f(v2((*(PIER[0] + (PIER[1] - PIER[0]) * .60), ALTO_PIER))), "cabana": f(v2((*CABANA, ALTO_CABANA))), "porta": f(v2((*(CABANA + [-.45, -CASA[1] / 2]), ALTO_CABANA))),
                     "manual": f(v2((*(MESA + [-.06, 0]), ALTO_CABANA + .96))), "bau": f(v2((*BAU, ALTO_CABANA + .4))), "patio": f(v2((*PATIO, ALTO_PATIO))), "templo": f(v2((*TEMPLO, ALTO_TEMPLO))),
                     "mural_cajado": f(v2((TEMPLO[0] - 3.2, FRENTE - .3, ALTO_TEMPLO + 1.9))), "mural_capuz": f(v2((TEMPLO[0] + 3.85, FRENTE - .3, ALTO_TEMPLO + 1.9))),
                     "mural_perdido": f(v2((TEMPLO[0] + 3.35, TEMPLO[1] + NAVE[1] / 2 - .35, ALTO_TEMPLO + 1.9))), "mural_circulo": f(v2((TEMPLO[0] - 2.8, TEMPLO[1] + NAVE[1] / 2 - .35, ALTO_TEMPLO + 2.3))), "altar": f(v2(ALTAR[0]))}},

@@ -664,7 +664,9 @@ def lista():
                        ('abaixar', ABAIXAR, 2.4), ('alcancar', ALCANCAR, 1.8), ('proteger', PROTEGE, 4.0), ('conjurar', CONJURA, 1.05), ('apanhar', APANHA, .60), ('cair', CAI, 1.8), ('rachar', RACHA, 1.9), ('acender', ACENDER, 5.2), ('cortar', CORTAR, 3.6), ('mexer', MEXER, 9.0), ('comer', COMER, 13.0), ('acordar', acorda, 6.0)):
         c[n] = (fn, seg, False, V())
     import lio_combate
+    import lio_historia
     c.update(lio_combate.lista())
+    c.update(lio_historia.lista())
     return c
 
 
