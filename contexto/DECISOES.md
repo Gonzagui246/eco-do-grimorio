@@ -174,11 +174,12 @@
 
 ## Mapa e enigmas (22/12, proposta a confirmar)
 - Pedido do Guilherme: o mapa precisa fazer sentido para encaixar os enigmas; são eles que dão as horas de jogo e a intuição do Lio, das magias e do mapa.
-- Vale ligado pelo rio: o que Lio conserta em uma aldeia abre a seguinte (rodas do Moinho erguem o portão de Santa Pedra; a muralha solta a água e cobre o Vau; a água enche a Ribeira; o reflexo mostra a escada da Alta; os sinos guiam ao Olmo; Lio remenda a ponte do Carvalhal).
-- DECISÃO do Guilherme (15:05): a viagem caminha para o castelo, onde está o mago do mal. O Carvalhal não fica perto da casa do Lio: é a última aldeia, ao pé do castelo. Lio começa na ponta mais distante (proposta: a mãe fugiu dias com ele; o sonho pula as noites entre a aldeia e a árvore).
+- Vale ligado pelo rio: o que Lio conserta em uma aldeia abre a seguinte (a chama abre as raízes no caminho do Moinho; rodas do Moinho erguem o portão de Santa Pedra; a muralha solta a água e cobre o Vau; a água enche a Ribeira; o reflexo mostra a escada da Alta; os sinos guiam ao Olmo; Lio remenda a ponte do castelo).
+- DECISÃO do Guilherme (15:05 e 15:06): a viagem termina no castelo, com o mago do mal, e começa pela aldeia do fogo (Carvalhal). Ela é a mais distante do castelo, porque o monstro foi longe até encontrar a família do Lio. Lio mora perto dela. Ordem: Carvalhal, Moinho, Santa Pedra, Vau, Ribeira, Alta, Olmo, castelo.
+- Proposta: o chefe do Carvalhal é o monstro que segue mãe e filho na fumaça do sonho; ali a Chama entra no cajado. O Olmo vem por último e o Remendo termina de refazer o cajado e a ponte para o castelo.
 - Cada aldeia tem uma regra só. Moinho: o peso não some, só muda de lugar. Antes do chefe, as pedras com runa emprestam o poder só naquele lugar; depois do chefe ele é do Lio.
 - Dicas sem seta, nesta ordem: o lugar mostra, o cajado puxa e liga com fio dourado, Lio pensa alto, um escrito explica.
 - Mapas desenhados por código em `docs/mapas/` (abrir o .html no navegador).
 - DECISÃO do Guilherme (15:02): seguir a numeração, em ordem fixa. O poder ganho em uma fase ajuda nos enigmas e desafios da fase seguinte. Vale entre as aldeias e dentro de cada uma.
-- Entre aldeias (proposta): Chama queima as raízes do Moinho; Peso move os contrapesos de Santa Pedra; Guarda segura a correnteza no Vau; Travessia entra no reflexo da Ribeira; Reflexo toca dois sinos ao mesmo tempo na Alta; Voz acalma os fios vivos do Olmo; Remendo refaz a ponte do Carvalhal.
+- Entre aldeias (proposta): Chama queima as raízes do Moinho; Peso move os contrapesos de Santa Pedra; Guarda segura a correnteza no Vau; Travessia entra no reflexo da Ribeira; Reflexo toca dois sinos ao mesmo tempo na Alta; Voz acalma os fios vivos do Olmo; Remendo refaz a ponte do castelo.
 - Dentro do Moinho (proposta): 1 passar o peso, 2 fazer cair, 3 ficar leve, 4 ficar pesado, 5 dividir o peso, 6 juntar tudo, 7 o mestre. Cada lugar tem um portão que abre com o anterior. A ponte de cima começa caída.
