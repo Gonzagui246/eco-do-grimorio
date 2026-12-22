@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/player/movimento_lio.tres" id="2"]
@@ -14,6 +14,8 @@
 [ext_resource type="Resource" path="res://resources/camera/exploracao.tres" id="12"]
 [ext_resource type="Resource" path="res://resources/camera/foco.tres" id="13"]
 [ext_resource type="Resource" path="res://resources/camera/agachado.tres" id="14"]
+[ext_resource type="Resource" path="res://resources/camera/espreita.tres" id="17"]
+[ext_resource type="Resource" path="res://resources/camera/mira.tres" id="18"]
 [ext_resource type="Script" path="res://scripts/player/footsteps.gd" id="15"]
 [ext_resource type="AudioStream" path="res://assets/audio/passo.wav" id="16"]
 
@@ -77,6 +79,8 @@ script = ExtResource("11")
 exploracao = ExtResource("12")
 foco = ExtResource("13")
 agachado = ExtResource("14")
+espreita = ExtResource("17")
+mira = ExtResource("18")
 
 [node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0)

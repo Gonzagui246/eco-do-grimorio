@@ -28,6 +28,12 @@ uniform float f_vela = 3.0;
 uniform float vento = 0.0;             // quanto a ponta balança, em metros por metro de altura
 uniform float contraluz = 0.0;
 varying float longe;
+#ifdef CAMPO
+// capim alto que dobra e fica dobrado onde alguém passou (scripts/environments/capinzal.gd)
+uniform sampler2D pisado : filter_linear, hint_default_black;      // r = quanto deitou, gb = para que lado
+uniform vec4 area;                    // x, z do canto e o lado do quadrado, em metros
+uniform vec4 bicho;                   // x, z, raio e força de quem corre escondido
+#endif
 
 void vertex() {
 	longe = distance((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
@@ -36,6 +42,16 @@ void vertex() {
 	float t = TIME * 1.1 + w.x * 0.35 + w.z * 0.27;
 	VERTEX.x += (sin(t) + 0.45 * sin(t * 2.7 + VERTEX.y * 3.0)) * vento * VERTEX.y;
 	VERTEX.z += cos(t * 0.8) * vento * 0.6 * VERTEX.y;
+#endif
+#ifdef CAMPO
+	vec3 pe = MODEL_MATRIX[3].xyz;
+	vec3 m = textureLod(pisado, (pe.xz - area.xy) / area.z, 0.0).rgb;
+	vec2 d = m.gb * 2.0 - 1.0;
+	float treme = bicho.w * (1.0 - smoothstep(0.0, bicho.z, distance(pe.xz, bicho.xy)));
+	vec3 empurra = vec3(d.x, 0.0, d.y) * m.r * 0.75 + vec3(sin(TIME * 31.0 + pe.x * 5.0), 0.0, cos(TIME * 27.0 + pe.z * 5.0)) * treme * 0.22;
+	float alto = VERTEX.y * length(MODEL_MATRIX[1].xyz);
+	VERTEX.y *= 1.0 - 0.80 * m.r;
+	VERTEX += (inverse(mat3(MODEL_MATRIX)) * empurra) * alto;
 #endif
 }
 

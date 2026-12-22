@@ -98,3 +98,4 @@
 - Pedido (22/12, 19:00): "Não precisa ter som" e "Vou fazer o audiovisual no final". Status: vídeos de conferência mudos; som, trilha e cutscenes ficam para o fim, com ele.
 - Pedido (22/12, 19:44 e 19:56): PC de casa ligado, para gerar o jogo por ele. Status: conectado às 20h02 em `D:\Jogo Mago`.
 - Pedido (22/12, 20:04): "É pra rodar localmente a criação das cenas". Status: guia em `lio/CENAS.md`; a luz final do mapa, as fotos, os vídeos e as cenas passam para o PC de casa, e a nuvem fica com o que se joga.
+- 22/12 20:13: "Quero que mantenha tudo no local. Sem fazer pela nuvem". Status: em andamento; a sessão do PC de casa assume cenas, luz e também a caça da lebre em diante.

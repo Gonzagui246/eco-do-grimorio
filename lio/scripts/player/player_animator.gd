@@ -32,6 +32,7 @@ var ritmo := 1.0:                       ## velocidade de todas as animações; o
 	set(v):
 		ritmo = v
 		callback_mode_process = ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS if v == 1.0 else ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+var mira := 0.0                         ## 1 = braços erguidos com a lança, prontos para arremessar
 var _parado_ha := 0.0
 var _proximo_descanso := 11.0
 var _misturas := {}
@@ -63,12 +64,14 @@ func _anima(n: String) -> AnimationNodeAnimation:
 
 
 ## Mistura que só mexe nos braços dos lados pedidos.
-func _so_bracos(lados: Array) -> AnimationNodeBlend2:
+func _so_bracos(lados: Array, com_a_arma := false) -> AnimationNodeBlend2:
 	var b := AnimationNodeBlend2.new()
 	b.sync = true
 	b.filter_enabled = true
 	for t in _trilhas:
 		var osso := t.get_concatenated_subnames()
+		if com_a_arma and osso == "Cajado":
+			b.set_filter_path(t, true)
 		for l: String in lados:
 			if osso.begins_with(l) and BRACO.any(func(p: String) -> bool: return osso.trim_prefix(l).begins_with(p)):
 				b.set_filter_path(t, true)
@@ -136,7 +139,11 @@ func _montar() -> AnimationNodeBlendTree:
 	t.connect_node("bracos", 1, "bracada_anim")
 	t.add_node("pronto_anim", _anima("machado_pronto"))
 	t.add_node("pronto", AnimationNodeBlend2.new())
-	t.connect_node("pronto", 0, "bracos")
+	t.add_node("mira_anim", _anima("lanca_mira"))
+	t.add_node("mira", _so_bracos(["Left", "Right"], true))
+	t.connect_node("mira", 0, "bracos")
+	t.connect_node("mira", 1, "mira_anim")
+	t.connect_node("pronto", 0, "mira")
 	t.connect_node("pronto", 1, "pronto_anim")
 	# gestos de corpo inteiro por cima da locomoção
 	var ultimo := "pronto"
@@ -201,7 +208,8 @@ func _physics_process(dt: float) -> void:
 	set("parameters/livre_solto/blend_position", clampf(_v, VEL.andar, VEL.disparar))
 	var guarda := 1.0 if _corpo.encarando() and maos_livres < 0.5 and _corpo.controlavel else 0.0
 	_descansar(dt, guarda)
-	for par in [["livre", maos_livres], ["parado", maos_livres], ["bracos", bracada], ["pronto", machado], ["parado_guarda", guarda], ["parado_foco_guarda", guarda]]:
+	mira = 1.0 if _corpo.lanca and foco else 0.0
+	for par in [["mira", mira], ["livre", maos_livres], ["parado", maos_livres], ["bracos", bracada], ["pronto", machado], ["parado_guarda", guarda], ["parado_foco_guarda", guarda]]:
 		_misturas[par[0]] = move_toward(_misturas.get(par[0], 0.0), par[1], dt * 4.5)
 		set("parameters/%s/blend_amount" % par[0], smoothstep(0.0, 1.0, _misturas[par[0]]))
 	set("parameters/ritmo_livre/scale", clampf(_v / passada, 0.55, 2.4) / ritmo)

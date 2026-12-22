@@ -16,7 +16,7 @@ static var _malhas := {}
 
 
 ## Nova peça: "metade_a", "metade_b", "bracada", "machado", "lampiao", "caldeirao", "tabua", "raizes", "tigela", "tigela_cheia", "colher", "faca",
-## "vela", "folha", "embrulho", "retrato" ou "diario".
+## "vela", "folha", "embrulho", "retrato", "diario", "galho", "lanca" ou "gravetos".
 static func criar(nome: String) -> MeshInstance3D:
 	if _malhas.is_empty():
 		for modelo: String in MODELOS:

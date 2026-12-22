@@ -10,6 +10,7 @@ const ALCANCE := {"trilha": 62.0, "escaneados": 74.0, "campo": 70.0, "acampament
 
 var lago := Lago.new()
 var fogueira := Fogueira.new()
+var capinzal := Capinzal.new()
 var marcos: Array[MeshInstance3D] = []      ## as runas sobre as pilhas de pedra
 var luz: LuzGuia                            ## quando ela passa, as runas do caminho acendem
 var _velas: Array[Node3D] = []              ## chama e luz, aos pares
@@ -52,6 +53,8 @@ func montar(atmosfera: Atmosfera) -> void:
 		f.radius = t[3]
 		f.height = 5.0
 		_corpo(f, Transform3D(Basis(), Vector3(t[0], t[1] + 2.4, t[2]))).add_to_group("tronco")
+	capinzal.preparar(lugares.campo, [moldes.planta_40, moldes.planta_41, moldes.planta_42, moldes.planta_43] as Array[Mesh])
+	add_child(capinzal)
 	_copias()
 	_pinheiros_longe()
 	var c := ponto(_dados.lago.centro)
@@ -77,6 +80,8 @@ func _copias() -> void:
 		var n := int(g[3])
 		var de := ini
 		ini += n * 16
+		if molde >= 40 and molde < 44:
+			capinzal.contar(tudo.slice(de, ini), Vector2(g[1], g[2]))
 		if MateriaisCenario.leve and molde < 100:
 			n = ceili(n / (4.0 if molde < 48 else 2.5))       # a ordem é sorteada: o começo do grupo já é uma amostra
 		var malha: Mesh = moldes["arvore_%d" % (molde - 100) if molde >= 100 else "planta_%d" % (molde - 40 if molde >= 48 else molde)]

@@ -19,6 +19,7 @@ var giro_atual := 0.0
 var freio_da_acao := 14.0               ## quanto o impulso de um golpe ou esquiva se perde, em m/s²
 var caminho: Array[Vector3] = []        ## nas cutscenes, por onde o Lio anda sozinho
 var levando: Node3D                     ## braçada de lenha nos braços: anda devagar, sem correr nem agachar
+var lanca: Node3D                       ## na mão direita, no lugar do cajado: mira com o botão direito, mesmo agachado
 var escala := 1.0                       ## tamanho do corpo; no especial ele cresce até virar o gigante
 var virou_luz := 0.0                    ## 1 = o corpo comum sumiu dentro do corpo de luz
 var _capsula: CapsuleShape3D
@@ -55,7 +56,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func em_foco() -> bool:
-	return controlavel and not agachado and not levando and Input.is_action_pressed("foco")
+	return controlavel and (not agachado or lanca != null) and not levando and Input.is_action_pressed("foco")
 
 
 func velocidade_plana() -> float:
@@ -149,9 +150,9 @@ func _locomover(d: Vector3, dt: float) -> void:
 		return
 
 	if em_foco():
-		estados.trocar(S.WALK)
+		estados.trocar(S.CROUCH if agachado else S.WALK)
 		_olhar_na_luta()
-		_acelerar(d * dados.foco * passo() * (1.25 if encarando() else 1.0), dados.aceleracao, dt)
+		_acelerar(d * (dados.agachado * 0.7 if agachado else dados.foco) * passo() * (1.25 if encarando() else 1.0), dados.aceleracao, dt)
 		return
 
 	if not agachado and escala < 1.1 and v > dados.velocidade_minima and rad_to_deg(plana.angle_to(d)) > dados.angulo_meia_volta:
@@ -263,6 +264,50 @@ func empunhar(peca: Node3D) -> void:
 	$Equipment/Staff/Cajado.visible = false
 	animador.machado = 0.0
 	animador.maos_livres = 0.0 if peca else 1.0
+
+
+## Troca o cajado pela lança: ele vai para as costas. null devolve o cajado à mão.
+func pegar_lanca(peca: Node3D) -> void:
+	empunhar(peca)
+	lanca = peca
+	if peca:
+		nas_costas(preload("res://assets/characters/lio/cajado.glb").instantiate(), Transform3D(Basis(Vector3.BACK, 0.50) * Basis(Vector3.RIGHT, 0.10), Vector3(0.02, 0.02, -0.215)))
+	else:
+		nas_costas(null)
+		cajado_visivel(true)
+
+
+## Solta a lança da mão sem devolver o cajado, que continua nas costas.
+func soltar_lanca() -> void:
+	empunhar(null)
+	lanca = null
+
+
+## Prende uma peça às costas (medidas a partir do peito, com o corpo em pé); null tira.
+func nas_costas(peca: Node3D, onde := Transform3D()) -> void:
+	_prende("Costas", "UpperChest", peca, onde)
+
+
+## O mesmo na cintura.
+func na_cintura(peca: Node3D, onde := Transform3D()) -> void:
+	_prende("Cintura", "Hips", peca, onde)
+
+
+func _prende(nome: String, osso: String, peca: Node3D, onde: Transform3D) -> void:
+	var e: Skeleton3D = visual.find_child("Skeleton3D", true, false)
+	var velho := e.get_node_or_null(nome)
+	if velho:
+		velho.name = nome + "_velho"
+		velho.queue_free()
+	if not peca:
+		return
+	var a := BoneAttachment3D.new()
+	a.name = nome
+	a.bone_name = osso
+	e.add_child(a)
+	a.add_child(peca)
+	var desc := e.get_bone_global_rest(e.find_bone(osso))
+	peca.transform = desc.affine_inverse() * Transform3D(onde.basis, desc.origin + onde.origin)
 
 
 ## Senta (ou levanta) onde está. O assento fica a uns 43 cm do chão.

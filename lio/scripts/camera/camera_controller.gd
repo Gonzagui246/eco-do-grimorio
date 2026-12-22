@@ -7,6 +7,8 @@ extends Node3D
 @export var exploracao: CameraProfile
 @export var foco: CameraProfile
 @export var agachado: CameraProfile
+@export var espreita: CameraProfile        ## agachado com a lança: por cima do capim
+@export var mira: CameraProfile            ## com a lança erguida
 
 @export_group("Controle")
 @export var sensibilidade := 0.0022        ## radianos por pixel do mouse
@@ -41,6 +43,9 @@ var _tremor := 0.0
 var _empurrao := 0.0
 var _campo := 54.0
 var _subida := 0.0                         # quanto ela sobe por cima do que está atrás do gigante
+var aperto := 0.0                          ## 0 a 1: o campo de visão fecha quando ele prende o fôlego para mirar
+var mao := 0.0                             ## balanço da mira, em radianos
+var _tempo := 0.0
 var _malhas: Array[Node]
 
 
@@ -57,7 +62,7 @@ func preparar(a: PlayerController) -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and _alvo.controlavel and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		var s := sensibilidade * (sensibilidade_foco if perfil == foco else 1.0)
+		var s := sensibilidade * (sensibilidade_foco if perfil in [foco, mira] else 1.0) * (1.0 - 0.45 * aperto)
 		virar(-e.screen_relative.x * s, -e.screen_relative.y * s)
 	elif e is InputEventMouseButton and e.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -100,6 +105,11 @@ func encaixar() -> void:
 
 
 func _escolher() -> CameraProfile:
+	if _alvo.lanca:
+		if _alvo.em_foco():
+			return mira
+		if _alvo.agachado:
+			return espreita
 	if _alvo.agachado:
 		return agachado
 	return foco if _alvo.em_foco() else exploracao
@@ -117,12 +127,13 @@ func _process(dt: float) -> void:
 	var kg := 1.0 - exp(-girar * dt)
 	_yaw = lerp_angle(_yaw, yaw, kg)
 	_pitch = lerpf(_pitch, pitch, kg)
-	rotation = Vector3(_pitch - _subida, _yaw, 0)
+	_tempo += dt
+	rotation = Vector3(_pitch - _subida + mao * (sin(_tempo * 1.7) + 0.5 * sin(_tempo * 4.1)), _yaw + mao * (sin(_tempo * 1.1 + 1.0) + 0.4 * sin(_tempo * 3.3)), 0)
 
 	var kp := 1.0 - exp(-perfil.suavizacao * dt)
 	# o gigante pede distância: a câmera sobe e recua junto com ele
 	var grande := (_alvo.escala - 1.0) / 2.4
-	_altura = lerpf(_altura, perfil.altura * (1.0 + 1.55 * grande), kp)
+	_altura = lerpf(_altura, (perfil.altura - (0.34 if perfil == mira and _alvo.agachado else 0.0)) * (1.0 + 1.55 * grande), kp)
 	# na luta ela abre: cabem o Lio, o alvo e o que vem do lado
 	var luta := 0.0 if perfil == agachado or not _alvo.encarando(8.0) else 1.0
 	_dist = lerpf(_dist, (perfil.distancia + 0.95 * luta) * (1.0 + 2.3 * grande), kp)
@@ -130,7 +141,7 @@ func _process(dt: float) -> void:
 	var pressa := smoothstep(_alvo.dados.correr, _alvo.dados.disparar, v)
 	_campo = lerpf(_campo, perfil.campo + 6.0 * pressa, kp)
 	_empurrao *= exp(-7.0 * dt)
-	cam.fov = _campo * (1.0 - _empurrao)
+	cam.fov = _campo * (1.0 - _empurrao) * (1.0 - 0.20 * aperto)
 
 	_subida = lerpf(_subida, _caminho_por_cima() if grande > 0.3 else 0.0, 1.0 - exp(-3.0 * dt))
 

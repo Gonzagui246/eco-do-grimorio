@@ -1,4 +1,5 @@
-"""O que o Lio encontra: a vela que ele leva na mão, as folhas do senhor e o que o avô escondeu (cajado no pano, retrato e diário).
+"""O que o Lio encontra: a vela que ele leva na mão, as folhas do senhor, o que o avô escondeu (cajado no pano, retrato e diário)
+e, na viagem, o galho que vira lança, os gravetos da fogueira e a pegada da lebre.
 
 Uso: python casa/achados.py   -> assets/environments/achados/achados.glb (os materiais são postos por scripts/environments/pecas_lenha.gd)
 """
@@ -120,10 +121,99 @@ def vela():
     pecas["vela"] = o
 
 
+def _torto(z):
+    """O galho escolhido: quase reto, e reto de todo onde a mão fecha."""
+    k = np.minimum(1, np.abs(z) / .22) ** 2
+    return np.column_stack([(.013 * np.sin(z * 2.6 + .4) + .004 * np.sin(z * 9)) * k, (.011 * np.sin(z * 2.1 + 2.2) + .003 * np.sin(z * 11 + 1)) * k, z])
+
+
+def _vara(nome, talhada):
+    """Galho de 1,9 m com casca; talhado, os 38 cm da frente ficam sem casca e afinam em facetas de faca. A origem fica onde a mão fecha."""
+    M = Malha()
+    m = 25
+    a = np.linspace(0, 2 * np.pi, m)
+    nos = ((-.86, .8, .006), (-.41, 3.9, .005), (.17, 5.3, .004), (.52, 2.1, .006))
+    corte = .40
+    grosso = lambda z: .0178 - .0042 * (z + 1.12) / 1.92
+
+    def pedaco(z, raio, mat, tinta, metros):
+        Zz, Aa = (q.ravel() for q in np.meshgrid(z, a, indexing="ij"))
+        R = raio(Zz, Aa)
+        M.junta(_torto(Zz) + np.column_stack([np.cos(Aa) * R, np.sin(Aa) * R, Zz * 0]), np.column_stack([Aa * .018, Zz]) / metros, malha(len(z), m)[:, ::-1], mat, tinta(Zz, Aa))
+
+    def casca(z, t):
+        R = grosso(z) + .0016 * ruido(np.column_stack([np.cos(t), np.sin(t), z * 14]), .7, 21, 3)
+        for c, lado, alto in nos:
+            R += alto * np.exp(-((z - c) / .016) ** 2) * np.clip(np.cos(t - lado), 0, 1) ** 2
+        fim = .80 if not talhada else corte
+        beira = fim + (.012 * np.sin(t * 3 + 1) if talhada else 0)
+        return R * np.where(z < -1.10, .72, 1) * np.where(z > beira, .82, 1)
+
+    pedaco(np.linspace(-1.12, corte + .012 if talhada else .80, 120), casca, "casca", lambda z, t: .40 + .10 * ruido(np.column_stack([np.cos(t), np.sin(t), z * 6]), .8, 22, 2), .16)
+    M.junta(np.vstack([_torto(np.full(m - 1, -1.12)) + np.column_stack([np.cos(a[:-1]), np.sin(a[:-1]), a[:-1] * 0]) * .0125, _torto(np.array([-1.122]))]), np.zeros((m, 2)),
+            np.array([(i, (i + 1) % (m - 1), m - 1) for i in range(m - 1)])[:, ::-1], "viga", .42)
+    if talhada:
+        lados = 7
+
+        def ponta(z, t):
+            fino = np.interp(z, [corte - .02, corte + .02, .60, .775, .80], [1.0, .86, .80, .20, .015])
+            g = (t + .35 * np.floor((z - corte) / .075) + .8) % (2 * np.pi / lados) - np.pi / lados          # cada lasca começa noutro lugar
+            return grosso(z) * fino * np.cos(np.pi / lados) / np.cos(g)
+
+        pedaco(np.concatenate([np.linspace(corte - .02, .60, 40), np.linspace(.605, .80, 34)]), ponta, "viga",
+               lambda z, t: .50 + .07 * (np.floor((t + .35 * np.floor((z - corte) / .075)) * lados / (2 * np.pi)) % 2) + .05 * ruido(np.column_stack([np.cos(t), np.sin(t), z * 5]), .8, 23, 2) - .10 * suave(.70, .80, z), .20)
+    else:
+        M.junta(np.vstack([_torto(np.full(m - 1, .80)) + np.column_stack([np.cos(a[:-1]), np.sin(a[:-1]), a[:-1] * 0]) * .0110, _torto(np.array([.806]))]), np.zeros((m, 2)),
+                np.array([(i, (i + 1) % (m - 1), m - 1) for i in range(m - 1)]), "viga", .40)
+        for c, lado, _ in nos[1:]:                                   # tocos de ramo que ele ainda vai tirar
+            o = _torto(np.array([c]))[0]
+            f = np.array([np.cos(lado), np.sin(lado), .55])
+            cano(M, [o, o + f * .035, o + f * .075 + [0, .004, .01]], .0050, "casca", 7, .40, liso=3)
+    pecas[nome] = M.objeto(nome)
+
+
+def gravetos():
+    """Um punhado de galhos secos no chão, para o fogo."""
+    M = Malha()
+    q = np.random.default_rng(8)
+    for i in range(6):
+        g = q.uniform(-.45, .45) + (np.pi if i % 2 else 0)
+        c = np.array([q.uniform(-.07, .07), q.uniform(-.06, .06), .014 + .013 * (i // 2)])
+        d = np.array([np.cos(g), np.sin(g), q.uniform(-.03, .03)])
+        n = q.uniform(.21, .30)
+        lado = np.array([-d[1], d[0], 0])
+        cano(M, [c - d * n, c - d * n * .3 + lado * q.uniform(-.02, .02), c + d * n * .4 + lado * q.uniform(-.02, .02), c + d * n + [0, 0, .01]], q.uniform(.0075, .0125), "casca", 8, q.uniform(.34, .48), liso=4)
+        if i % 2:
+            o = c + d * n * .4
+            cano(M, [o, o + (d + lado) * .05 + [0, 0, .015], o + (d + lado * .7) * .11 + [0, 0, .02]], .0048, "casca", 6, .4, liso=3)
+    pecas["gravetos"] = M.objeto("gravetos")
+
+
+def pegada():
+    """O rastro de um salto: as patas de trás caem lado a lado, à frente das da frente, uma atrás da outra. Alto da imagem = para onde ela vai."""
+    from PIL import Image, ImageDraw, ImageFilter
+    n = 512
+    im = Image.new("L", (n, n), 0)
+    d = ImageDraw.Draw(im)
+    for x, y, w, h in ((.36, .24, .075, .150), (.62, .27, .075, .150), (.47, .66, .056, .080), (.53, .86, .056, .080)):
+        d.ellipse([(x - w / 2) * n, (y - h / 2) * n, (x + w / 2) * n, (y + h / 2) * n], fill=235)
+        for k in (-1, -.35, .35, 1):                                 # dedos
+            d.ellipse([(x + k * w * .36 - .012) * n, (y - h * .56 - .014 + abs(k) * .012) * n, (x + k * w * .36 + .012) * n, (y - h * .56 + .018 + abs(k) * .012) * n], fill=235)
+    fundo = np.asarray(im.filter(ImageFilter.GaussianBlur(7)), float) / 255
+    beira = np.asarray(im.filter(ImageFilter.GaussianBlur(20)), float) / 255
+    g = np.random.default_rng(3).normal(0, 1, (n // 4, n // 4))
+    gr = np.asarray(Image.fromarray(np.uint8(np.clip(g * 40 + 128, 0, 255))).resize((n, n), Image.BICUBIC).filter(ImageFilter.GaussianBlur(3)), float) / 255 - .5
+    al = np.clip(fundo * 1.25 + gr * 1.2 * (fundo > .05), 0, 1) * .86
+    cor = np.stack([np.full((n, n), k) for k in (.055, .043, .034)], -1) + (np.clip(beira - fundo, 0, 1) * .10)[..., None]
+    Image.fromarray(np.uint8(np.clip(np.dstack([cor, al]), 0, 1) * 255), "RGBA").resize((256, 256), Image.LANCZOS).save(os.path.join(RAIZ, "achados", "pegada_lebre.png"))
+
+
 if __name__ == "__main__":
-    for f in (embrulho, retrato, diario, folha, vela):
-        f()
     os.makedirs(os.path.join(RAIZ, "achados"), exist_ok=True)
+    for f in (embrulho, retrato, diario, folha, vela, gravetos, pegada):
+        f()
+    _vara("galho", False)
+    _vara("lanca", True)
     um = lambda o: {k: np.full(len(o.data.vertices), .2) for k in "RGB"}
     grava_glb(os.path.join(RAIZ, "achados", "achados.glb"), {n: primitivas(o, um(o)) for n, o in pecas.items()}, {})
     for n, o in pecas.items():
