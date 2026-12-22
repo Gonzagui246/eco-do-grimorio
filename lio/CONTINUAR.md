@@ -61,3 +61,12 @@ Upgrade de toda a jogabilidade, a pedido dele (22/12, 16:47), começando pela av
 - `scripts/magic/gigante_luz.gd` (`GiganteLuz`): o mago gigante. `surge` forma o corpo, `abre` estende as asas, `forca` é o brilho, `tocar(nome)` usa qualquer animação do Lio. É a mesma peça para o golpe especial no combate.
 - `scripts/historia/transformacao.gd` (`Transformacao`): a cena. `testes/filma_transformacao.gd` filma cada plano (`TRECHO=a|b|c`, com `--write-movie`).
 - Em casa: filmar em 1920x1080 a 60 quadros, ligar ao golpe especial (barra cheia) e dar as magias gigantes a ele.
+
+## PRÓXIMO: o gigante em combate (pedido de 22/12, 17:46; nada feito ainda)
+
+Pedido: "Queria uma cena em combate." Fazer o golpe especial jogável e filmar uma luta com ele.
+
+- `scripts/magic/especial.gd` (novo), filho do Lio como o `CombatComponent`: `carga` de 0 a 100, sobe com `combate.golpeou(golpe, acertos)`; cheia, uma tecla nova em `systems/controles.gd` solta. Barra ao lado da concentração em `ui/painel.gd`. Só no Campo de prova por enquanto (na história, liberar depois).
+- Transformação curta (1,5 s): estado `CAST`, `combate.intocavel = true`, anéis (`AneisMagia`), clarão e `levar_golpe("voz", ..., {"empurra": 9, "derruba": true})` em quem estiver a 6 m. `GiganteLuz.montar(lio)` segue o Lio; o Lio sobe só no visual (`lio.visual.position.y`), sem mexer na física. Câmera: somar uns 5 m em `_dist` e altura no `camera_controller.gd`. Dura uns 10 s.
+- Magias do gigante, nos mesmos botões: leve = palma que desce em coluna de luz sobre o alvo (`EfeitosGolpe.coluna` + `onda` de 3 m); pesado = chuva de lanças de luz em todas as criaturas; F = explosão final, que encerra (asas fecham, `selo` de 9 m, `pilares`, `ar`). Cor `GiganteLuz.COR`. Gestos: `fogo_palma`, `fogo_circulo`, `feitico`.
+- Filme (uns 14 s, no pátio do templo, sem os bonecos): 1) quatro Caminhantes cercam o Lio, ele acerta dois golpes; 2) de baixo, clarão empurra todos e o gigante sobe com as asas; 3) palma esmaga um e a chuva derruba dois; 4) aberto, explosão, as criaturas se desfazem e o Lio desce. Base: `testes/filma_transformacao.gd` e `testes/filma_luta.gd` (`_filme`, que segura as criaturas com `_descanso`). `Caminhante` precisa de `lio`, `limites` e `ronda`, como em `CampoProva._chega`.
