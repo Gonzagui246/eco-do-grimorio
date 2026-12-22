@@ -56,7 +56,7 @@ func _montar() -> void:
 	_gigante = GiganteLuz.new()
 	lio.visual.add_child(_gigante)
 	_gigante.montar(lio, TAMANHO, true)
-	_gigante.asas = 0.6
+	_gigante.asas = 0.55
 	var madeira: Node3D = lio.get_node("Equipment/Staff/Cajado")
 	_cajado = madeira.duplicate()
 	_cajado.name = "CajadoLuz"
@@ -171,6 +171,7 @@ func _virar() -> void:
 	_gigante.surge = 0.0
 	_gigante.abre = 0.0
 	_gigante.forca = 1.0
+	_gigante._pena.set_shader_parameter("some_perto", 0.0)
 	var t := _novo_tween()
 	t.tween_property(lio, "escala", TAMANHO, 1.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_property(_gigante, "surge", 1.0, 0.95)
@@ -183,7 +184,9 @@ func _virar() -> void:
 	t.chain().tween_callback(func() -> void:
 		fase = F.GIGANTE
 		for m: MeshInstance3D in _malhas:
-			m.visible = false)
+			m.visible = false
+		# feita a transformação, as penas mais perto da câmera se apagam para não tapar a luta
+		_novo_tween().tween_method(func(v: float) -> void: _gigante._pena.set_shader_parameter("some_perto", v), 0.5, 9.0, 0.9))
 	mudou.emit(true)
 
 
@@ -293,7 +296,7 @@ func _physics_process(dt: float) -> void:
 	if lio.controlavel:
 		carga = maxf(0.0, carga - 100.0 / DURA * dt)
 	var age := s in [PlayerStateMachine.State.ATTACK_LIGHT, PlayerStateMachine.State.ATTACK_HEAVY, PlayerStateMachine.State.CAST, PlayerStateMachine.State.DODGE]
-	_gigante.abre = move_toward(_gigante.abre, 0.85 if age else ASAS, dt * (2.6 if age else 1.1))
+	_gigante.abre = move_toward(_gigante.abre, 0.75 if age else ASAS, dt * (2.6 if age else 1.1))
 	# a luz falha quando está para acabar
 	_gigante.forca = 1.0 - 0.35 * smoothstep(18.0, 0.0, carga) * (0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.02))
 	if carga <= 0.0 and lio.estados.livre():

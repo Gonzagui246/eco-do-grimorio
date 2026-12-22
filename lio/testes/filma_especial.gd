@@ -37,7 +37,11 @@ func _ready() -> void:
 		c.position = _chao + p + Vector3(0, 0.1, 0)
 		mundo.add_child(c)
 		_sombras.append(c)
-	mundo.capitulo.tela.escurecer(0.0, 0.0)
+	var tela := CanvasLayer.new()
+	add_child(tela)
+	var painel := Painel.new()
+	painel.lio = lio
+	tela.add_child(painel)
 	Diretor.recomecar()
 	Diretor.forca = 0.35
 	for i in 4:
