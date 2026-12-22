@@ -1,3 +1,25 @@
+# Continuar no Claude Code do PC (22/12, 20h15)
+
+O trabalho do Lio roda todo no PC de casa; a nuvem parou de editar. Onde este arquivo ou o `CENAS.md` ainda falarem em "nuvem", agora é aqui.
+
+- **Abrir em** `D:\Jogo Mago\EcoDoGrimorio`. Uma sessão por vez nesta pasta. Antes de testar, ver se o Guilherme está com o jogo aberto.
+- **Ramo:** `claude/project-thread-7kzhe8`, com `git pull --rebase` antes do push. O `CLAUDE.md` manda enviar para o `main`; para o Lio vale este ramo. Não juntar o PR 1 sem ele pedir.
+- **Ler:** `CLAUDE.md`, `contexto/`, este arquivo e `CENAS.md`.
+- **Ordem:** luz final do mapa → cena da comida → o senhor (modelo) e a conversa → caça da lebre (metade escrita, não testada jogando) → fogueira → lago → cabana → templo → sonho jogável → com o capítulo fechado, upgrade da jogabilidade.
+- **Regras:** som, trilha e audiovisual só no fim, com ele. O interior da casa está aprovado e não muda. Sem mira na tela. Poucos testes e fotos.
+
+**Máquina (DESKTOP-HK85ULO):** GTX 1660 de 6 GB, driver 591.74; i7-4790; 32 GB de memória; 294 GB livres em D:. Blender 5.2.2 em `C:\Program Files\Blender Foundation\Blender 5.2\`. Python 3.12 com numpy e PIL, mas **sem bpy**. Godot 4.8 (fora do PATH) em `%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.8-stable_win64_console.exe`.
+
+**Luz do mapa neste PC:** onde se lê `python blender/casa/...`, usar o Blender. As texturas do Poly Haven ainda não estão aqui; o primeiro comando as baixa. O PIL falta no Python do Blender, e o `base.py` tenta instalá-lo sozinho. Nada disto foi rodado ainda:
+```
+blender --background --python lio\blender\casa\baixa_polyhaven.py
+blender --background --python lio\blender\casa\jornada.py -- 48
+```
+O script não escolhe a placa de vídeo: sem ajuste, o Cycles calcula no processador.
+
+**Estado:** projeto no commit 6815f57 importado no Godot sem erro; nenhum teste jogado nem FPS medido nessa versão. A cópia dos saves e da correção antiga do mouse (já incluída no ramo) está em `backup\antes_de_atualizar_20261222_200734\`, só neste PC. Depois de importar, o `git status` pode listar muitos `.import`: é só quebra de linha, sem mudança real.
+
+---
 # Capítulo 1: onde parou e o que falta (22/12, 20h15)
 
 Ramo: `claude/project-thread-7kzhe8`. Ordem combinada com o Guilherme: **primeiro o que se joga**; tudo que é **cutscene fica para o PC de casa**; o sonho jogável vem por último. Não juntar o PR 1 sem ele pedir.

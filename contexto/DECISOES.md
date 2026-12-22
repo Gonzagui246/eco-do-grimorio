@@ -213,3 +213,4 @@
 ## 22/12, 20h04: cenas no PC de casa (decisão do Guilherme)
 - "É pra rodar localmente a criação das cenas." Cada cena é um arquivo em `lio/scripts/historia/cenas/`; o guia está em `lio/CENAS.md`. A nuvem e o PC mexem em arquivos diferentes, no mesmo ramo.
 - 22/12 20:13 (Guilherme): todo o trabalho do Lio passa a rodar no PC de casa (D:\\Jogo Mago); nada mais é feito na nuvem.
+- 22/12 20:15 (Guilherme): o projeto continua no Claude Code do PC de casa, aberto em `D:\Jogo Mago\EcoDoGrimorio`, no ramo `claude/project-thread-7kzhe8`. Uma sessão por vez nessa pasta.
