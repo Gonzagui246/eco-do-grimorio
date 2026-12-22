@@ -12,6 +12,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 import base
 import casa
 import casa_fora
+import detalhes
 import reparte
 from base import *  # noqa
 from casa import lenha, L, BEIRAL, CUME
@@ -24,6 +25,7 @@ CARVALHO = np.array([7.4, 8.6])
 RUINA = np.array([6.6, 21.5])
 RUINA2 = np.array([-12.0, 30.5])
 TRONCO = np.array([-5.9, 34.6])        # tronco caído sobre a trilha: passa agachado
+CAMERAS = [(-2.2, -14.5), (-1.0, -14.0), (-8.6, -28.3), (-9.7, -27.9), (.8, -16.9), (3.0, -16.1), (2.6, -48.8)]     # de onde as cenas filmam (x, z do Godot)
 BONECOS = [(-6.6, 7.6, 1.0), (-7.9, 10.4, 1.0), (-4.9, 11.2, .66)]      # o menor é o da infância
 # por onde o Lio pode andar: segmentos (x0, y0, x1, y1, raio)
 AREA = [(-4.5, 8.2, 4.8, 8.2, 5.2), (*RUINA, *RUINA, 4.6), (2.6, 16.5, *RUINA, 2.2), (*RUINA2, *RUINA2, 3.6), (-6.6, 31, *RUINA2, 1.7), (3.5, 54.6, 6.5, 54.6, 3.4)]
@@ -50,6 +52,8 @@ CURVA = _curva()
 
 
 def longe_trilha(x, y):
+    if len(x) < 9:
+        return np.hypot(x[:, None] - CURVA[::4, 0], y[:, None] - CURVA[::4, 1]).min(1)
     m = np.full(len(x), 1e9)
     for i in range(0, len(CURVA), 4):
         m = np.minimum(m, np.hypot(x - CURVA[i, 0], y - CURVA[i, 1]))
@@ -66,6 +70,9 @@ def fora(x, y):
     return m
 
 
+DET = detalhes.Trilha(CURVA, fora)
+
+
 def terreno(x, y):
     x, y = np.atleast_1d(np.asarray(x, float)), np.atleast_1d(np.asarray(y, float))
     P = np.column_stack([x, y, x * 0])
@@ -77,7 +84,7 @@ def terreno(x, y):
     z = -.10 + plano * (ruido(P, 3.4, 70, 3) * .15 + ruido(P, .5, 72, 2) * .022)
     z -= .07 * np.exp(-(t / .75) ** 2) * suave(.1, 1.0, casa_)
     z += suave(.4, 6, f) * (1.0 + ruido(P, 6, 71, 2) * .9) + suave(8, 26, f) * 2.2 * (1 + ruido(P, 11, 74, 2) * .7)
-    return z
+    return DET.relevo(x, y, z, t, f)
 
 
 Z = lambda x, y: float(terreno(x, y)[0])
@@ -106,6 +113,7 @@ def mistura_trilha(x, y):
     for bx, by, _ in BONECOS:
         m = np.maximum(m, .9 * (1 - suave(.5, 1.5, np.hypot(x - bx, y - by) + ruido(P, .5, 76) * .3)))
     m = np.maximum(m, .8 * (1 - suave(1.2, 2.6, np.hypot(x - VELHO[0], y - 56.4) + ruido(P, .7, 77) * .5)))
+    m = np.maximum(m, .95 * (1 - suave(.7, 1.6, DET.longe_riacho(x, y) + ruido(P, .6, 78, 2) * .35)))
     return m
 
 
@@ -622,7 +630,8 @@ def espalha():
         tent += 1
         x, y = q.uniform(-33, 37), q.uniform(-14, 80)
         f = fora(np.array([x]), np.array([y]))[0]
-        if f < .7 or (abs(x) < 4.6 and -4.6 < y < 4.2) or (abs(x - VELHO[0]) < 4.2 and abs(y - VELHO[1]) < 3.9) or np.hypot(x - CARVALHO[0], y - CARVALHO[1]) < 3.4:
+        if f < .7 or (abs(x) < 4.6 and -4.6 < y < 4.2) or (abs(x - VELHO[0]) < 4.2 and abs(y - VELHO[1]) < 3.9) or np.hypot(x - CARVALHO[0], y - CARVALHO[1]) < 3.4 \
+                or DET.livre(x, y, .9) or DET.longe_riacho(np.array([x]), np.array([y]))[0] < 1.5 or any(np.hypot(x - a, y + b) < 1.6 for a, b in CAMERAS):
             continue
         md = 1.7 + min(f, 9) * .10
         if any((a - x) ** 2 + (b - y) ** 2 < md * md for a, b in pontos):
@@ -646,7 +655,8 @@ def espalha():
             c = CURVA[int(q.integers(len(CURVA)))]
             x, y = c + q.normal(0, 3.6, 2)
         f = fora(np.array([x]), np.array([y]))[0]
-        if f > 5.5 or (abs(x) < 3.6 and y < 3.9) or (-.1 < x < 2.6 and y < 5.9) or (abs(x - VELHO[0]) < 2.9 and y > 57.7) or (n % 9 == 0 and f < -.3):
+        if f > 5.5 or (abs(x) < 3.6 and y < 3.9) or (-.1 < x < 2.6 and y < 5.9) or (abs(x - VELHO[0]) < 2.9 and y > 57.7) or (n % 9 == 0 and f < -.3) \
+                or DET.livre(x, y, -.45) or DET.longe_riacho(np.array([x]), np.array([y]))[0] < .8:
             continue
         t = float(mistura_trilha(np.array([x]), np.array([y]))[0])
         if t > .25 and q.random() < .97:
@@ -664,6 +674,7 @@ def espalha():
             tipo, s = 3, q.uniform(1.8, 3.4)
         plantas.append((x, y, Z(x, y) - .02, s, q.uniform(0, 6.28), tipo * 4 + int(q.integers(4)), q.uniform(.34, .5)))
         n += 1
+    plantas += detalhes.espalha_miudezas(DET, CURVA, Z, mistura_trilha)
     return perto, longe, plantas
 
 
@@ -683,7 +694,9 @@ if __name__ == "__main__":
     casa_fora.monta(F, Z, col)
     quintal(Q)
     trilha(Q)
-    obs = [T.objeto("terreno"), C.objeto("construcoes"), F.objeto("casa_fora"), Q.objeto("quintal")]
+    DET.ramo = ramo
+    D = DET.monta(Z, col)
+    obs = [T.objeto("terreno"), C.objeto("construcoes"), F.objeto("casa_fora"), Q.objeto("quintal"), D.objeto("detalhes")]
     bon = []
     for k, (x, y, e) in enumerate(BONECOS):
         M = Malha()
@@ -727,6 +740,10 @@ if __name__ == "__main__":
         o.data.uv_layers[0].name = "UV"
         o.name = "planta_%d" % k
         moldes.append(o)
+    for k, qual in enumerate(detalhes.MIUDEZAS):
+        o = detalhes.molde(k, qual)
+        o.name = "planta_%d" % (16 + k)
+        moldes.append(o)
     for o in moldes:
         n = len(o.data.vertices)
         p = np.zeros(n * 3, np.float32)
@@ -744,9 +761,11 @@ if __name__ == "__main__":
     f = lambda q: [round(float(v), 3) for v in q]
     grava_cena("arredores", g, alvo + moldes, {
         "area": [f((x0, -y0, x1, -y1, a)) for x0, y0, x1, y1, a in AREA], "curva": [f(v2((*c, Z(*c)))) for c in CURVA[::8]],
+        "riacho": [f(v2((*c, detalhes.AGUA))) for c in DET.riacho], "ponte": f(v2((*CURVA[detalhes.PONTE], Z(*CURVA[detalhes.PONTE] + DET.t[detalhes.PONTE] * 2.6)))),
         "pinheiros": [[*v2(p[:3]), round(p[3], 2), round(p[4], 2), p[5]] for p in longe],
         "caixas": [[*f(v2(c[0])), *f((c[1][0], c[1][2], c[1][1])), round(float(c[2]), 4), round(float(c[3]) if len(c) > 3 else 0.0, 4)] for c in COL],
         "bonecos": [origens["boneco_%d" % k] + [e] for k, (_, _, e) in enumerate(BONECOS)],
         "lugares": {"carvalho": v2((*CARVALHO, Z(*CARVALHO))), "ruina": v2((*RUINA, Z(*RUINA))), "poco": v2((*RUINA2, Z(*RUINA2))), "tronco": v2((*TRONCO, Z(*TRONCO))),
-                    "cavalinho": v2((RUINA[0] - 1.1, RUINA[1] - 1.2, Z(RUINA[0] - 1.1, RUINA[1] - 1.2))), "velho": v2((*VELHO, 0)), "lampiao": v2(casa_fora.LAMPIAO), "varal": v2((5.05, 5.55, 0))}}, origens, ("trilha",), {"nettle_plant": (.60, .66, .58), "fern_02": (.46, .50, .46)})
+                    "cavalinho": v2((RUINA[0] - 1.1, RUINA[1] - 1.2, Z(RUINA[0] - 1.1, RUINA[1] - 1.2))), "velho": v2((*VELHO, 0)), "lampiao": v2(casa_fora.LAMPIAO), "varal": v2((5.05, 5.55, 0)),
+                    **{n: v2((*DET.lado(i, d), Z(*DET.lado(i, d)))) for n, i, d in (("portao", 77, 0), ("ponte", detalhes.PONTE, 0), ("carroca", 333, -2.9), ("amuletos", 355, 0))}, "marco": v2((-8.35, 33.25, Z(-8.35, 33.25)))}}, origens, ("trilha",), {"nettle_plant": (.60, .66, .58), "fern_02": (.46, .50, .46)})
     reparte.reparte()

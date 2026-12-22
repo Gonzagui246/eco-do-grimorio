@@ -42,6 +42,19 @@ static func particulas(p: Vector3, n: int, vida: float, tam: Vector2, c0: Color,
 	return g
 
 
+## Línguas de fogo que sobem e se desfazem.
+static func chamas(n: int, vida: float, tam: Vector2, vel: float, raio: float, brilho := 1.0, puxa := Vector3(0, 2.0, 0)) -> GPUParticles3D:
+	var g := particulas(Vector3.ZERO, n, vida, tam, Color.WHITE, Color.WHITE, vel, raio, 1.0, puxa)
+	g.local_coords = false
+	g.preprocess = 0.0
+	var s := ShaderMaterial.new()
+	s.shader = preload("res://shaders/lingua.gdshader")
+	s.set_shader_parameter("ruido", Caminhante.ruido())
+	s.set_shader_parameter("brilho", brilho)
+	(g.draw_pass_1 as QuadMesh).material = s
+	return g
+
+
 ## Ponto de luz macio; `quente` concentra o brilho no meio.
 static func bolinha(quente := false) -> GradientTexture2D:
 	var t := GradientTexture2D.new()

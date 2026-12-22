@@ -5,6 +5,8 @@ extends Node
 
 signal golpeou(golpe: String, acertos: int)
 signal esquivou
+signal apanhou(dano: int)
+signal caiu
 
 const S := PlayerStateMachine.State
 ## acerto e fim em segundos; passo = impulso para a frente (m/s); pausa = congelamento no impacto (s).
@@ -16,10 +18,14 @@ const GOLPES := {
 }
 const SEQUENCIA := ["golpe_1", "golpe_2", "golpe_3"]
 const ESQUIVA := {"fim": 0.52, "velocidade": 7.2, "livre_de": 0.05, "livre_ate": 0.36}
+const VIDA := 100.0
+const TONTO := 0.50                     ## segundos sem controle ao levar um golpe
 const LEMBRA := 0.35                    ## um botão apertado cedo ainda vale por este tempo
 
 var liberado := {"golpe": false, "golpe_forte": false, "esquivar": false}
 var intocavel := false                  ## durante a esquiva, nada acerta o Lio
+var vida := VIDA
+var _ileso_ha := 0.0                    ## segundos desde o último golpe levado
 var _golpe := ""
 var _bateu := false
 var _pedido := ""
@@ -27,6 +33,7 @@ var _pedido_ha := 0.0
 var _parado_ate := 0
 
 @onready var lio: PlayerController = get_parent()
+@onready var magia: MagicComponent = lio.get_node("MagicComponent")
 
 
 func liberar(qual: String) -> void:
@@ -38,7 +45,11 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	for a: String in liberado:
 		if liberado[a] and e.is_action_pressed(a):
-			pedir(a)
+			# mirando, o golpe leve vira feitiço
+			if a == "golpe" and magia.liberado and lio.em_foco():
+				magia.pedir()
+			else:
+				pedir(a)
 
 
 func pedir(acao: String) -> void:
@@ -48,6 +59,9 @@ func pedir(acao: String) -> void:
 
 func _physics_process(dt: float) -> void:
 	_pedido_ha += dt
+	_ileso_ha += dt
+	if _ileso_ha > 7.0 and lio.estados.atual != S.DEAD:
+		vida = minf(VIDA, vida + 7.0 * dt)
 	if _pedido != "" and _pedido_ha > LEMBRA:
 		_pedido = ""
 	var t := lio.estados.tempo
@@ -65,6 +79,12 @@ func _physics_process(dt: float) -> void:
 			intocavel = t > ESQUIVA.livre_de and t < ESQUIVA.livre_ate
 			if t >= ESQUIVA.fim:
 				_terminar()
+		S.HIT:
+			intocavel = false
+			if t >= TONTO:
+				_terminar()
+		S.DEAD:
+			pass
 		_:
 			intocavel = false
 			if _pedido != "" and lio.estados.livre() and lio.controlavel and lio.is_on_floor():
@@ -147,6 +167,40 @@ func _acertar(g: Dictionary) -> void:
 		lio.camera.tremer(g.tremor)
 		_congelar(g.pausa)
 	golpeou.emit(_golpe, n)
+
+
+## O Lio leva um golpe. Devolve falso se ele esquivou.
+func apanhar(dano: int, de_onde: Vector3) -> bool:
+	if intocavel or lio.estados.atual == S.DEAD or not lio.controlavel:
+		return false
+	vida = maxf(0.0, vida - dano)
+	_ileso_ha = 0.0
+	_golpe = ""
+	_pedido = ""
+	var d := lio.global_position - de_onde
+	d.y = 0.0
+	lio.virar_para(de_onde)
+	lio.freio_da_acao = 11.0
+	lio.velocity = d.normalized() * (2.2 + dano * 0.07) + Vector3(0, lio.velocity.y, 0)
+	lio.camera.tremer(0.02 + dano * 0.0012)
+	_congelar(0.06)
+	lio.estados.trocar(S.IDLE, true)
+	if vida <= 0.0:
+		lio.estados.trocar(S.DEAD, true)
+		lio.animador.tocar("cair")
+		caiu.emit()
+	else:
+		lio.estados.trocar(S.HIT, true)
+		lio.animador.tocar("apanhar")
+	apanhou.emit(dano)
+	return true
+
+
+## Depois de cair: de pé e inteiro outra vez.
+func reviver() -> void:
+	vida = VIDA
+	lio.animador.soltar()
+	lio.estados.trocar(S.IDLE, true)
 
 
 ## O tempo quase para no impacto, para o golpe ter peso.

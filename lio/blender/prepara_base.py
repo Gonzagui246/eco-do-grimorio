@@ -33,10 +33,12 @@ ROSTO = {
     'neck/neck-scale-horiz-incr': .2, 'torso/torso-vshape-incr': .25, 'stomach/stomach-tone-incr': .3,
 }
 
-# Figuras do sonho: (sexo, mistura de idades, altura, traços)
+# Outras figuras: (sexo, mistura de idades, altura, traços, músculo e magreza se não forem os comuns)
 OUTROS = {
     'mae': ('female', {'young': 1.}, 1.67, {'head/head-oval': .4, 'cheek/?-cheek-volume-decr': .35, 'eyes/?-eye-bag-incr': .2}),
     'menino': ('male', {'child': 1.}, 1.12, {}),
+    # corpo de partida do Caminhante Sombrio: seco, velho, só músculo e osso
+    'caminhante': ('male', {'young': .5, 'old': .5}, 1.95, {'head/head-fat-decr': 1., 'cheek/?-cheek-volume-decr': 1., 'cheek/?-cheek-bones-incr': .8, 'neck/neck-scale-horiz-decr': .5}, .55, .85),
 }
 
 # Esqueleto do jogo (nomes do SkeletonProfileHumanoid do Godot) <- ossos da base que cada um absorve.
@@ -82,8 +84,8 @@ def main(malha, alvos, quem='lio'):
             n = 'targets/' + nome.replace('?', lado)
             v[z[n + '.index']] += z[n + '.vector'] * 1e-3 * peso
 
-    sexo, idades, altura, tracos = OUTROS.get(quem, ('male', {'young': 1 - IDADE, 'old': IDADE}, ALTURA, ROSTO))
-    musculo, magreza = (MUSCULO, MAGREZA) if quem == 'lio' else (0, .5)
+    sexo, idades, altura, tracos, *resto = OUTROS.get(quem, ('male', {'young': 1 - IDADE, 'old': IDADE}, ALTURA, ROSTO, MUSCULO, MAGREZA))
+    musculo, magreza = resto or (0, .5)
     for idade, pi in idades.items():
         soma('macrodetails/caucasian-%s-%s' % (sexo, idade), pi)
         for musc, pm in (('averagemuscle', 1 - musculo), ('maxmuscle', musculo)):

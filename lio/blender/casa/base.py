@@ -55,7 +55,10 @@ MATERIAIS = {
     "papel": ("*papel", "1k", (1.0, 1.0, 1.0), 1.0, 0.0),
     "mapa": ("*mapa", "1k", (1.0, 1.0, 1.0), 1.0, 0.0),
     "cera": ("*cera", "1k", (0.93, 0.86, 0.70), 0.5, 0.0),
-    "folha": ("forest_leaves_03", "1k", (0.9, 0.7, 0.5), 1.0, 0.0),
+    "folha": ("forest_leaves_03", "1k", (0.62, 0.50, 0.38), 1.0, 0.0),
+    "laje": ("rock_pitted_mossy", "1k", (0.34, 0.40, 0.42), 1.0, 0.0),
+    "osso": ("clay_plaster", "1k", (0.72, 0.68, 0.58), 0.8, 0.0),
+    "cogumelo": ("clay_plaster", "1k", (0.50, 0.44, 0.36), 0.8, 0.0),
 }
 
 rng = np.random.default_rng(1974)

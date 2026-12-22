@@ -9,10 +9,12 @@ const REBATIDA := 3.0       ## realce da luz indireta
 const COR_FOGO := Vector3(1.0, 0.60, 0.31)
 const COR_VELA := Vector3(1.0, 0.62, 0.32)
 ## Plantas: recorte pela transparência, duas faces e vento (metros por metro de altura).
-const FOLHAGEM := {"nettle_plant": 0.05, "fern_02": 0.05, "grass_medium_01": 0.10, "shrub_02": 0.035, "galho": 0.004}
+const FOLHAGEM := {"nettle_plant": 0.05, "fern_02": 0.05, "grass_medium_01": 0.10, "shrub_02": 0.035, "galho": 0.004,
+	"periwinkle_plant": 0.03, "weed_plant_02": 0.05}
 
 ## O que fica ao ar livre cria musgo.
-const MUSGO := {"muro": 0.75, "telha": 0.6, "caiado": 0.35, "viga": 0.25, "entulho": 0.75, "tronco": 0.65, "carvalho": 0.8, "palha": 0.55, "rock_moss_set_02": 0.4, "dead_tree_trunk": 0.6, "tree_stump_01": 0.5}
+const MUSGO := {"muro": 0.75, "telha": 0.6, "caiado": 0.35, "viga": 0.25, "entulho": 0.75, "tronco": 0.65, "carvalho": 0.8, "palha": 0.55, "rock_moss_set_02": 0.4, "dead_tree_trunk": 0.6, "tree_stump_01": 0.5,
+	"laje": 0.45, "rock_moss_set_01": 0.55, "root_cluster_01": 0.7, "pine_roots_a": 0.35, "pine_roots_b": 0.35, "dead_tree_trunk_02": 0.8, "tabuas": 0.0}
 
 static var leve := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
@@ -44,7 +46,7 @@ func material(nome: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	_feitos[nome] = m
 	m.resource_name = nome
-	m.shader = load("res://shaders/folhagem.gdshader" if FOLHAGEM.has(nome) else "res://shaders/cenario.gdshader")
+	m.shader = load("res://shaders/%s.gdshader" % ("folhagem" if FOLHAGEM.has(nome) else "cogumelo" if nome == "cogumelo" else "cenario"))
 	texturas(m, d.tex)
 	m.set_shader_parameter("fora", 1.0 if _fora else 0.0)
 	m.set_shader_parameter("tinta", Vector3(d.cor[0], d.cor[1], d.cor[2]))

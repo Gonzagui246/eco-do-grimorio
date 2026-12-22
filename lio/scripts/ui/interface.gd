@@ -21,6 +21,8 @@ var _pular: Label
 var _marca: Control
 var _marca_texto: Label
 var _filme: VideoStreamPlayer
+var _sangue: ColorRect
+var _dor := 0.0
 var _t_legenda: Tween
 var _t_objetivo: Tween
 var _t_preto: Tween
@@ -38,6 +40,12 @@ func _ready() -> void:
 		_faixas.append(f)
 	_preto.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_preto)
+	_sangue = ColorRect.new()
+	_sangue.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sangue.material = ShaderMaterial.new()
+	_sangue.material.shader = preload("res://shaders/ferida.gdshader")
+	_sangue.hide()
+	add_child(_sangue)
 	_legenda = _texto(30, "500-normal", Control.PRESET_BOTTOM_WIDE, -82, -12)
 	_objetivo = _texto(25, "500-italic", Control.PRESET_TOP_WIDE, 44, 90)
 	_titulo = _texto(120, "400-normal", Control.PRESET_FULL_RECT, 0, -60)
@@ -198,6 +206,19 @@ func escurecer(alfa: float, s := 1.0) -> void:
 		return
 	_t_preto = create_tween()
 	_t_preto.tween_property(_preto, "color:a", alfa, s)
+
+
+## Um golpe levado: as bordas da tela pulsam em vermelho escuro.
+func ferir(_resta: float) -> void:
+	_dor = 1.0
+
+
+## Quanto falta de vida (0 = inteiro): deixa as bordas fechadas enquanto ele não se recupera.
+func sangue(falta: float) -> void:
+	_dor = move_toward(_dor, 0.0, get_process_delta_time() * 1.6)
+	var k := maxf(_dor * 0.75, smoothstep(0.25, 1.0, falta))
+	_sangue.visible = k > 0.01
+	(_sangue.material as ShaderMaterial).set_shader_parameter("forca", k)
 
 
 func titulo(grande: String, pequeno: String, s: float) -> void:

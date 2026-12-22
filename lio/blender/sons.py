@@ -83,6 +83,21 @@ def vento():
     return x + filtro(r.normal(0, 1, n), 2500, 7000) * lento(n, .35, 0, 1) ** 3 * .5       # folhas
 
 
+def riacho():
+    """Água rasa entre pedras: sopro baixo e muitas bolhas, cada uma um assobio curtinho que sobe."""
+    n = R * 16
+    x = filtro(r.normal(0, 1, n), 250, 900) * lento(n, 3, .5, 1) * .45 + filtro(r.normal(0, 1, n), 1500, 6000) * lento(n, 4, .3, 1) * .10
+    for _ in range(2600):
+        d = r.uniform(.012, .070)
+        k = int(d * R)
+        i = int(r.integers(0, n))
+        t = np.arange(k) / R
+        f = np.exp(r.uniform(np.log(380), np.log(2300)))
+        g = np.sin(2 * np.pi * (f * t + f * r.uniform(1, 5) * t ** 2)) * np.exp(-t / (d * .3)) * np.minimum(1, t / .002) * r.uniform(.1, 1) ** 2 * (700 / f) ** .4
+        np.add.at(x, (i + np.arange(k)) % n, g * 1.6)
+    return sala(x, .8, .20, 4000, volta=True)
+
+
 def noite():
     """Grilos longe e um chamado de coruja."""
     n = R * 26
@@ -346,9 +361,63 @@ def susto():
     return ar * .8 + baque * 1.1
 
 
+def garganta(dur, f0, f1, aspero, corta, sala_s=2.2, tremor=17):
+    """Voz da criatura: serra grave com ar passando por formantes que se movem."""
+    n = int(R * dur)
+    t = np.arange(n) / R
+    f = (f0 + (f1 - f0) * (t / dur) ** .7) * (1 + .06 * np.sin(2 * np.pi * tremor * t)) * (1 + .05 * lento(n, 14, -1, 1))
+    p = np.cumsum(f) / R
+    voz_ = sum((np.mod(p * k, 1) - .5) * a for k, a in ((1, 1), (1.49, .7), (.5, .8)))
+    ar = r.normal(0, 1, n)
+    x = filtro(voz_ * (1 + aspero * ar), 70, corta) + .55 * filtro(ar * np.abs(voz_), 900, 5200)
+    x = np.tanh(x * 2.4) * np.sin(np.pi * np.clip(t / dur, 0, 1) ** .55) ** .8
+    return sala(x, sala_s, .45, 2400)
+
+
+def criatura_bate():
+    """Garra no corpo: pancada surda e rasgo."""
+    n = int(R * .5)
+    t = np.arange(n) / R
+    return np.sin(2 * np.pi * (95 * t - 70 * t * t)) * np.exp(-t / .07) + .5 * filtro(r.normal(0, 1, n), 700, 3800) * np.exp(-t / .05) + .3 * filtro(r.normal(0, 1, n), 250, 900) * np.exp(-t / .12)
+
+
+def criatura_morte():
+    a, b = garganta(1.8, 150, 38, .9, 1500, 3.4, 11), filtro(r.normal(0, 1, R * 5), 200, 1800)
+    t = np.arange(len(b)) / R
+    b *= np.clip((t - .9) / .9, 0, 1) * np.exp(-np.maximum(0, t - 1.6) / .9)
+    a = np.pad(a, (0, max(0, len(b) - len(a))))[:len(b)]
+    return a / np.abs(a).max() + .5 * b / np.abs(b).max()
+
+
+def fogo_junta():
+    """O ar puxado para a palma, com um tom que sobe."""
+    n = int(R * .85)
+    t = np.arange(n) / R
+    k = t / .85
+    x = filtro(r.normal(0, 1, n), 180, 1500) * k ** 1.6 + .35 * np.sin(2 * np.pi * np.cumsum(180 + 420 * k ** 2) / R) * k ** 2 + .25 * filtro(r.normal(0, 1, n) * (r.random(n) < .004), 900, 6000) * 14 * k
+    return sala(x * np.minimum(1, (.85 - t) / .03), 1.2, .3, 3500)
+
+
+def fogo_lanca():
+    n = int(R * .9)
+    t = np.arange(n) / R
+    x = filtro(r.normal(0, 1, n), 90, 1300) * np.exp(-t / .22) * np.minimum(1, t / .015) + .7 * np.sin(2 * np.pi * (120 * t - 60 * t * t)) * np.exp(-t / .11)
+    return sala(x, 1.4, .3, 2600)
+
+
+def fogo_bate():
+    n = int(R * 1.8)
+    t = np.arange(n) / R
+    x = 1.3 * np.sin(2 * np.pi * (78 * t - 18 * t * t)) * np.exp(-t / .22) + filtro(r.normal(0, 1, n), 60, 2200) * np.exp(-t / .16) * np.minimum(1, t / .004)
+    x += .5 * filtro(r.normal(0, 1, n), 300, 1500) * np.exp(-t / .6) * lento(n, 24) + .4 * filtro(r.normal(0, 1, n) * (r.random(n) < .003), 1200, 7000) * 12 * np.exp(-t / .5)
+    return sala(np.tanh(x * 1.4), 2.2, .32, 2600)
+
+
 SONS = {
+    "criatura_grito": (lambda: garganta(1.7, 95, 210, 1.1, 2600, 3.4), .9), "criatura_arma": (lambda: garganta(.7, 60, 120, .8, 1200, 1.2, 24), .6), "criatura_dano": (lambda: garganta(.45, 210, 120, 1., 2400, 1.4), .7),
+    "criatura_morte": (criatura_morte, .85), "criatura_bate": (criatura_bate, .9), "fogo_junta": (fogo_junta, .6), "fogo_lanca": (fogo_lanca, .8), "fogo_bate": (fogo_bate, .95),
     "coracao": (coracao, .8), "respira": (respira, .35), "passos": (passos, .7), "incendio": (incendio, .6), "ninar": (ninar, .5), "susto": (susto, .9),
-    "fogo": (fogo, .5), "vento": (vento, .6), "noite": (noite, .5), "madeira_1": (lambda: batida(175, .4, 2.2), .9), "madeira_2": (lambda: batida(205, .4, 2.6), .9),
+    "fogo": (fogo, .5), "vento": (vento, .6), "riacho": (riacho, .5), "noite": (noite, .5), "madeira_1": (lambda: batida(175, .4, 2.2), .9), "madeira_2": (lambda: batida(205, .4, 2.6), .9),
     "madeira_3": (lambda: batida(150, .5, 3.0), .95), "assobio_1": (lambda: assobio(.42, 620), .5), "assobio_2": (lambda: assobio(.42, 760), .5), "assobio_forte": (lambda: assobio(.7, 380), .7),
     "quietude": (quietude, .55), "chamado": (chamado, .6), "luz_presenca": (luz_presenca, .5), "luz_surge": (luz_surge, .8), "voz_1": (lambda: voz((196, 294), 2.6), .6),
     "voz_2": (lambda: voz((220, 330), 2.2), .6), "estranho": (estranho, .7), "rosnado": (rosnado, .6), "porta": (porta, .5), "lenha": (lenha, .7), "aviso": (aviso, .5), "titulo": (titulo, .85)}

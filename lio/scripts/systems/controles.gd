@@ -12,6 +12,7 @@ const TECLAS := {
 	"agachar": [KEY_C],
 	"interagir": [KEY_E],
 	"golpe_forte": [KEY_Q],
+	"feitico": [KEY_F],
 	"esquivar": [KEY_SPACE],
 	"pular_cena": [KEY_ENTER],
 	"soltar_mouse": [KEY_ESCAPE],
@@ -26,7 +27,7 @@ const EIXOS := {
 }
 const BOTOES := {
 	"disparar": JOY_BUTTON_LEFT_STICK, "agachar": JOY_BUTTON_B, "interagir": JOY_BUTTON_Y, "golpe": JOY_BUTTON_X,
-	"golpe_forte": JOY_BUTTON_RIGHT_SHOULDER, "esquivar": JOY_BUTTON_A, "pular_cena": JOY_BUTTON_START,
+	"golpe_forte": JOY_BUTTON_RIGHT_SHOULDER, "feitico": JOY_BUTTON_LEFT_SHOULDER, "esquivar": JOY_BUTTON_A, "pular_cena": JOY_BUTTON_START,
 }
 const MOUSE := {"foco": MOUSE_BUTTON_RIGHT, "golpe": MOUSE_BUTTON_LEFT, "golpe_forte": MOUSE_BUTTON_MIDDLE}
 

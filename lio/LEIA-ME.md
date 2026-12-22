@@ -32,12 +32,20 @@ O corpo parte da malha do MakeHuman, cujos recursos gráficos são CC0 (domínio
 Texturas e objetos escaneados: [Poly Haven](https://polyhaven.com), CC0 (domínio público, sem obrigação de crédito). Lista em `blender/casa/baixa_polyhaven.py`.
 
 O lado de fora é `blender/casa/arredores.py` (casa, quintal, trilha, casa do velho, clareira do carvalho); o interior já aprovado não muda.
+O que enfeita a trilha está em `blender/casa/detalhes.py`; os símbolos da magia, em `blender/runas.py`.
 A mãe e o Lio criança são de `blender/familia.py`; os sons, de `blender/sons.py`.
 
 ## Capítulo 1
 
 `scenes/environments/Capitulo1.tscn` é a cena principal; `scripts/historia/capitulo1.gd` conduz as etapas (sonho, luz, rotina, treino, fogo) e `textos/capitulo1.json` guarda todas as falas, para mudar sem programar.
 Cenas ao vivo usam `scripts/historia/cutscene.gd`; Espaço pula.
+
+## Magia e criaturas
+
+- `scripts/magic/aneis_magia.gd` (anéis de símbolos) e `fitas_luz.gd` (fitas) são as peças de toda magia; a luz-guia e o fogo (`bola_fogo.gd`, `feitico_fogo.gd`, `impacto_fogo.gd`) só mudam cor, tamanho e ritmo.
+- `scripts/magic/magic_component.gd`: tecla F, ou mirar com o botão direito e clicar. Fica desligado até a história liberar.
+- Caminhante Sombrio: modelo e movimentos em `blender/caminhante.py`, comportamento e números (vida, dano, tempo de cada golpe) no começo de `scripts/enemies/caminhante.gd`.
+- Campo de prova: opção no menu inicial (`scripts/historia/campo_prova.gd`). Teste: `godot --headless --fixed-fps 60 --path . -- --campo --teste`.
 
 ## Cutscenes em vídeo
 
@@ -50,5 +58,7 @@ Cenas ao vivo usam `scripts/historia/cutscene.gd`; Espaço pula.
 1. Personagem e movimentação: movimentação pronta; o modelo do Lio será trocado por um gerado da arte
 2. Câmera: feita, aguardando avaliação do Guilherme na casa
 3. Combate físico: golpes liberados no treino com os bonecos
+4. Magia: primeiro feitiço (fogo) no campo de prova, aguardando avaliação
+5. Inimigos: Caminhante Sombrio no campo de prova, aguardando avaliação
 6. Cenário: interior da casa aprovado; exterior refeito, aguardando avaliação
 7. Narrativa: capítulo 1 do sonho até a casa do velho, mais rotina e treino
