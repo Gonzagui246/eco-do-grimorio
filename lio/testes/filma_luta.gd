@@ -134,8 +134,8 @@ func _cena(nome: String, c: Caminhante) -> void:
 
 ## Uma luta coreografada, para gravar com --write-movie. FILME=chama:LLP,peso:poder,...  Cada lance é poder:botões.
 func _filme(c: Caminhante, lances: PackedStringArray) -> void:
-	lio.teleportar(Vector3(0.4, 0.05, -8.6), PI + 0.1)
-	c.global_position = lio.global_position + Vector3(-0.3, 0.05, -3.0)
+	lio.teleportar(Vector3(-1.6, 0.05, -11.8), 0.1)
+	c.global_position = lio.global_position + Vector3(0.3, 0.05, 3.0)
 	c._troca(Caminhante.E.PERSEGUE)
 	Diretor.forca = 0.3
 	get_tree().physics_frame.connect(func() -> void:

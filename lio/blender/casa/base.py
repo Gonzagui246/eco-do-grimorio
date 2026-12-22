@@ -60,7 +60,10 @@ MATERIAIS = {
     "osso": ("clay_plaster", "1k", (0.72, 0.68, 0.58), 0.8, 0.0),
     "raiz": ("clay_plaster", "1k", (0.86, 0.68, 0.42), 0.8, 0.0),
     "caldo": ("clay_plaster", "1k", (0.34, 0.20, 0.08), 0.4, 0.0),
-    "ardosia": ("castle_wall_slates", "2k", (0.34, 0.39, 0.42), 1.0, 0.0),
+    "ardosia": ("rock_08", "1k", (0.27, 0.32, 0.36), 1.0, 0.0),
+    "hera": ("forest_leaves_03", "1k", (0.34, 0.46, 0.27), 1.0, 0.0),
+    "capim": ("thatch_roof_angled", "1k", (0.74, 0.62, 0.42), 1.0, 0.0),
+    "junco": ("thatch_roof_angled", "1k", (0.40, 0.42, 0.30), 1.0, 0.0),
     "penhasco": ("rock_08", "1k", (0.40, 0.44, 0.46), 1.0, 0.0),
     "afresco": ("*afresco", "1k", (0.80, 0.80, 0.80), 1.0, 0.0),
     "cogumelo": ("clay_plaster", "1k", (0.50, 0.44, 0.36), 0.8, 0.0),
@@ -600,6 +603,9 @@ def rolo(M, c, comp, r, d, mat="papel", voltas=2.6, tinta=0.5, fita=True, aberto
 _props = {}
 
 
+SOLTOS = ("boulder_01",)          # vêm com os triângulos soltos: sem soldar, não dá para simplificar
+
+
 def _carrega(nome):
     if nome in _props:
         return _props[nome]
@@ -611,6 +617,15 @@ def _carrega(nome):
         if o.type == "MESH":
             me = o.data
             me.transform(o.matrix_world)
+            if nome in SOLTOS:
+                b = bmesh.new()
+                b.from_mesh(me)
+                bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-5)
+                b.to_mesh(me)
+                b.free()
+                if "custom_normal" in me.attributes:
+                    me.attributes.remove(me.attributes["custom_normal"])
+                me.shade_smooth()
             r[o.name.split(".")[0]] = me
     for o in novos:
         bpy.data.objects.remove(o)

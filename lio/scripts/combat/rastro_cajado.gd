@@ -4,15 +4,16 @@ class_name RastroCajado
 extends Node3D
 
 const PONTAS := [[Vector3(0.02, 0.74, 0), Vector3(0, 0.18, 0), 1.0], [Vector3(0, -1.06, 0), Vector3(0, -0.45, 0), 0.6]]       ## [ponta, base da lâmina, força]
-const GUARDA := 13                      ## quadros de física que a lâmina dura
-const MEIOS := 4                        ## pontos entre dois quadros, para a curva sair lisa
+const DURA := 0.22                      ## segundos que a lâmina dura
+const MEIOS := 6                        ## pontos entre duas posições guardadas, para a curva sair lisa
 const SEM_MAGIA := Color(0.62, 0.70, 0.85)
 
 var combate: CombatComponent
 var cor := SEM_MAGIA
 var magia := 0.0                        ## 0 = cajado comum, 1 = com um poder aceso
 var _aceso := 0.0
-var _passado: Array[Array] = [[], []]   ## por ponta: [posição da ponta, posição da base, velocidade]
+var _passado: Array[Array] = [[], []]   ## por ponta: [posição da ponta, posição da base, força, instante, ponta em relação ao Lio]
+var _agora := 0.0
 var _onde := Vector3.ZERO
 var _malha := ImmediateMesh.new()
 var _lamina := MeshInstance3D.new()
@@ -74,15 +75,19 @@ func _physics_process(dt: float) -> void:
 	if onde.distance_to(_onde) > 0.25:
 		_passado = [[], []]
 	_onde = onde
+	_agora += dt
 	for i in 2:
+		var p := _passado[i]
 		var ponta: Vector3 = global_transform * PONTAS[i][0]
-		var base: Vector3 = global_transform * PONTAS[i][1]
-		var v := 0.0
-		if not _passado[i].is_empty():
-			v = (ponta - combate.lio.velocity * dt).distance_to(_passado[i][0][0]) / maxf(dt, 0.001)
-		_passado[i].push_front([ponta, base, smoothstep(3.5, 10.0, v) * _aceso * (1.0 if bate else 0.4)])
-		if _passado[i].size() > GUARDA:
-			_passado[i].pop_back()
+		# com poucos quadros por segundo a pose fica parada entre duas contas de física: repetir o ponto faria quinas na curva
+		if p.is_empty() or (ponta - onde).distance_to(p[0][4]) > 0.001:
+			var v := 0.0
+			if not p.is_empty():
+				var passou := maxf(_agora - p[0][3], 0.001)
+				v = (ponta - combate.lio.velocity * passou).distance_to(p[0][0]) / passou
+			p.push_front([ponta, global_transform * (PONTAS[i][1] as Vector3), smoothstep(3.5, 10.0, v) * _aceso * (1.0 if bate else 0.4), _agora, ponta - onde])
+		while p and _agora - p[-1][3] > DURA:
+			p.pop_back()
 	_brasas.emitting = magia > 0.0 and _aceso > 0.5
 	_desenhar()
 
@@ -102,7 +107,7 @@ func _desenhar() -> void:
 	_lamina.global_transform = Transform3D(Basis(), combate.lio.global_position)
 	for i in 2:
 		var h := _passado[i]
-		if h.size() < 4 or not h.any(func(x: Array) -> bool: return x[2] > 0.02):
+		if h.size() < 3 or not h.any(func(x: Array) -> bool: return x[2] > 0.02):
 			continue
 		var o := combate.lio.global_position
 		var n := (h.size() - 1) * MEIOS
@@ -115,8 +120,9 @@ func _desenhar() -> void:
 			var ponta: Vector3 = (h[a][0] as Vector3).cubic_interpolate(h[a + 1][0], antes[0], fim[0], u) - o
 			var base: Vector3 = (h[a][1] as Vector3).cubic_interpolate(h[a + 1][1], antes[1], fim[1], u) - o
 			var f := lerpf(h[a][2], h[a + 1][2], u) * float(PONTAS[i][2]) * lerpf(0.10, 1.0, magia)
+			var idade := (_agora - lerpf(h[a][3], h[a + 1][3], u)) / DURA
 			for k in 2:
 				_malha.surface_set_color(Color(f, 0, 0))
-				_malha.surface_set_uv(Vector2(float(j) / n, k))
+				_malha.surface_set_uv(Vector2(idade, k))
 				_malha.surface_add_vertex(ponta if k else base)
 		_malha.surface_end()

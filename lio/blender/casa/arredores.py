@@ -125,14 +125,15 @@ def mistura_trilha(x, y):
 ALT = altura("old_stone_wall")
 
 
-def muro(M, p0, p1, topo, esp=.42, furos=(), tinta=.42, mat="muro", pedras=True, base_=-.35):
-    """Parede de pedra de p0 a p1 com o topo na altura topo(s), s em metros; duas faces e pedras soltas na borda."""
+def muro(M, p0, p1, topo, esp=.42, furos=(), tinta=.42, mat="muro", pedras=True, base_=-.35, malha=.07, chao_=None):
+    """Parede de pedra de p0 a p1 com o topo na altura topo(s), s em metros; duas faces e pedras soltas na borda.
+    malha: tamanho do quadrado do relevo; chao_: altura do chão, quando não é a do terreno no meio da parede."""
     p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
     d = p1 - p0
     c = np.linalg.norm(d)
     d /= c
     n = np.array([-d[1], d[0]])
-    g = Z(*((p0 + p1) / 2)) + base_
+    g = (Z(*((p0 + p1) / 2)) if chao_ is None else chao_) + base_
     s = np.linspace(0, c, 60)
     hs = np.array([topo(v) for v in s])
     alto = hs.max() - base_ + .02
@@ -160,7 +161,7 @@ def muro(M, p0, p1, topo, esp=.42, furos=(), tinta=.42, mat="muro", pedras=True,
         def corta(P, dd):
             q = (P[:, :2] - p0) @ d
             return P[:, 2] - g + base_ > np.interp(q, s, hs)
-        grade(M, (*o, g), (*d, 0), (0, 0, 1), int(c / .07), int(alto / .07), c, alto, mat, rel, 1.8, of, fz, t, corta, vira=lado > 0)
+        grade(M, (*o, g), (*d, 0), (0, 0, 1), int(c / malha), int(alto / malha), c, alto, mat, rel, 1.8, of, fz, t, corta, vira=lado > 0)
     # topo, pontas e vãos fechados por pedras
     if pedras:
         q = 0.0
@@ -369,10 +370,10 @@ def casa_do_velho(M):
 
 # ------------------------------------------------------------------ quintal
 
-def boneco(M, x, y, k):
+def boneco(M, x, y, k, olha=(1.0, 3.0)):
     """Boneco de treino entalhado num tronco: cabeça lascada, braços de galho, cordas, couro gasto e marcas de golpe."""
     g = Z(x, y)
-    vira = np.arctan2(1.0 - x, -(3.0 - y))          # de frente para a casa
+    vira = np.arctan2(olha[0] - x, -(olha[1] - y))          # de frente para a casa, no quintal
     c, s = np.cos(vira * .5), np.sin(vira * .5)
     p = lambda a, b, z: np.array([x + (a * c - b * s) * k, y + (a * s + b * c) * k, g + z * k])
     peca(M, p(0, 0, -.35), p(0, 0, .62), .15 * k, .15 * k, "madeira", chanfro=.035 * k, bruto=.012, tinta=.34)
