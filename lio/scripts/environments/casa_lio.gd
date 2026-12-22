@@ -47,6 +47,10 @@ func _malhas() -> void:
 	_tampa = load(PASTA + "tampa.glb").instantiate()
 	add_child(_tampa)
 	_materiais.vestir(_tampa)
+	for m: MeshInstance3D in casa.find_children("*", "MeshInstance3D", true, false) + _tampa.find_children("*", "MeshInstance3D", true, false):
+		m.layers = Mundo.CAMADA_CASA
+		if m.name in ["casa_objetos", "casa_escaneados"]:
+			m.visibility_range_end = 20.0
 
 
 ## Aberto como na Cena 4, ou com as tábuas ainda no lugar.
@@ -79,6 +83,7 @@ func _luzes() -> void:
 	_fogo.omni_attenuation = 1.3      # menos que o real, para a boca da lareira não estourar
 	_fogo.light_size = 0.10
 	_fogo.shadow_bias = 0.03
+	_fogo.shadow_caster_mask = 0xFFFFF & ~(Mundo.CAMADA_MATA | Mundo.CAMADA_FORA)
 	_fogo.shadow_blur = 1.6
 	# rebatida quente que o Lio receberia das paredes (o cenário já tem a sua, calculada)
 	_preenche = _omni(Vector3(-0.6, 1.9, 0.2), Color(1.0, 0.62, 0.36), 2.2, 6.5)

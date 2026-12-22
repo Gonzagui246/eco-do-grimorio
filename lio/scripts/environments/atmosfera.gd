@@ -60,6 +60,7 @@ func _init(direcao: Vector3) -> void:
 	astro.basis = Basis.looking_at(direcao)
 	astro.light_angular_distance = 1.0
 	astro.shadow_enabled = true
+	astro.shadow_caster_mask = 0xFFFFF & ~Mundo.CAMADA_CASA        # quem tapa a lua é a casa por fora
 	astro.directional_shadow_max_distance = 26.0
 	astro.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	astro.directional_shadow_blend_splits = true

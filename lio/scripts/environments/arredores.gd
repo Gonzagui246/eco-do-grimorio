@@ -46,6 +46,8 @@ func montar(atmosfera: Atmosfera) -> void:
 			_corpo(m.mesh.create_trimesh_shape(), Transform3D())
 			continue
 		_materiais.vestir_malha(m.mesh)
+		if not n.begins_with("boneco"):
+			m.layers = Mundo.CAMADA_FORA
 		if n.begins_with("arvore") or n.begins_with("planta"):
 			moldes[n] = m.mesh
 			m.queue_free()
@@ -124,7 +126,7 @@ func _repetir(linhas: Array[PackedFloat32Array], malhas: Array, celula: float, t
 func _arvores(moldes: Dictionary) -> void:
 	var linhas := _tabela("arvores", 6)
 	_repetir(linhas, [moldes.arvore_0, moldes.arvore_1, moldes.arvore_2], CELULA * 2.0, func(l: PackedFloat32Array) -> int: return int(l[5]),
-		func(_n: MultiMeshInstance3D, _t: int) -> void: pass)
+		func(n: MultiMeshInstance3D, _t: int) -> void: n.layers = Mundo.CAMADA_MATA)
 	for l in linhas:
 		var f := CylinderShape3D.new()
 		f.radius = 0.24 * l[3]
@@ -144,6 +146,7 @@ func _plantas(moldes: Dictionary) -> void:
 		linhas = menos
 	_repetir(linhas, malhas, CELULA, func(l: PackedFloat32Array) -> int: return int(l[5]),
 		func(n: MultiMeshInstance3D, t: int) -> void:
+			n.layers = Mundo.CAMADA_MATA
 			n.visibility_range_end = PLANTAS_ALCANCE[t / 4] * (0.6 if MateriaisCenario.leve else 1.0)
 			n.visibility_range_end_margin = 4.0
 			n.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
@@ -223,6 +226,7 @@ func _casa_do_velho() -> void:
 		l.set_meta("energia", d[1])
 		l.omni_range = d[2]
 		l.shadow_enabled = _luzes_velho.is_empty() and not MateriaisCenario.leve
+		l.shadow_caster_mask = 0xFFFFF & ~(Mundo.CAMADA_MATA | Mundo.CAMADA_CASA)
 		add_child(l)
 		_luzes_velho.append(l)
 	acender_velho(false)
@@ -250,6 +254,7 @@ func _lampiao_da_varanda() -> void:
 	l.omni_attenuation = 1.25
 	l.light_size = 0.03
 	l.shadow_enabled = not MateriaisCenario.leve
+	l.shadow_caster_mask = 0xFFFFF & ~(Mundo.CAMADA_MATA | Mundo.CAMADA_CASA)
 	add_child(l)
 	var m := MeshInstance3D.new()
 	var q := QuadMesh.new()
@@ -297,6 +302,8 @@ func fora(x: float, z: float) -> float:
 
 
 func _physics_process(_dt: float) -> void:
+	if lio and not MateriaisCenario.leve:         # a sombra do lampião só interessa com o Lio lá fora
+		(_lampiao[0] as Light3D).shadow_enabled = lio.global_position.z < -3.0
 	if not lio or lio.global_position.z > -3.6:
 		return
 	var p := lio.global_position

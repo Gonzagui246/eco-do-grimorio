@@ -2,6 +2,10 @@
 class_name Mundo
 extends Node3D
 
+# Cada luz com sombra redesenha tudo o que alcança; as camadas dizem quem entra na sombra de qual luz.
+const CAMADA_MATA := 4     ## árvores e arbustos: sombra só da lua e da luz guia
+const CAMADA_FORA := 8     ## casa por fora e construções: sombra das luzes de fora
+const CAMADA_CASA := 16    ## interior da casa do Lio: sombra das luzes de dentro
 const CAMADA_VIVA := 2     ## camada visual do Lio e dos inimigos: recebe as luzes de preenchimento
 
 @onready var lio: PlayerController = $Player

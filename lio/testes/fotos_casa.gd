@@ -57,7 +57,7 @@ func _ready() -> void:
 		await _quadros(4)
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(pasta + "casa_" + f[0] + ".png")
-		print("foto ", f[0])
+		print("foto %s  %.2f M triângulos, %d desenhos" % [f[0], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 	get_tree().quit()
 
 

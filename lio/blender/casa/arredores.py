@@ -12,6 +12,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 import base
 import casa
 import casa_fora
+import reparte
 from base import *  # noqa
 from casa import lenha, L, BEIRAL, CUME
 from saida import RAIZ, assa, diz, grava_cena, junta, prepara, primitivas, recebe_luz, suaviza, v2
@@ -748,3 +749,4 @@ if __name__ == "__main__":
         "bonecos": [origens["boneco_%d" % k] + [e] for k, (_, _, e) in enumerate(BONECOS)],
         "lugares": {"carvalho": v2((*CARVALHO, Z(*CARVALHO))), "ruina": v2((*RUINA, Z(*RUINA))), "poco": v2((*RUINA2, Z(*RUINA2))), "tronco": v2((*TRONCO, Z(*TRONCO))),
                     "cavalinho": v2((RUINA[0] - 1.1, RUINA[1] - 1.2, Z(RUINA[0] - 1.1, RUINA[1] - 1.2))), "velho": v2((*VELHO, 0)), "lampiao": v2(casa_fora.LAMPIAO), "varal": v2((5.05, 5.55, 0))}}, origens, ("trilha",), {"nettle_plant": (.60, .66, .58), "fern_02": (.46, .50, .46)})
+    reparte.reparte()

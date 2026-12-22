@@ -1,6 +1,7 @@
 // Finalização do sonho da abertura: junta os quadros filmados no Godot e dá a eles cara de lembrança.
 // Os quadros ficam na pasta quadros (sonho_0000.png em diante); as falas entram no jogo, como legenda.
 #include "comum.jsx"
+#include "rosto_mae.jsx"
 
 var QUADROS = new File($.fileName).parent.fsName + "/quadros";
 var L = 1280, A = 720, FPS = 24, DURA = 39;
@@ -66,6 +67,17 @@ var mb = mascara(borda, L / 2, A * 0.52, L * 0.40, A * 0.44, 300);
 mb.inverted = true;
 
 efeito(ajuste("Vinheta", 0, DURA), "ec.stylize.ccvignette", {"Amount": 118, "Angle of View": 46});
+
+// o rosto da mãe é o que ele não consegue lembrar: fica sem traços, na sombra
+var some = ajuste("Rosto perdido", OCO, VAI);
+efeito(some, "ADBE Gaussian Blur 2", {"Blurriness": 19, "Repeat Edge Pixels": 1});
+efeito(some, "ADBE Lumetri", {"Basic Correction/Tone/Exposure": -0.75, "Basic Correction/Saturation": 75});
+mascara(some, L / 2, A / 2, A * 0.44, A * 0.56, 150);
+for (var k = 0; k < ROSTO.length; k++) {
+    var r = ROSTO[k];                                   // sem suavizar: o rastreio já vem de 1/8 em 1/8 de segundo
+    some.property("Position").setValueAtTime(r[0], [r[1] * L, (r[2] + 0.30 * r[3]) * A]);
+    some.property("Scale").setValueAtTime(r[0], [r[3] * 100, r[3] * 100]);
+}
 
 // clarões que emendam os planos
 function clarao(t, forca) {

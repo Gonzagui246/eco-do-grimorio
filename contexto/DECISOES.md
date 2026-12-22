@@ -133,3 +133,4 @@
 - As falas do sonho são legendas do jogo, não ficam gravadas no vídeo (dá para corrigir o texto sem refilmar).
 - Escolha do Claude, o Guilherme pode mudar: na noite da luz só dá para segui-la; os objetos da casa se examinam no dia seguinte.
 - O trecho atual termina antes da conversa com o velho; ela e a caça da lebre com a lança são o próximo.
+- Desempenho: cada luz com sombra redesenha tudo o que alcança. As camadas em `mundo.gd` (mata, casa por fora, interior) dizem quem entra na sombra de qual luz; as construções são separadas por lugar (`blender/casa/reparte.py`). Dentro de casa caiu de 26 para 9 milhões de triângulos por quadro.

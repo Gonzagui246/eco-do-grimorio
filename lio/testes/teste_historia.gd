@@ -30,6 +30,10 @@ func _ready() -> void:
 	await get_tree().process_frame
 	if _cada > 0.0:
 		_fotografa()
+	for c: Control in cap.tela.find_children("*", "Control", true, false):
+		if c.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+			falhas += 1
+			print("FALHOU: %s na frente do mouse" % c.get_class())
 	await cap.jogar(OS.get_environment("ETAPA").to_int())
 	_terminou = true
 	print("%6.1f s  chegou ao fim" % _t)

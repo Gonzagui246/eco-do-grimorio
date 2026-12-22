@@ -157,6 +157,8 @@ func _atualiza() -> void:
 	var k := forca * (1.0 + 0.10 * sin(_tempo * 3.1) + 0.06 * sin(_tempo * 7.7))
 	visible = forca > 0.004
 	_luz.light_energy = 3.0 * k
+	# lá fora ela não redesenha o interior da casa, e vice-versa
+	_luz.shadow_caster_mask = 0xFFFFF & ~(Mundo.CAMADA_CASA if position.z < -4.0 else Mundo.CAMADA_MATA | Mundo.CAMADA_FORA)
 	_nucleo.scale = Vector3.ONE * maxf(0.01, sqrt(maxf(k, 0.0)))
 	(_nucleo.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("forca", k)
 	_halo.scale = Vector3.ONE * maxf(0.01, sqrt(maxf(k, 0.0))) * (1.0 + 0.06 * sin(_tempo * 1.7))
