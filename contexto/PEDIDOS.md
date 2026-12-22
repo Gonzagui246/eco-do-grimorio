@@ -53,3 +53,4 @@
 - Pedido: para a caça da lebre, o Lio tem algumas ferramentas de caça; a arma da caçada é a lança. Status: depois da conversa com o velho (a lança já aparece encostada na casa).
 - Pedido (21/12, 22:17): "Use o programa como o after effects para as cutscenes, se possível, para ficar mais elaborado." Status: feito no sonho da mãe e no título do capítulo (pasta `lio/finalizacao/`).
 - Defeito (22/12): "Não está funcionando mover a camera com o mouse". A tela do escurecer engolia o mouse. Status: corrigido, com verificação no teste da história.
+- Pedido (22/12): "Consegue atualizar nesse PC aqui?" (PC da empresa, ARPA-1316). Status: versão a7fbaf7 copiada para `C:\Claude - Jogo\Jogo\Lio`, com o atalho `Jogar Lio (leve).bat`; ainda não aberta por ele.
