@@ -29,6 +29,7 @@ window/stretch/aspect="expand"
 3d_physics/layer_2="jogador"
 3d_physics/layer_3="inimigos"
 3d_physics/layer_4="interacao"
+3d_physics/layer_5="troncos"
 
 [physics]
 
@@ -56,6 +57,10 @@ luz_ceu={
 luz_longe={
 "type": "vec3",
 "value": Vector3(0.1, 0.17, 0.27)
+}
+folha_abre={
+"type": "float",
+"value": 0.0
 }
 
 [rendering]

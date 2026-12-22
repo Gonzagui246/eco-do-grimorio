@@ -69,7 +69,7 @@ func _ready() -> void:
 	vida = ficha.vida
 	_postura = ficha.postura
 	collision_layer = 4
-	collision_mask = 1 | 2
+	collision_mask = 1 | 2 | 16            # 16 = troncos, que o gigante atravessa mas elas não
 	floor_max_angle = 0.87
 	floor_snap_length = 0.4
 	var c := CollisionShape3D.new()

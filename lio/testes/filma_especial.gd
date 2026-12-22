@@ -2,7 +2,7 @@
 ## godot --path lio --fixed-fps 24 --write-movie q.png -- --especial     QUADRO=s,s grava só essas fotos em /tmp/trf/esp_<s>.png
 extends Node
 
-const DE_ONDE := [Vector3(0.6, 0, 4.4), Vector3(-3.4, 0, 6.6), Vector3(4.2, 0, 7.0), Vector3(-0.8, 0, 9.4)]
+const DE_ONDE := [Vector3(-0.6, 0, -4.4), Vector3(3.4, 0, -6.2), Vector3(-4.0, 0, -6.6), Vector3(0.8, 0, -8.6)]
 
 var mundo: Mundo
 var lio: PlayerController
@@ -22,12 +22,12 @@ func _ready() -> void:
 	for g: String in combate.liberado:
 		combate.liberar(g)
 	combate.magia.liberado = true
-	_chao = mundo.jornada.lugares.patio + Vector3(0, 0.05, -3.0)
+	_chao = mundo.jornada.lugares.patio + Vector3(0, 0.05, 2.6)
 	for b: Node3D in mundo.jornada.bonecos:
 		b.global_position.y -= 60.0
 	lio.controlavel = true
 	lio.cajado_visivel(true)
-	lio.teleportar(_chao, 0.0)
+	lio.teleportar(_chao, PI)
 	lio.camera.cam.make_current()
 	for p: Vector3 in DE_ONDE:
 		var c := Caminhante.new()
@@ -47,7 +47,7 @@ func _ready() -> void:
 	for i in 4:
 		await get_tree().physics_frame
 	for c in _sombras:
-		c._rumo = PI
+		c._rumo = 0.0
 		c._suspeita = 1.0
 		c._troca(Caminhante.E.PERSEGUE)
 	combate.especial.carga = 100.0

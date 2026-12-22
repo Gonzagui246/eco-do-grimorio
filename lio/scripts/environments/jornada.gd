@@ -51,7 +51,7 @@ func montar(atmosfera: Atmosfera) -> void:
 		var f := CylinderShape3D.new()
 		f.radius = t[3]
 		f.height = 5.0
-		_corpo(f, Transform3D(Basis(), Vector3(t[0], t[1] + 2.4, t[2])))
+		_corpo(f, Transform3D(Basis(), Vector3(t[0], t[1] + 2.4, t[2]))).add_to_group("tronco")
 	_copias()
 	_pinheiros_longe()
 	var c := ponto(_dados.lago.centro)

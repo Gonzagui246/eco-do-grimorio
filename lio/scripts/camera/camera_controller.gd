@@ -40,6 +40,7 @@ var _fase := 0.0
 var _tremor := 0.0
 var _empurrao := 0.0
 var _campo := 54.0
+var _subida := 0.0                         # quanto ela sobe por cima do que está atrás do gigante
 var _malhas: Array[Node]
 
 
@@ -116,7 +117,7 @@ func _process(dt: float) -> void:
 	var kg := 1.0 - exp(-girar * dt)
 	_yaw = lerp_angle(_yaw, yaw, kg)
 	_pitch = lerpf(_pitch, pitch, kg)
-	rotation = Vector3(_pitch, _yaw, 0)
+	rotation = Vector3(_pitch - _subida, _yaw, 0)
 
 	var kp := 1.0 - exp(-perfil.suavizacao * dt)
 	# o gigante pede distância: a câmera sobe e recua junto com ele
@@ -130,6 +131,8 @@ func _process(dt: float) -> void:
 	_campo = lerpf(_campo, perfil.campo + 6.0 * pressa, kp)
 	_empurrao *= exp(-7.0 * dt)
 	cam.fov = _campo * (1.0 - _empurrao)
+
+	_subida = lerpf(_subida, _caminho_por_cima() if grande > 0.3 else 0.0, 1.0 - exp(-3.0 * dt))
 
 	# segue o corpo: rápido no plano, mais macio na altura (degraus não sacodem a imagem)
 	var p := _alvo.get_global_transform_interpolated().origin + Vector3.UP * _altura
@@ -169,6 +172,22 @@ func _esmaecer(d: float) -> void:
 	if _alvo.levando:
 		for m: GeometryInstance3D in _alvo.levando.find_children("*", "GeometryInstance3D", true, false):
 			m.transparency = t
+
+
+## Atrás do gigante quase sempre há um barranco ou um muro. Em vez de entrar no corpo dele, a câmera sobe até o caminho abrir.
+func _caminho_por_cima() -> float:
+	var melhor := 0.0
+	var longe := 0.0
+	for i in 5:
+		var a := 0.20 * i
+		var hit := _raio(global_position, global_position + Basis.from_euler(Vector3(_pitch - a, _yaw, 0)) * Vector3.BACK * _dist)
+		if not hit:
+			return a
+		var d := global_position.distance_to(hit.position)
+		if d > longe + 0.6:
+			longe = d
+			melhor = a
+	return melhor
 
 
 func _raio(a: Vector3, b: Vector3) -> Dictionary:

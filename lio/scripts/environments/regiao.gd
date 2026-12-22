@@ -48,13 +48,14 @@ static func ponto(p: Array) -> Vector3:
 	return Vector3(p[0], p[1], p[2])
 
 
-func _corpo(f: Shape3D, t: Transform3D) -> void:
+func _corpo(f: Shape3D, t: Transform3D) -> StaticBody3D:
 	var c := StaticBody3D.new()
 	var s := CollisionShape3D.new()
 	s.shape = f
 	c.add_child(s)
 	c.transform = t
 	add_child(c)
+	return c
 
 
 ## Uma malha do chão: colisão, material misturado e camada certa.

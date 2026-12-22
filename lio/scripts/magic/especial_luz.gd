@@ -15,6 +15,7 @@ const POR_ACERTO := 5.0
 const RITMO := 0.84                     ## os gestos dele são um pouco mais lentos
 const ALCANCE := 2.3                    ## vezes o alcance dos golpes do Lio
 const DANO := 2.6
+const TRONCOS := 1 << 4                  ## camada só dos troncos: o gigante e a câmera dele passam por entre as árvores
 const ASAS := 0.36                      ## abertura das asas ao andar; num golpe elas se abrem
 
 var carga := 0.0                        ## 0 a 100
@@ -46,6 +47,21 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	EfeitosGolpe.sem_ar = false
+	_abre_caminho(0.0)
+
+
+## 0 a 1: as penas, o corpo e as folhas perto da câmera se apagam para não tapar a luta.
+func _abre_caminho(k: float) -> void:
+	RenderingServer.global_shader_parameter_set("folha_abre", 7.0 * k)
+	if _gigante:
+		_gigante._pena.set_shader_parameter("some_perto", 9.0 * k)
+		_gigante._corpo.set_shader_parameter("some_perto", 4.0 * k)
+		_madeira_de_luz.set_shader_parameter("some_perto", 4.0 * k)
+
+
+func _solta_troncos(sim: bool) -> void:
+	for b: StaticBody3D in get_tree().get_nodes_in_group("tronco"):
+		b.collision_layer = TRONCOS if sim else 1
 
 
 ## O corpo de luz fica pronto e escondido desde que o Lio tem o poder, para a primeira vez não engasgar.
@@ -171,7 +187,7 @@ func _virar() -> void:
 	_gigante.surge = 0.0
 	_gigante.abre = 0.0
 	_gigante.forca = 1.0
-	_gigante._pena.set_shader_parameter("some_perto", 0.0)
+	_solta_troncos(true)
 	var t := _novo_tween()
 	t.tween_property(lio, "escala", TAMANHO, 1.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_property(_gigante, "surge", 1.0, 0.95)
@@ -185,8 +201,7 @@ func _virar() -> void:
 		fase = F.GIGANTE
 		for m: MeshInstance3D in _malhas:
 			m.visible = false
-		# feita a transformação, as penas mais perto da câmera se apagam para não tapar a luta
-		_novo_tween().tween_method(func(v: float) -> void: _gigante._pena.set_shader_parameter("some_perto", v), 0.5, 9.0, 0.9))
+		_novo_tween().tween_method(_abre_caminho, 0.05, 1.0, 0.9))
 	mudou.emit(true)
 
 
@@ -239,6 +254,8 @@ func desfazer() -> void:
 	t.chain().tween_callback(func() -> void:
 		fase = F.COMUM
 		EfeitosGolpe.sem_ar = false
+		_abre_caminho(0.0)
+		_solta_troncos(false)
 		_mostra(false)
 		for m: MeshInstance3D in _malhas:
 			m.material_overlay = null)
@@ -253,6 +270,8 @@ func cancelar() -> void:
 		_tween.kill()
 	fase = F.COMUM
 	EfeitosGolpe.sem_ar = false
+	_abre_caminho(0.0)
+	_solta_troncos(false)
 	lio.escala = 1.0
 	lio.virou_luz = 0.0
 	lio.estados.ritmo = 1.0

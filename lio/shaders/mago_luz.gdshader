@@ -7,6 +7,7 @@ uniform vec3 cor : source_color = vec3(1.0, 0.60, 0.20);
 uniform float forca = 1.0;
 uniform float surge = 1.0;             // 0 a 1: o corpo se forma dos pés à cabeça
 uniform float aura = 0.0;              // 1 = por cima de um corpo comum, sem as cores do vértice
+uniform float some_perto = 0.0;        // no jogo: o que passa a menos destes metros da câmera se apaga
 uniform sampler2D ruido : repeat_enable, filter_linear_mipmap;
 varying vec4 marca;
 varying vec3 repouso;
@@ -26,5 +27,6 @@ void fragment() {
 	float ate = surge * 1.35 - 0.15 + (n - 0.5) * 0.22;
 	float feito = mix(smoothstep(marca.b, marca.b + 0.05, ate), 1.0, aura);
 	float frente = (1.0 - aura) * exp(-pow((ate - marca.b) / 0.045, 2.0)) * step(surge, 0.999);
-	ALBEDO = mix(cor, vec3(1.0, 0.90, 0.68), clamp(borda * borda * 0.55, 0.0, 1.0)) * (e * feito + frente * 1.6) * forca * (1.0 - marca.g);
+	float perto = some_perto > 0.0 ? smoothstep(some_perto * 0.35, some_perto, -VERTEX.z) : 1.0;
+	ALBEDO = mix(cor, vec3(1.0, 0.90, 0.68), clamp(borda * borda * 0.55, 0.0, 1.0)) * (e * feito + frente * 1.6) * forca * perto * (1.0 - marca.g);
 }

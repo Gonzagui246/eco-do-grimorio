@@ -105,7 +105,7 @@ func _arvores() -> void:
 		var f := CylinderShape3D.new()
 		f.radius = 0.24 * l[3]
 		f.height = 5.0
-		_corpo(f, Transform3D(Basis(), Vector3(l[0], l[1] + 2.4, l[2])))
+		_corpo(f, Transform3D(Basis(), Vector3(l[0], l[1] + 2.4, l[2]))).add_to_group("tronco")
 
 
 func _plantas() -> void:
