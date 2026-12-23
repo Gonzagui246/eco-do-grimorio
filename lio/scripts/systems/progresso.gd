@@ -4,7 +4,6 @@ extends Node
 signal mudou
 signal ganhou_experiencia(quanto: int)
 
-const SALVO := "user://progresso.json"
 const VIDA_BASE := 100.0
 const CONCENTRACAO_BASE := 100.0
 ## Pertences: nome, descrição e o que acontece ao usar.
@@ -25,10 +24,22 @@ var escritos: Array[String] = []        ## papéis já lidos (textos/escritos.js
 var vida_extra := 0.0
 var prova := false                      ## campo de prova: tudo liberado e nada é salvo
 var _guardado := {}
+var _salvo := arquivo("progresso.json")
+
+
+## Onde o jogo grava. A partida de verdade tem uma pasta só dela; testes, fotos e filmagens (tudo que abre sem janela ou com
+## opções depois de "--") gravam em outra, para nunca mexerem no progresso de quem joga.
+func arquivo(nome: String) -> String:
+	var teste := DisplayServer.get_name() == "headless"
+	for a in OS.get_cmdline_user_args():
+		teste = teste or a != "--leve"
+	var pasta := "user://testes/" if teste else "user://partida/"
+	DirAccess.make_dir_recursive_absolute(pasta)
+	return pasta + nome
 
 
 func _ready() -> void:
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SALVO)) if FileAccess.file_exists(SALVO) else null
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(_salvo)) if FileAccess.file_exists(_salvo) else null
 	_ler(d if d is Dictionary else {})
 
 
@@ -52,7 +63,7 @@ func salvar() -> void:
 	mudou.emit()
 	if prova:
 		return
-	var f := FileAccess.open(SALVO, FileAccess.WRITE)
+	var f := FileAccess.open(_salvo, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(_dados()))
 

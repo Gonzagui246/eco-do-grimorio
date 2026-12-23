@@ -7,7 +7,7 @@ extends Node
 signal etapa_mudou(etapa: int)
 
 enum Etapa { LENHA, LAREIRA, DESCANSO, SONHO, LUZ, CASA_VAZIA, VOLTA, MANHA, TREINO, PARTIDA, FIM }
-const SALVO := "user://capitulo1_volta.json"     ## o nome muda quando a ordem das etapas muda
+const SALVO := "capitulo1_volta.json"     ## na pasta da partida (Progresso.arquivo); o nome muda quando a ordem das etapas muda
 const TEXTOS := "res://textos/capitulo1.json"
 const FILMES := "res://assets/filmes/"
 const FIXAS := ["lareira", "escritos", "bau", "cama_cedo", "pele", "carvalho", "boneco_pequeno", "cavalinho", "chamine", "poco"]     ## o que existe no mundo o capítulo todo
@@ -54,13 +54,14 @@ func _ready() -> void:
 
 
 static func etapa_salva() -> int:
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SALVO)) if FileAccess.file_exists(SALVO) else null
+	var salvo := Progresso.arquivo(SALVO)
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(salvo)) if FileAccess.file_exists(salvo) else null
 	return clampi(int(d.get("etapa", 0)), 0, Etapa.PARTIDA) if d is Dictionary else 0
 
 
 func _salvar(e: Etapa) -> void:
 	etapa = e
-	var f := FileAccess.open(SALVO, FileAccess.WRITE)
+	var f := FileAccess.open(Progresso.arquivo(SALVO), FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"etapa": e}))
 	etapa_mudou.emit(e)
