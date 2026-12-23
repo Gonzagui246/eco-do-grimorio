@@ -5,7 +5,7 @@ extends AnimationTree
 
 signal pisou(forca: float)
 
-const PASSADA := {"andar": 1.40, "correr": 2.45, "disparar": 4.40, "agachado_andar": 1.02, "andar_tras": 0.95, "andar_esquerda": 0.74, "andar_direita": 0.74}        ## as mesmas de blender/lio_captura.py
+const PASSADA := {"andar": 1.40, "correr": 2.70, "disparar": 4.40, "agachado_andar": 1.02, "andar_tras": 0.95, "andar_esquerda": 0.74, "andar_direita": 0.74}        ## as mesmas de blender/lio_captura.py
 const CICLOS := ["cansado", "solto_cansado", "solto_parado", "solto_andar", "solto_correr", "solto_disparar", "bracada", "machado_pronto", "lanca_mira", "sentado_fogo", "assa", "guarda", "parado", "agachado_parado", "andar", "correr", "disparar", "agachado_andar", "andar_tras", "andar_esquerda", "andar_direita"]
 ## Gestos de corpo inteiro: nome, segundos para entrar e para sair.
 const GESTOS := [["ajeita", 0.45, 0.45], ["parar", 0.10, 0.28], ["virar", 0.06, 0.18],
@@ -19,7 +19,7 @@ const GESTOS := [["ajeita", 0.45, 0.45], ["parar", 0.10, 0.28], ["virar", 0.06, 
 const DESCANSO := Vector2(9.0, 17.0)    ## parado este tempo, ele ajeita o cajado e o cachecol
 ## Ossos que mudam quando o Lio não leva o cajado, e quando carrega lenha.
 const BRACO := ["Shoulder", "UpperArm", "LowerArm", "Hand", "Index", "Middle", "Ring", "Little", "Thumb"]
-const VEL := {"andar": 1.5, "correr": 3.7, "disparar": 6.0}
+const VEL := {"andar": 1.4, "correr": 3.3, "disparar": 5.6}
 
 var _corpo: PlayerController
 var _esqueleto: Skeleton3D

@@ -107,7 +107,7 @@ func _movimento() -> void:
 	Input.action_press("mover_tras")
 	await _espera(0.1)
 	_ok("meia-volta", lio.estados.atual == S.TURN)
-	await _espera(0.9)
+	await _espera(1.8)
 	_ok("volta correndo", lio.velocity.z < -2.0, "z = %.2f m/s" % lio.velocity.z)
 	_solta()
 	await _espera(1.0)

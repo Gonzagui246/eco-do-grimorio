@@ -24,6 +24,10 @@ var escala := 1.0                       ## tamanho do corpo; no especial ele cre
 var folego := Folego.new()              ## o ar: esquivar e disparar gastam
 var gesto_que_anda := ""                ## este gesto leva o corpo junto, na direção de `para_onde`
 var para_onde := Vector3.FORWARD
+var _v_antes := 0.0
+var _embalo := 0.0                      ## a velocidade que o corpo está fazendo força para ter
+var _pende := 0.0                       ## inclinação à frente ou para trás, em radianos
+var _deita := 0.0
 var virou_luz := 0.0                    ## 1 = o corpo comum sumiu dentro do corpo de luz
 var _capsula: CapsuleShape3D
 var _rumo_alvo := 0.0
@@ -136,22 +140,19 @@ func _locomover(d: Vector3, dt: float) -> void:
 	var forca := d.length()
 
 	if estados.atual == S.TURN:
-		if estados.tempo < dados.tempo_meia_volta:
-			_acelerar(Vector3.ZERO if estados.tempo < dados.tempo_meia_volta * 0.45 else d * dados.correr * 0.7, dados.freio * 1.15, dt)
-			if forca > 0.1:
-				_rumo_alvo = atan2(d.x, d.z)
+		if v > dados.vira_a and forca > 0.1 and rad_to_deg(plana.angle_to(d)) > 70.0:
+			_acelerar(Vector3.ZERO, dados.freio * 1.25, dt)
 			return
 		estados.trocar(S.RUN if forca > 0.1 else S.IDLE, true)
 
 	if forca < 0.1:
 		if not agachado and escala < 1.1 and v > dados.velocidade_parada and estados.atual in [S.RUN, S.SPRINT]:
 			estados.trocar(S.STOP)
-			animador.tocar("parar")
 		elif agachado:
 			estados.trocar(S.CROUCH)
-		elif estados.atual != S.STOP or estados.tempo > 0.45:
+		elif estados.atual != S.STOP or v < 0.15:
 			estados.trocar(S.IDLE)
-		_acelerar(Vector3.ZERO, dados.freio * (0.62 if estados.atual == S.STOP else 0.8), dt)
+		_acelerar(Vector3.ZERO, dados.freio, dt)
 		if em_foco():
 			_olhar_na_luta()
 		elif encarando():
@@ -161,12 +162,11 @@ func _locomover(d: Vector3, dt: float) -> void:
 	if em_foco():
 		estados.trocar(S.CROUCH if agachado else S.WALK)
 		_olhar_na_luta()
-		_acelerar(d * (dados.agachado * 0.7 if agachado else dados.foco) * passo() * (1.25 if encarando() else 1.0), dados.aceleracao, dt)
+		_acelerar(d * (dados.agachado * 0.7 if agachado else dados.foco) * passo() * (1.25 if encarando() else 1.0), dados.na_luta, dt)
 		return
 
 	if not agachado and escala < 1.1 and v > dados.velocidade_minima and rad_to_deg(plana.angle_to(d)) > dados.angulo_meia_volta:
 		estados.trocar(S.TURN)
-		animador.tocar("virar")
 		return
 
 	var alvo := dados.correr
@@ -188,10 +188,19 @@ func _locomover(d: Vector3, dt: float) -> void:
 			alvo *= dados.sem_ar
 	alvo *= passo()
 	_rumo_alvo = atan2(d.x, d.z)
-	# responde na hora; só correndo no máximo a curva abre um pouco, com peso
+	# ele anda para onde o corpo aponta: ganha velocidade aos poucos, perde nas curvas fechadas e desenha um arco
 	var frente := Vector3(sin(rumo), 0, cos(rumo))
-	var alinhado := clampf(frente.dot(d.normalized()), 0.0, 1.0)
-	_acelerar(d.normalized().lerp(frente, 0.30 if estados.atual == S.SPRINT else 0.08).normalized() * alvo * lerpf(0.70, 1.0, alinhado), dados.aceleracao, dt)
+	alvo *= lerpf(0.30, 1.0, smoothstep(-0.2, 0.9, frente.dot(d.normalized())))
+	if v < 0.3 or rad_to_deg(plana.angle_to(frente)) < 50.0:
+		# contra uma pedra ou um degrau ele continua fazendo força, em vez de recomeçar do zero a cada instante
+		_embalo = clampf(_embalo, v, v + 1.4)
+		var a := lerpf(dados.aceleracao, dados.aceleracao_disparado, smoothstep(dados.andar, dados.disparar, _embalo)) if alvo > _embalo else dados.freio
+		_embalo = move_toward(_embalo, alvo, a * dt)
+		var p := frente * _embalo
+		velocity.x = p.x
+		velocity.z = p.z
+	else:                                   # vinha de lado ou de costas (esquiva, mira): primeiro acerta o passo
+		_acelerar(frente * alvo, dados.na_luta, dt)
 
 
 ## Mirando, ele olha para onde a câmera aponta; com um inimigo quase no centro, olha para ele.
@@ -212,16 +221,23 @@ func _acelerar(alvo: Vector3, a: float, dt: float) -> void:
 
 func _girar(dt: float) -> void:
 	var v := velocidade_plana()
-	var maximo := lerpf(dados.giro, dados.giro_disparado, smoothstep(dados.correr, dados.disparar, v))
-	if estados.atual == S.TURN:
-		maximo = PI / dados.tempo_meia_volta
+	# solto pelo mundo o corpo pesa para virar; lutando ou mirando ele responde
+	var solto := estados.livre() and not em_foco() and not encarando()
+	var maximo := lerpf(dados.giro, dados.giro_disparado, smoothstep(dados.andar, dados.disparar, v)) if solto else 12.0
+	if estados.atual == S.TURN and v > dados.vira_a:
+		maximo = 0.6
 	maximo /= 1.0 + (escala - 1.0) * 0.35
 	var falta := angle_difference(rumo, _rumo_alvo)
-	var quanto := clampf(falta * 11.0, -maximo, maximo)
-	giro_atual = lerpf(giro_atual, quanto, 1.0 - exp(-14.0 * dt))
+	var quanto := clampf(falta * (7.0 if solto else 11.0), -maximo, maximo)
+	giro_atual = lerpf(giro_atual, quanto, 1.0 - exp(-(9.0 if solto else 14.0) * dt))
 	rumo = wrapf(rumo + (giro_atual * dt if absf(giro_atual * dt) < absf(falta) or signf(giro_atual) != signf(falta) else falta), -PI, PI)
-	var deita := deg_to_rad(dados.inclinacao) * clampf(giro_atual / 4.0, -1, 1) * smoothstep(1.5, dados.disparar, v)
-	visual.basis = (Basis(Vector3.UP, rumo) * Basis(Vector3.BACK, -deita)).scaled(Vector3.ONE * escala)
+	# o peso aparece no corpo: à frente ao arrancar, para trás ao frear, para dentro na curva
+	var andando := estados.livre() and controlavel and not agachado
+	var ganho := (v - _v_antes) / dt if andando else 0.0
+	_v_antes = v
+	_pende = lerpf(_pende, deg_to_rad(dados.arranco) * clampf(ganho / 8.0, -0.8, 1.0), 1.0 - exp(-7.0 * dt))
+	_deita = lerpf(_deita, deg_to_rad(dados.inclinacao) * clampf(giro_atual * v / 12.0, -1, 1) if andando else 0.0, 1.0 - exp(-8.0 * dt))
+	visual.basis = (Basis(Vector3.UP, rumo) * Basis(Vector3.BACK, -_deita) * Basis(Vector3.RIGHT, _pende)).scaled(Vector3.ONE * escala)
 
 
 func alternar_agachado() -> void:

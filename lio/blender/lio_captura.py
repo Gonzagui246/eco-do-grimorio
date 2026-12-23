@@ -405,7 +405,7 @@ def gesto(nome, clipe, ini, fim, seg, rm=None, distancia=None, dedos=G.PUNHO, ar
     return pose
 
 
-PASSADA = {'andar': 1.40, 'correr': 2.45, 'disparar': 4.40, 'andar_tras': .95, 'andar_esquerda': .74, 'andar_direita': .74}
+PASSADA = {'andar': 1.40, 'correr': 2.70, 'disparar': 4.40, 'andar_tras': .95, 'andar_esquerda': .74, 'andar_direita': .74}
 
 
 def lista():
@@ -415,9 +415,9 @@ def lista():
     lado_a_lado = lambda: G.carrega((-.15, -.13, -.40), .02, (-.04, -.55, 1), .004)
     c['andar'] = (cx(nome='walk-relaxed', passada=S['andar'], baixa=.012, arma=G.bengala(S['andar'])), 1., True, F * S['andar'])
     c['solto_andar'] = (cx(nome='walk-relaxed', passada=S['andar'], baixa=.012), 1., True, F * S['andar'])
-    c['correr'] = (cx(nome='polearm-run', passada=S['correr'], baixa=.02, arma='duas'), 1., True, F * S['correr'])
-    c['solto_correr'] = (cx(nome='polearm-run', passada=S['correr'], baixa=.02, bracos='sprint', dedos=(38, 48, 30)), 1., True, F * S['correr'])
-    c['disparar'] = (cx(nome='sprint', passada=S['disparar'], ergue=.42, arma=G.carrega((-.20, .06, -.44), .10, (-.14, .96, .24)), dedos=(40, 50, 30)), 1., True, F * S['disparar'])
+    c['correr'] = (cx(nome='run-female', passada=S['correr'], abre=.030, arma=G.carrega((-.16, -.02, -.46), .13, (-.10, -.93, .22)), dedos=(38, 48, 30)), 1., True, F * S['correr'])
+    c['solto_correr'] = (cx(nome='run-female', passada=S['correr'], abre=.030, dedos=(38, 48, 30)), 1., True, F * S['correr'])
+    c['disparar'] = (cx(nome='sprint', passada=S['disparar'], ergue=.42, arma=G.carrega((-.17, .00, -.44), .14, (-.10, -.95, .14)), dedos=(40, 50, 30)), 1., True, F * S['disparar'])
     c['solto_disparar'] = (cx(nome='sprint', passada=S['disparar'], ergue=.42, dedos=(48, 58, 36)), 1., True, F * S['disparar'])
     c['andar_tras'] = (cx(nome='walk-backwards', passada=S['andar_tras'], direcao=(0, 1, 0), arma=lado_a_lado()), 1., True, -F * S['andar_tras'])
     # no acervo, esquerda e direita dos passos de lado são as de quem olha

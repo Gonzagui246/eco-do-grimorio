@@ -3,25 +3,28 @@ class_name MovementData
 extends Resource
 
 @export_group("Velocidades (m/s)")
-@export var andar := 1.5
-@export var correr := 3.7
-@export var disparar := 6.0
+@export var andar := 1.4
+@export var correr := 3.3
+@export var disparar := 5.6
 @export var agachado := 1.15
 @export var foco := 1.75
 
 @export_group("Peso")
-@export var aceleracao := 20.0         ## m/s²: quanto maior, mais leve ele parece
-@export var freio := 21.0
-@export var giro := 14.0               ## rad/s parado ou andando
-@export var giro_disparado := 7.5      ## rad/s correndo no máximo
-@export var inclinacao := 6.5          ## graus que o corpo deita nas curvas
+@export var aceleracao := 7.5          ## m/s² ao arrancar: quanto maior, mais leve ele parece
+@export var aceleracao_disparado := 3.2 ## m/s² perto da velocidade máxima
+@export var freio := 8.0
+@export var na_luta := 11.0            ## m/s² mirando, em passos curtos
+@export var giro := 6.0                ## rad/s parado ou andando
+@export var giro_disparado := 2.8      ## rad/s correndo no máximo
+@export var inclinacao := 8.0          ## graus que o corpo deita nas curvas
+@export var arranco := 7.0             ## graus que o tronco vai à frente ao arrancar e para trás ao frear
 @export var gravidade := 20.0
 
 @export_group("Meia-volta e parada")
-@export var angulo_meia_volta := 150.0 ## graus entre o movimento e o comando
-@export var tempo_meia_volta := 0.30
-@export var velocidade_parada := 2.9   ## a partir daqui ele freia com o corpo; qualquer comando interrompe
-@export var velocidade_minima := 4.4   ## abaixo disso não há meia-volta: ele só vira
+@export var angulo_meia_volta := 125.0 ## graus entre o movimento e o comando
+@export var velocidade_parada := 2.4   ## a partir daqui ele freia com o corpo; qualquer comando interrompe
+@export var velocidade_minima := 2.2   ## abaixo disso não há meia-volta: ele só vira
+@export var vira_a := 0.8              ## m/s: na meia-volta ele freia até aqui e só então gira
 
 @export_group("Fôlego")
 @export var folego := 100.0            ## quanto ar cabe
