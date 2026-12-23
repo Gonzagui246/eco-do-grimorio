@@ -1,0 +1,457 @@
+{
+ "curral": {
+  "nome": "O curral cheio",
+  "tipo": "folha",
+  "dono": "senhor",
+  "paginas": [
+   {
+    "desenho": "marca",
+    "textos": [
+     [
+      "Não são bichos. Bicho caça porque tem fome.",
+      [
+       115,
+       170,
+       690
+      ],
+      56
+     ],
+     [
+      "Estes passaram pelo curral cheio e não olharam. Deram a volta na casa da menina que acendia velas com os dedos, e ficaram.",
+      [
+       115,
+       170,
+       690
+      ],
+      56
+     ],
+     [
+      "Nada que nasceu neste mundo sabe esperar assim.",
+      [
+       115,
+       170,
+       690
+      ],
+      56
+     ]
+    ]
+   }
+  ]
+ },
+ "criaturas": {
+  "nome": "Desenhos das sombras",
+  "tipo": "folha",
+  "dono": "senhor",
+  "paginas": [
+   {
+    "desenho": "criaturas",
+    "textos": [
+     [
+      "O que anda como homem recua antes de bater, e a pele dele acende. Depois do golpe, demora a se firmar. Se vier coberto de pedra, madeira resvala: vi um partir a casca caindo do barranco.",
+      [
+       85,
+       672,
+       745
+      ],
+      37
+     ],
+     [
+      "Do grande só tenho o desenho da pegada. Não esperei pelo resto.",
+      [
+       395,
+       985,
+       410
+      ],
+      40
+     ]
+    ]
+   }
+  ]
+ },
+ "carta": {
+  "nome": "A quem entrar depois de mim",
+  "tipo": "folha",
+  "dono": "senhor",
+  "paginas": [
+   {
+    "desenho": "marca",
+    "textos": [
+     [
+      "A quem entrar depois de mim.",
+      [
+       105,
+       110,
+       700
+      ],
+      48
+     ],
+     [
+      "Fiquei porque alguém precisava anotar. Os protetores partiram para o norte e nenhum voltou. A lenha acaba esta semana.",
+      [
+       105,
+       110,
+       700
+      ],
+      48
+     ],
+     [
+      "Na primeira noite vi uma mulher atravessar a mata, sozinha, com tudo aquilo atrás dela. Podia ter descido em silêncio até o rio. Subiu para a montanha, gritando, para que a ouvissem.",
+      [
+       105,
+       110,
+       700
+      ],
+      48
+     ]
+    ]
+   },
+   {
+    "textos": [
+     [
+      "Levei anos para entender. Ela estava levando as criaturas para longe de alguma coisa.",
+      [
+       105,
+       130,
+       700
+      ],
+      50
+     ],
+     [
+      "Procurei por ela lá em cima até a neve fechar o caminho. Nunca encontrei um corpo. O que aprendi ficou na cabana, com a porta encostada.",
+      [
+       105,
+       130,
+       700
+      ],
+      50
+     ],
+     [
+      "Se houver fogo nesta lareira quando você chegar, não fui eu que acendi.",
+      [
+       105,
+       130,
+       700
+      ],
+      50
+     ]
+    ]
+   }
+  ]
+ },
+ "diario": {
+  "nome": "O diário do avô",
+  "tipo": "livro",
+  "dono": "avo",
+  "paginas": [
+   {
+    "desenho": "diario_1",
+    "textos": [
+     [
+      "O menino nasceu hoje. Berrou até eu chegar perto e então ficou me olhando, muito sério, como quem cobra uma dívida.",
+      [
+       880,
+       130,
+       620
+      ],
+      42
+     ]
+    ]
+   },
+   {
+    "desenho": "diario_2",
+    "textos": [
+     [
+      "Fiz três bonecos de madeira no quintal. Um do tamanho dele. A mãe diz que é cedo. Espero que ela tenha razão.",
+      [
+       880,
+       130,
+       620
+      ],
+      42
+     ]
+    ]
+   },
+   {
+    "desenho": "diario_3",
+    "textos": [
+     [
+      "Abri o oco do carvalho até o porão antigo. Cabe uma criança, sentada. Trabalhei duas semanas nisso e rezo para ter sido à toa.",
+      [
+       880,
+       130,
+       620
+      ],
+      42
+     ]
+    ]
+   },
+   {
+    "desenho": "diario_4",
+    "textos": [
+     [
+      "Combinei com a mãe dele o que fazer se o pior vier: o menino no oco, e ela para a montanha, fazendo barulho.",
+      [
+       880,
+       110,
+       620
+      ],
+      38
+     ],
+     [
+      "Ela não chorou. Só perguntou quem volta para buscá-lo. Eu disse: quem de nós sobrar.",
+      [
+       880,
+       110,
+       620
+      ],
+      38
+     ]
+    ]
+   },
+   {
+    "desenho": "marca",
+    "textos": [
+     [
+      "Parto antes da neve e espero por ela lá em cima.",
+      [
+       880,
+       130,
+       620
+      ],
+      40
+     ],
+     [
+      "O embrulho fica. Não é lenha nem brinquedo. Guardem longe do fogo e longe de perguntas.",
+      [
+       880,
+       130,
+       620
+      ],
+      40
+     ]
+    ]
+   },
+   {
+    "desenho": "diario_6",
+    "textos": [
+     [
+      "Lio, se for você lendo, perdoe a letra. Um velho esquece que o neto cresce.",
+      [
+       880,
+       90,
+       620
+      ],
+      34
+     ],
+     [
+      "Se elas vierem, é você que procuram. O motivo eu não escrevo, porque este caderno pode cair em outras mãos. Vá ao lugar do mapa. Ele responde melhor do que eu.",
+      [
+       880,
+       90,
+       620
+      ],
+      34
+     ],
+     [
+      "Seu avô",
+      [
+       1180,
+       900,
+       320
+      ],
+      42
+     ]
+    ]
+   }
+  ]
+ },
+ "manual": {
+  "nome": "O manual da cabana",
+  "tipo": "livro",
+  "dono": "senhor",
+  "paginas": [
+   {
+    "desenho": "manual_1",
+    "textos": [
+     [
+      "Traduzi o que pude. As letras mudam quando eu canso.",
+      [
+       880,
+       130,
+       620
+      ],
+      42
+     ],
+     [
+      "Primeiro acalme o peito. Depois dê forma. Só então solte.",
+      [
+       880,
+       130,
+       620
+      ],
+      46
+     ],
+     [
+      "Quem solta antes da hora só faz fumaça. Eu só faço fumaça.",
+      [
+       880,
+       130,
+       620
+      ],
+      42
+     ]
+    ]
+   },
+   {
+    "desenho": "manual_2",
+    "textos": [
+     [
+      "A raiz roxa veio com eles. Não se corta: cresce no lugar do corte, mais grossa.",
+      [
+       880,
+       130,
+       620
+      ],
+      42
+     ],
+     [
+      "Mas encolhe perto do braseiro. O forjador do Carvalhal riu quando contei. Disse que tudo o que é vivo tem medo dele.",
+      [
+       880,
+       130,
+       620
+      ],
+      42
+     ],
+     [
+      "Vou descer e pedir que me ensine. Se eu não voltar, a porta está encostada.",
+      [
+       880,
+       130,
+       620
+      ],
+      42
+     ]
+    ]
+   }
+  ]
+ },
+ "registro": {
+  "nome": "O registro do cerco",
+  "tipo": "folha",
+  "dono": "forjador",
+  "paginas": [
+   {
+    "desenho": "aldeia_registro",
+    "textos": [
+     [
+      "Dia 1. Três na casa do padeiro. Febre. A sombra demora a voltar para os pés deles.",
+      [
+       105,
+       100,
+       700
+      ],
+      25
+     ],
+     [
+      "Dia 4. Onze. Fechei o portão. Ninguém sai, ninguém entra. Perguntaram se era castigo.",
+      [
+       105,
+       215,
+       700
+      ],
+      25
+     ],
+     [
+      "Dia 9. Os mortos levantaram. Risquei os nomes antes de acender.",
+      [
+       105,
+       330,
+       700
+      ],
+      25
+     ],
+     [
+      "Dia 10. Gritaram como gente. Ainda escuto.",
+      [
+       105,
+       445,
+       700
+      ],
+      25
+     ]
+    ]
+   },
+   {
+    "textos": [
+     [
+      "Dia 14. Sobrou a filha do oleiro. Não adoeceu. As raízes dão a volta na casa dela.",
+      [
+       105,
+       130,
+       700
+      ],
+      29
+     ],
+     [
+      "Dia 15. Não queimei aquela casa. Escrevo aqui para que alguém me pergunte por quê.",
+      [
+       105,
+       380,
+       700
+      ],
+      29
+     ],
+     [
+      "Dia 16. Ela não estava mais lá. A porta estava fechada por dentro.",
+      [
+       105,
+       630,
+       700
+      ],
+      29
+     ]
+    ]
+   }
+  ]
+ },
+ "copia_carta": {
+  "nome": "Carta copiada",
+  "tipo": "folha",
+  "dono": "senhor",
+  "paginas": [
+   {
+    "desenho": "marca",
+    "textos": [
+     [
+      "Copiei antes que a umidade a levasse. Não sei quem escreveu, nem a quem.",
+      [
+       105,
+       130,
+       700
+      ],
+      50
+     ],
+     [
+      "“Não nasceram em lugar nenhum. Alguém as chamou, e não sabemos com que palavras. Onde elas aparecem o capim cresce torto e os relógios param.”",
+      [
+       105,
+       130,
+       700
+      ],
+      50
+     ],
+     [
+      "“Se descobrir, não responda por escrito.”",
+      [
+       105,
+       130,
+       700
+      ],
+      50
+     ]
+    ]
+   }
+  ]
+ }
+}

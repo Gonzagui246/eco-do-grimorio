@@ -1,0 +1,253 @@
+{
+ "conversa": [
+  [
+   "corta"
+  ],
+  [
+   "lio",
+   "Ouvi alguém pedir socorro. O senhor está ferido?"
+  ],
+  [
+   "senhor",
+   "Entre. Feche a porta, a noite é curiosa."
+  ],
+  [
+   "lio",
+   "O senhor precisa de ajuda?"
+  ],
+  [
+   "senhor",
+   "Não sou eu quem precisa de ajuda. É você."
+  ],
+  [
+   "lio",
+   "Acho que há um engano."
+  ],
+  [
+   "senhor",
+   "Há vários. Sente-se. A sopa esfria."
+  ],
+  [
+   "corta"
+  ],
+  [
+   "senhor",
+   "Este vale teve sete aldeias. Da janela de uma se via a luz da outra."
+  ],
+  [
+   "senhor",
+   "Ninguém trancava a porta. Havia quem cuidasse disso. Protetores."
+  ],
+  [
+   "senhor",
+   "Curavam febre com a palma da mão. Acendiam o fogo sem pederneira."
+  ],
+  [
+   "lio",
+   "Histórias de criança."
+  ],
+  [
+   "senhor",
+   "Também achei. Até ver."
+  ],
+  [
+   "corta"
+  ],
+  [
+   "senhor",
+   "Depois veio uma noite em que o céu mudou de cor. Foi quando elas começaram a cair."
+  ],
+  [
+   "senhor",
+   "Andei por lá depois. O trigo no celeiro. O gado, vivo. O ouro, na gaveta."
+  ],
+  [
+   "senhor",
+   "Aquilo não veio tomar nada. Veio procurar alguém."
+  ],
+  [
+   "lio",
+   "Procurar quem?"
+  ],
+  [
+   "senhor",
+   "Coma. Você está magro."
+  ],
+  [
+   "corta"
+  ],
+  [
+   "senhor",
+   "Quase não vejo você por estas bandas. Como leva a vida?"
+  ],
+  [
+   "lio",
+   "Corto lenha. Caço. Durmo."
+  ],
+  [
+   "senhor",
+   "Isso é o que você faz. Perguntei como vive."
+  ],
+  [
+   "lio",
+   "Não vejo sentido neste mundo. Nunca mais tive ninguém da minha família."
+  ],
+  [
+   "lio",
+   "Eu sobrevivo até quando conseguir."
+  ],
+  [
+   "senhor",
+   "E como achou esta casa? Ela não fica no caminho de nada."
+  ],
+  [
+   "lio",
+   "Segui uma luz. Ela falava."
+  ],
+  [
+   "senhor",
+   "Os protetores também viam o que os outros não viam. É assim que começa."
+  ],
+  [
+   "senhor",
+   "Você tem potencial para se tornar um grande mago."
+  ],
+  [
+   "senhor",
+   "Talvez até consiga enfrentar aquilo que destruiu este mundo."
+  ],
+  [
+   "lio",
+   "Eu sou um camponês. Nunca fiz nada além de sobreviver."
+  ],
+  [
+   "senhor",
+   "Então é um bobo. Guardou uma casa a vida toda e nunca perguntou o que ela guardava."
+  ],
+  [
+   "corta"
+  ],
+  [
+   "senhor",
+   "Encontre o seu sentido, Lio. Os seus teriam orgulho de ver você procurar."
+  ],
+  [
+   "lio",
+   "Eu sonho com a minha mãe. Ela corre comigo e me deixa numa árvore."
+  ],
+  [
+   "senhor",
+   "E nunca se perguntou por que ela correu de volta para o fogo?"
+  ],
+  [
+   "lio",
+   "Eu não falei de fogo nenhum."
+  ],
+  [
+   "senhor",
+   "A mata cheia daquilo, e nenhuma olhou dentro do oco. Acha que foi sorte?"
+  ],
+  [
+   "lio",
+   "Sempre achei."
+  ],
+  [
+   "senhor",
+   "Um oco daquele tamanho não nasce. Alguém o cavou, semanas antes."
+  ],
+  [
+   "lio",
+   "Quem?"
+  ],
+  [
+   "senhor",
+   "Você passou a vida pisando na resposta."
+  ],
+  [
+   "corta"
+  ]
+ ],
+ "preambulo": [
+  "Esta mata já teve vozes.",
+  "Havia um poço. A gente disputava quem puxava o balde.",
+  "Depois vieram as criaturas. Eu não vi nada. Só ouvi.",
+  "A vida inteira lembrei dos gritos. Hoje sei para onde eles iam."
+ ],
+ "pensamentos": {
+  "li_nomes": [
+   "Carvalhal. Minha mãe dizia esse nome.",
+   "Eu nunca soube para que lado ficava."
+  ],
+  "porta_encostada": [
+   "Se ela voltar antes de mim, está aberta."
+  ],
+  "li_manual": [
+   "A letra do senhor. E isto não é reza. É instrução."
+  ],
+  "li_copia": [
+   "Nem eles sabiam o que era. E eram eles que sabiam."
+  ],
+  "aldeia_vista": [
+   "O Carvalhal. Do outro lado da montanha, a vida inteira.",
+   "Quem ainda põe lenha no fogo de uma aldeia morta?"
+  ],
+  "raiz_resiste": [
+   "Fecha no lugar do corte. O senhor avisou, no livro da cabana."
+  ],
+  "estrada_aberta": [
+   "Há um moinho riscado no mapa. Rio acima."
+  ]
+ },
+ "sonho_jogavel": {
+  "acorda": [
+   [
+    "mae",
+    "Lio! Lio, acorda!"
+   ],
+   [
+    "mae",
+    "Minha mão. Não solta a minha mão."
+   ]
+  ],
+  "vulto": [
+   [
+    "menino",
+    "Mãe, o que é aquilo?"
+   ],
+   [
+    "mae",
+    "Não olha. Olha para mim. Só para mim."
+   ]
+  ],
+  "fogo": [
+   [
+    "menino",
+    "O fogo está indo contra o vento."
+   ],
+   [
+    "mae",
+    "Eu sei. Desse fogo você não precisa ter medo."
+   ]
+  ],
+  "telhado": [
+   [
+    "menino",
+    "E o vovô?"
+   ],
+   [
+    "mae",
+    "Ele já fez a parte dele. Corre."
+   ]
+  ],
+  "ficou_para_tras": [
+   [
+    "mae",
+    "Aqui! Comigo!"
+   ],
+   [
+    "mae",
+    "Só mais um pouco, meu amor."
+   ]
+  ]
+ }
+}
