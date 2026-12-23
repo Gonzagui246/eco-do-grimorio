@@ -47,6 +47,9 @@ def suave(t):
 # ---------------------------------------------------------------- mão e cajado
 def _pegada():
     """Eixo do cabo, direção dos dedos e centro da pegada na mão direita em descanso."""
+    if MAOS_DE_GENTE:
+        import lio_maos
+        return lio_maos.pegada_do_cabo()
     u = (A['RightIndexProximal'] - A['RightLittleProximal']).normalized()
     f = (A['RightMiddleProximal'] - A['RightHand']).normalized()
     n = u.cross(f).normalized()
@@ -56,6 +59,7 @@ def _pegada():
     return u, f, n, A['RightMiddleProximal'] - A['RightHand'] + f * .006 + n * .034
 
 
+MAOS_DE_GENTE = getattr(L, 'MAOS_DE_GENTE', True)            # dedos do Handcraft (lio_maos); as criaturas desligam em lio_modelo antes de importar
 U0, F0, N0, PEGA = _pegada()
 
 
@@ -65,8 +69,22 @@ def ossos_extra():
     return [('Cajado', 'RightHand', c, c + U0 * .12)]
 
 
+def ajusta_cabo(arm):
+    """Leva o osso do cajado, no esqueleto já gravado, para o centro da pegada atual."""
+    c = A['RightHand'] + PEGA
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode='EDIT')
+    b = arm.data.edit_bones['Cajado']
+    z = b.z_axis.copy()
+    b.head, b.tail = c, c + U0 * .12
+    b.align_roll(z)
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+
 # ---------------------------------------------------------------- pose
 class Pose:
+    fase = None                                             # (fração, segundos, repete) do movimento que está sendo gravado
+
     def __init__(s):
         s.r = {}                                            # rotação local (eixos do personagem)
         s.quadril = V((0, 0, 0))
@@ -171,7 +189,11 @@ class Pose:
         s.poe('RightLowerArmTwist', Quaternion(eixo, ang * .6))
 
     def mao(s, lado, curva, polegar=0.):
-        """Fecha os dedos; curva = graus nas três juntas."""
+        """Fecha os dedos; curva = graus nas três juntas: negativa abre a palma, 16 é a mão solta, 62 fecha. polegar: até 20 fecha em punho, 34 segura o cabo."""
+        if MAOS_DE_GENTE:
+            import lio_maos
+            s.r.update(lio_maos.fecha(lado, curva[0], (polegar - 20) / 14, s.fase))
+            return
         sg = 1 if lado == 'Left' else -1
         esp = lambda v: V((-v.x * (1 if lado == 'Left' else -1), v.y, v.z)) if lado == 'Left' else v
         u, n = esp(U0), esp(N0)
@@ -483,7 +505,7 @@ def gesto(*chaves):
             p.g.clear()
             p.p.clear()
         c = [a + (b - a) * k['j'] for a, b in zip((26, 34, 20), PUNHO)]
-        p.mao('Left', c, 20)
+        p.mao('Left', c, 20 + 14 * k['j'])
         if k['s'][0]:
             p.poe('Cajado', rot(N0, k['s'][0]))
         if k['w'][0] or k['w'][1]:
@@ -673,6 +695,9 @@ def lista():
     import lio_captura                                       # andar, corrida, descanso e esquivas de animador (Mesh2Motion, CC0)
     c.update(lio_captura.lista())
     lio_captura.grava_deslocamento(lio_captura.os.path.join(lio_captura.AQUI, '..', 'resources', 'player', 'deslocamento.json'))
+    if MAOS_DE_GENTE:                                        # as mãos: movimentos do Handcraft (Kevin Ngo, MIT)
+        import lio_maos
+        c = {n: (lio_maos.com_maos(n, fn, seg, rep), seg, rep, vel) for n, (fn, seg, rep, vel) in c.items()}
     return c
 
 
@@ -831,6 +856,7 @@ def grava_acao(arm, nome, poses, saias, n, base):
 
 def cria(arm, so=None):
     desc = _saia_descanso(arm)
+    ajusta_cabo(arm)
     base = {b.name: b.matrix_local.to_quaternion() for b in arm.data.bones}
     arm.animation_data_create()
     sc = bpy.context.scene

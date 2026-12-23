@@ -68,6 +68,8 @@ func _ready() -> void:
 	lio.camera.set_process_unhandled_input(false)
 	lio.controlavel = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if OS.has_environment("PREVIA"):
+		_previa()
 	add_child(_cam)
 	_cam.make_current()
 	if OS.get_environment("SEM_CAJADO") == "1":
@@ -96,6 +98,31 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(pasta + n + ".png")
 	get_tree().quit()
+
+
+## PREVIA=1: veste no Lio as malhas de previa.glb (lio_rosto.py --previa), sem exportar as animações de novo.
+func _previa() -> void:
+	var nova: Node = load("res://assets/characters/lio/previa.glb").instantiate()
+	var modelo: Node3D = null
+	for m: MeshInstance3D in lio.find_children("Lio*", "MeshInstance3D", true, false):
+		var n: MeshInstance3D = nova.find_child(m.name, true, false)
+		if n:
+			m.mesh = n.mesh
+			m.skin = n.skin
+			print("previa: ", m.name, "  ", m.mesh.surface_get_array_len(0), " vértices")
+		var p := m.get_parent()
+		while p and not p.has_method("vestir"):
+			p = p.get_parent()
+		modelo = p
+	var junto: MeshInstance3D = lio.find_child("LioTecido", true, false)
+	for n: MeshInstance3D in nova.find_children("Lio*", "MeshInstance3D", true, false):
+		if not lio.find_child(n.name, true, false):           # peça que o Lio antigo não tinha
+			var m: MeshInstance3D = junto.duplicate()
+			m.name = n.name
+			m.mesh = n.mesh
+			m.skin = n.skin
+			junto.get_parent().add_child(m)
+	modelo.vestir()
 
 
 func _espera(s: float) -> void:

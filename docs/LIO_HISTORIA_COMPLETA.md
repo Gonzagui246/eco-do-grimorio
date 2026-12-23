@@ -1,6 +1,7 @@
 # Lio: base da história completa
 
 Proposta do Claude de 22/12/2026, a partir do pedido do Guilherme (15:28). Ele pediu para focar no Capítulo 1 e terminar isto depois (15:31). Nada aqui foi aprovado ainda.
+Reescrito em 23/12/2026 para a escala de poderes do Guilherme (Luz, Sombras, domínios): ninguém mais "mescla" artes.
 Falta escrever: os textos de todas as escrituras, o guia completo dos puzzles de Santa Pedra em diante e o manual botânico inteiro.
 
 ## A Noite das Sete Portas
@@ -21,14 +22,24 @@ Sessenta e dois anos antes do jogo, na festa das candeias, o rio subiu com duas 
 
 A que respirava era Inês. Ficou com uma costura azul no pulso.
 
-Naquela madrugada, Gaspar, o único que mesclava, juntou as sete artes no cajado para trazer Alba de volta, escondido de Abel. O que voltou não era ela. Ele queimou aquilo, o cajado se partiu, e cada mestre levou de volta a sua runa. Disse a Abel: "Não deu tempo de tentar nada."
+Gaspar guardava um segredo que só a casa dele conhecia. A chama do Carvalhal era o que os outros viam; por baixo dela, a família dominava a **Luz**, a arte acima de todas. E a Luz tem um dom terrível: tira a arte de quem a tem. Naquela madrugada, escondido de Abel, Gaspar pediu aos mestres as runas, puxou as sete artes para o cajado e tentou trazer Alba de volta. O que voltou não era ela. Ele queimou aquilo, o cajado se partiu, e cada mestre levou de volta a sua runa. Disse a Abel: "Não deu tempo de tentar nada."
 
 - Abel propôs a lei da **Mão Única**: toda a magia sob uma só autoridade, para ninguém mais depender da boa vontade de uma porta. Perdeu por seis a um. O voto a favor foi o de Gaspar, por culpa.
-- Vinte e um anos depois, Abel encontrou na mata a coisa queimada, viva, cantarolando a canção de Alba. Entendeu que a volta era possível e que lhe mentiram.
-- Voltou às portas. Ofereceu a cada mestre desfazer a própria culpa. Cinco abriram. Assim foram tomados.
-- **As criaturas são tentativas.** Cada vez que ele tenta trazer Alba sem saber mesclar, nasce uma. Por isso ignoram o gado e procuram quem tem arte.
-- Mandou a primeira delas ao Carvalhal buscar o sangue que mescla. É a coisa grande na fumaça do sonho.
-- Inês levou as criaturas para a montanha, como combinado. No templo, ela e Gaspar mesclaram tudo e prenderam Abel no castelo. Gaspar morreu. **Inês virou a luz que segura a porta.** Quarenta anos depois ela está acabando: "Ajude-me."
+- Vinte e um anos depois, Abel encontrou na mata a coisa queimada, viva, cantarolando a canção de Alba. Entendeu que a volta era possível e que lhe mentiram. Do que sobrou naquele corpo ele aprendeu as **Sombras**: a segunda arte, o avesso da Luz, com o mesmo dom de tirar a arte dos outros.
+- Voltou às portas. Ofereceu a cada mestre desfazer a própria culpa. Cinco abriram. Ele tirou a arte de cada um e deixou no lugar um pedaço de sombra. Assim foram tomados.
+- **As criaturas são tentativas.** As Sombras copiam a forma, mas não devolvem a vida. Cada vez que ele tenta trazer Alba, nasce uma. Por isso ignoram o gado e procuram quem tem arte: falta a ele a Luz.
+- Mandou a primeira delas ao Carvalhal buscar o sangue que domina a Luz. É a coisa grande na fumaça do sonho.
+- Inês levou as criaturas para a montanha, como combinado. No templo, ela e Gaspar abriram a Luz inteira e prenderam Abel no castelo. Gaspar morreu. **Inês virou a luz que segura a porta.** Quarenta anos depois ela está acabando: "Ajude-me."
+
+### A escala, dita só para nós
+
+1. **Luz**: a família de Lio. Tira a arte de quem cai e a guarda no cajado. É por isso que a runa de cada mestre vencido vai até ele.
+2. **Sombras**: Abel. Tiram a arte de quem está de pé e deixam o corpo servindo.
+3. **Os domínios** dos mestres: Chama, Peso, Guarda, Travessia, Reflexo, Voz e Remendo.
+
+As duas de cima fazem a mesma coisa. O que separa Lio de Abel é o que cada um deixa para trás: Lio fica até o fim com quem caiu e ouve o que ele tem a dizer. O jogador só percebe a semelhança no Olmo, quando ela já incomoda.
+
+O que o jogo mostra, e quando: no Capítulo 1 a magia das mãos parece fogo, com um dourado que ninguém explica; o Forjador estranha ("Ouro por dentro") e morre sem dizer o nome. A palavra "Luz" como arte só aparece na Ribeira, num reflexo. Que o avô a dominava, só no Olmo.
 
 ## Viradas que seguram o jogador
 
@@ -36,7 +47,7 @@ Naquela madrugada, Gaspar, o único que mesclava, juntou as sete artes no cajado
 2. Lio recupera a mãe em três partes: o nome (Carvalhal), o rosto (Ribeira) e a voz (Alta).
 3. Meio do jogo, Ribeira: no reflexo, um homem de costas, com o cajado inteiro, queima uma criança. Lio acha que carrega a arma do vilão. O rosto do homem só aparece no Olmo: é o avô.
 4. Alta: a voz da mãe é a voz da luz. Armadilha ou verdade? A luz se cala durante todo o Olmo.
-5. Olmo: Abel nunca quis matar Lio. Precisa do cajado inteiro nas mãos de quem mescla. Lio juntou para ele as sete runas.
+5. Olmo: Abel nunca quis matar Lio. Precisa do cajado inteiro nas mãos de quem tem a Luz. Lio juntou para ele as sete runas.
 6. Os mestres, ao caírem, dizem frases que se completam: "Inês?" / "Ele me deixou leve. Não deixe..." / "Ele não quer matar você." / "Ele precisa que você chegue." / "Eu menti. O homem do cajado chorava." / "A voz é dela mesmo." / "Inteiro, o cajado faz o que ele quer. Partimos por isso."
 7. Castelo: Abel oferece devolver a mãe em troca da filha. Depois da luta, Lio faz o oitavo gesto: não a Volta, a Despedida. Alba leva o pai. A luz: "Eu disse que voltava." Lio: "Eu sei. Eu fiquei."
 8. Última cena: Lio serve duas tigelas, o gesto de que desistiu no Capítulo 1. Batem à porta. É o mercador: "Trouxe sal."
@@ -54,7 +65,7 @@ O cenário é a culpa do mestre, e a regra dos puzzles é a mesma ideia. A regi�
 | Ribeira | Iria corrige os reflexos | De onde você olha muda o que aparece | O caco que falta no espelho |
 | Alta | Aldeia sem som | O que não se ouve, se vê | O badalo amarrado |
 | Olmo | Casas e gente costuradas | Todo remendo tira linha de outro lugar | O carretel de linha azul |
-| Castelo | A casa do conselho, parada naquela noite | Cada sala pede duas artes juntas | O mural que faltava no templo |
+| Castelo | A casa do conselho, parada naquela noite | Cada sala pede duas runas, uma depois da outra | O mural que faltava no templo |
 
 As relíquias vão para a mesa do conselho, no castelo, cada uma no lugar de quem respondeu.
 

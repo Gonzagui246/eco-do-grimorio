@@ -21,7 +21,7 @@ def mao(p, lado, alvo, dedos, palma, fecha):
     n = (n - f * n.dot(f)).normalized()
     p.braco(lado, V(alvo), V((.75 * s, .55, -.65)))
     p.fixa(lado + 'Hand', G.gira(esp(G.F0), esp(G.N0), f, n))
-    p.mao(lado, tuple(a + (b - a) * fecha for a, b in zip((4, 6, 4), PUNHO)), 6 + 28 * fecha)
+    p.mao(lado, tuple(a + (b - a) * fecha for a, b in zip((4, 6, 4), PUNHO)), 6 + 14 * fecha)
 
 
 def livre(*chaves):

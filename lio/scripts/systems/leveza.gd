@@ -31,6 +31,29 @@ static func shader(caminho: String, ao_ar_livre := false) -> Shader:
 	return _shaders[chave]
 
 
+## Fica com uma fita a cada tantas: o cabelo do Lio é feito fio a fio, e juntar vértices partiria os fios.
+static func ralear(m: Mesh, a_cada: int) -> ArrayMesh:
+	var saida := ArrayMesh.new()
+	for s in m.get_surface_count():
+		var a := m.surface_get_arrays(s)
+		var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+		var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var fica := PackedInt32Array()
+		var fio := 0
+		var na_raiz := false
+		for t in range(0, ind.size(), 3):
+			var raiz := minf(uv[ind[t]].y, minf(uv[ind[t + 1]].y, uv[ind[t + 2]].y)) < 0.001
+			if raiz and not na_raiz:
+				fio += 1
+			na_raiz = raiz
+			if fio % a_cada == 0:
+				fica.append_array(ind.slice(t, t + 3))
+		a[Mesh.ARRAY_INDEX] = fica
+		saida.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		saida.surface_set_material(s, m.surface_get_material(s))
+	return saida
+
+
 ## Copia da malha que já começa na versão simplificada cujo desvio não passa de `erro` metros.
 ## O Godot só troca de versão pela distância até a caixa da malha, e nas malhas grandes a câmera está sempre dentro dela.
 ## `so`: quais superfícies copiar (vazio = todas).

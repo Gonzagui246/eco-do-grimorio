@@ -413,7 +413,10 @@ def final(nome, arq, alfa=False, rug=.6):
     m = bpy.data.materials.new(nome)
     m.use_nodes = True
     t = m.node_tree
-    b = t.nodes['Principled BSDF']
+    b = next((n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+    if not b:                                   # o Blender 5 cria o material vazio
+        b = t.nodes.new('ShaderNodeBsdfPrincipled')
+        t.links.new(b.outputs[0], t.nodes.new('ShaderNodeOutputMaterial').inputs['Surface'])
 
     def im(q, dados):
         n = t.nodes.new('ShaderNodeTexImage')

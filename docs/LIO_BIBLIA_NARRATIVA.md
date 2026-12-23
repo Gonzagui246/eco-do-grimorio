@@ -865,7 +865,7 @@ Definido pelo Guilherme:
 * As partes do cajado vêm dos magos das aldeias: símbolos como runas saem do mago derrotado, vão até o cajado e contêm o poder dele.
 * No começo Lio só tem o fogo pelas mãos; com os chefes vai aprimorando o cajado. A experiência dos monstros derrotados desbloqueia sequências de combos, mais fortes e de maior escala. Os poderes do cajado são selecionáveis, no espírito das lâminas de God of War 3.
 * A experiência é controlada, e o jogador desbloqueia os combos no menu.
-* O avô de Lio era o mais poderoso porque conseguia mesclar poderes. Por isso o mago do mal está atrás dele.
+* O avô de Lio era o mais poderoso porque dominava a Luz, a arte acima de todas, que a família esconde atrás do fogo. Por isso o mago do mal está atrás dele. (Corrigido em 22/12: antes era "mesclar poderes".)
 * Enigmas são resolvidos com o cajado e os poderes dos chefes; atrás deles, baús com moedas que o mercador aceita e recursos que aumentam a vida.
 * Lio tem uma barra de especial, que cresce com escritos de concentração. Ela o transforma em um mago um pouco gigante, feito de luz amarela com runas: a luz que o guia assume o corpo dele. Algo que ele encontra no caminho desperta esse poder. Referência: contexto/referencias/lio_mago_de_luz_22-12.jpg.
 * Os poderes têm efeitos especiais descomunais, absurdos, visivelmente poderosos.
@@ -873,7 +873,7 @@ Definido pelo Guilherme:
 * O jogo deve ter pelo menos umas 7 horas de história.
 * Os escritos tratam da história dele e dos antepassados, dos monstros, das curas com ervas, e dos magos e seus poderes.
 
-Proposto pelo Claude, a confirmar: Carvalhal (chama), Vau (travessia), Moinho (peso), Santa Pedra (guarda), Olmo (remendo), Ribeira (reflexo), Alta (voz); a força de Lio é juntar duas artes, como só o avô fazia; o mago do mal arranca as artes à força, Lio as recebe de quem as guardava. As artes arrancadas não se misturam: falta ao mago do mal o dom de mesclar, que passa pelo sangue (avô, mãe, Lio). Cada mestre luta com a própria arte, e a luta ensina a vencê-la: marca no chão (travessia), pedras atraídas de volta (peso), provocar e bater na abertura (guarda), cortar os fios (remendo), achar a cópia que tem sombra (reflexo), seguir os gestos e não o som (voz).
+Proposto pelo Claude, a confirmar: Carvalhal (chama), Vau (travessia), Moinho (peso), Santa Pedra (guarda), Olmo (remendo), Ribeira (reflexo), Alta (voz); a escala é Luz (a família de Lio), Sombras (o mago do mal) e os domínios dos mestres; Luz e Sombras têm em comum o dom de extrair a arte dos outros magos. O mago do mal arranca as artes de quem está de pé e deixa o corpo servindo; Lio as recebe de quem caiu. Falta às Sombras a Luz, que passa pelo sangue (avô, mãe, Lio). Cada mestre luta com a própria arte, e a luta ensina a vencê-la: marca no chão (travessia), pedras atraídas de volta (peso), provocar e bater na abertura (guarda), cortar os fios (remendo), achar a cópia que tem sombra (reflexo), seguir os gestos e não o som (voz).
 
 ## ADENDO DE 22/12/2026 — Capítulo 1
 

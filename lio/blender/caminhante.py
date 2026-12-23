@@ -74,6 +74,7 @@ def estica():
 
 
 estica()
+L.MAOS_DE_GENTE = False                                      # garras: a mão dele não é a do Lio
 import lio_animacao as G  # noqa: E402  (lê as medidas novas)
 
 A, B = L.A, L.B

@@ -263,3 +263,10 @@
 - **O que ele deixa:** a runa da Chama. As últimas palavras apontam para a cor dourada do fogo do Lio ("Só vi um assim. Uma vez.") sem dizer de quem.
 - **Pintura da forja:** sete figuras e duas mãos puxando algo do peito delas; a de cima é dourada, a de baixo roxa. É a primeira pista de que Luz e Sombras fazem a mesma coisa.
 - **Saída:** a runa abre as raízes da estrada velha, a noroeste, rumo ao Moinho.
+
+### O Lio novo (23/12)
+- **Ferramentas (Guilherme, 08h45):** só o que é livre para uso comercial. MPFB/MakeHuman para corpo, rosto, cabelo e barba; Handcraft para as mãos; mesh-2-hair só se a cabeça vier de imagem. **Nada de MetaHuman nem do Humanoit.**
+- **Traje e postura (Guilherme, 08h40):** a meta é `contexto/referencias/lio_traje_postura_23-12.png`: homem reto, peito aberto, capuz caído nas costas, faixas nos antebraços e canelas, corda, bolsas, botas de couro. A curvatura de velho saiu de todas as animações (`lio_captura.py`, `ALTIVO`).
+- **De onde vem cada parte:** corpo e rosto, malha do MakeHuman esculpida (`lio_rosto.py`); capuz, tecido solto calculado no Blender (`lio_cachecol.py`); roupa e couro (`lio_traje.py`, `lio_textura.py`); cabelo, barba e sobrancelhas, fios do MPFB penteados para o Lio (`lio_mpfb.py`); dedos, Handcraft (`lio_maos.py`). As criaturas continuam com as garras delas.
+- **O gerador de imagens local não foi usado** no Lio: baixou só em parte e não fez falta.
+- **Proposta do Claude, a confirmar:** a luz de contorno discreta no Lio (`luz_do_lio.gd`), para ele não sumir na noite azul.

@@ -35,10 +35,11 @@ func _ready() -> void:
 			m.layers |= CAMADA_VIVA
 			if MateriaisCenario.leve:           # sem isto a sombra da lareira seria refeita a cada passo dele
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				if m is MeshInstance3D and m.mesh is ArrayMesh:
-					m.mesh = Leveza.simplificar(m.mesh, 0.03 if m.name == "LioPelo" else 0.0062)
+				if m is MeshInstance3D and m.mesh is ArrayMesh and not m.name.begins_with("LioPelo"):
+					m.mesh = Leveza.simplificar(m.mesh, 0.0062)
 	if MateriaisCenario.leve:
 		SombraSimples.para(lio, 0.55)
+	add_child(LuzDoLio.criar(lio, atmosfera))
 	lio.camera.exploracao = load("res://resources/camera/casa.tres")
 	lio.camera.encaixar()
 	var args := " ".join(OS.get_cmdline_user_args())
@@ -63,6 +64,10 @@ func _ready() -> void:
 		return
 	if args.contains("--especial"):
 		add_child(load("res://testes/filma_especial.gd").new())
+		return
+	if args.contains("--trailer"):
+		casa.esconderijo(false)
+		add_child(load("res://testes/trailer.gd").new())
 		return
 	if args.contains("--regiao="):
 		casa.esconderijo(false)

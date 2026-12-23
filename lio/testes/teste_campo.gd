@@ -215,24 +215,44 @@ func _golpes_e_poderes() -> void:
 	_confere(await _ate(func() -> bool: return is_instance_valid(seta) and seta.rebatida, 1.0), "o cajado rebate a seta de sombra")
 	await _ate(func() -> bool: return not is_instance_valid(seta), 2.0)
 	c.set_physics_process(true)
-	for q: String in FichasMonstros.PODERES:
-		combate.vida = combate.VIDA
-		_encosta(c, 4.5)
-		c._larga()
-		c._poder = q
-		c._bateu = false
-		if q == "passo":
-			c._planeja_passo()
-		c._troca(Caminhante.E.PODER)
-		var levou := [0]
-		var ouve := func(d: int) -> void: levou[0] += d
-		combate.apanhou.connect(ouve)
-		var vulto := c._vulto
-		await _ate(func() -> bool: return levou[0] > 0, 3.0)
-		combate.apanhou.disconnect(ouve)
-		_confere(levou[0] > 0 or q == "passo" and c.global_position.distance_to(vulto) < 3.0, "poder de sombra %s (%d de dano)" % [q, levou[0]])
+	for q: String in ["seta", "espinhos", "passo"]:
+		await _poder_de_sombra(c, q)
+	# a fenda e a chuva são só do mestre do Fogo
+	c.set_physics_process(false)
+	c.global_position.y -= 30.0
+	var mestre := Forjador.new()
+	mestre.lio = lio
+	mestre.limites = c.limites
+	mestre.position = lio.global_position + Vector3(0, 0.1, -5.0)
+	mundo.add_child(mestre)
+	await _ate(func() -> bool: return mestre.is_on_floor(), 2.0)
+	for q: String in ["fenda", "chuva"]:
+		await _poder_de_sombra(mestre, q)
+	mestre.queue_free()
+	c.global_position.y += 30.0
+	c.set_physics_process(true)
 	Diretor.recomecar()
 	print("  força da luta: %.2f" % Diretor.forca)
+
+
+## Um poder do inimigo, chamado na mão: tem de alcançar o Lio parado. O passo só precisa sair onde o chão avisou.
+func _poder_de_sombra(c: Caminhante, q: String) -> void:
+	await _ate(func() -> bool: return lio.estados.livre(), 3.0)
+	combate.vida = combate.VIDA
+	_encosta(c, 4.5)
+	c._larga()
+	c._poder = q
+	c._bateu = false
+	if q == "passo":
+		c._planeja_passo()
+	c._troca(Caminhante.E.PODER)
+	var levou := [0]
+	var ouve := func(d: int) -> void: levou[0] += d
+	combate.apanhou.connect(ouve)
+	var vulto := c._vulto
+	await _ate(func() -> bool: return levou[0] > 0 or q == "passo" and c._bateu, 3.5)
+	combate.apanhou.disconnect(ouve)
+	_confere(levou[0] > 0 or q == "passo" and c.global_position.distance_to(vulto) < 0.6, "poder de sombra %s (%d de dano)" % [q, levou[0]])
 
 
 ## No meio do combo a arma muda, já batendo, e a sequência continua com a outra.

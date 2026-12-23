@@ -49,7 +49,7 @@ Cuidados: na imagem, Fogo, Memória, Selo e o Mago de Luz são todos alaranjados
 
 - Luz e Sombras têm um dom em comum: **extrair o poder dos outros magos**. É assim que o Lio ganha a runa de cada mestre vencido, e é assim que o chefe os tomou antes.
 - As Sombras querem a Luz, que ainda não possuem. É por isso que ele caça a família.
-- **Mesclar saiu.** O que a história completa e a bíblia dizem sobre o avô "que mesclava" precisa ser reescrito: ele dominava a Luz.
+- **Mesclar saiu.** A história completa e a bíblia foram reescritas em 23/12: o avô dominava a Luz.
 
 ## O que isso resolve e o que abre
 

@@ -128,6 +128,8 @@ def exporta():
         export_animations=True, export_animation_mode='ACTIONS', export_force_sampling=True, export_optimize_animation_size=True,
         export_image_format='AUTO', export_tangents=True, export_skins=True, export_all_influences=False, export_def_bones=False,
         export_rest_position_armature=True)
+    import lio_enxuga
+    lio_enxuga.enxuga(os.path.join(SAIDA, 'lio.glb'))
     print('lio.glb %.1f MB' % (os.path.getsize(os.path.join(SAIDA, 'lio.glb')) / 1e6))
 
 
