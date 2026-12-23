@@ -9,10 +9,10 @@ const ORDEM := ["casa", "lenha", "lareira", "campo_frente", "campo", "luz", "tem
 const LUTAS := {
 	"c1": ["cajado", "chama", "LLL", 1, 2.5, 14, 4.3, 2.4], "c2": ["cajado", "chama", "LLL", 1, 2.5, -88, 4.6, 2.4],
 	"c3": ["cajado", "chama", "PLL", 1, 3.6, -80, 4.8, 2.6], "c4": ["cajado", "chama", "LPP", 1, 3.0, -52, 4.8, 2.3],
-	"c5": ["cajado", "chama", "F", 1, 1.9, 16, 4.4, 5.0], "c6": ["cajado", "chama", "G", 1, 2.6, -62, 5.4, 5.4],
+	"c5": ["cajado", "chama", "F", 1, 1.6, 16, 4.4, 5.0], "c6": ["cajado", "chama", "G", 1, 2.0, -62, 5.4, 5.4],
 	"m1": ["maos", "", "LLL", 1, 2.1, 16, 3.9, 1.9], "m2": ["maos", "", "LLL", 1, 2.1, -88, 4.0, 1.9],
-	"m3": ["maos", "", "LPP", 1, 2.6, -70, 4.4, 1.9], "m4": ["maos", "", "F", 1, 1.7, -78, 4.4, 2.8],
-	"m5": ["maos", "", "G", 1, 2.4, -48, 5.2, 2.3], "m6": ["maos", "", "G", 1, 2.4, 14, 5.0, 2.3],
+	"m3": ["maos", "", "LPP", 1, 2.6, -70, 4.4, 1.9], "m4": ["maos", "", "F", 1, 1.4, -78, 4.4, 2.8],
+	"m5": ["maos", "", "G", 1, 1.9, -48, 5.2, 2.3], "m6": ["maos", "", "G", 1, 1.9, 14, 5.0, 2.3],
 }
 const PRE := 30                          ## quadros de preparação: a névoa e a luz assentam com a câmera já no lugar
 
@@ -466,7 +466,14 @@ func _praca(tipos: Array, longe: float) -> void:
 
 func _uma_luta(nome: String) -> void:
 	var x: Array = LUTAS[nome]
-	await _praca(["caminhante", "vulto", "caminhante_velho"], x[7])
+	await _praca(["caminhante", "", "vulto"], x[7])
+	var luz: OmniLight3D = _solto(OmniLight3D.new())          # para o corpo se ler na noite da aldeia
+	luz.omni_range = 14.0
+	luz.light_energy = 2.6
+	luz.light_color = Color(0.86, 0.90, 1.0)
+	luz.shadow_enabled = true
+	luz.light_volumetric_fog_energy = 0.0
+	luz.position = lio.global_position + Vector3(0, 3.2, 0) + Vector3(-sin(deg_to_rad(x[5] - 24.0)), 0, 0) * -4.0 + Vector3(0, 0, 3.4 * cos(deg_to_rad(x[5])))
 	_arma(x[0], x[1], x[3])
 	_foca(5.0, 9.0, 0.0)
 	await _orbita(nome, x[4], Vector2(x[5], x[5]), Vector2(x[6], x[6]), Vector2(1.45, 1.45), Vector2(46, 46), 1.15, func() -> void: _aperta(x[2]), 0.36)

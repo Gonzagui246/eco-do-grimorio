@@ -95,7 +95,7 @@ func _ready() -> void:
 		return
 	add_child(menu)
 	if args.contains("--historia"):
-		add_child(load("res://testes/teste_historia.gd").new())
+		add_child(load("res://testes/joga.gd" if args.contains("--joga") else "res://testes/teste_historia.gd").new())
 	else:
 		_inicio()
 

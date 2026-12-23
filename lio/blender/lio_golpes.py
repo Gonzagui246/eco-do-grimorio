@@ -250,7 +250,7 @@ def leva_mao(p, lado, onde, cotovelo, k=1.):
     C._torce(p, lado)
 
 
-def punhos(r, abertas=None, porte=.3, mais=(), volta=None, bracos=None, dedos=G.PUNHO, ergue=None, passo=(1., 1.)):
+def punhos(r, abertas=None, porte=.3, mais=(), volta=None, bracos=None, dedos=G.PUNHO, ergue=None, passo=(1., 1.), baixa=0.):
     """Mãos vazias. abertas = (de, até): trecho com as palmas abertas; ergue = chaves (fase, quanto o tronco se endireita)."""
     def pose(f):
         e = r.em(f)
@@ -261,7 +261,7 @@ def punhos(r, abertas=None, porte=.3, mais=(), volta=None, bracos=None, dedos=G.
         x = float(linha(ergue, f)[0]) if ergue else 0.
         if x > 0:
             e['pelvis'] = (e['pelvis'][0], e['pelvis'][1].slerp(Quaternion(), x * .7))
-        p = C.corpo(e, dedos=d, porte=porte, ergue=x, passo=passo)
+        p = C.corpo(e, dedos=d, porte=porte, ergue=x, passo=passo, baixa=baixa)
         for o, ks in mais:
             a = linha(ks, f)
             p.poe(o, G.rot(G.ZZ, a[2]) @ G.rot(G.Y, a[1]) @ G.rot(G.X, a[0]))
@@ -282,6 +282,15 @@ def punhos(r, abertas=None, porte=.3, mais=(), volta=None, bracos=None, dedos=G.
         return p
     pose.anda, pose.volta = r.anda, volta
     return pose
+
+
+def _soco(lado, quando, entra=.15, sai=.17, onde=(-.09, .56, .0)):
+    """No instante do golpe o braço estica até o fim, reto para a frente."""
+    def fn(p, f):
+        k = G.suave((f - quando + entra) / entra) * (1 - G.suave((f - quando - .06) / sai))
+        if k > 0:
+            leva_mao(p, lado, onde, (.45, 0, -.9), k)
+    return fn
 
 
 def _palmada(p, f):
@@ -354,9 +363,12 @@ def _lista():
                              copa=((0, -40, 40), (.18, -20, 110), (.36, -8, 172), (.47, -4, 112), (.56, 0, -8), (.61, 0, -30), (.80, 0, -33), (1, -10, 10)),
                              corre=((0, .08), (.44, .40), (.80, .40), (1, .08)), junta=par, volta=.82), 1.05)
     # mãos: o um-dois é um movimento só, cortado em dois botões; depois o gancho e o que sobe
-    c['m_jabe'] = (punhos(Ritmo('um_dois', (0, .26), (.31, .47), (.52, .56), (1, .74))), .42)
-    c['m_direto'] = (punhos(Ritmo('um_dois', (0, .56), (.32, .81), (.55, .94), (1, 1.35)), volta=.70), .50)
-    c['m_gancho'] = (punhos(Ritmo('sobe_gancho', (0, .72), (.30, .92), (.42, 1.08), (.60, 1.22), (1, 1.75)), volta=.72), .80)
+    c['m_jabe'] = (punhos(Ritmo('um_dois', (0, .22), (.31, .47), (.52, .56), (1, .74)), bracos=_soco('Left', .31), passo=(1.35, 1.1), baixa=.055,
+                          mais=(('Spine', ((0, 0, 0, 5), (.31, 9, 0, -13), (.55, 4, 0, -4), (1, 0, 0, 0))), ('Head', ((0, 0, 0, 0), (.31, -6, 0, 10), (.55, -2, 0, 3), (1, 0, 0, 0))))), .42)
+    c['m_direto'] = (punhos(Ritmo('um_dois', (0, .56), (.32, .81), (.55, .94), (1, 1.35)), volta=.70, bracos=_soco('Right', .32), passo=(1.35, 1.1), baixa=.07,
+                            mais=(('Spine', ((0, 3, 0, -8), (.32, 12, 0, 16), (.55, 8, 0, 9), (1, 0, 0, 0))), ('Head', ((0, 0, 0, 4), (.32, -8, 0, -12), (.55, -4, 0, -6), (1, 0, 0, 0))))), .50)
+    c['m_gancho'] = (punhos(Ritmo('sobe_gancho', (0, .72), (.28, .90), (.42, 1.08), (.60, 1.22), (1, 1.75)), volta=.72, passo=(1.2, 1.1), baixa=.06,
+                            mais=(('Spine', ((0, 0, 0, 0), (.26, 4, 0, 16), (.42, 7, 0, -8), (.60, 5, 0, -14), (1, 0, 0, 0))),)), .80)
     c['m_sobe'] = (punhos(Ritmo('sobe_gancho', (0, .24), (.28, .42), (.45, .60), (.62, .74), (1, .95)), volta=.75, bracos=_sobe_mais), .70)
     c['m_esquiva'] = (punhos(Ritmo(Virado('sobe_gancho'), (0, .28), (.24, .42), (.42, .60), (.60, .74), (1, .95)), volta=.74, bracos=_sobe_mais_e), .70)
     c['m_chao'] = (punhos(Ritmo('chao', (0, .10), (.24, .28), (.44, .56), (.66, .76), (1, 1.05)), volta=.78), .98)

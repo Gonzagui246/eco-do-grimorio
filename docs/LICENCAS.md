@@ -7,7 +7,7 @@ Uma linha por peça, no mesmo commit em que ela entra. Só entra o que pode ser 
 | Texturas e objetos escaneados | `lio/assets/environments/` | [Poly Haven](https://polyhaven.com), lista em `lio/blender/casa/baixa_polyhaven.py` | CC0 | 21/12/2026 |
 | Malha-base do corpo | `lio/assets/characters/` | [MakeHuman](http://www.makehumancommunity.org) | CC0 | 21/12/2026 |
 | Animações de andar, correr, esquivar e cair | `lio/blender/dados/movimentos/` | [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) | CC0 | 22/12/2026 |
-| Movimentos dos golpes e das conjurações do Lio (`lio/blender/dados/movimentos/cmu.npz`) | Acervo de captura da Carnegie Mellon (mocap.cs.cmu.edu), em BVH por B. Hahne, espelho github.com/una-dinosauria/cmu-mocap | Livre para pesquisa e uso comercial, sem restrição | Trechos: 124_07, 124_01, 14_01, 135_02, 135_09, 12_04, 120_03, 79_01. Pedem este crédito: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217." |
+| Golpes e conjurações do Lio (corpo) | `lio/blender/dados/movimentos/cmu.npz` | [Acervo de captura da Carnegie Mellon](http://mocap.cs.cmu.edu), em BVH por B. Hahne, pelo espelho [cmu-mocap](https://github.com/una-dinosauria/cmu-mocap). Pedem o crédito: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217." | Livre para pesquisa e uso comercial, sem restrição | 23/12/2026 |
 | Fonte EB Garamond | `lio/assets/fontes/` | ver o arquivo de licença na pasta | OFL | 21/12/2026 |
 | Fonte La Belle Aurore | `lio/assets/fontes/` | Kimberly Geswein, Google Fonts | OFL | 22/12/2026 |
 | Fonte Homemade Apple | `lio/assets/fontes/` | Font Diner, Google Fonts | Apache 2.0 | 22/12/2026 |
