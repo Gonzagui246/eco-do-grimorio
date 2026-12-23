@@ -1,2 +1,3 @@
 - 22/12 21:09 | pronta | Experiência e compra de combos | 1 tentativa(s) | opencode/deepseek-v4.1-flash-free
 - 22/12 21:12 | pronta | Runas do cajado e poder escolhido | 1 tentativa(s) | opencode/deepseek-v4.1-flash-free
+- 22/12 21:17 | pronta | Opções do jogador guardadas em arquivo | 2 tentativa(s) | opencode/deepseek-v4.1-flash-free
