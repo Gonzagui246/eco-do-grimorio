@@ -37,3 +37,7 @@
 ## 18/12/2026 — Combate estilo God of War e modo história
 - Pedido: não gostou do combate (só atirar até morrer, tempo desproporcional entre os poderes). Quer formas diferentes de matar, combos estilo GoW, fases fechadas como RE4, ondas de mobs com características próprias, poderes na medida e história rica. A IA dos mobs ele implementa no futuro.
 - Status: Fase 1 pronta para ele jogar e avaliar. Regras em `COMBATE_E_FASES.md`. Faltam as fases 2 a 5.
+
+## 23/12/2026 — Ferramentas de personagem para o Lio
+- Pedido: avaliar quatro repositórios (Humanoit, charbaby, mesh-2-hair, Handcraft) para personagem, cabelo e mãos. Só avaliar, sem instalar.
+- Status: avaliado pela leitura do código, nada foi rodado. Recomendação: Handcraft primeiro (mãos), mesh-2-hair quando o Lio novo vier do Tripo (cabelo e barba); charbaby e Humanoit ficam de fora por agora. Falta Guilherme decidir.
