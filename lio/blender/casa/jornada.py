@@ -1361,6 +1361,10 @@ if __name__ == "__main__":
     diz("montado", {o.name: len(o.data.vertices) for o in alvo})
     perto, longe, copias = espalha()
     diz(len(perto), "árvores", len(longe), "ao longe", len(copias), "cópias")
+    if os.environ.get("LIO_CENA"):              # guarda o cenário montado num .blend, para as cenas em vídeo (blender/cenas/), e para por aqui
+        bpy.ops.wm.save_as_mainfile(filepath=os.environ["LIO_CENA"], compress=True)
+        diz("cenário guardado em", os.environ["LIO_CENA"])
+        sys.exit()
     prepara()
     recebe_luz(alvo)
     G = assa_juntas(alvo, [], .5, {"DIRECT", "INDIRECT"}, AMOSTRAS)

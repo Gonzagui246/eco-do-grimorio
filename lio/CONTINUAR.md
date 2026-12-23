@@ -5,16 +5,19 @@ Pedido inteiro em `contexto/PEDIDOS.md` (22/12, 23h25) e decisões em `contexto/
 **Ordem:** 1 base · 2 Lio (movimento e aparência) · 3 combate mãos e cajado · 4 Carvalhal inteiro · 5 escrituras e história · 6 outros reinos (Moinho, Santa Pedra, Vau, Ribeira, Alta, Olmo, castelo) · 7 cenas em vídeo no Blender · relatório `docs/RELATORIO_DA_NOITE.md` e jogo aberto na tela inicial.
 
 **Onde está cada parte** (atualizar sempre que uma mudar):
-| Parte | Estado |
+| Parte | Estado (23/12, 10h) |
 |---|---|
-| 1 Base | feita: os três testes passam no commit 8edc538 (entrada da jornada confirmada) |
-| 2 Lio, movimento | feito e gravado no `lio.glb`: postura ereta, corrida, guarda das mãos, quedas, gestos de espera |
-| 2 Lio, aparência | esperando o gerador de imagem local (`D:\Jogo Mago\Ferramentas\imagem_local`, baixando) |
-| 3 Combate | feito: `golpes.gd` (fichas por arma), `poderes.gd` (dez feitiços, três níveis), `magic/feiticos/`, `fita_larga.gd`, `marca.gdshader`, `sopro.gd`, árvore por arma no caderno, controles na pausa. Fotos: `FOTO=rajada1,explosao3,socos,troca1,caderno_maos,pausa … -- --luta --fotos=<pasta>`; `TIPO=bruto` escolhe o monstro; `FILME=maos:LLL,maos:1LP` filma |
-| 3 Inimigos | feito: fraqueza por arma (`fraco` em `fichas_monstros.gd`): casca de pedra que os punhos quebram, corpo de fumaça que só o cajado corta; brilho na garra antes do golpe, vermelho derruba; investida, cerco, bruto. Modelos: `blender --background --python blender/caminhante.py -- --tipo caminhante|bruto|forjador` |
-| 4 Carvalhal | jogável do começo ao fim: `scripts/historia/` tem `cacada.gd` (lebre e fogueira), `lago_luta.gd` (lago e cabana), `templo.gd`, `aldeia.gd` (aldeia queimada e o Forjador); as lutas passam por `batalha.gd`. Etapas 10 a 16 em `Capitulo1.Etapa` |
-| 5 Escrituras | aldeia com quatro papéis e uma pintura; falta reescrever "mesclar" nos documentos |
-| 6 e 7 | não começadas |
+| 1 Base | feita; etiqueta `antes-da-noite` no commit 8edc538 |
+| 2 Lio | **feito e no jogo**: traje, postura, cabelo e barba da imagem dele (`contexto/referencias/lio_traje_postura_23-12.png`). Refazer tudo: `bash blender/gera_lio.sh` (7 min; `--previa` só cabeça e roupa). Comparação: `docs/noite/lio_antes_e_agora.jpg` |
+| 3 Combate | feito: `golpes.gd` (fichas por arma), `poderes.gd` (dez feitiços, três níveis), `magic/feiticos/`, `fita_larga.gd`, `marca.gdshader`, `sopro.gd`, árvore por arma no caderno, controles na pausa |
+| 3 Inimigos | feito: fraqueza por arma (`fraco` em `fichas_monstros.gd`), caminhante, bruto e Forjador |
+| 4 Carvalhal | jogável do começo ao fim (`scripts/historia/`: `cacada`, `lago_luta`, `templo`, `aldeia`), etapas 10 a 16 em `Capitulo1.Etapa`; robô da história passa inteiro |
+| 5 Escrituras | feitas; "mesclar" saiu dos textos |
+| Trailer | pronto: `D:\Jogo Mago\videos\lio_trailer_23-12.mp4`; filma `testes/trailer.gd` (`-- --trailer`, `PLANOS=`, `FOTO_PASTA=`), monta `testes/monta_trailer.py` |
+| 7 Cenas em vídeo | em andamento: a primeira é o primeiro fogo no templo. O cenário vai para o Blender com `LIO_CENA=<arquivo.blend> blender -b --python blender/casa/jornada.py` (pronto em `D:\Jogo Mago\cenas_blender\jornada.blend`); roteiros em `blender/cenas/` |
+| 6 Outros reinos | depois das cenas, a começar pelo Moinho |
+
+**Outra sessão dele** testa o TripoSR (só a cabeça do Lio) em `D:\Jogo Mago\Ferramentas\imagem_para_3d\`, sem mexer aqui; só entra se ficar claramente melhor, lado a lado.
 
 **Como se faz uma região nova** (a aldeia é o molde): `blender/casa/<nome>.py` descreve caminhos, áreas livres e construções com as peças de `construcoes.py` e a classe `Mapa` de `regiao.py`; gerar com `blender --background --python blender/casa/<nome>.py -- 8` (48 no final). Sai em `assets/environments/<nome>/`. No jogo, `mundo.ir_para("<nome>")` devolve o `RegiaoMapa` com `lugares`, `caminhos`, `moveis` (peças soltas), `raizes`, `braseiros`, `resinas`, `baus`. Conferir se tudo está ao alcance: `python testes/confere_area.py <nome>`. Fotografar: `CAM="nome:x,y,h>x,y,h@campo" JOGO="nome:x,y>x,y" … -- --regiao=<nome> --fotos=<pasta>` (medidas do Blender; `+1.7` = altura acima do chão; `MEDE=1` dá o FPS).
 **Robô da história:** `-- --historia --pula`; `ETAPA=15 ULTIMA=16` joga só um pedaço; `FOTO_CADA=1 FOTO_PASTA=<pasta>` fotografa enquanto joga.

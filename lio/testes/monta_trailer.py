@@ -1,4 +1,4 @@
-"""Corta e junta o trailer. Uso: python testes/monta_trailer.py bruto.avi filmagem.log saida.mp4
+"""Corta e junta o trailer. Uso: python testes/monta_trailer.py saida.mp4 bruto.avi filmagem.log [outro.avi outro.log…]   (um plano refilmado vale no lugar do antigo)
 Lê as linhas "PLANO nome primeiro último" que testes/trailer.gd escreve, corta cada plano, ajusta a luz, põe faixas de cinema, frases e título."""
 import os, re, subprocess, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -18,15 +18,15 @@ CORTE = [
     ('luz', 6, 122, 1.04, 1.02, .8, 'Uma luz que sabe o nome dele.'),
     ('templo', 4, 100, 1.08, 1.03, .7, ''),
     ('fogo', 8, 80, 1.02, 1.02, .4, ''),
-    ('aldeia', 4, 124, 1.52, 1.06, .9, 'Um vale que a sombra esvaziou.'),
+    ('aldeia', 4, 124, 1.36, 1.10, .9, 'Um vale que a sombra esvaziou.'),
     ('sombras', 0, 72, 1.12, 1.05, .4, ''),
     ('puxa', 0, 46, 1.24, 1.05, 0, ''),
-    ('maos', 0, 86, 1.10, 1.05, 0, ''),
+    ('maos', 0, 64, 1.12, 1.05, 0, ''),
     ('cajado', 2, 72, 1.05, 1.03, 0, ''),
-    ('feitico_maos', 0, 36, 1.06, 1.03, 0, ''),
-    ('feitico_cajado', 2, 58, 1.04, 1.03, 0, ''),
+    ('feitico_maos', 0, 50, 1.06, 1.03, 0, ''),
+    ('feitico_cajado', 2, 76, 1.04, 1.03, 0, ''),
     ('forja', 0, 104, 1.02, 1.03, .3, ''),
-    ('mestre', 0, 136, 1.08, 1.04, 0, ''),
+    ('mestre', 0, 160, 1.08, 1.04, 0, ''),
     ('gigante_b', 6, 102, 1.05, 1.02, .5, ''),
     ('gigante_c', 0, 168, 1.05, 1.02, 0, ''),
 ]
@@ -71,8 +71,10 @@ def titulo(larg, alt, para):
 
 
 def main():
-    bruto, log, saida = sys.argv[1:4]
-    onde = {m[1]: (int(m[2]), int(m[3])) for m in re.finditer(r'PLANO (\S+) (\d+) (\d+)', open(log, encoding='utf-8', errors='ignore').read())}
+    saida, onde = sys.argv[1], {}
+    for bruto, log in zip(sys.argv[2::2], sys.argv[3::2]):
+        for m in re.finditer(r'PLANO (\S+) (\d+) (\d+)', open(log, encoding='utf-8', errors='ignore').read()):
+            onde[m[1]] = (int(m[2]), int(m[3]), bruto)
     larg, alt = map(int, subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', bruto],
                                         capture_output=True, text=True).stdout.strip().split(',')[:2])
     pasta = os.path.dirname(os.path.abspath(saida))
@@ -80,18 +82,18 @@ def main():
     dur, atual = 0.0, ''
     planos = [c for c in CORTE if c[0] in onde]
     for i, (nome, de, n, gama, cont, passa, dito) in enumerate(planos):
-        a, b = onde[nome]
+        a, b, bruto = onde[nome]
         n = min(n, b - a - de)
         entra += ['-ss', '%.4f' % ((a + de) / Q), '-t', '%.4f' % (n / Q), '-i', bruto]
-        filtro.append('[%d:v]fps=%d,setpts=PTS-STARTPTS,format=yuv444p,eq=gamma=%.2f:contrast=%.2f,settb=AVTB[p%d]' % (i, Q, gama, cont, i))
+        filtro.append('[%d:v]fps=%d,setpts=PTS-STARTPTS,scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv444p,eq=gamma=%.2f:contrast=%.2f,settb=AVTB[p%d]' % (i, Q, gama, cont, i))
         s = n / Q
         if i == 0:
             atual, dur = 'p0', s
         elif passa:
-            filtro.append('[%s][p%d]xfade=transition=fade:duration=%.3f:offset=%.4f,settb=AVTB,fps=%d[c%d]' % (atual, i, passa, dur - passa, Q, i))
+            filtro.append('[%s][p%d]xfade=transition=fade:duration=%.3f:offset=%.4f,fps=%d,settb=AVTB[c%d]' % (atual, i, passa, dur - passa, Q, i))
             atual, dur = 'c%d' % i, dur + s - passa
         else:
-            filtro.append('[%s][p%d]concat=n=2:v=1:a=0,settb=AVTB,fps=%d[c%d]' % (atual, i, Q, i))
+            filtro.append('[%s][p%d]concat=n=2:v=1:a=0,fps=%d,settb=AVTB[c%d]' % (atual, i, Q, i))
             atual, dur = 'c%d' % i, dur + s
         if dito:
             textos.append((dito, dur - s + 1.0, dur - .5))
@@ -105,13 +107,13 @@ def main():
         png = os.path.join(pasta, 'frase%d.png' % i)
         frase(dito, larg, alt, png)
         entra += ['-loop', '1', '-t', '%.3f' % (ate + .2), '-framerate', str(Q), '-i', png]
-        filtro.append('[%d:v]format=rgba,fade=in:st=%.3f:d=.7:alpha=1,fade=out:st=%.3f:d=.6:alpha=1[t%d]' % (n + 1 + i, de, ate - .6, i))
+        filtro.append('[%d:v]format=rgba,fade=in:st=%.3f:d=0.7:alpha=1,fade=out:st=%.3f:d=0.6:alpha=1[t%d]' % (n + 1 + i, de, ate - .6, i))
         filtro.append("[%s][t%d]overlay=0:0:enable='between(t,%.3f,%.3f)':eof_action=pass[f%d]" % (atual, i, de, ate, i))
         atual = 'f%d' % i
-    filtro.append('[%d:v]format=yuv444p,zoompan=z=1+0.00022*on:x=iw/2-(iw/zoom/2):y=ih/2-(ih/zoom/2):d=1:s=%dx%d:fps=%d,fade=in:st=.3:d=1.5,fade=out:st=4.4:d=.9,settb=AVTB[tit]' % (n, larg, alt, Q))
-    filtro.append('[%s]format=yuv444p,settb=AVTB,fps=%d[fim];[fim][tit]concat=n=2:v=1:a=0,noise=alls=4:allf=t,format=yuv420p[v]' % (atual, Q))
+    filtro.append('[%d:v]format=yuv444p,zoompan=z=1+0.00022*on:x=iw/2-(iw/zoom/2):y=ih/2-(ih/zoom/2):d=1:s=%dx%d:fps=%d,fade=in:st=0.3:d=1.5,fade=out:st=4.4:d=0.9,settb=AVTB[tit]' % (n, larg, alt, Q))
+    filtro.append('[%s]format=yuv444p,fps=%d,settb=AVTB[fim];[fim][tit]concat=n=2:v=1:a=0,noise=alls=2:allf=t,format=yuv420p[v]' % (atual, Q))
     cmd = ['ffmpeg', '-y', '-v', 'error'] + entra + ['-filter_complex', ';'.join(filtro), '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'slow',
-                                                     '-crf', '19', '-movflags', '+faststart', saida]
+                                                     '-crf', '21', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', saida]
     r = subprocess.run(cmd, capture_output=True, text=True)
     print(r.stderr[-1500:] or 'pronto: %.1f s de filme e o título, %.1f MB' % (dur, os.path.getsize(saida) / 1e6))
 

@@ -18,6 +18,7 @@ var _bichos: Array[Caminhante] = []
 var _soltos: Array[Node] = []            ## o que cada plano põe no mundo e some no fim dele
 var _trauma := 0.0
 var _relogio := 0.0
+var _lento := 1.0                        ## câmera lenta do plano: 0.5 é metade da velocidade
 var _macio := Vector3.INF                ## alvo da câmera, amaciado
 
 
@@ -48,6 +49,15 @@ func _ready() -> void:
 func _process(dt: float) -> void:
 	_relogio += dt
 	_trauma = maxf(0.0, _trauma - 2.4 * dt)
+	if _lento < 1.0 and Engine.time_scale > _lento:
+		Engine.time_scale = _lento           # a pausa dos golpes devolve a velocidade normal; aqui não
+	for c in _bichos:
+		if is_instance_valid(c) and c.estado != Caminhante.E.PODER:
+			c._descanso = 9.0                # no filme elas cercam e apanham; só batem quando o plano manda
+			c._descanso_poder = 9.0
+			Diretor._atacando[lio.get_instance_id()] = true          # a vez é sempre de outro
+			if c.estado == Caminhante.E.GOLPE:
+				c._troca(Caminhante.E.ESPREITA)
 
 
 # ------------------------------------------------------------------ câmera
@@ -151,6 +161,7 @@ func _limpa() -> void:
 	lio.na_mao(null)
 	lio.visual.show()
 	lio.set_physics_process(true)
+	_lento = 1.0
 	Engine.time_scale = 1.0
 
 
@@ -469,7 +480,7 @@ func _maos() -> void:
 	await _praca(["caminhante_casca", "", "caminhante"], 1.9)
 	_arma("maos")
 	_foca(3.0, 3.0, 0.05)
-	await _orbita("maos", 3.2, Vector2(-58, -98), Vector2(3.1, 2.7), Vector2(0.95, 1.3), Vector2(42, 40), 1.2, func() -> void: _aperta("LLLP"), 0.24)
+	await _orbita("maos", 3.2, Vector2(-62, -100), Vector2(3.3, 3.0), Vector2(0.85, 1.2), Vector2(42, 41), 1.05, func() -> void: _aperta("LLLP"), 0.24)
 
 
 func _cajado() -> void:
@@ -483,14 +494,18 @@ func _feitico_maos() -> void:
 	await _praca(["caminhante", "caminhante_velho", "vulto"], 2.0)
 	_arma("maos")
 	_foca(6.0, 10.0, 0.0)
-	await _orbita("feitico_maos", 2.0, Vector2(-34, -52), Vector2(4.4, 5.2), Vector2(0.55, 1.1), Vector2(52, 54), 1.45, func() -> void: _aperta("G"), 0.25)
+	await _orbita("feitico_maos", 2.2, Vector2(-34, -52), Vector2(4.4, 5.2), Vector2(0.55, 1.1), Vector2(52, 54), 1.45, func() -> void:
+		_lento = 0.6
+		_aperta("G"), 0.25)
 
 
 func _feitico_cajado() -> void:
 	await _praca(["bruto", "caminhante", "caminhante_velho"], 5.6)
 	_arma("cajado")
 	_foca(6.0, 12.0, 0.0)
-	await _orbita("feitico_cajado", 2.3, Vector2(24, 48), Vector2(4.2, 5.4), Vector2(0.8, 1.7), Vector2(54, 56), 1.7, func() -> void: _aperta("G"), 0.4)
+	await _orbita("feitico_cajado", 3.0, Vector2(24, 48), Vector2(4.2, 5.4), Vector2(0.8, 1.7), Vector2(54, 56), 1.7, func() -> void:
+		_lento = 0.7
+		_aperta("G"), 0.4)
 
 
 ## O mestre do Fogo sai contra a luz da fornalha.
@@ -529,7 +544,7 @@ func _mestre() -> void:
 	await _quadros(8)
 	_arma("cajado")
 	_foca(7.0, 14.0, 0.0)
-	await _orbita("mestre", 4.6, Vector2(46, 74), Vector2(4.6, 5.8), Vector2(0.65, 1.3), Vector2(50, 54), 1.6, func() -> void:
+	await _orbita("mestre", 5.4, Vector2(46, 74), Vector2(4.6, 5.8), Vector2(0.65, 1.3), Vector2(50, 54), 1.6, func() -> void:
 		c._larga()
 		c._poder = "fenda"
 		c._bateu = false
@@ -543,6 +558,7 @@ func _mestre() -> void:
 		Input.action_release("mover_esq")
 		await get_tree().create_timer(0.65, false).timeout
 		lio.virar_para(c.global_position, true)
+		_lento = 0.7
 		_aperta("G"), 0.5)
 
 
