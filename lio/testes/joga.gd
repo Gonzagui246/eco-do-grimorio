@@ -36,9 +36,12 @@ func _physics_process(dt: float) -> void:
 		_vel = 0.0
 	_meu = false
 	_depressa = false
+	var pulou := cap.cena.pulou
 	super(dt)
 	if _terminou:
 		return
+	if cap.cena.ativa and not _pula:
+		cap.cena.pulou = pulou               # gravando, o filme do sonho passa inteiro
 	if not _meu:
 		_olha = lio.camera.yaw
 		_vai = Basis(Vector3.UP, _olha) * Vector3.FORWARD if Input.is_action_pressed("mover_frente") else Vector3.ZERO

@@ -174,6 +174,7 @@ class Resina extends Node3D:
 	const VELOCIDADE := 4.2
 	var nome := ""
 	var acesa := false
+	var gastou := false                     ## o fogo já chegou à ponta
 	var _pts := PackedVector3Array()
 	var _s := PackedFloat32Array()              ## metros desde o começo em cada ponto
 	var _mat := ShaderMaterial.new()
@@ -247,6 +248,7 @@ class Resina extends Node3D:
 	## Já queimado de antes: só a marca preta.
 	func gasta() -> void:
 		acesa = true
+		gastou = true
 		_parou = 9.0
 		_mat.set_shader_parameter("de", -1.0)
 		_mat.set_shader_parameter("ate", 999.0)
@@ -272,6 +274,7 @@ class Resina extends Node3D:
 			_luzes[i].position = _frentes[i].position + Vector3(0, 0.6, 0)
 			_luzes[i].light_energy = 2.4 * randf_range(0.8, 1.15) * smoothstep(2.6, 1.0, _parou)
 		if antes < fim and _ate >= fim:
+			gastou = true
 			chegou.emit()
 		if _de <= 0.0 and _ate >= fim:
 			_parou += dt

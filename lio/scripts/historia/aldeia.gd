@@ -112,7 +112,8 @@ func _portao(l: Dictionary) -> void:
 		g.ativo = false
 		cap.calar()
 	lio.camera.tremer(0.02)
-	await r.chegou
+	if not r.gastou:                          # uma explosão na luta pode ter posto fogo nela antes da hora
+		await r.chegou
 	await _a_pedra_cai(l)
 	cap.objetivo("")
 
@@ -164,6 +165,8 @@ func _bacias(l: Dictionary) -> void:
 	var porta := cap.coisa("porta_forja", l.forja_porta + Vector3(0, 1.2, -1.4), 2.2, "", "Empurrar")
 	for n: String in _mapa.braseiros:
 		var b: CoisasDoFogo.Braseiro = _mapa.braseiros[n]
+		if b.aceso:                           # pegou fogo na luta, antes de o enigma começar: o vento leva
+			b.apagar()
 		if not b.acendeu.is_connected(_acendeu):
 			b.acendeu.connect(_acendeu)
 	await cap.ate(func() -> bool: return _acesos.size() == 3 and _acesos == ORDEM)
