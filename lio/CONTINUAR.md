@@ -5,7 +5,8 @@ O trabalho do Lio roda todo no PC de casa; a nuvem parou de editar. Onde este ar
 - **Abrir em** `D:\Jogo Mago\EcoDoGrimorio`. Uma sessão por vez nesta pasta. Antes de testar, ver se o Guilherme está com o jogo aberto.
 - **Ramo:** `claude/project-thread-7kzhe8`, com `git pull --rebase` antes do push. O `CLAUDE.md` manda enviar para o `main`; para o Lio vale este ramo. Não juntar o PR 1 sem ele pedir.
 - **Ler:** `CLAUDE.md`, `contexto/`, este arquivo e `CENAS.md`.
-- **Ordem:** luz final do mapa → cena da comida → o senhor (modelo) e a conversa → caça da lebre (metade escrita, não testada jogando) → fogueira → lago → cabana → templo → sonho jogável → com o capítulo fechado, upgrade da jogabilidade.
+- **Ordem (mudou em 22/12, 21h30: "foque na jogabilidade e cenário", cenas por último):** caça da lebre → fogueira (juntar e acender) → lago → cabana → templo → upgrade da jogabilidade → e só então as cenas (vídeo da comida, o senhor e a conversa, fogueira, cabana, templo) e o sonho jogável. O cenário de cada trecho é melhorado junto com ele.
+- **O modelo do Lio vai mudar:** não gastar tempo com detalhe do corpo ou da roupa atual.
 - **Regras:** som, trilha e audiovisual só no fim, com ele. O interior da casa está aprovado e não muda. Sem mira na tela. Poucos testes e fotos.
 
 **Máquina (DESKTOP-HK85ULO):** GTX 1660 de 6 GB, driver 591.74; i7-4790; 32 GB de memória; 294 GB livres em D:. Blender 5.2.2 em `C:\Program Files\Blender Foundation\Blender 5.2\`. Python 3.12 com numpy e PIL, mas **sem bpy**. Godot 4.8 (fora do PATH) em `%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.8-stable_win64_console.exe`.

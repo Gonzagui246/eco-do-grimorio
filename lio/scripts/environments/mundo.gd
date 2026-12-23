@@ -81,6 +81,9 @@ func _ready() -> void:
 		return
 	capitulo.mundo = self
 	add_child(capitulo)
+	if args.contains("--cena="):
+		add_child(load("res://testes/filma_cena.gd").new())
+		return
 	add_child(menu)
 	if args.contains("--historia"):
 		add_child(load("res://testes/teste_historia.gd").new())

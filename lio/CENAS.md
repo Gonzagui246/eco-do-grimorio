@@ -1,5 +1,7 @@
 # Cenas do Capítulo 1: guia para criar no PC de casa
 
+**Por último (Guilherme, 22/12, 21h30).** Antes vêm a jogabilidade e o cenário. O modelo do Lio também vai mudar antes das cenas, então planos e pegas serão revistos com ele: `SONDA` mede as mãos em cada gesto e `CAMERAS` fotografa vários enquadramentos do mesmo instante (as duas em `testes/filma_cena.gd`, com `-- --cena=comida`).
+
 Pedido do Guilherme (22/12, 20h04): **a criação das cenas roda no PC dele** (`D:\Jogo Mago`). A nuvem escreve só o que se joga. Falas e intenção de cada cena: `docs/LIO_ROTEIRO_CAPITULO_1.md`.
 
 ## Regras
@@ -21,7 +23,8 @@ Pedido do Guilherme (22/12, 20h04): **a criação das cenas roda no PC dele** (`
 ### 0. Luz final do mapa
 `python blender/casa/jornada.py -- 48` (a nuvem fez com 4 amostras e a sombra está granulada). Antes, copie `lio/assets/environments/jornada/` para `backup\2026-12-22_jornada_48\`. O `jornada.glb` tem de ficar abaixo de 100 MB. Depois, fotos de cada lugar: `FOTO=campo,acampamento,lago,cabana,templo godot --path lio -- --jornada --fotos=pasta`.
 
-### 1. A comida (cena 3) · `cenas/comida.gd` · uns 50 segundos
+### 1. A comida (cena 3) · `cenas/comida.gd` · 37 segundos
+**Montada e tocando no jogo (22/12).** Falta ele avaliar, gravar o vídeo mudo e rever com o Lio novo.
 Dentro de casa, fogo alto, velas acesas, azul só na janela. Gestos prontos: `cortar` (3,6 s), `mexer` (9 s, prova e faz careta), `comer` (13 s, sentado). Peças: caldeirao, tabua, raizes, faca, tigela, tigela_cheia, colher.
 1. Bem perto: as mãos cortando raízes na tábua, o fogo desfocado atrás.
 2. De baixo, com o caldeirão na frente: ele mexe, prova, faz careta. O vapor passa na luz.

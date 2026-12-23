@@ -275,6 +275,9 @@
 		"Depois vieram as criaturas. E o silêncio.",
 		"Faz tanto tempo que quase não lembro os nomes."
 	],
+	"cena_comida": {
+		"sal": ["Falta sal. Sempre falta sal."]
+	},
 	"conversa": [
 		["corta"],
 		["lio", "Ouvi alguém pedir socorro. O senhor está ferido?"],

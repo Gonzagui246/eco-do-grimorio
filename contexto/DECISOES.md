@@ -221,3 +221,10 @@
 - Luz final da jornada com 48 amostras (`jornada.glb`, 76 MB). Cópia da versão de 4 amostras em `backup\2026-12-22_jornada_48\`, só neste PC.
 - A lista do Poly Haven ganhou o que a jornada já usava e faltava (`rock_08`, `WoodenChair_01`, `wooden_barrels_01`) e tenta de novo quando a rede trava.
 - Texturas feitas por código (afresco, galho, papel, mapa): numa máquina nova o `base.py` copia a imagem que o jogo já usa, em vez de desenhar papel no lugar.
+
+## 22/12, 21h30 (PC de casa): jogabilidade e cenário primeiro, cenas por último (decisão do Guilherme)
+- "Quero que foque na jogabilidade e cenário." A sessão do Claude Code em `EcoDoGrimorio` passa a fazer os trechos jogáveis do Capítulo 1 (lebre, fogueira, lago, cabana, templo) e o cenário deles. Todas as cutscenes, inclusive o modelo do senhor e o vídeo da comida, ficam para o fim.
+- O modelo do Lio vai mudar. Cenas prontas antes disso serão revistas: medir as mãos com `SONDA`, rever os planos com `CAMERAS` (as duas em `testes/filma_cena.gd`).
+- Cena da comida guardada, tocando no jogo (37 s): plano 1 do outro lado da mesa, porque o braço dele tapava a tábua; plano 3 do lado da porta, porque da janela o corpo dele escondia o segundo lugar; o caldeirão fica num braço de ferro preso na pedra, para aparecer na frente do rosto. Falta a aprovação dele e o vídeo.
+- Vapor de panela em fios (`Efeitos.vapor`), no lugar das bolinhas. A tigela ganhou cor de madeira velha (`cor_velha.jpg`, feita por `comida.py`): a textura original era laranja pura.
+- Render, filmagem e FPS desta sessão também passam pela fila `com_placa.ps1`, da equipe de agentes.

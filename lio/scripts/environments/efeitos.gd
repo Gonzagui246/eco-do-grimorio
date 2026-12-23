@@ -42,6 +42,28 @@ static func particulas(p: Vector3, n: int, vida: float, tam: Vector2, c0: Color,
 	return g
 
 
+## Vapor de panela ou tigela: dois cartões de fios que sobem a partir de `p`.
+static func vapor(p: Vector3, larg: float, alto: float, forca := 0.30) -> Node3D:
+	var v := Node3D.new()
+	v.position = p
+	for i in 2:
+		var m := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(larg, alto * (1.0 - 0.22 * i))
+		q.center_offset = Vector3(0, q.size.y * 0.5, 0)
+		var s := ShaderMaterial.new()
+		s.shader = preload("res://shaders/vapor.gdshader")
+		s.set_shader_parameter("semente", 0.37 + i * 1.9 + p.x)
+		s.set_shader_parameter("forca", forca)
+		q.material = s
+		m.mesh = q
+		m.position = Vector3(larg * 0.12 * (i * 2 - 1), 0, 0)
+		m.extra_cull_margin = 0.3
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		v.add_child(m)
+	return v
+
+
 ## Línguas de fogo que sobem e se desfazem.
 static func chamas(n: int, vida: float, tam: Vector2, vel: float, raio: float, brilho := 1.0, puxa := Vector3(0, 2.0, 0)) -> GPUParticles3D:
 	var g := particulas(Vector3.ZERO, n, vida, tam, Color.WHITE, Color.WHITE, vel, raio, 1.0, puxa)
