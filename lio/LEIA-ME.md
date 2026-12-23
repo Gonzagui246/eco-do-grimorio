@@ -73,6 +73,22 @@ Controles: botão esquerdo = golpe rápido (L), Q ou botão do meio = golpe fort
 - Caminhante Sombrio: modelo e movimentos em `blender/caminhante.py`, comportamento e números (vida, dano, tempo de cada golpe) no começo de `scripts/enemies/caminhante.gd`.
 - Campo de prova: opção no menu inicial (`scripts/historia/campo_prova.gd`). Teste: `godot --headless --fixed-fps 60 --path . -- --campo --teste`.
 
+## Conjurações feitas no Blender
+
+Tudo o que se mexe vem pronto do Blender; o Godot só toca. Fontes em `blender/conjuracoes/`, saída em `assets/conjuracoes/`.
+
+| Passo | Arquivo | Roda com |
+| --- | --- | --- |
+| Corpo, mãos e dedos (`chama` inteira e `chama_luta`, mais curta) | `lio_chama.py <.blend com o Esqueleto>` | bpy |
+| Anéis de letras, selo, fitas, pedras e comandos (`Ctl_`) | `chama_malhas.py` | bpy |
+| Letras e selo em campo de distância | `texturas_magia.py` | Python comum |
+| Fogo: simular, filmar e juntar em folhas | `fogo_simula.py`, `fogo_filma.py`, `folha_de_quadros.py` | Blender, bpy, Python comum |
+
+- No jogo: `scripts/magic/conjuracoes/` (`PecaConjurada` toca o arquivo e lê os comandos; `FogoFolha` mostra o fogo; `ChamaConjurada`, `ChamaVoo` e `ChamaEstouro` são as três partes). Shaders `fogo_folha` e `magia_linha`.
+- Qualidade: `PecaConjurada.qualidade` (BAIXA ou ULTRA).
+- Conferir sem carregar o mundo: `FOTOS=1.4,2.1 CAMS=perto,voo PASTA=/tmp godot --path . --fixed-fps 30 res://testes/PalcoChama.tscn` (`BAIXA=1` mostra a leve). Na trilha do jogo: `PLANO=perto|voo|jogo` com `-- --chama`.
+- Conjuração nova: copiar `lio_chama.py` e `chama_malhas.py`, pôr o `_lio.glb` em `CONJURACOES` e o gesto em `GESTOS` (`player_animator.gd`), e a ficha em `poderes.gd`.
+
 ## Cutscenes em vídeo
 
 1. `testes/filma_sonho.gd` filma a cena no Godot: `godot --path . --fixed-fps 24 --write-movie pasta/q_.png -- --sonho`.

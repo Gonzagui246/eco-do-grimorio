@@ -273,3 +273,8 @@
 - 23/12, golpes e conjurações do Lio: o corpo vem de movimentos de gente de verdade (captura da Carnegie Mellon, livre para uso comercial), ajustados ao Lio em `lio/blender/lio_golpes.py`. Cajado sempre nas duas mãos, a pegada corre pelo cabo para alcançar mais longe. Cada feitiço das mãos tem gesto próprio: rajada é uma palmada com a passada inteira; explosão ergue a perna e os braços, pisa e se escancara.
 - 23/12, passagem entre golpes: não se misturam mais duas animações; a diferença entre a pose da tela e a do golpe novo se desfaz em 0,15 a 0,2 s (`emenda_pose.gd`). O corpo anda o que a animação anda e, se o inimigo está longe, dá um bote que chega junto com o golpe.
 - 23/12, fitas de magia: nos golpes elas só aparecem na hora do corte e são estreitas nos punhos, para não esconder o corpo.
+
+### Conjurações feitas no Blender (23/12)
+- **Guilherme, 19h47:** "Acredito que é melhor montarmos as animações todas pelo blender. E só importamos essa animação conforme o ataque ou conjuração". Corpo, dedos, fogo, letras, fitas e pedras são animados no Blender (`lio/blender/conjuracoes/`) e saem prontos em `lio/assets/conjuracoes/`; o Godot prende a peça à mão, acende as luzes e toca na hora.
+- **Qualidade:** Baixa e Ultra saem da mesma animação (`PecaConjurada.qualidade`). A Baixa guarda a forma e usa folhas menores, menos camadas e menos brasas.
+- **Proposta do Claude, a confirmar:** a Chama nova só vale no Campo de prova, no lugar da Ruptura (G com a runa da Chama). A história continua com a antiga até ele aprovar.

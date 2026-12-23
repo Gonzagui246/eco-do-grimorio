@@ -185,6 +185,7 @@ func _golpes_e_poderes() -> void:
 	await _troca_de_arma(c, saiu, acertos)
 	for f: String in Poderes.FEITICOS:
 		var ficha: Dictionary = Poderes.FEITICOS[f]
+		Poderes.chama_nova = f != "ruptura"          # as duas usam a mesma tecla enquanto a nova espera aprovação
 		for nivel in [1, 3]:
 			await _ate(func() -> bool: return lio.estados.livre(), 4.0)
 			lio.cajado_costas.ja(ficha.arma == "maos")

@@ -15,10 +15,11 @@ const GESTOS := [["ajeita", 0.45, 0.45], ["testa", 0.40, 0.45], ["ombros", 0.40,
 	["golpe_1", 0.06, 0.24], ["golpe_2", 0.08, 0.24], ["golpe_3", 0.08, 0.28], ["golpe_forte", 0.08, 0.28],
 	["giro", 0.07, 0.24], ["ascende", 0.07, 0.24], ["queda", 0.08, 0.28], ["finca", 0.08, 0.30], ["estocada", 0.06, 0.22], ["agulhas", 0.06, 0.24],
 	["moinho", 0.07, 0.24], ["investida", 0.06, 0.22], ["contra", 0.05, 0.24], ["palma", 0.06, 0.24],
-	["conj_chama", 0.08, 0.28], ["conj_peso", 0.08, 0.30], ["conj_travessia", 0.05, 0.22], ["conj_voz", 0.08, 0.30],
+	["conj_chama", 0.08, 0.28], ["conj_peso", 0.08, 0.30], ["conj_travessia", 0.05, 0.22], ["conj_voz", 0.08, 0.30], ["chama", 0.20, 0.35], ["chama_luta", 0.08, 0.30],
 	["esquiva", 0.09, 0.22], ["esquiva_tras", 0.07, 0.22], ["esquiva_esq", 0.07, 0.22], ["esquiva_dir", 0.07, 0.22], ["abaixar", 0.25, 0.30], ["alcancar", 0.25, 0.30], ["proteger", 0.20, 0.40], ["conjurar", 0.08, 0.28], ["apanhar", 0.05, 0.22], ["cair", 0.08, 0.40], ["acordar", 0.0, 0.40], ["rachar", 0.10, 0.25], ["acender", 0.30, 0.35],
 	["arremesso", 0.06, 0.28], ["talhar", 0.30, 0.35], ["come_carne", 0.35, 0.35], ["fogo_peito", 0.22, 0.30], ["fogo_circulo", 0.20, 0.30], ["fogo_palma", 0.10, 0.30], ["feitico", 0.25, 0.35], ["queimou", 0.15, 0.35], ["abafa", 0.10, 0.30],
 	["guardar", 0.16, 0.34], ["puxar", 0.22, 0.26], ["cortar", 0.30, 0.30], ["mexer", 0.40, 0.45], ["comer", 0.40, 0.45]]
+const CONJURACOES := ["chama_lio"]
 const DESCANSO := Vector2(6.0, 12.0)    ## parado este tempo, ele olha em volta, ajusta a correia ou testa o peso do cajado
 ## Ossos que mudam quando o Lio não leva o cajado, e quando carrega lenha.
 const BRACO := ["Shoulder", "UpperArm", "LowerArm", "Hand", "Index", "Middle", "Ring", "Little", "Thumb"]
@@ -52,6 +53,7 @@ func preparar(c: PlayerController) -> void:
 	_esqueleto = modelo.find_child("Skeleton3D", true, false)
 	_esqueleto.add_child(emenda)
 	_esqueleto.move_child(emenda, 0)            # antes do olhar e das pernas
+	_conjuracoes(tocador)
 	for n in CICLOS:
 		tocador.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	var a := tocador.get_animation("solto_andar")
@@ -63,6 +65,18 @@ func preparar(c: PlayerController) -> void:
 	active = true
 	for p in ["LeftFoot", "RightFoot"]:
 		_pe[p] = {"osso": _esqueleto.find_bone(p), "alto": false}
+
+
+## Corpo e mãos das conjurações novas: cada uma vem no seu arquivo, feita no Blender sobre o mesmo esqueleto (blender/conjuracoes/).
+func _conjuracoes(tocador: AnimationPlayer) -> void:
+	var minhas := tocador.get_animation_library("")
+	for arq: String in CONJURACOES:
+		var cena: Node = load("res://assets/conjuracoes/%s.glb" % arq).instantiate()
+		var de: AnimationPlayer = cena.find_child("AnimationPlayer", true, false)
+		for n in de.get_animation_list():
+			if not minhas.has_animation(n):
+				minhas.add_animation(n, de.get_animation(n))
+		cena.free()
 
 
 func _anima(n: String) -> AnimationNodeAnimation:

@@ -21,6 +21,8 @@ const FEITICOS := {
 		"texto": "Ele junta tudo no peito e abre os braços. Quem estiver em volta voa.", "niveis": ["Uma onda em volta do corpo.", "Duas ondas, a segunda bem maior.", "Três ondas e uma coluna que se vê de longe."]},
 	"meia_lua": {"nome": "Meia-lua de brasa", "peso": "leve", "arma": "chama", "anim": "f_cajado", "solta": 0.31, "fim": 0.64, "recarga": 5.0, "som": "assobio_forte", "arquivo": "meia_lua",
 		"texto": "Uma lâmina de fogo que sai do cajado e corre pelo chão, queimando o mato.", "niveis": ["Uma lâmina.", "Duas lâminas cruzadas.", "Três lâminas em leque, altas como um homem."]},
+	"chama": {"nome": "Chama", "peso": "pesado", "arma": "chama", "anim": "chama_luta", "solta": 1.007, "fim": 1.62, "recarga": 12.0, "som": "fogo_junta", "arquivo": "chama",
+		"texto": "O fogo nasce na palma, as letras se abrem em volta dele e a mão empurra tudo para a frente.", "niveis": ["Uma bola de fogo que estoura.", "Maior.", "Maior ainda."]},
 	"ruptura": {"nome": "Ruptura", "peso": "pesado", "arma": "chama", "anim": "conj_chama", "solta": 0.59, "fim": 0.98, "recarga": 14.0, "som": "fogo_junta", "arquivo": "ruptura",
 		"texto": "O chão se abre em fila até o alvo e estoura debaixo dele.", "niveis": ["Uma fenda.", "Uma fenda mais longa, com um estouro maior.", "Três fendas e uma fogueira no fim."]},
 	"mao_pesada": {"nome": "Mão pesada", "peso": "leve", "arma": "peso", "anim": "f_cajado", "solta": 0.31, "fim": 0.64, "recarga": 5.5, "som": "peso_sobe", "arquivo": "mao_pesada",
@@ -47,11 +49,19 @@ const GIGANTE := {
 }
 
 
+## A conjuração nova da Chama ainda espera aprovação: só vale no Campo de prova, no lugar da Ruptura (G). A história segue com a antiga.
+static var chama_nova := true
+
+
 ## Os dois feitiços da arma que está na mão: {"leve": ..., "pesado": ...}. Vazio se o cajado ainda não tem runa.
 static func da_arma(arma: String) -> Dictionary:
 	if arma == "maos":
 		return MAOS
-	return FICHAS.get(Progresso.poder, {})
+	var f: Dictionary = FICHAS.get(Progresso.poder, {})
+	if chama_nova and Progresso.prova and Progresso.poder == "chama":
+		f = f.duplicate()
+		f.pesado = "chama"
+	return f
 
 
 static func cor(arma: String) -> Color:

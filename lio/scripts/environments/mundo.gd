@@ -55,6 +55,12 @@ func _ready() -> void:
 		add_child(capitulo)
 		add_child(load("res://testes/filma_luta.gd").new())
 		return
+	if args.contains("--chama"):
+		casa.esconderijo(false)
+		capitulo.mundo = self
+		add_child(capitulo)
+		add_child(load("res://testes/filma_chama.gd").new())
+		return
 	if args.contains("--mede"):
 		casa.esconderijo(false)
 		add_child(load("res://testes/mede.gd").new())

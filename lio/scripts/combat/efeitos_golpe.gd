@@ -45,6 +45,7 @@ static func ar(pai: Node, p: Vector3, tam: float, cor: Color, dura := 0.45, forc
 	var m := MeshInstance3D.new()
 	var s := ShaderMaterial.new()
 	s.shader = preload("res://shaders/ar.gdshader")
+	s.render_priority = -20             # antes das luzes: senão o fogo sumiria dentro do anel
 	s.set_shader_parameter("cor", cor)
 	s.set_shader_parameter("forca", forca)
 	var q := QuadMesh.new()
