@@ -6,6 +6,9 @@ var lio: PlayerController
 var _cam := Camera3D.new()
 var _foco := Vector3.ZERO
 ## teclas e segundos
+const GUARDA := [
+	[[], 0.8], [["GUARDA"], 2.2], [["mover_frente"], 1.8], [[], 1.0], [["PUXA"], 2.2],
+	[["mover_frente", "ANDA"], 1.0], [["mover_frente", "ANDA", "GUARDA"], 1.8], [["mover_frente"], 1.2], [["mover_frente", "PUXA"], 1.8], [[], 1.4]]
 const ROTEIRO := [
 	[[], 1.0], [["mover_frente", "ANDA"], 2.6], [[], 1.0],
 	[["mover_frente"], 2.6], [[], 1.4],
@@ -58,15 +61,17 @@ func _ready() -> void:
 		_cam.fov = 34
 		_cam.make_current()
 	await _espera(0.5)
-	for passo: Array in ROTEIRO:
+	for passo: Array in (GUARDA if OS.get_environment("GESTO") == "1" else ROTEIRO):
+		if "GUARDA" in passo[0] or "PUXA" in passo[0]:
+			lio.guardar_cajado("GUARDA" in passo[0])
 		if "ANDA" in passo[0]:
 			lio._andar_travado = true
 		for t: String in passo[0]:
-			if t != "ANDA":
+			if not t in ["ANDA", "GUARDA", "PUXA"]:
 				Input.action_press(t)
 		await _espera(passo[1])
 		for t: String in passo[0]:
-			if t != "ANDA":
+			if not t in ["ANDA", "GUARDA", "PUXA"]:
 				Input.action_release(t)
 		lio._andar_travado = false
 	get_tree().quit()
@@ -81,5 +86,5 @@ func _process(dt: float) -> void:
 	if lio == null or not _cam.is_inside_tree():
 		return
 	_foco = _foco.lerp(lio.get_global_transform_interpolated().origin, 1.0 - exp(-14.0 * dt))
-	_cam.position = _foco + Vector3(6.2, 1.35, 0.6)
+	_cam.position = _foco + (Vector3(-2.7, 1.5, 2.6) if OS.get_environment("GESTO") == "1" else Vector3(6.2, 1.35, 0.6))
 	_cam.look_at(_foco + Vector3(0, 0.92, 0))

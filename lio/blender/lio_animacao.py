@@ -417,7 +417,7 @@ def vira(f):
 # l = ponto da mão esquerda e k = quanto ela obedece a esse ponto em vez de b (0 a 1),
 # w = corpo inteiro (giro em volta de si, altura do salto), s = giro do cajado na palma
 GUARDA = dict(q=(.0, .03, -.12), h=(-20, 5, 0), t=(7, 0, -14), c=(-5, 32), e=(.0, -.30, 0, 0), d=(-.05, .24, 0, 12), b=(58, 16, 62), m=(-.40, -.16, 1.06), u=(.14, -.52, .84), j=0, g=-6, l=(.20, -.30, 1.0), k=0,
-              w=(0, 0), s=(0,))
+              w=(0, 0), s=(0,), P=(-.7, .55, -.55))
 
 
 def _catmull(ks, f):
@@ -465,7 +465,7 @@ def gesto(*chaves):
         if f_.length < .25:
             f_ += V((.2, -.3, -1)) - u * V((.2, -.3, -1)).dot(u)
         p.poe('RightShoulder', rot(ZZ, -8 * max(-1, min(1, (m.y + .2) * 2))))
-        p.cajado(m, u, f_, V((-.7, .55, -.55)))
+        p.cajado(m, u, f_, V(k['P']))                        # P = para onde o cotovelo aponta
         p.mao('Right', PUNHO, 34)
         p.braco_solto('Left', *k['b'], k['g'])
         if k['j'] > .02:                                     # segunda mão no cabo

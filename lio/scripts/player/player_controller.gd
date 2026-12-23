@@ -24,6 +24,7 @@ var escala := 1.0                       ## tamanho do corpo; no especial ele cre
 var folego := Folego.new()              ## o ar: esquivar e disparar gastam
 var gesto_que_anda := ""                ## este gesto leva o corpo junto, na direção de `para_onde`
 var para_onde := Vector3.FORWARD
+var cajado_costas: CajadoCostas
 var _v_antes := 0.0
 var _embalo_quadro := 0
 var _embalo := 0.0                      ## a velocidade que o corpo está fazendo força para ter
@@ -276,6 +277,15 @@ func _altura(h: float) -> void:
 func cajado_visivel(sim: bool) -> void:
 	$Equipment/Staff/Cajado.visible = sim
 	animador.maos_livres = 0.0 if sim else 1.0
+
+
+## Leva o cajado da mão para as costas, ou das costas para a mão, com o gesto. Falta ligar a uma tecla e à luta.
+func guardar_cajado(sim: bool) -> void:
+	if not cajado_costas:
+		cajado_costas = CajadoCostas.new()
+		cajado_costas.lio = self
+		add_child(cajado_costas)
+	cajado_costas.levar(sim)
 
 
 ## Põe uma peça na mão direita, no lugar do cajado; null tira.

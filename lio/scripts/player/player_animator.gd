@@ -15,7 +15,7 @@ const GESTOS := [["ajeita", 0.45, 0.45], ["parar", 0.10, 0.28], ["virar", 0.06, 
 	["conj_chama", 0.08, 0.28], ["conj_peso", 0.08, 0.30], ["conj_travessia", 0.05, 0.22], ["conj_voz", 0.08, 0.30],
 	["esquiva", 0.09, 0.22], ["esquiva_tras", 0.07, 0.22], ["esquiva_esq", 0.07, 0.22], ["esquiva_dir", 0.07, 0.22], ["abaixar", 0.25, 0.30], ["alcancar", 0.25, 0.30], ["proteger", 0.20, 0.40], ["conjurar", 0.08, 0.28], ["apanhar", 0.05, 0.22], ["cair", 0.08, 0.40], ["acordar", 0.0, 0.40], ["rachar", 0.10, 0.25], ["acender", 0.30, 0.35],
 	["arremesso", 0.06, 0.28], ["talhar", 0.30, 0.35], ["come_carne", 0.35, 0.35], ["fogo_peito", 0.22, 0.30], ["fogo_circulo", 0.20, 0.30], ["fogo_palma", 0.10, 0.30], ["feitico", 0.25, 0.35], ["queimou", 0.15, 0.35], ["abafa", 0.10, 0.30],
-	["cortar", 0.30, 0.30], ["mexer", 0.40, 0.45], ["comer", 0.40, 0.45]]
+	["guardar", 0.16, 0.34], ["puxar", 0.22, 0.26], ["cortar", 0.30, 0.30], ["mexer", 0.40, 0.45], ["comer", 0.40, 0.45]]
 const DESCANSO := Vector2(9.0, 17.0)    ## parado este tempo, ele ajeita o cajado e o cachecol
 ## Ossos que mudam quando o Lio não leva o cajado, e quando carrega lenha.
 const BRACO := ["Shoulder", "UpperArm", "LowerArm", "Hand", "Index", "Middle", "Ring", "Little", "Thumb"]
@@ -161,6 +161,12 @@ func _montar() -> AnimationNodeBlendTree:
 		var o := AnimationNodeOneShot.new()
 		o.fadein_time = par[1]
 		o.fadeout_time = par[2]
+		if par[0] in ["guardar", "puxar"]:          # só o tronco e o braço direito: dá para guardar o cajado andando
+			o.filter_enabled = true
+			for trilha in _trilhas:
+				var osso := trilha.get_concatenated_subnames()
+				if osso in ["Cajado", "Spine", "Chest", "UpperChest", "Neck", "Head"] or (osso.begins_with("Right") and BRACO.any(func(p: String) -> bool: return osso.trim_prefix("Right").begins_with(p))):
+					o.set_filter_path(trilha, true)
 		t.add_node(par[0], o)
 		t.add_node(par[0] + "_anim", _anima(par[0]))
 		t.connect_node(par[0], 0, ultimo)

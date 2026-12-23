@@ -73,6 +73,19 @@ _no_tronco = dict(q=(0, .06, -.50), h=(0, 4, 0), t=(24, 0, 0), c=(6, 0), e=(-.05
                   R=(-.15, -.44, .60), Rf=(.35, -.70, -.45), Rp=(.35, .10, -1), Rc=.36)
 
 
+# o cajado por cima do ombro direito até as costas; a posição final é a de `CajadoCostas` (scripts/player/cajado_costas.gd)
+_costas_u = V((-.477, -.10, .873))
+_costas_m = G.A['UpperChest'] + V((.02, .235, .02)) + _costas_u * .40
+GUARDAR = gesto(
+    (0, G._calmo),
+    (.20, dict(m=(-.47, -.17, 1.33), u=(-.08, -.24, 1), t=(6, -2, -8), c=(0, 2))),
+    (.40, dict(m=(-.47, .06, 1.62), u=(-.28, -.34, .86), P=(-1, .1, -.1), t=(5, -5, -14), c=(4, -10))),
+    (.54, dict(m=tuple(_costas_m), u=tuple(_costas_u), P=(-.9, -.35, .30), t=(8, -4, -10), c=(6, -8))),
+    (.72, dict(m=tuple(_costas_m - _costas_u * .03), t=(9, -3, -8))),
+    (.86, dict(m=(-.46, -.10, 1.50), u=(-.35, -.10, .90), P=(-1, .1, -.2), t=(6, -2, -5), c=(2, 0))),
+    (1, dict(G._calmo, m=(-.42, -.14, 1.06), P=(-.7, .55, -.55))))
+
+
 def sentado_fogo(f):
     """Curvado para o calor, as mãos soltas entre os joelhos."""
     r, l = onda(f), onda(f, .3)
@@ -136,6 +149,6 @@ ABAFA = livre(                                               # bate com o casaco
 def lista():
     c = {'lanca_mira': (mira_lanca, 3.4, True, V()), 'sentado_fogo': (sentado_fogo, 4.6, True, V()), 'assa': (assa, 5.0, True, V())}
     for n, fn, seg in (('arremesso', ARREMESSO, .95), ('talhar', TALHAR, 5.2), ('come_carne', COME_CARNE, 9.0), ('fogo_peito', FOGO_PEITO, 2.2), ('fogo_circulo', FOGO_CIRCULO, 2.0), ('fogo_palma', FOGO_PALMA, 1.5),
-                       ('feitico', FEITICO, 4.2), ('queimou', QUEIMOU, 3.0), ('abafa', ABAFA, 2.6)):
+                       ('guardar', GUARDAR, 1.25), ('puxar', lambda f: GUARDAR(1 - f), 1.15), ('feitico', FEITICO, 4.2), ('queimou', QUEIMOU, 3.0), ('abafa', ABAFA, 2.6)):
         c[n] = (fn, seg, False, V())
     return c
