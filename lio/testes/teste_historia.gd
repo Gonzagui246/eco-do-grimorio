@@ -168,7 +168,7 @@ func _soltar() -> void:
 func _ir(p: Vector3) -> bool:
 	var a := lio.global_position
 	# a quina entre o galpão e a porta
-	if (a.x > 3.3 and a.z > -4.6) != (p.x > 3.3 and p.z > -4.6) and Vector2(a.x - 4.4, a.z + 5.0).length() > 0.45:
+	if mundo.regiao == mundo.arredores and (a.x > 3.3 and a.z > -4.6) != (p.x > 3.3 and p.z > -4.6) and Vector2(a.x - 4.4, a.z + 5.0).length() > 0.45:
 		p = Vector3(4.4, 0, -5.0)
 	elif Mundo.na_casa(a) != Mundo.na_casa(p):
 		var porta := [Vector3(1.05, 0, -2.0), Vector3(1.05, 0, -4.9)]

@@ -25,6 +25,7 @@ var folego := Folego.new()              ## o ar: esquivar e disparar gastam
 var gesto_que_anda := ""                ## este gesto leva o corpo junto, na direção de `para_onde`
 var para_onde := Vector3.FORWARD
 var _v_antes := 0.0
+var _embalo_quadro := 0
 var _embalo := 0.0                      ## a velocidade que o corpo está fazendo força para ter
 var _pende := 0.0                       ## inclinação à frente ou para trás, em radianos
 var _deita := 0.0
@@ -194,7 +195,10 @@ func _locomover(d: Vector3, dt: float) -> void:
 	alvo *= lerpf(0.30, 1.0, smoothstep(-0.2, 0.9, frente.dot(d.normalized())))
 	if v < 0.3 or rad_to_deg(plana.angle_to(frente)) < 50.0:
 		# contra uma pedra ou um degrau ele continua fazendo força, em vez de recomeçar do zero a cada instante
-		_embalo = maxf(_embalo, v)
+		# só vale de um instante para o seguinte: depois de virar, esquivar ou bater ele recomeça do que tem
+		var q := Engine.get_physics_frames()
+		_embalo = maxf(_embalo, v) if q - _embalo_quadro <= 1 else v
+		_embalo_quadro = q
 		var a := lerpf(dados.aceleracao, dados.aceleracao_disparado, smoothstep(dados.andar, dados.disparar, _embalo)) if alvo > _embalo else dados.freio
 		_embalo = move_toward(_embalo, alvo, a * dt)
 		var p := frente * _embalo
