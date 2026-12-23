@@ -225,3 +225,5 @@
 - Luz final da jornada com 48 amostras (`jornada.glb`, 76 MB). Cópia da versão de 4 amostras em `backup\2026-12-22_jornada_48\`, só neste PC.
 - A lista do Poly Haven ganhou o que a jornada já usava e faltava (`rock_08`, `WoodenChair_01`, `wooden_barrels_01`) e tenta de novo quando a rede trava.
 - Texturas feitas por código (afresco, galho, papel, mapa): numa máquina nova o `base.py` copia a imagem que o jogo já usa, em vez de desenhar papel no lugar.
+- 22/12, 21h30 (agentes): as tarefas 001 (experiência) e 002 (runas) do operário foram descartadas: repetiam `scripts/systems/progresso.gd`, que já guarda experiência, golpes e poder escolhido. Antes de escrever tarefa, conferir o que já existe.
+- 22/12, 21h30 (agentes): a medição de FPS (`--mede`) espera 2 s e tira a média de 2 s por lugar, sem trava de quadros, e separa placa e processador.
