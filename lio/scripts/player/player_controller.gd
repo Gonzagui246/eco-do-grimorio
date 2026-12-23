@@ -146,6 +146,7 @@ func _locomover(d: Vector3, dt: float) -> void:
 		estados.trocar(S.RUN if forca > 0.1 else S.IDLE, true)
 
 	if forca < 0.1:
+		_embalo = v
 		if not agachado and escala < 1.1 and v > dados.velocidade_parada and estados.atual in [S.RUN, S.SPRINT]:
 			estados.trocar(S.STOP)
 		elif agachado:
@@ -193,7 +194,7 @@ func _locomover(d: Vector3, dt: float) -> void:
 	alvo *= lerpf(0.30, 1.0, smoothstep(-0.2, 0.9, frente.dot(d.normalized())))
 	if v < 0.3 or rad_to_deg(plana.angle_to(frente)) < 50.0:
 		# contra uma pedra ou um degrau ele continua fazendo força, em vez de recomeçar do zero a cada instante
-		_embalo = clampf(_embalo, v, v + 1.4)
+		_embalo = maxf(_embalo, v)
 		var a := lerpf(dados.aceleracao, dados.aceleracao_disparado, smoothstep(dados.andar, dados.disparar, _embalo)) if alvo > _embalo else dados.freio
 		_embalo = move_toward(_embalo, alvo, a * dt)
 		var p := frente * _embalo
