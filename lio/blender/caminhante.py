@@ -601,6 +601,115 @@ ACOES = {                                           # nome: (função, segundos,
 
 
 # ---------------------------------------------------------------- monta
+def _solido(pts, w, mat, chanfro=.006, gasta=.0):
+    """Peça de ferro: o casco convexo dos pontos, com as quinas quebradas."""
+    import bmesh
+    bm = bmesh.new()
+    for p in pts:
+        bm.verts.new(V(p) + V([rnd.uniform(-gasta, gasta) for _ in range(3)]))
+    k = bmesh.ops.convex_hull(bm, input=bm.verts)
+    bmesh.ops.delete(bm, geom=[g for g in k['geom_interior'] if isinstance(g, bmesh.types.BMVert)], context='VERTS')
+    bmesh.ops.dissolve_limit(bm, angle_limit=.06, verts=bm.verts[:], edges=bm.edges[:])
+    if chanfro:
+        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=chanfro, segments=2, affect='EDGES')
+    me = bpy.data.meshes.new('Ferro')
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new('Ferro', me)
+    bpy.context.scene.collection.objects.link(o)
+    me.materials.append(mat)
+    L.pesa(o, [w] * len(me.vertices))
+    return o
+
+
+def _caixa(c, ex, ey, ez, tam):
+    """Oito cantos de uma caixa com os eixos dados."""
+    return [V(c) + V(ex) * (a * tam[0] / 2) + V(ey) * (b * tam[1] / 2) + V(ez) * (d * tam[2] / 2) for a in (-1, 1) for b in (-1, 1) for d in (-1, 1)]
+
+
+def _anel(c, ex, ey, ez, raio, alto, n=14, r2=None):
+    r2 = r2 or raio
+    return [V(c) + V(ex) * (math.cos(k * math.tau / n) * q) + V(ey) * (math.sin(k * math.tau / n) * q) + V(ez) * h for k in range(n) for q, h in ((raio, -alto / 2), (r2, alto / 2))]
+
+
+def ferragens(ferro, quente):
+    """O que o forjador vestiu para o cerco: elmo de chapas com uma fresta, gola, e o martelo que o fogo soldou na mão."""
+    X, Y, Z = V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1))
+    cab = {'Head': 1.}
+    c = A['Head'].lerp(B['Head'], .52) + V((0, -.030, .012))
+    e = ESC_CAB * 1.02
+    out, luz = [], []
+    # calota em gomos, com crista
+    for k in range(8):
+        a0, a1 = k * math.tau / 8, (k + 1) * math.tau / 8
+        pts = []
+        for a in (a0 - .02, a1 + .02):
+            for f, h in ((1.0, .035), (.96, .085), (.74, .135), (.36, .166)):
+                for g in (1.0, .90):
+                    pts.append(c + V((math.cos(a) * .118 * f * g, math.sin(a) * .142 * f * g, h * g + .01)) * e)
+        out.append(_solido(pts, cab, ferro, .003 * e, .0015))
+    out.append(_solido(_caixa(c + V((0, .005, .165)) * e, X, Y, Z, (.030 * e, .25 * e, .040 * e)), cab, ferro, .006))
+    # aro da testa e chapas do rosto; entre elas fica a fresta dos olhos
+    for s in (-1, 1):
+        out.append(_solido([c + V((s * x, y, z)) * e for x, y, z in ((.002, -.158, .060), (.002, -.150, .026), (.075, -.138, .060), (.075, -.128, .024), (.124, -.060, .062), (.124, -.055, .020), (.002, -.140, .060), (.070, -.118, .060), (.110, -.055, .060), (.110, -.050, .024))], cab, ferro, .003))
+        out.append(_solido([c + V((s * x, y, z)) * e for x, y, z in ((.012, -.162, -.006), (.014, -.150, -.120), (.070, -.140, -.004), (.060, -.128, -.128), (.122, -.060, -.002), (.106, -.050, -.118), (.012, -.142, -.010), (.014, -.130, -.118), (.105, -.050, -.010), (.092, -.040, -.112))], cab, ferro, .003))
+        out.append(_solido([c + V((s * x, y, z)) * e for x, y, z in ((.120, -.066, .060), (.126, .040, .064), (.118, .110, .050), (.108, -.056, -.118), (.112, .040, -.110), (.100, .105, -.070), (.104, -.050, .056), (.108, .040, .060), (.100, .095, .046), (.092, -.040, -.112), (.096, .040, -.104))], cab, ferro, .003))
+        for z in (.040, -.030, -.085):         # rebites
+            p = c + V((s * .100, -.104, z)) * e
+            out.append(_solido(_anel(p, Z, X, -Y, .009 * e, .010, 7, .005 * e), cab, ferro, 0))
+        for k in range(3):                     # cortes por onde sai o calor
+            luz.append(_solido(_caixa(c + V((s * (.036 + .016 * k), -.140 + .006 * k, -.075)) * e, X, Y, Z, (.006 * e, .030 * e, .055 * e)), cab, quente, 0))
+    luz.append(_solido([c + V((x, y, z)) * e for x, y, z in ((-.105, -.070, .022), (.105, -.070, .022), (-.105, -.070, -.004), (.105, -.070, -.004), (-.06, -.126, .022), (.06, -.126, .022), (-.06, -.126, -.004), (.06, -.126, -.004))], cab, quente, 0))
+    out.append(_solido(_caixa(c + V((0, -.158, .012)) * e, X, Y, Z, (.024 * e, .018 * e, .110 * e)), cab, ferro, .004))
+    # gola de ferro
+    g = A['Neck'].lerp(A['Head'], .25)
+    for k in range(7):
+        a = -math.pi / 2 + (k - 3) * .62
+        d = V((math.cos(a), math.sin(a), 0))
+        t = V((-d.y, d.x, 0))
+        out.append(_solido(_caixa(g + d * .165 + V((0, 0, .015)), t, (d + Z * .45).normalized(), (Z - d * .45).normalized(), (.125, .020, .115)), {'UpperChest': 1.}, ferro, .005, .003))
+    # cinto e saiote de chapas; ombreira grande do lado do escudo
+    q = A['Hips'] + V((0, .01, .045))
+    for k in range(9):
+        a = k * math.tau / 9 + .35
+        d = V((math.cos(a) * 1.0, math.sin(a) * .82, 0))
+        t = V((-math.sin(a), math.cos(a), 0))
+        out.append(_solido(_caixa(q + d * .205, t, d.normalized(), Z, (.155, .022, .060)), {'Hips': 1.}, ferro, .005, .002))
+        b = (d.normalized() + Z * -.02).normalized()
+        out.append(_solido(_caixa(q + d * .232 + V((0, 0, -.165)), t, (b + Z * .22).normalized(), (Z - b * .22).normalized(), (.140, .018, .270 + .03 * (k % 2))), {'Hips': 1.}, ferro, .006, .004))
+    s0 = A['LeftUpperArm']
+    for k in range(3):
+        p = s0 + V((.030 + .050 * k, 0, .070 - .046 * k))
+        for j in range(5):
+            a = (j - 2) * .52
+            f = V((.45 + .25 * k, math.sin(a), math.cos(a) * .9)).normalized()
+            t = f.cross(X).normalized()
+            out.append(_solido(_caixa(p + f * (.075 + .012 * k), t, f, f.cross(t).normalized(), (.085, .018, .100)), {'LeftUpperArm': 1.} if k else {'LeftShoulder': 1.}, ferro, .005, .003))
+    # martelo: cabo ao longo da mão fechada, cabeça à frente
+    w = {'RightHand': 1.}
+    m = A['RightHand'].lerp(B['RightHand'], .62)
+    fr, la = -Y, (B['RightHand'] - A['RightHand']).normalized()
+    ci = fr.cross(la).normalized()
+    for k in range(9):                         # cabo facetado, com voltas de couro
+        out.append(_solido(_anel(m + fr * (-.42 + .155 * k), la, ci, fr, .027 + .004 * (k % 2), .158, 8), w, ferro, 0, .0012))
+    h = m + fr * .98
+    out.append(_solido(_caixa(h, la, ci, fr, (.46, .235, .215)), w, ferro, .022, .004))
+    for s in (-1, 1):
+        out.append(_solido(_caixa(h + la * (s * .25), la, ci, fr, (.075, .270, .250)), w, ferro, .016, .004))
+        luz.append(_solido(_caixa(h + la * (s * .287), la, ci, fr, (.012, .185, .165)), w, quente, .003))
+        for k in range(3):                     # a runa da chama, em três cortes, nas duas faces largas
+            luz.append(_solido(_caixa(h + ci * (s * .117) + la * (.050 * (k - 1)) + fr * (.012 * (1 - abs(k - 1))), la, ci, (fr + la * .35 * (k - 1)).normalized(), (.014, .008, .115 + .040 * (k == 1))), w, quente, 0))
+    out.append(_solido(_anel(h + fr * .135, la, ci, fr, .060, .060, 8, .030), w, ferro, .006))
+    out.append(_solido(_anel(m - fr * .52, la, ci, fr, .034, .070, 8, .048), w, ferro, .005))
+    # a escória que soldou a mão no cabo
+    for k in range(11):
+        a = k * math.tau / 11 + rnd.uniform(-.2, .2)
+        d = la * math.cos(a) * .5 + ci * math.sin(a)
+        p = m + d * rnd.uniform(.040, .062) + fr * rnd.uniform(-.075, .075) + la * rnd.uniform(-.03, .05)
+        out.append(lasca(p, d, fr * rnd.choice([-1, 1]) + la * .3, rnd.uniform(.040, .062), rnd.uniform(.050, .085), rnd.uniform(.022, .036), w, ferro, .15))
+    return out, luz
+
+
 def simples(nome, cor, emite=0.):
     m = bpy.data.materials.new(nome)
     m.use_nodes = True
@@ -635,7 +744,13 @@ def main():
     pele, fogo = simples('Criatura', (.05, .045, .055)), simples('CriaturaBoca', (0, 0, 0), 12)
     c, alt = corpo(pele)
     luz = brasa(fogo)
-    ossos = escala_cabeca([cranio(pele), mandibula(pele)] + dentes(pele) + chifres(pele) + [luz])[:-1] + garras(pele) + espinhos(c, pele)
+    if TIPO == 'forjador':
+        ferro, quente = simples('Ferro', (.08, .075, .07)), simples('FerroQuente', (.02, .01, .005), 8)
+        ossos = escala_cabeca([cranio(pele), mandibula(pele), luz])[:-1]
+        chapas, brasas_ = ferragens(ferro, quente)
+    else:
+        ossos = escala_cabeca([cranio(pele), mandibula(pele)] + dentes(pele) + chifres(pele) + [luz])[:-1] + garras(pele) + espinhos(c, pele)
+        chapas, brasas_ = [], []
     casca = placas(c, pele)
     MUNDO = L.arvore(c, *ossos)
     marca(c, alt)
@@ -647,9 +762,14 @@ def main():
     for o in casca:
         marca(o, None)
     casca = L.une(casca, 'Placas')
+    extras = []
+    if chapas:
+        for o in chapas + brasas_:
+            marca(o, None, 1. if o in brasas_ else 0.)
+        extras = [L.une(chapas, 'Ferro'), L.une(brasas_, 'FerroQuente')]
     arm = esqueleto()
-    for o in (tudo, luz, casca):
-        if o is not casca:
+    for o in (tudo, luz, casca, *extras):
+        if o is not casca and o not in extras:
             o.data.shade_smooth()
         else:
             o.data.shade_flat()

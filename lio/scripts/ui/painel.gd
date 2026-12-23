@@ -249,6 +249,8 @@ func _inimigos_na_tela() -> void:
 	if not cam or cam != lio.camera.cam:
 		return
 	for i: Node3D in get_tree().get_nodes_in_group("criatura"):
+		if i.is_in_group("mestre"):          # o dele fica no pé da tela (barra_mestre.gd)
+			continue
 		var id := i.get_instance_id()
 		var cheia: float = maxf(0.0, i.vida / i.ficha.vida)
 		if not _inimigos.has(id):

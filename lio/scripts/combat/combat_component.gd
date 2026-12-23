@@ -310,10 +310,14 @@ func _avancar(v: float) -> void:
 	lio.velocity = _rumo_do_golpe * v + Vector3(0, lio.velocity.y, 0)
 
 
-func _alvo_perto(d: Vector3, longe := 4.2) -> Node3D:
+## Com `magia`, também vê o que só o feitiço alcança (raízes, braseiros, resina), quando não há inimigo por perto.
+func _alvo_perto(d: Vector3, longe := 4.2, com_magia := false) -> Node3D:
 	var melhor: Node3D = null
 	var nota := INF
+	var coisas := com_magia and not get_tree().get_nodes_in_group("criatura").any(func(c: Node3D) -> bool: return c.is_in_group("alvo") and _dist(c) < 14.0)
 	for a: Node3D in get_tree().get_nodes_in_group("alvo"):
+		if a.is_in_group("so_magia") and not coisas:
+			continue
 		var v := a.global_position - lio.global_position
 		v.y = 0.0
 		var ang := rad_to_deg(v.angle_to(d))
@@ -336,6 +340,8 @@ func _acertar(g: Dictionary, ultimo: bool) -> void:
 		como.poder = "luz"
 	var n := 0
 	for a: Node3D in get_tree().get_nodes_in_group("alvo"):
+		if a.is_in_group("so_magia"):
+			continue
 		var v := a.global_position - lio.global_position
 		var alto := absf(v.y)
 		v.y = 0.0

@@ -177,7 +177,7 @@ func _apontar() -> void:
 	mira = null
 	if combate.arma == "maos" and not combate.especial.ativo:
 		var d := lio.comando()
-		mira = combate._alvo_perto(d if d.length() > 0.1 else Feitico.frente(lio), 7.0)
+		mira = combate._alvo_perto(d if d.length() > 0.1 else Feitico.frente(lio), 7.0, true)
 		ponto = mira.global_position + Vector3.UP * 1.15 if mira else lio.global_position + (d.normalized() if d.length() > 0.1 else Feitico.frente(lio)) * 4.0 + Vector3.UP * 1.15
 		lio.virar_para(ponto)
 		return

@@ -48,7 +48,7 @@ func lutar(ondas: Array, de_onde: Array) -> void:
 func _poe(tipos: Array, de_onde: Array) -> void:
 	vivos.clear()
 	for k in tipos.size():
-		var c := Caminhante.new()
+		var c: Caminhante = Forjador.new() if tipos[k] == "forjador" else Caminhante.new()
 		c.tipo = tipos[k]
 		c.lio = cap.lio
 		c.limites = limites

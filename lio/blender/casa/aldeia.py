@@ -31,14 +31,15 @@ CASAS = [  # x, y, w, d, para onde a fachada olha, ruína, queima, andar de cima
 PLANOS = [(8.0, 12.4, 5.6, 4.6, 0, 12.6, 1.3), (FORJA[0], FORJA[1], FORJA[2] / 2 + .3, FORJA[3] / 2 + .3, 0, FORJA[4] - .06, 1.6), (MENINA[0], MENINA[1], MENINA[2] / 2 + .3, MENINA[3] / 2 + .3, MENINA_ANG, MENINA[4] - .06, 1.8)]
 PLANOS += [(x, y, w / 2 + .2, d / 2 + .2, olha(x, y, *o), .02, 1.6) for x, y, w, d, o, *_ in CASAS]
 AREAS = [(*PRACA, *PRACA, 13.6), (0, 56.5, 0, 57.5, 5.6), (3.0, 11.4, 12.6, 11.4, 3.6), (3.4, 14.2, 12.2, 14.2, 2.0), (3, 97.2, 3, 99.0, 2.6), (.2, 102.6, 5.8, 102.6, 1.9), (-.6, 105.6, 6.6, 105.6, 1.7),
-         (-9.8, 57.4, -8.0, 57.0, 1.9), (-33.6, 66.2, -35.2, 63.4, .85), (-37.6, 61.2, -35.4, 60.4, 1.7), (19.4, 84.2, 21, 84, 2.4), (18.6, 13.4, 19.6, 17.0, 1.9), (-25, 76, -29, 73, 2.6), (-14.4, 69.2, -14.0, 70.4, 1.4)]
+         (-10.0, 57.7, -4.0, 56.4, 1.9), (-33.6, 66.2, -35.6, 62.0, .85), (-37.6, 61.2, -35.4, 60.4, 1.7), (19.4, 84.2, 21, 84, 2.4), (18.6, 13.4, 19.6, 17.0, 1.9), (-25, 76, -29, 73, 2.6), (-14.4, 69.2, -14.0, 70.4, 1.4)]
 
 
 def sem_mata(x, y):
     """Da mureta do mirante se vê a aldeia inteira; em volta dela a mata queimou e ficou rala."""
     v = suave(-9, -5, x) * (1 - suave(23, 27, x)) * suave(15, 17, y) * (1 - suave(60, 64, y))
-    e = .80 * (1 - suave(27, 40, np.hypot(x - PRACA[0], y - PRACA[1])))
-    return np.clip(np.maximum(v, e), 0, 1)
+    e = (1 - suave(33, 46, np.hypot(x - PRACA[0], (y - PRACA[1] - 4) * .92))) * (1 - suave(110, 114, y))       # atrás da forja a mata ficou
+    d = .75 * (1 - suave(4, 9, np.hypot(x + 9.5, y - 40)))
+    return np.clip(np.maximum(np.maximum(v, e), d), 0, 1)
 
 
 m = Mapa("aldeia", 800.0, 733, CAMINHOS, larguras={"descida": 1.8, "atalho": 1.6, "menina": 1.7, "moinho": 1.8}, areas=AREAS, planos=PLANOS,
@@ -85,11 +86,9 @@ def mirante():
     # estátua sem cabeça e uma roda velha
     prop("gothic_statue", (3.5, 8.3, g - .05), (0, 0, 2.4), 1.0, tris=9000, tinta=.42, obj="fora")
     A.col(3.5, 8.3, g - .2, g + 1.9, .7, .7)
-    prop("treasure_chest", (18.9, 16.2, Z(18.9, 16.2) - .02), (0, 0, -.5), .9, tris=4200, tinta=.44, obj="fora")
-    A.col(18.9, 16.2, 12.0, 13.1, .95, .6, -.5)
-    m.marca("baus", 18.9, 16.2, None, "atalho", h=.45)
-    for x, y, e, g_, q in ((3.4, 20.0, 1.0, 2.9, "namaqualand_cliff_01"), (11.4, 20.6, 1.05, 3.4, "namaqualand_cliff_02"), (17.6, 22.6, .9, 3.9, "namaqualand_cliff_01")):
-        prop(q, (x, y, 7.6), (0, 0, g_), e, tris=12000, tinta=.40, obj="fora")
+    m.bau("atalho", 18.9, 16.2, -.5)
+    for x, y, e, g_, q in ((3.4, 20.4, 1.0, 2.9, "namaqualand_cliff_01"), (11.4, 21.2, 1.05, 3.4, "namaqualand_cliff_02")):
+        prop(q, (x, y, 3.6), (0, 0, g_), e, tris=12000, tinta=.40, obj="fora")
 
 
 # ------------------------------------------------------------------ descida
@@ -111,19 +110,21 @@ def descida():
     R_ = 1.5 + .35 * np.sin(a * 3)
     V = np.vstack([np.column_stack([x + 1.3 + R_ * np.cos(a), y + 1.0 + R_ * np.sin(a) * .8, [Z(x + 1.3 + k * np.cos(b), y + 1.0 + k * np.sin(b) * .8) + .012 for k, b in zip(R_, a)]]), [x + 1.3, y + 1.0, Z(x + 1.3, y + 1.0) + .03]])
     M.junta(V, V[:, :2] / .8, np.column_stack([q, (q + 1) % n, np.full(n, n)]), "fuligem", .26)
-    for k in range(13):                        # raízes mortas: claras, finas, em caracol, fugindo da cinza
-        b = k * 2 * np.pi / 13 + r.uniform(-.1, .1)
-        o = np.array([x + 1.3 + 3.0 * np.cos(b), y + 1.0 + 2.6 * np.sin(b)])
+    for k in range(17):                        # raízes mortas: claras, em caracol, fugindo da cinza
+        b = k * 2 * np.pi / 17 + r.uniform(-.1, .1)
+        o = np.array([x + 1.3 + 4.1 * np.cos(b), y + 1.0 + 3.7 * np.sin(b)])
+        forte = r.uniform(.8, 1.35)
         pts, d, p = [], np.array([-np.cos(b), -np.sin(b)]), o.copy()
-        for i in range(15):
-            t = i / 14
-            an = t * t * 5.2 * (1 if k % 2 else -1)
+        for i in range(19):
+            t = i / 18
+            an = t * t * 5.6 * (1 if k % 2 else -1)
             v = np.array([d[0] * np.cos(an) - d[1] * np.sin(an), d[0] * np.sin(an) + d[1] * np.cos(an)])
-            p = p + v * .15 * (1 - .45 * t)
-            pts.append((*p, Z(*p) + .02 + .34 * t * (1 if t < .8 else .9)))
-        cano(M, pts, [.055 * (1 - .8 * i / 14) + .006 for i in range(15)], "casca", 6, .20, metros=.4, liso=1)
+            p = p + v * .165 * (1 - .45 * t)
+            pts.append((*p, Z(*p) - .22 * max(0, 1 - t * 7) + .03 + .55 * forte * t * (1 if t < .8 else .9)))
+        cano(M, pts, [.092 * forte * (1 - .84 * i / 18) + .006 for i in range(19)], "osso_raiz", 8, .52, metros=.5, liso=1, trança=.10)
+    m.marca("fogos", x + 1.35, y + 1.05, g + .42, .34, 11)
     m.lugar("braseiro_caido", x + 1.3, y + 1.0, .4)
-    m.ocupa.append((x + .8, y + .8, 2.4))
+    m.ocupa.append((x + 1.1, y + .9, 5.0))
     # a passagem estreita, fechada pelas raízes vivas
     i = m.ponto("descida", -5.0, 47.6)
     c, t = m.c[i], m.t[i]
@@ -159,9 +160,7 @@ def descida():
     C.barril(*b[:2], .72, tombado=.6)
     tr = [b[:2] + (e_[:2] - b[:2]) * t + np.array([np.sin(t * 7) * .25, np.cos(t * 5) * .18]) for t in np.linspace(.12, 1, 26)]
     m.marca("resina", *tr[0], None, "queimada", [v for p in tr for v in (p[0] + m.dx, Z(*p) + .012, -p[1])])
-    prop("treasure_chest", (*R(0, .75)[:2], g), (0, 0, R.ang), .86, tris=4200, tinta=.42, obj="fora")
-    R.col(0, .75, 0, .7, .95, .6)
-    m.marca("baus", *R(0, .75)[:2], g, "barraco", h=.45)
+    m.bau("barraco", *R(0, .75)[:2], R.ang, g, .86, .42)
     m.ocupa_caixa(x, y, 3.6, 3.6, R.ang)
     m.lugar("barraco", *R(0, -2.4)[:2])
     # árvores que queimaram em pé
@@ -253,7 +252,7 @@ def praca():
     for k, (x, y, w, d, o, ruina, queima, h2, se) in enumerate(CASAS):
         R = Ref(x, y, olha(x, y, *o), .02)
         C.casa(m.parte("casa_%d" % k), R, w, d, 2.5, h2, 2.3, ruina, queima, porta=(.5, .32, .5, .62, .4)[k], semente=se)
-        for a, b, e in (((-.15, .1, 1.0), (.2, -.2, .7)) if k in (0, 1, 3, 4) else ((0, 0, .8),)):
+        for a, b, e in (((-.17, .12, 1.7), (.22, -.18, 1.1)) if k in (0, 1, 3, 4) else ((0, 0, 1.3),)):
             m.marca("fogos", *R(a * w, b * d)[:2], .10, e, k)
     # a pilha: o que os doentes tinham tocado
     x, y = -6.8, 86.2
@@ -274,7 +273,7 @@ def praca():
     prop("old_bed_frame", (x - .5, y + .4, g + .25), (.5, .25, 1.2), .85, tris=4000, tinta=.12, obj="fora")
     prop("spinning_wheel_01", (x + 1.6, y + .9, g + .02), (.2, 1.2, 2.2), .8, tris=4200, tinta=.12, obj="fora")
     A.col(x, y, g - .1, g + 1.4, 2.6, 2.6, .6)
-    m.marca("fogos", x, y, g + .45, .55, 9)
+    m.marca("fogos", x, y, g + .45, .85, 9)
     m.lugar("pilha", x, y, .6)
     m.ocupa.append((x, y, 2.4))
     # mesa do registro, debaixo de um toldo rasgado
@@ -341,6 +340,10 @@ def forja():
     M = m.parte("forja")
     x, y, w, d, g = FORJA
     R = Ref(x, y, 0, g)
+    # encostada no rochedo
+    for cx, cy, e, g_, q in ((-8.6, 111.6, 1.15, .25, "namaqualand_cliff_01"), (3.4, 113.4, 1.35, -.08, "namaqualand_cliff_02"), (14.6, 111.4, 1.15, -.35, "namaqualand_cliff_01"), (-17.5, 113.5, 1.0, .5, "namaqualand_cliff_02"), (23.5, 110.0, 1.0, -.6, "namaqualand_cliff_02")):
+        prop(q, (cx, cy, Z(cx, cy) - 1.6), (0, 0, g_), e, tris=12000, tinta=.38, obj="fora")
+        m.ocupa.append((cx, cy + 1.5, 4.5 * e))
     a, b, h = w / 2, d / 2, 3.5
     with Fuligem(M, lambda P: 1 - .45 * np.clip(suave(1.6, 3.6, P[:, 2] - g) * .8 + ruido(P, 1.0, 44, 3) * .5, 0, 1)):
         C.pedra_parede(M, R, (-a, -b), (a, -b), h, [(a - 1.55, a + 1.55, -.5, 3.0)], esp=.60, solta=False)
@@ -388,9 +391,7 @@ def forja():
     R.col(-3.9, -1.2, 0, .8, .85, 1.5)
     prop("wooden_crate_01", R(4.4, -2.6, 0), (0, 0, .3), 1.0, tris=1500, tinta=.36, obj="fora")
     prop("wooden_bucket_01", R(2.7, 1.2, 0), (0, 0, .8), 1.0, tris=2600, tinta=.36, obj="fora")
-    prop("treasure_chest", R(4.6, 1.9, 0), (0, 0, -np.pi / 2), .95, tris=4200, tinta=.44, obj="fora")
-    R.col(4.6, 1.9, 0, .7, .65, 1.0)
-    m.marca("baus", *R(4.6, 1.9)[:2], g, "forja", h=.45)
+    m.bau("forja", *R(4.6, 1.9)[:2], -np.pi / 2, g, .95)
     m.lugar("carta_forja", *R(-3.9, -1.2)[:2], z=g + .70)
     m.lugar("mural_forja", *R(-3.6, b - .32)[:2], z=g + 1.75)
     # portas de ferro
@@ -460,10 +461,7 @@ def saidas():
     m.lugar("raizes_moinho", *c)
     # baú escondido atrás das casas do nascente, na subida do atalho
     p = m.lado(m.ponto("atalho", 33, 66), -1.7)
-    prop("treasure_chest", (*p, Z(*p) - .02), (0, 0, 1.9), .9, tris=4200, tinta=.44, obj="fora")
-    A.col(*p, Z(*p) - .2, Z(*p) + .6, .95, .6, 1.9)
-    m.marca("baus", *p, None, "encosta", h=.45)
-    m.ocupa.append((*p, 1.0))
+    m.bau("encosta", *p, 1.9)
     # degraus velhos na parte mais íngreme
     for nome, (x0, y0), (x1, y1) in (("atalho", (33.3, 57), (31.6, 51)), ("descida", (-9.5, 27.6), (-12.2, 31.4))):
         a, b = m.ponto(nome, x0, y0), m.ponto(nome, x1, y1)

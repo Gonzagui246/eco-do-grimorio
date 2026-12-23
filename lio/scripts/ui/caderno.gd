@@ -373,7 +373,7 @@ func _escolhe(i: String) -> void:
 					"" if sabe else "Aprender por %d" % preco if Progresso.experiencia >= preco else "Faltam %d de experiência" % (preco - Progresso.experiencia))
 				_acao.disabled = Progresso.experiencia < preco
 		"escritos":
-			_detalhe(Folha.dados(i).nome, {"senhor": "Da casa do senhor na mata.", "avo": "Do avô. Estava debaixo do piso."}.get(Folha.dados(i).dono, ""), [], "Ler")
+			_detalhe(Folha.dados(i).nome, {"senhor": "Da casa do senhor na mata.", "avo": "Do avô. Estava debaixo do piso.", "forjador": "Da aldeia queimada. Letra pesada, de quem segura ferro.", "menina": "Da casa que ele não queimou."}.get(Folha.dados(i).dono, ""), [], "Ler")
 		"pertences":
 			_detalhe(Progresso.PERTENCES[i].nome, Progresso.PERTENCES[i].texto, [], "Usar" if Progresso.PERTENCES[i].usa else "")
 	if mudou:

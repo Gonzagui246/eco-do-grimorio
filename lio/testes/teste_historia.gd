@@ -23,6 +23,9 @@ var _acao := 0.0
 var _terminou := false
 var _pula := false
 var _errou := false                     ## no templo, erra a ordem uma vez de propósito
+var _viu_golpe := false
+var _errou_bacia := false               ## na praça também
+var _leu: Array[String] = []            ## papéis da aldeia que já foram lidos
 var _quedas := 0
 var _rota_nome := ""
 var _rota_i := 0
@@ -43,7 +46,8 @@ func _ready() -> void:
 	cap.etapa_mudou.connect(_mudou)
 	cap.combate.caiu.connect(func() -> void:
 		_quedas += 1
-		print("%6.1f s  caiu na luta (%d)" % [_t, _quedas]))
+		var resta := cap.batalha.vivos.filter(func(m: Variant) -> bool: return is_instance_valid(m) and m.estado != Caminhante.E.MORTO).map(func(m: Caminhante) -> String: return "%s %d%%" % [m.tipo, 100.0 * m.vida / m.ficha.vida]) if cap.batalha else []
+		print("%6.1f s  caiu na luta (%d), faltava %s, ervas %d" % [_t, _quedas, resta, Progresso.pertences.get("erva", 0)]))
 	await get_tree().process_frame
 	if _cada > 0.0:
 		_fotografa()
@@ -165,6 +169,10 @@ func _physics_process(dt: float) -> void:
 			_na_cabana()
 		Capitulo1.Etapa.TEMPLO:
 			_no_templo()
+		Capitulo1.Etapa.ALDEIA:
+			_na_aldeia()
+		Capitulo1.Etapa.MESTRE:
+			_no_mestre()
 
 
 func _aperta(acao: String) -> void:
@@ -221,8 +229,18 @@ func _lutar() -> void:
 	if cap.combate.arma != quer and _acao <= 0.0:
 		_aperta("arma_" + quer)
 		_acao = 0.6
-	if alvo.estado == Caminhante.E.GOLPE and d.length() < 3.2 and randf() < 0.05:
+	# joga como gente: cura quando aperta, sai de perto quando o golpe brilha, e às vezes erra
+	if cap.combate.vida < 40 and _acao <= 0.0 and Progresso.pertences.get("erva", 0) > 0:
+		_aperta("erva")
+		_acao = 1.4
+		return
+	var avisa: bool = (alvo.estado == Caminhante.E.GOLPE and alvo._avisou or alvo is Forjador and (alvo as Forjador)._armou) and d.length() < 4.0
+	if avisa and not _viu_golpe and randf() < 0.65:
+		lio.camera.yaw = atan2(-d.x, -d.z) + PI * (0.5 if randf() < 0.5 else -0.5)
+		Input.action_press("mover_frente")
 		_aperta("esquivar")
+		_acao = 0.5
+	_viu_golpe = avisa
 	if d.length() > 1.7:
 		_ir(alvo.global_position)
 		return
@@ -291,6 +309,106 @@ func _no_templo() -> void:
 		_seguir_curva()
 
 
+## Solta a magia da arma pedida, olhando para `onde`.
+func _magia(arma: String, acao: String, onde: Vector3) -> void:
+	_soltar()
+	var v := onde - lio.global_position
+	lio.camera.yaw = atan2(-v.x, -v.z)
+	if _acao > 0.0:
+		return
+	if cap.combate.arma != arma:
+		_acao = 0.8
+		_aperta("arma_" + arma)
+		return
+	_acao = 1.6
+	_aperta(acao)
+	print("%6.1f s  magia %s %s a %.1f m  pode %s  recarga %s" % [_t, arma, acao, v.length(), cap.combate.liberado, cap.combate.magia.recargas])
+
+
+func _na_aldeia() -> void:
+	var al := cap.aldeia
+	var m := al._mapa
+	var c := cap._coisas
+	if not m:
+		return
+	var l := m.lugares
+	var eu := lio.global_position
+	if not m.raizes.passagem.aberta:
+		var r: Vector3 = m.raizes.passagem.global_position
+		if eu.distance_to(r) > 3.2:
+			_seguir_curva()
+		else:
+			_magia("maos", "feitico_pesado", r)
+	elif c.has("bau_barraco") and c.bau_barraco.ativo and eu.z < -53.0 and eu.z > -61.5:
+		_ir(l.barraco) if eu.distance_to(c.bau_barraco.global_position) > 3.4 else _usar(c.bau_barraco)
+	elif not m.resinas.portao.acesa:
+		var b := Aldeia.p(6.2, 59.0, eu.y)
+		if eu.distance_to(b) > 1.9:
+			_ir(b if eu.z < -53.0 else l.clareira)
+		else:
+			_magia("maos", "feitico_pesado", b)
+	elif eu.z > -66.0:
+		if m.moveis.corda.visible:
+			_ir(Aldeia.p(0.0, 60.0, eu.y))
+		else:
+			_ir(Aldeia.p(0.0, 60.5 if absf(eu.x - 800.0) > 0.9 and eu.z > -61.5 else 67.5, eu.y))
+	elif not _leu.has("registro"):
+		_usar(c.registro)
+	else:
+		var falta := Aldeia.ORDEM.filter(func(n: String) -> bool: return not m.braseiros[n].aceso)
+		if not _errou_bacia:
+			falta = ["palma"]
+			if m.braseiros.palma.aceso or not al._acesos.is_empty() or al._errou:
+				_errou_bacia = true
+		if falta.is_empty() or (al._acesos.size() > 0 and al._acesos != Aldeia.ORDEM.slice(0, al._acesos.size())):
+			_soltar()
+			return
+		var b: Vector3 = m.braseiros[falta[0]].global_position
+		b.y = eu.y
+		if eu.distance_to(b) > 2.6:
+			_ir(b)
+		else:
+			_magia("maos", "feitico_pesado", b)
+
+
+func _no_mestre() -> void:
+	var m := cap.aldeia._mapa
+	var c := cap._coisas
+	if not m:
+		return
+	var eu := lio.global_position
+	if c.has("ver_mural_forja") and c.ver_mural_forja.ativo:
+		if eu.z > -100.5:
+			_ir(Aldeia.p(3.0, 98.0 if eu.z > -96.5 else 102.5, eu.y))
+		else:
+			_usar(c.ver_mural_forja if _leu.has("carta_forja") else c.carta_forja)
+	elif c.has("ver_mural_forja"):
+		var r: CoisasDoFogo.Raizes = m.raizes.moinho
+		if not r.aberta:
+			if eu.z < -98.5 and eu.x > 795.0:
+				_ir(Aldeia.p(3.0, 97.0, eu.y))
+			elif eu.distance_to(r.global_position) > 6.0:
+				_rota("moinho", _pontos(m.caminhos.moinho))
+			else:
+				_magia("cajado", "feitico", r.global_position)
+		else:
+			_ir(m.lugares.moinho)
+	elif not cap.aldeia.venceu:
+		_ir(Aldeia.p(2.0, 84.0, eu.y))
+	else:
+		_soltar()
+		_magia("cajado", "feitico" if cap.combate.magia._qual != "meia_lua" else "feitico_pesado", eu + Vector3(0, 0, 3))
+
+
+## O caminho inteiro em pontos, a partir do mais próximo do Lio.
+func _pontos(c: Array) -> Array:
+	var i := 0
+	for k in c.size():
+		if c[k].distance_to(lio.global_position) < c[i].distance_to(lio.global_position):
+			i = k
+	return c.slice(i)
+
+
 ## Passa pelos pontos, um depois do outro.
 func _rota(nome: String, pontos: Array) -> void:
 	if _rota_nome != nome:
@@ -303,6 +421,8 @@ func _rota(nome: String, pontos: Array) -> void:
 ## Vira as páginas, guarda o papel e, no mapa, prende o botão até o caminho aparecer.
 func _le() -> void:
 	_soltar()
+	if Folha.aberta and not _leu.has(Folha.aberta.qual):
+		_leu.append(Folha.aberta.qual)
 	if Exame.aberto:
 		Exame.aberto.avancar()
 	elif Folha.aberta.qual == "mapa":

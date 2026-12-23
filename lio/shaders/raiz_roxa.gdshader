@@ -8,7 +8,7 @@ uniform sampler2D normal : hint_normal, repeat_enable, filter_linear_mipmap_anis
 uniform sampler2D orm : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D ruido : repeat_enable, filter_linear_mipmap;
 uniform vec3 tinta = vec3(0.34, 0.27, 0.42);
-uniform vec3 veia : source_color = vec3(0.58, 0.16, 0.95);
+uniform vec3 veia : source_color = vec3(0.50, 0.13, 0.74);
 uniform float queima = 0.0;
 uniform float pulsa = 0.0;
 
@@ -49,7 +49,8 @@ void fragment() {
 	NORMAL_MAP_DEPTH = 1.6;
 	AO = clamp(luz * 3.0, 0.3, 1.0) * o.r;
 	AO_LIGHT_AFFECT = 0.5;
-	float v = smoothstep(0.60, 0.74, r2) * (1.0 - carvao);
+	// veias finas e sujas: só se vê bem quando o pulso passa por elas
+	float v = smoothstep(0.665, 0.70, r2) * (1.0 - smoothstep(0.70, 0.78, r2)) * (0.35 + 0.65 * smoothstep(0.35, 0.65, r)) * (1.0 - carvao);
 	float bate = 0.45 + 0.55 * pow(0.5 + 0.5 * sin(TIME * 1.5 - ponta * 6.0), 3.0);
-	EMISSION = veia * v * (0.55 * bate + 3.0 * pulsa) + mix(vec3(1.0, 0.16, 0.02), vec3(1.0, 0.62, 0.20), brasa) * pow(brasa, 2.0) * 7.0;
+	EMISSION = veia * v * (0.10 + 0.55 * bate * bate + 3.0 * pulsa) + mix(vec3(1.0, 0.16, 0.02), vec3(1.0, 0.62, 0.20), brasa) * pow(brasa, 2.0) * 7.0;
 }

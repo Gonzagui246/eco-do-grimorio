@@ -71,6 +71,7 @@ MATERIAIS = {
     "afresco": ("*afresco", "1k", (0.80, 0.80, 0.80), 1.0, 0.0),
     "cogumelo": ("clay_plaster", "1k", (0.50, 0.44, 0.36), 0.8, 0.0),
     "raiz_roxa": ("pine_bark", "1k", (0.34, 0.27, 0.42), 0.75, 0.0),
+    "osso_raiz": ("pine_bark", "1k", (1.05, 0.98, 0.90), 0.95, 0.0),       # raiz roxa morta: seca e desbotada
 }
 
 rng = np.random.default_rng(1974)

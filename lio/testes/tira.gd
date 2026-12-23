@@ -21,12 +21,14 @@ func _ready() -> void:
 	sol.rotation_degrees = Vector3(-42, 35, 0)
 	sol.light_energy = 1.6
 	add_child(sol)
-	var modelo: Node3D = load("res://assets/characters/lio/lio.glb").instantiate()
+	var bicho := OS.get_environment("BICHO")          # BICHO=forjador mostra uma criatura no lugar do Lio
+	var modelo: Node3D = load("res://assets/characters/criaturas/%s.glb" % bicho if bicho else "res://assets/characters/lio/lio.glb").instantiate()
 	add_child(modelo)
-	var b := BoneAttachment3D.new()
-	(modelo.find_child("Skeleton3D", true, false) as Skeleton3D).add_child(b)
-	b.bone_name = "Cajado"
-	b.add_child(load("res://assets/characters/lio/cajado.glb").instantiate())
+	if not bicho:
+		var b := BoneAttachment3D.new()
+		(modelo.find_child("Skeleton3D", true, false) as Skeleton3D).add_child(b)
+		b.bone_name = "Cajado"
+		b.add_child(load("res://assets/characters/lio/cajado.glb").instantiate())
 	var chao := MeshInstance3D.new()
 	chao.mesh = PlaneMesh.new()
 	(chao.mesh as PlaneMesh).size = Vector2(3, 3)

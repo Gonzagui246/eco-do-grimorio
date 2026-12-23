@@ -67,5 +67,5 @@ func _estourar(p: Vector3, normal: Vector3) -> void:
 	for a: Node3D in get_tree().get_nodes_in_group("alvo"):
 		var d := (a.global_position + Vector3.UP * 1.0).distance_to(p)
 		if d < RAIO * tamanho:
-			a.levar_golpe("fogo", global_position - direcao, int(dano * lerpf(1.0, 0.5, smoothstep(0.9, RAIO * tamanho, d))), {"postura": 1.0 + 0.5 * (tamanho - 1.0), "empurra": 3.0 * (tamanho - 1.0), "poder": "chama"})
+			a.levar_golpe("fogo", global_position - direcao, int(dano * lerpf(1.0, 0.5, smoothstep(0.9, RAIO * tamanho, d))), {"postura": 1.0 + 0.5 * (tamanho - 1.0), "empurra": 3.0 * (tamanho - 1.0), "poder": "chama", "feitico": true})
 	queue_free()

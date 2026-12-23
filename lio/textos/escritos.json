@@ -425,5 +425,214 @@
     ]
    }
   ]
+ },
+ "portao_cerco": {
+  "nome": "O portão do cerco",
+  "tipo": "folha",
+  "dono": "forjador",
+  "paginas": [
+   {
+    "desenho": "aldeia_portao",
+    "textos": [
+     [
+      "Se eu cair, ninguém abre isto por fora. A corda passa por dentro das toras e morre na estaca.",
+      [
+       110,
+       880,
+       700
+      ],
+      27
+     ],
+     [
+      "Levem os barris de resina para longe dela.",
+      [
+       110,
+       1030,
+       700
+      ],
+      27
+     ]
+    ]
+   }
+  ]
+ },
+ "registro": {
+  "nome": "O registro do cerco",
+  "tipo": "folha",
+  "dono": "forjador",
+  "paginas": [
+   {
+    "desenho": "aldeia_registro",
+    "textos": [
+     [
+      "Dia 1. Três na casa do moleiro. Febre. A sombra demora a voltar para os pés deles.",
+      [
+       105,
+       100,
+       700
+      ],
+      25
+     ],
+     [
+      "Dia 4. Onze. Fechei o portão. Ninguém sai, ninguém entra. Perguntaram se era castigo.",
+      [
+       105,
+       215,
+       700
+      ],
+      25
+     ],
+     [
+      "Dia 9. Os mortos levantaram. Risquei os nomes antes de acender.",
+      [
+       105,
+       330,
+       700
+      ],
+      25
+     ],
+     [
+      "Dia 10. Gritaram como gente. Ainda escuto.",
+      [
+       105,
+       445,
+       700
+      ],
+      25
+     ]
+    ]
+   },
+   {
+    "textos": [
+     [
+      "Dia 14. Sobrou a filha do oleiro. Não adoeceu. As raízes dão a volta na casa dela.",
+      [
+       105,
+       130,
+       700
+      ],
+      29
+     ],
+     [
+      "Dia 15. Não queimei aquela casa. Escrevo aqui para que alguém me pergunte por quê.",
+      [
+       105,
+       380,
+       700
+      ],
+      29
+     ],
+     [
+      "Dia 16. Ela não estava mais lá. A porta estava fechada por dentro.",
+      [
+       105,
+       630,
+       700
+      ],
+      29
+     ]
+    ]
+   }
+  ]
+ },
+ "desenho_menina": {
+  "nome": "O desenho no chão",
+  "tipo": "folha",
+  "dono": "menina",
+  "paginas": [
+   {
+    "desenho": "aldeia_menina",
+    "textos": [
+     [
+      "Primeiro aqui. Depois a roda. Depois abre.",
+      [
+       150,
+       110,
+       640
+      ],
+      50
+     ],
+     [
+      "A mãe disse para não mostrar a ninguém.",
+      [
+       150,
+       1090,
+       640
+      ],
+      46
+     ]
+    ]
+   }
+  ]
+ },
+ "carta_forja": {
+  "nome": "Carta que não foi mandada",
+  "tipo": "folha",
+  "dono": "forjador",
+  "paginas": [
+   {
+    "desenho": "aldeia_bacias",
+    "textos": [
+     [
+      "Ao homem da cabana: você perguntou por que eu ri. As raízes param no braseiro, mas não morrem. Então fiz três, uma para cada gesto das paredes do templo.",
+      [
+       105,
+       580,
+       700
+      ],
+      26
+     ],
+     [
+      "Com as três acesas a praça ficou limpa onze noites. Na décima segunda o fogo pediu mais do que lenha.",
+      [
+       105,
+       810,
+       700
+      ],
+      26
+     ],
+     [
+      "Eu dei.",
+      [
+       105,
+       1000,
+       700
+      ],
+      26
+     ]
+    ]
+   },
+   {
+    "textos": [
+     [
+      "Já não largo o martelo. Já não quero largar.",
+      [
+       105,
+       130,
+       700
+      ],
+      29
+     ],
+     [
+      "De noite uma voz de mulher passa pela estrada e o fogo se inclina para o lado dela, como capim.",
+      [
+       105,
+       330,
+       700
+      ],
+      29
+     ],
+     [
+      "Se alguém entrar aqui e eu ainda estiver de pé, não fale comigo pensando que sou eu.",
+      [
+       105,
+       640,
+       700
+      ],
+      29
+     ]
+    ]
+   }
+  ]
  }
 }

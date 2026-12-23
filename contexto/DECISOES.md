@@ -254,3 +254,12 @@
 - **Fraqueza que se vê (23/12):** casca de pedra = mãos (o cajado resvala com faísca; os punhos racham as placas, que acendem e caem, e ele fica tonto). Corpo de fumaça = cajado (o punho atravessa). Com a guarda aberta o cajado fere quase o dobro.
 - **Aviso dos golpes (23/12):** um brilho na garra um instante antes; roxo é golpe comum, vermelho derruba.
 - **Monstros (23/12):** Caminhante Sombrio, Caminhante de Casca, Caminhante Antigo, Vulto e Bruto das Sombras, da folha de criaturas aprovada. O Rastreador e a Aparição ficam para depois.
+
+### A aldeia queimada e o mestre do Fogo (propostas do Claude, feitas em 23/12; a confirmar com o Guilherme)
+- **Regra do fogo:** raiz roxa fecha de novo se for cortada e só abre com fogo. Quem ensina é o cenário: um braseiro caído com as raízes mortas viradas para fora.
+- **Três enigmas sem texto:** 1) as raízes da passagem; 2) o fio de resina que escorreu do barril leva o fogo até a corda, a pedra cai e a grade sobe (um barraco ao lado mostra a mesma tranca já queimada); 3) três braseiros com um gesto entalhado, acesos na ordem do templo, que uma menina desenhou no chão da casa que não foi queimada. Fora da ordem o vento apaga tudo e as sombras escutam.
+- **Segredos:** quatro baús, um atalho que só se destranca do lado de lá, a casa da menina e a boneca de pano com capuz.
+- **O Forjador:** o ferreiro que fechou o portão, queimou as casas dos doentes e virou brasa. Ferro no corpo: só as mãos racham; depois o cajado castiga. Quase não se dobra, e quando volta a si queima o que estiver em volta. Na metade da vida o chão abre em três fendas.
+- **O que ele deixa:** a runa da Chama. As últimas palavras apontam para a cor dourada do fogo do Lio ("Só vi um assim. Uma vez.") sem dizer de quem.
+- **Pintura da forja:** sete figuras e duas mãos puxando algo do peito delas; a de cima é dourada, a de baixo roxa. É a primeira pista de que Luz e Sombras fazem a mesma coisa.
+- **Saída:** a runa abre as raízes da estrada velha, a noroeste, rumo ao Moinho.

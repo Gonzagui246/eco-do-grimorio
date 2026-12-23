@@ -58,7 +58,14 @@
 		"murais": "Olhe as pinturas do templo",
 		"concentrar": "No pátio, segure o botão direito e respire",
 		"gestos": "Faça os três gestos, na ordem que as paredes ensinam",
-		"apagar": "Abafe o fogo antes que ele cresça"
+		"apagar": "Abafe o fogo antes que ele cresça",
+		"descer": "Desça até a fumaça",
+		"portao": "Entre na aldeia",
+		"praca": "Descubra quem ainda alimenta o fogo",
+		"forja": "Abra a forja",
+		"forja_aberta": "A forja está aberta",
+		"entrar_forja": "Veja o que ele guardava na forja",
+		"estrada": "Abra a estrada velha, a noroeste, com o fogo do cajado"
 	},
 	"pensamentos": {
 		"conheceu": [
@@ -346,6 +353,92 @@
 		],
 		"fumaca": [
 			"Fumaça. Lá embaixo não mora mais ninguém."
+		],
+		"sem_ela": [
+			"Ela não veio desta vez.",
+			"Então é comigo."
+		],
+		"aldeia_vista": [
+			"Uma aldeia. Do outro lado da montanha, a vida inteira.",
+			"Quem ainda põe lenha no fogo de uma aldeia morta?"
+		],
+		"braseiro_caido": [
+			"Secaram todas viradas para fora.",
+			"Do que elas estavam fugindo?"
+		],
+		"raiz_fecha": [
+			"Roxa como as marcas delas."
+		],
+		"raiz_resiste": [
+			"Fecha de novo no lugar do corte. O velho da cabana avisou."
+		],
+		"raiz_queimou": [
+			"Encolheram antes de pegar fogo."
+		],
+		"eram_daqui": [
+			"Este aqui usava aliança."
+		],
+		"grade_portao": [
+			"Sobe, não abre. Alguma coisa segura do lado de lá."
+		],
+		"praca": [
+			"Marcaram as portas antes de queimar."
+		],
+		"praca_quieta": [
+			"Nenhuma casa queimou por acidente."
+		],
+		"pilha_queimada": [
+			"Camas. Uma roca. Cadeira de criança.",
+			"Queimaram tudo o que os doentes tocaram."
+		],
+		"poco_aldeia": [
+			"Taparam por dentro. Tinham medo da água também."
+		],
+		"porta_forja": [
+			"Ferro. Quente, e a porta não tem fechadura."
+		],
+		"bacias_apagam": [
+			"Apagaram todas de uma vez. Não é assim."
+		],
+		"li_registro": [
+			"Ele anotou os nomes de quem ele mesmo queimou."
+		],
+		"li_menina": [
+			"Uma criança fazia isto. Sozinha, com velas.",
+			"E eu achei que era o primeiro."
+		],
+		"li_portao": [
+			"Uma pedra que cai, uma grade que sobe."
+		],
+		"grade_atalho": [
+			"Trancada do lado de lá."
+		],
+		"atalho": [
+			"Agora dá para subir por aqui."
+		],
+		"forjador_vem": [
+			"Ainda há alguém lá dentro."
+		],
+		"ferro_quente": [
+			"O cajado resvala. É ferro vivo.",
+			"As mãos. As mãos racham."
+		],
+		"forjador_furia": [
+			"Ele não sente mais nada."
+		],
+		"runa_chama": [
+			"Pesa igual. Mas agora ele está acordado."
+		],
+		"carta_forja": [
+			"Ele sabia no que ia virar."
+		],
+		"mural_forja": [
+			"Sete pessoas. E alguma coisa sai do peito delas.",
+			"Uma mão puxa por cima. A outra, por baixo.",
+			"Uma das duas tem a cor do meu fogo."
+		],
+		"estrada_aberta": [
+			"O velho riscou um moinho no mapa. Rio acima."
 		]
 	},
 	"luz": {
@@ -388,11 +481,21 @@
 			"Explosão",
 			"G",
 			"O fogo sai em volta do corpo inteiro"
+		],
+		"meia_lua": [
+			"Meia-lua",
+			"1 puxa o cajado, F solta",
+			"Um arco de fogo que corta de longe"
+		],
+		"ruptura": [
+			"Ruptura",
+			"G",
+			"O chão se abre até o inimigo"
 		]
 	},
 	"fim": [
 		"Continua",
-		"Lá embaixo, a aldeia ainda queima."
+		"Rio acima, uma roda gira sem ninguém."
 	],
 	"preambulo": [
 		"Esta floresta já teve vozes.",
@@ -520,5 +623,10 @@
 	"capitulo_1": [
 		"Capítulo 1",
 		"O fogo que não tem cor de fogo"
+	],
+	"forjador": [
+		"Fechei o portão. Fechei... todos.",
+		"Esse fogo. Ouro por dentro.",
+		"Só vi um assim. Uma vez."
 	]
 }

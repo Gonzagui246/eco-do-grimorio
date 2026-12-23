@@ -352,6 +352,7 @@ func _physics_process(dt: float) -> void:
 				_troca(E.RUGE)
 				_toca("ruge", 0.2)
 				Sons.tocar("criatura_grito", global_position + Vector3.UP * 1.8, 0.0, randf_range(0.95, 1.05))
+				_voltou_a_si()
 	_arder(dt)
 	_mover(quer, olha, giro, dt)
 	_aparencia(dt)
@@ -510,6 +511,8 @@ func _conjurar() -> void:
 				Sons.tocar("chao_bate", global_position, 0.0, 0.8)
 			"passo":
 				_reaparece()
+			_:
+				_poder_proprio(_poder, dano)
 	if _t * r >= p.fim:
 		_some = 0.0
 		if _poder == "passo" and Diretor.pode_atacar(self) and _ate_lio().length() < 3.0:
@@ -517,6 +520,11 @@ func _conjurar() -> void:
 		else:
 			_descanso = Diretor.entre(1.6, 0.6)
 			_troca(E.ESPREITA)
+
+
+## Os poderes que só um mestre tem (forjador.gd e os que vierem).
+func _poder_proprio(_p: String, _dano: int) -> void:
+	pass
 
 
 ## Passo de sombra: some numa nuvem e volta ao lado ou atrás do Lio.
@@ -729,7 +737,7 @@ func levar_golpe(golpe: String, de_onde: Vector3, dano: int, como := {}) -> void
 		return
 	if como.get("prende", 0.0) > 0.0:
 		prender(como.prende)
-	if (como.get("ergue", 0.0) > 0.0 or como.get("derruba", false)) and (ficha.tamanho < 1.2 or estava_aberto):
+	if (como.get("ergue", 0.0) > 0.0 or como.get("derruba", false)) and (ficha.tamanho < 1.2 or estava_aberto) and not ficha.has("firme"):
 		_larga()
 		_troca(E.NO_AR)
 		velocity.y = como.get("ergue", 1.5) / ficha.tamanho
@@ -747,12 +755,19 @@ func levar_golpe(golpe: String, de_onde: Vector3, dano: int, como := {}) -> void
 		_toca("atordoado", 0.1)
 	elif estado in [E.GOLPE, E.PODER] and (_golpe in ["esmaga", "investe"] or _poder == "espinhos" or _t > 0.4) and not parava and not estava_aberto:
 		pass                                 # no meio do ataque ele aguenta golpe leve
+	elif _aguenta() and not estava_aberto:
+		pass
 	else:
 		_larga()
 		_troca(E.DANO)
 		_anim.stop(true)
 		_toca("dano", 0.06)
 		Sons.tocar("criatura_dano", global_position + Vector3.UP * 1.6, -2.0, randf_range(0.95, 1.15))
+
+
+## Os mestres quase não se dobram enquanto a postura não quebra.
+func _aguenta() -> bool:
+	return false
 
 
 ## O cajado bate na pedra e volta; o punho atravessa a fumaça. O jogador vê e ouve que esta não é a arma.
@@ -797,6 +812,11 @@ func prender(s: float) -> void:
 
 
 var _preso := 0.0
+
+
+## Saiu do atordoamento. Os mestres respondem.
+func _voltou_a_si() -> void:
+	pass
 
 
 ## Solta a vez de atacar e o poder que estava preparando.

@@ -8,12 +8,16 @@ Pedido inteiro em `contexto/PEDIDOS.md` (22/12, 23h25) e decisões em `contexto/
 | Parte | Estado |
 |---|---|
 | 1 Base | feita: os três testes passam no commit 8edc538 (entrada da jornada confirmada) |
-| 2 Lio, movimento | feito e gravado no `lio.glb`: postura ereta, corrida, guarda das mãos, quedas, gestos de espera. Falta filmar de costas e tirar as falas de velho |
-| 2 Lio, aparência | esperando o gerador de imagem local (`D:\Jogo Mago\Ferramentas\imagem_local`) |
+| 2 Lio, movimento | feito e gravado no `lio.glb`: postura ereta, corrida, guarda das mãos, quedas, gestos de espera |
+| 2 Lio, aparência | esperando o gerador de imagem local (`D:\Jogo Mago\Ferramentas\imagem_local`, baixando) |
 | 3 Combate | feito: `golpes.gd` (fichas por arma), `poderes.gd` (dez feitiços, três níveis), `magic/feiticos/`, `fita_larga.gd`, `marca.gdshader`, `sopro.gd`, árvore por arma no caderno, controles na pausa. Fotos: `FOTO=rajada1,explosao3,socos,troca1,caderno_maos,pausa … -- --luta --fotos=<pasta>`; `TIPO=bruto` escolhe o monstro; `FILME=maos:LLL,maos:1LP` filma |
 | 3 Inimigos | feito: fraqueza por arma (`fraco` em `fichas_monstros.gd`): casca de pedra que os punhos quebram, corpo de fumaça que só o cajado corta; brilho na garra antes do golpe, vermelho derruba; investida, cerco, bruto. Modelos: `blender --background --python blender/caminhante.py -- --tipo caminhante|bruto|forjador` |
-| 4 Carvalhal | em andamento: `scripts/historia/estrada.gd` (lebre, fogueira, lago, cabana, templo) e a região da aldeia |
-| 5 a 7 | não começadas |
+| 4 Carvalhal | jogável do começo ao fim: `scripts/historia/` tem `cacada.gd` (lebre e fogueira), `lago_luta.gd` (lago e cabana), `templo.gd`, `aldeia.gd` (aldeia queimada e o Forjador); as lutas passam por `batalha.gd`. Etapas 10 a 16 em `Capitulo1.Etapa` |
+| 5 Escrituras | aldeia com quatro papéis e uma pintura; falta reescrever "mesclar" nos documentos |
+| 6 e 7 | não começadas |
+
+**Como se faz uma região nova** (a aldeia é o molde): `blender/casa/<nome>.py` descreve caminhos, áreas livres e construções com as peças de `construcoes.py` e a classe `Mapa` de `regiao.py`; gerar com `blender --background --python blender/casa/<nome>.py -- 8` (48 no final). Sai em `assets/environments/<nome>/`. No jogo, `mundo.ir_para("<nome>")` devolve o `RegiaoMapa` com `lugares`, `caminhos`, `moveis` (peças soltas), `raizes`, `braseiros`, `resinas`, `baus`. Conferir se tudo está ao alcance: `python testes/confere_area.py <nome>`. Fotografar: `CAM="nome:x,y,h>x,y,h@campo" JOGO="nome:x,y>x,y" … -- --regiao=<nome> --fotos=<pasta>` (medidas do Blender; `+1.7` = altura acima do chão; `MEDE=1` dá o FPS).
+**Robô da história:** `-- --historia --pula`; `ETAPA=15 ULTIMA=16` joga só um pedaço; `FOTO_CADA=1 FOTO_PASTA=<pasta>` fotografa enquanto joga.
 
 ---
 # Continuar no Claude Code do PC (22/12, 20h15)

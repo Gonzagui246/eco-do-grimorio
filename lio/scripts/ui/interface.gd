@@ -229,9 +229,13 @@ func sangue(falta: float) -> void:
 	(_sangue.material as ShaderMaterial).set_shader_parameter("forca", k)
 
 
-func titulo(grande: String, pequeno: String, s: float) -> void:
+func titulo(grande: String, pequeno: String, s: float, desce := 0.0) -> void:
 	_titulo.text = grande
 	_sub.text = pequeno
+	for l: Label in [_titulo, _sub]:
+		if not l.has_meta("alto"):
+			l.set_meta("alto", l.position.y)
+		l.position.y = l.get_meta("alto") + desce
 	for l: Label in [_titulo, _sub]:
 		var t := create_tween()
 		t.tween_interval(0.0 if l == _titulo else 0.9)

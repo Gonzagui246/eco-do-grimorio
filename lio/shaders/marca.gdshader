@@ -1,7 +1,7 @@
 // O que a magia deixa no chão: queimado escuro que se espalha em línguas e rachaduras que ainda ardem e esfriam.
 // UV de -1 a 1 a partir do centro.
 shader_type spatial;
-render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;      // com névoa, o quadrado inteiro aparecia
 
 uniform vec3 cor : source_color = vec3(1.0, 0.36, 0.06);
 uniform float quente = 1.0;             // o que resta de brasa nas rachaduras
@@ -40,6 +40,7 @@ void fragment() {
 	float corte = smoothstep(grossa, grossa * 0.25, fenda) * smoothstep(0.02, 0.30, dentro) * smoothstep(0.30, 0.52, raios + 0.35 * dentro) * racha * (1.0 - some);
 	float brasa = corte * quente * (0.7 + 0.3 * sin(TIME * 5.0 + r * 9.0 + n * 12.0)) + mancha * quente * quente * dentro * smoothstep(0.52, 0.80, n) * 0.45;
 	float a = clamp(mancha * escuro * (0.62 + 0.38 * n) + corte * 0.6, 0.0, 0.96) * smoothstep(1.0, 0.86, r);
-	ALBEDO = vec3(0.010, 0.008, 0.007) * a + mix(cor * 0.35, cor * vec3(1.0, 0.85, 0.7) + 0.04, quente) * brasa * 2.0;
+	a *= 1.0 - smoothstep(22.0, 40.0, length(VERTEX));
+	ALBEDO = vec3(0.010, 0.008, 0.007) * a + mix(cor * 0.35, cor * vec3(1.0, 0.85, 0.7) + 0.04, quente) * brasa * 2.0 * (1.0 - smoothstep(22.0, 40.0, length(VERTEX)));
 	ALPHA = a;
 }

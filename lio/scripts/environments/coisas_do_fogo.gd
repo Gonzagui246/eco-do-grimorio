@@ -343,9 +343,36 @@ class FogoRuina extends Node3D:
 		_luz.shadow_enabled = sombra and not MateriaisCenario.leve
 		_luz.shadow_caster_mask = 0xFFFFF & ~Mundo.CAMADA_MATA
 		_luz.distance_fade_enabled = true
-		_luz.distance_fade_begin = 74.0
+		_luz.distance_fade_begin = 60.0 + 40.0 * tam
 		_luz.distance_fade_length = 14.0
 		add_child(_luz)
+		if tam > 0.6:
+			_brilho(tam, r)
+
+	## Clarão na fumaça, para se ver de longe: some quando se chega perto.
+	func _brilho(tam: float, r: RandomNumberGenerator) -> void:
+		var m := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(13.0, 9.0) * tam
+		var s := StandardMaterial3D.new()
+		s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		s.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		s.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		s.albedo_texture = Efeitos.bolinha(true)
+		s.albedo_color = Color(1.0, 0.36, 0.10) * r.randf_range(0.30, 0.42)
+		s.disable_fog = true
+		s.disable_receive_shadows = true
+		s.proximity_fade_enabled = not MateriaisCenario.leve
+		s.proximity_fade_distance = 3.0
+		s.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+		s.distance_fade_min_distance = 10.0
+		s.distance_fade_max_distance = 55.0
+		q.material = s
+		m.mesh = q
+		m.position = Vector3(0, 2.2 * tam, 0)
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(m)
 
 	func _process(dt: float) -> void:
 		_t += dt

@@ -1,13 +1,13 @@
 ## Capítulo 1: a lenha e a lareira (inverno.gd), o sonho com a mãe, a noite em que a luz o chama até a casa do velho,
 ## a casa vazia, o que o avô escondeu e a partida (volta.gd), com a manhã do rastro e do treino nos bonecos antes dela; depois, na estrada,
-## a caça e a fogueira (cacada.gd), o lago e a cabana (lago_luta.gd) e o templo (templo.gd).
+## a caça e a fogueira (cacada.gd), o lago e a cabana (lago_luta.gd), o templo (templo.gd) e a aldeia queimada com o seu mestre (aldeia.gd).
 ## Cada etapa é uma função que espera o jogador; o progresso fica salvo entre elas. Os textos estão em textos/capitulo1.json.
 class_name Capitulo1
 extends Node
 
 signal etapa_mudou(etapa: int)
 
-enum Etapa { LENHA, LAREIRA, DESCANSO, SONHO, LUZ, CASA_VAZIA, VOLTA, MANHA, TREINO, PARTIDA, LEBRE, FOGUEIRA, LAGO, CABANA, TEMPLO, FIM }
+enum Etapa { LENHA, LAREIRA, DESCANSO, SONHO, LUZ, CASA_VAZIA, VOLTA, MANHA, TREINO, PARTIDA, LEBRE, FOGUEIRA, LAGO, CABANA, TEMPLO, ALDEIA, MESTRE, FIM }
 const SALVO := "capitulo1_volta.json"     ## na pasta da partida (Progresso.arquivo); o nome muda quando a ordem das etapas muda
 const TEXTOS := "res://textos/capitulo1.json"
 const FILMES := "res://assets/filmes/"
@@ -24,6 +24,7 @@ var volta := Volta.new()
 var cacada := Cacada.new()
 var lago_luta := LagoLuta.new()
 var templo := Templo.new()
+var aldeia := Aldeia.new()
 var batalha: Batalha                     ## a luta marcada que está acontecendo
 var textos: Dictionary
 var _bonecos: Array[BonecoTreino] = []
@@ -43,7 +44,7 @@ func _ready() -> void:
 	cena.tela = tela
 	cena.lio = lio
 	add_child(cena)
-	for parte: Node in [inverno, volta, cacada, lago_luta, templo]:
+	for parte: Node in [inverno, volta, cacada, lago_luta, templo, aldeia]:
 		parte.set("cap", self)
 		add_child(parte)
 	combate.apanhou.connect(func(_d: int) -> void: tela.ferir(combate.vida / combate.VIDA))
@@ -97,6 +98,8 @@ func jogar(desde: int) -> void:
 			Etapa.LAGO: await lago_luta.lago(desde == e)
 			Etapa.CABANA: await lago_luta.cabana(desde == e)
 			Etapa.TEMPLO: await templo.templo(desde == e)
+			Etapa.ALDEIA: await aldeia.aldeia(desde == e)
+			Etapa.MESTRE: await aldeia.mestre(desde == e)
 	await _fim_do_trecho()
 	etapa = Etapa.FIM
 	etapa_mudou.emit(etapa)

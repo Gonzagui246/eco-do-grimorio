@@ -10,6 +10,7 @@ const PERTENCES := {
 	"erva": {"nome": "Mil-folhas seca", "texto": "Estanca o sangue. Mastigada, devolve parte da vida.", "cura": 45.0, "usa": true},
 	"raiz": {"nome": "Raiz de valeriana", "texto": "Acalma as mãos. Os feitiços voltam na hora.", "recarrega": 99.0, "usa": true},
 	"cinza": {"nome": "Cinza de sombra", "texto": "O que sobra quando uma delas se desfaz. O mercador deve querer.", "usa": false},
+	"boneca": {"nome": "Boneca de pano", "texto": "Tem um capuz costurado e as mãos abertas. Alguém a deixou onde só se chega dando a volta.", "usa": false},
 	"cachimbo": {"nome": "Cachimbo do vizinho", "texto": "Estava na ruína. Ainda cheira a fumo.", "usa": false},
 }
 

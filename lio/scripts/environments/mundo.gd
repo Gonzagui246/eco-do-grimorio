@@ -12,6 +12,7 @@ const CAMADA_VIVA := 2     ## camada visual do Lio e dos inimigos: recebe as luz
 @onready var casa: Node3D = $Casa
 var arredores := Arredores.new()
 var jornada: Jornada                ## a segunda região; só existe depois que a história a abre
+var mapas := {}                     ## as regiões seguintes (regiao_mapa.gd), pelo nome
 var regiao: Regiao                  ## onde o Lio está agora
 var atmosfera: Atmosfera
 var capitulo := Capitulo1.new()
@@ -21,8 +22,7 @@ var em_jogo := false
 
 
 func _ready() -> void:
-	if MateriaisCenario.leve:
-		add_child(Leveza.new())
+	add_child(Leveza.new() if MateriaisCenario.leve else Fluidez.new())
 	atmosfera = Atmosfera.new(casa.direcao_da_lua())
 	add_child(atmosfera)
 	add_child(arredores)
@@ -63,6 +63,10 @@ func _ready() -> void:
 		return
 	if args.contains("--especial"):
 		add_child(load("res://testes/filma_especial.gd").new())
+		return
+	if args.contains("--regiao="):
+		casa.esconderijo(false)
+		add_child(load("res://testes/fotos_regiao.gd").new())
 		return
 	if args.contains("--jornada"):
 		casa.esconderijo(false)
@@ -106,6 +110,22 @@ func ir_para_jornada() -> void:
 	_fica_so(jornada)
 
 
+## As regiões depois do templo: "aldeia", "moinho"... `preparar` lê o mapa em segundo plano antes da hora.
+func preparar(nome: String) -> void:
+	if not mapas.has(nome):
+		ResourceLoader.load_threaded_request("res://assets/environments/%s/%s.glb" % [nome, nome])
+
+
+func ir_para(nome: String) -> RegiaoMapa:
+	if not mapas.has(nome):
+		var r := RegiaoMapa.new()
+		mapas[nome] = r
+		add_child(r)
+		r.montar(nome, atmosfera)
+	_fica_so(mapas[nome])
+	return mapas[nome]
+
+
 func voltar_para_casa() -> void:
 	_fica_so(arredores)
 
@@ -113,11 +133,12 @@ func voltar_para_casa() -> void:
 ## Uma região por vez: a outra some da tela, do som e da física.
 func _fica_so(qual: Regiao) -> void:
 	regiao = qual
-	for r: Regiao in [arredores, jornada]:
+	for r: Regiao in [arredores, jornada] + mapas.values():
 		if r:
 			r.lio = lio if r == qual else null
 			r.visible = r == qual
 			r.process_mode = Node.PROCESS_MODE_INHERIT if r == qual else Node.PROCESS_MODE_DISABLED
+	Fluidez.ao_ar_livre(qual != arredores, get_tree().root, atmosfera.ambiente)
 	casa.visible = qual == arredores
 	casa.process_mode = Node.PROCESS_MODE_INHERIT if qual == arredores else Node.PROCESS_MODE_DISABLED
 

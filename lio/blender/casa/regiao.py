@@ -13,6 +13,7 @@ import arredores as A
 import base
 import detalhes
 from base import cano, pedra, prop, ruido, suave, Malha
+from enxuga import enxuga
 from saida import RAIZ, assa_juntas, diz, grava_cena, junta, prepara, primitivas, recebe_luz, suaviza, v2
 
 PASSO = .21                 # metros entre pontos das curvas
@@ -70,7 +71,7 @@ class Mapa(detalhes.Trilha):
         A.COL.clear()
         s.col, s.fora = A.col, A.fora
         s.Z = A.Z = lambda x, y: float(s.terreno(x, y)[0])
-        s.partes, s.moveis, s.lugares, s.extras, s.bonecos, s.marcos = {}, {}, {}, {}, [], []
+        s.partes, s.moveis, s.soltos, s.lugares, s.extras, s.bonecos, s.marcos = {}, {}, {}, {}, {}, [], []
 
     # -------------------------------------------------------------- medidas
 
@@ -390,6 +391,19 @@ class Mapa(detalhes.Trilha):
         s.moveis[nome] = (M, tuple(float(v) for v in origem))
         return M
 
+    def bau(s, nome, x, y, ang=0.0, z=None, escala=.9, tinta=.44, col=True):
+        """Baú que abre: o corpo fica no cenário e a tampa vira o nó `movel_tampa_<nome>`, com a dobradiça no zero."""
+        z = s.Z(x, y) - .02 if z is None else z
+        prop("treasure_chest", (x, y, z), (0, 0, ang), escala, partes=["treasure_chest_bottom", "treasure_chest_handle_left", "treasure_chest_handle_right"], tris=3600, base=None, tinta=tinta, obj="fora")
+        o = prop("treasure_chest", (x, y, z), (0, 0, ang), escala, partes=["treasure_chest_lid"], tris=2400, base=None, tinta=tinta, obj="fora")
+        o.name = "movel_tampa_" + nome
+        v = .26 * escala
+        s.soltos[o.name] = (o, (x - np.sin(ang) * v, y + np.cos(ang) * v, z + .42 * escala))
+        if col:
+            s.col(x, y, z - .3, z + .66 * escala, 1.05 * escala, .66 * escala, ang)
+        s.marca("baus", x, y, z, nome, ang, h=.45)
+        s.ocupa.append((x, y, .9))
+
     def lugar(s, nome, x, y, h=0.0, z=None):
         s.lugares[nome] = (x, y, (s.Z(x, y) if z is None else z) + h)
 
@@ -400,6 +414,11 @@ class Mapa(detalhes.Trilha):
     def _fatias(s, nome, M):
         r_, ini = {}, 0
         for v, uv, t, f, m in zip(M.v, M.uv, M.t, M.f, M.m):
+            if not len(f) or np.isnan(v).any():
+                if len(f):
+                    diz("peça com número inválido em", nome, M.mats[m[0]], np.nanmean(v, 0))
+                ini += len(v)
+                continue
             c = v.mean(0)
             r_.setdefault("%s_%d_%d" % (nome, int((c[0] + 480) // 24), int((c[1] + 480) // 24)), Malha()).junta(v, uv, f - ini, M.mats[m[0]], t)
             ini += len(v)
@@ -427,6 +446,9 @@ class Mapa(detalhes.Trilha):
         for n, (M, o) in s.moveis.items():
             mexe.append(M.objeto("movel_" + n))
             origens["movel_" + n] = mv(o)
+        for n, (o, q) in s.soltos.items():
+            mexe.append(o)
+            origens[n] = mv(q)
         bonecos = []
         for k, (x, y, e, olha) in enumerate(s.bonecos):
             M = Malha()
@@ -476,6 +498,7 @@ class Mapa(detalhes.Trilha):
             "bonecos": [origens["boneco_%d" % k] + [b[2]] for k, b in enumerate(s.bonecos)],
             "lugares": {n: f(mv(p)) for n, p in s.lugares.items()}, "extras": extras},
             origens, ("trilha", *tambem), {**CORES, **(cores or {})})
+        enxuga(os.path.join(pasta, s.nome + ".glb"))
 
     @staticmethod
     def _grava_copias(pasta, l):

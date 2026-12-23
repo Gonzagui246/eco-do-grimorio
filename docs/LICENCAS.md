@@ -10,6 +10,8 @@ Uma linha por peça, no mesmo commit em que ela entra. Só entra o que pode ser 
 | Fonte EB Garamond | `lio/assets/fontes/` | ver o arquivo de licença na pasta | OFL | 21/12/2026 |
 | Fonte La Belle Aurore | `lio/assets/fontes/` | Kimberly Geswein, Google Fonts | OFL | 22/12/2026 |
 | Fonte Homemade Apple | `lio/assets/fontes/` | Font Diner, Google Fonts | Apache 2.0 | 22/12/2026 |
+| Fonte Rock Salt (letra do forjador) | `lio/assets/fontes/` | Sideshow, Google Fonts | Apache 2.0 | 23/12/2026 |
+| Fonte Schoolbell (letra da menina) | `lio/assets/fontes/` | Font Diner, Google Fonts | Apache 2.0 | 23/12/2026 |
 
 ## Ferramentas (não vão dentro do jogo)
 

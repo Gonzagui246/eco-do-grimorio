@@ -26,11 +26,17 @@ const FICHAS := {
 	"bruto": {"nome": "Bruto das Sombras", "corpo": "bruto", "vida": 560.0, "postura": 150.0, "fraco": "maos", "casca": 150.0, "dano": 1.45, "ritmo": 0.84, "tamanho": 1.30, "braco": 1.55, "corre": 0.82,
 		"capsula": Vector2(0.62, 2.1), "golpes": [["garra_1", 0.42], ["esmaga", 0.33], ["investe", 0.25]], "cor": Color(0.80, 0.24, 1.0),
 		"poderes": ["espinhos"], "experiencia": 160, "deixa": [["cinza", 1.0], ["erva", 1.0], ["raiz", 1.0]]},
+	# o mestre do Fogo (forjador.gd): ferro em brasa que as mãos racham; aberto, o cajado castiga
+	"forjador": {"nome": "O Forjador", "corpo": "forjador", "vida": 1150.0, "postura": 190.0, "fraco": "maos", "casca": 190.0, "dano": 1.35, "ritmo": 0.92, "tamanho": 1.24, "braco": 1.75, "corre": 0.86, "firme": true,
+		"capsula": Vector2(0.56, 2.1), "golpes": [["garra_1", 0.36], ["esmaga", 0.38], ["investe", 0.26]], "cor": Color(1.0, 0.40, 0.10),
+		"poderes": ["fenda", "chuva"], "experiencia": 400, "deixa": [["erva", 1.0], ["raiz", 1.0]]},
 }
 ## Poderes de sombra. de/ate = distância em que servem; anim = animação que os carrega; solta = instante em que saem; descanso = segundos até usar outro.
 const PODERES := {
 	"seta": {"de": 4.0, "ate": 14.0, "anim": "garra_1", "solta": 0.74, "fim": 1.15, "descanso": 5.0, "dano": 13},
 	"espinhos": {"de": 2.6, "ate": 9.0, "anim": "esmaga", "solta": 1.26, "fim": 1.95, "descanso": 8.0, "dano": 22},
+	"fenda": {"de": 3.0, "ate": 13.0, "anim": "esmaga", "solta": 1.26, "fim": 1.95, "descanso": 6.5, "dano": 20},
+	"chuva": {"de": 2.0, "ate": 16.0, "anim": "ruge", "solta": 0.80, "fim": 1.70, "descanso": 9.0, "dano": 13},
 	"passo": {"de": 3.0, "ate": 12.0, "anim": "", "solta": 0.45, "fim": 0.62, "descanso": 7.0, "dano": 0},
 }
 

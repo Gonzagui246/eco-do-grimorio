@@ -39,6 +39,18 @@ const HORAS := {
 		"astro": Color(0.68, 0.82, 0.98), "energia": 0.70, "ceu": Vector3(1.75, 2.55, 3.75), "longe": Vector3(0.050, 0.075, 0.098),
 		"vivo": Color(0.50, 0.58, 0.72), "vivo_e": 0.5, "saturacao": 0.95, "satur_fora": 0.88, "bancos": Color(0.070, 0.105, 0.140),
 		"fora": Color(0.40, 0.48, 0.56, 0.40), "vivo_fora": 0.22, "ar": 0.016, "ar_cor": Color(0.80, 0.92, 1.0), "ar_astro": 1.0, "contraste": 1.02, "vinheta": 0.55, "luar": 1.5},
+	# do alto da montanha o ar é limpo e se vê longe
+	"cinzas_alto": {
+		"topo": Color(0.026, 0.034, 0.050), "horizonte": Color(0.150, 0.118, 0.108), "nevoa": Color(0.066, 0.064, 0.076), "fim": 260.0, "leve": 2.0,
+		"astro": Color(0.68, 0.80, 0.96), "energia": 0.62, "ceu": Vector3(2.1, 2.55, 3.45), "longe": Vector3(0.054, 0.066, 0.086),
+		"vivo": Color(0.56, 0.58, 0.68), "vivo_e": 0.55, "saturacao": 0.98, "satur_fora": 0.94, "bancos": Color(0.085, 0.082, 0.092),
+		"fora": Color(0.50, 0.54, 0.62, 0.46), "vivo_fora": 0.26, "ar": 0.006, "ar_cor": Color(0.96, 0.92, 0.90), "ar_astro": 0.6, "contraste": 1.04, "vinheta": 0.52, "luar": 1.7},
+	# a aldeia queimada: noite azul em cima, e a fumaça baixa tingida pelo que ainda arde
+	"cinzas": {
+		"topo": Color(0.026, 0.034, 0.050), "horizonte": Color(0.150, 0.118, 0.108), "nevoa": Color(0.080, 0.074, 0.082), "fim": 128.0, "leve": 2.2,
+		"astro": Color(0.68, 0.80, 0.96), "energia": 0.56, "ceu": Vector3(2.0, 2.45, 3.30), "longe": Vector3(0.054, 0.066, 0.086),
+		"vivo": Color(0.56, 0.58, 0.68), "vivo_e": 0.55, "saturacao": 0.96, "satur_fora": 0.90, "bancos": Color(0.105, 0.098, 0.106),
+		"fora": Color(0.42, 0.46, 0.54, 0.42), "vivo_fora": 0.24, "ar": 0.016, "ar_cor": Color(0.96, 0.92, 0.90), "ar_astro": 0.62, "contraste": 1.04, "vinheta": 0.54, "luar": 1.7},
 }
 
 var hora := "noite"
