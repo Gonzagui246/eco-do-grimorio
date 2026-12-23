@@ -694,6 +694,8 @@ def lista():
     c.update(lio_historia.lista())
     import lio_captura                                       # andar, corrida, descanso e esquivas de animador (Mesh2Motion, CC0)
     c.update(lio_captura.lista())
+    import lio_golpes                                        # golpes e conjurações com o corpo de gente de verdade (acervo da Carnegie Mellon)
+    c.update(lio_golpes.lista())
     lio_captura.grava_deslocamento(lio_captura.os.path.join(lio_captura.AQUI, '..', 'resources', 'player', 'deslocamento.json'))
     if MAOS_DE_GENTE:                                        # as mãos: movimentos do Handcraft (Kevin Ngo, MIT)
         import lio_maos
@@ -832,6 +834,7 @@ def grava_acao(arm, nome, poses, saias, n, base):
     arm.animation_data.action = ac
     ac.use_frame_range, ac.frame_start, ac.frame_end = True, 0, n
     chaves = {}
+    corre = any(abs(getattr(p, 'corre', 0.)) > .002 for p in poses)
     for k in range(n + 1):
         p, sa = poses[k % len(poses)], saias[k % len(poses)]
         for o, q in list(p.r.items()) + list(sa.items()):
@@ -841,6 +844,8 @@ def grava_acao(arm, nome, poses, saias, n, base):
                 bq = -bq
             l.append(bq)
         chaves.setdefault(('pose.bones["Hips"].location', 3, 'Hips'), []).append(base['Hips'].inverted() @ p.quadril)
+        if corre:                                            # o cajado corre na palma (metros, para o lado da copa)
+            chaves.setdefault(('pose.bones["Cajado"].location', 3, 'Cajado'), []).append(V((0, getattr(p, 'corre', 0.), 0)))
     slot = ac.slots.new('OBJECT', arm.name)
     arm.animation_data.action_slot = slot
     saco = ac.layers.new('Base').strips.new(type='KEYFRAME').channelbag(slot, ensure=True)

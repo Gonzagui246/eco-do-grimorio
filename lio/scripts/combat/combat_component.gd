@@ -143,6 +143,7 @@ func largar_golpe() -> void:
 	_fim_do_golpe = 0.0
 	intocavel = false
 	lio.gesto_que_anda = ""
+	lio.golpe_que_anda = false
 
 
 ## Um feitiço conta para a sequência como qualquer golpe.
@@ -169,7 +170,9 @@ func _physics_process(dt: float) -> void:
 	match lio.estados.atual:
 		S.ATTACK_LIGHT, S.ATTACK_HEAVY:
 			var g: Dictionary = Golpes.FICHAS[_golpe]
-			while _andou < g.passos.size() and t >= g.passos[_andou][0]:
+			if lio.golpe_que_anda:
+				_levar(g, t)
+			while not lio.golpe_que_anda and _andou < g.passos.size() and t >= g.passos[_andou][0]:
 				_avancar(g.passos[_andou][1])
 				_andou += 1
 			while _bateu < g.acertos.size() and t >= g.acertos[_bateu]:
@@ -225,6 +228,7 @@ func _terminar() -> void:
 	_golpe = ""
 	_fim_do_golpe = 0.0
 	lio.gesto_que_anda = ""
+	lio.golpe_que_anda = false
 	lio.freio_da_acao = 14.0
 	lio.estados.trocar(S.IDLE, true)
 	if _pedido != "":
@@ -273,6 +277,7 @@ func _golpear(nome: String, sequencia: String) -> void:
 	var g: Dictionary = Golpes.FICHAS[nome]
 	_golpe = nome
 	lio.gesto_que_anda = ""
+	lio.golpe_que_anda = false
 	_sequencia = sequencia
 	_bateu = 0
 	_andou = 0
@@ -292,11 +297,37 @@ func _golpear(nome: String, sequencia: String) -> void:
 	lio.virar_para(lio.global_position + d, true)
 	_rumo_do_golpe = Vector3(d.x, 0, d.z).normalized()
 	lio.freio_da_acao = 7.0
+	if Deslocamento.tem(nome):
+		lio.gesto_que_anda = nome
+		lio.golpe_que_anda = true
+		_levar(g, 0.0)
 	comecou_golpe.emit(nome, sequencia)
 
 
 var _mirado: Node3D
 var _rumo_do_golpe := Vector3.FORWARD
+
+
+## O corpo anda o que a animação anda, e assim o pé não escorrega. Diante de alguém o caminho estica ou encolhe,
+## para o golpe chegar na distância certa.
+func _levar(g: Dictionary, t: float) -> void:
+	var anda := Deslocamento.frente(_golpe, t) * lio.passo()
+	var v := anda
+	if is_instance_valid(_mirado) and _mirado.is_in_group("alvo"):
+		var ate := _mirado.global_position - lio.global_position
+		ate.y = 0.0
+		var sobra: float = ate.length() - g.get("perto", 1.0 if arma == "maos" else 1.5) * porte
+		if _bateu < g.acertos.size():
+			_rumo_do_golpe = ate.normalized()
+			lio.virar_para(lio.global_position + ate)
+			var falta: float = (Deslocamento.ate(_golpe, g.acertos[_bateu]) - Deslocamento.ate(_golpe, t)) * lio.passo()
+			if sobra > falta:                   # longe: além do passo, um bote que chega junto com o golpe
+				v += minf((sobra - falta) / maxf(g.acertos[_bateu] - t, 0.05), 8.5 * porte)
+			else:
+				v *= clampf(sobra / maxf(falta, 0.05), 0.0, 1.0)
+		elif sobra < 0.0:
+			v = minf(v, 0.0)
+	lio.para_onde = _rumo_do_golpe * v
 
 
 ## O passo leva o Lio até o alvo, mas para antes de atropelar.
@@ -404,6 +435,7 @@ func apanhar(dano: int, de_onde: Vector3, como := {}) -> bool:
 	d.y = 0.0
 	lio.virar_para(de_onde)
 	lio.gesto_que_anda = ""
+	lio.golpe_que_anda = false
 	lio.freio_da_acao = 11.0
 	lio.velocity = d.normalized() * (2.2 + dano * 0.07) + Vector3(0, lio.velocity.y, 0)
 	lio.pernas.abalar(d.normalized(), 3.5 + dano * 0.10)

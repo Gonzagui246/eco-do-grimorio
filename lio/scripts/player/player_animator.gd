@@ -42,6 +42,7 @@ var _proximo_descanso := 5.0
 var _descanso := ""                     ## o último jeito de ficar parado
 var _misturas := {}
 var _trilhas: Array[NodePath] = []
+var emenda := EmendaPose.new()           ## a passagem de um gesto para o outro
 
 
 func preparar(c: PlayerController) -> void:
@@ -49,6 +50,8 @@ func preparar(c: PlayerController) -> void:
 	var modelo := get_parent().get_node("CharacterModel")
 	var tocador: AnimationPlayer = modelo.find_child("AnimationPlayer", true, false)
 	_esqueleto = modelo.find_child("Skeleton3D", true, false)
+	_esqueleto.add_child(emenda)
+	_esqueleto.move_child(emenda, 0)            # antes do olhar e das pernas
 	for n in CICLOS:
 		tocador.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	var a := tocador.get_animation("solto_andar")
@@ -178,7 +181,7 @@ func _montar() -> AnimationNodeBlendTree:
 	var ultimo := "pronto"
 	for par in GESTOS:
 		var o := AnimationNodeOneShot.new()
-		o.fadein_time = par[1]
+		o.fadein_time = 0.0                         # quem suaviza a entrada é EmendaPose
 		o.fadeout_time = par[2]
 		if par[0] in ["guardar", "puxar"]:          # só o tronco e o braço direito: dá para guardar o cajado andando
 			o.filter_enabled = true
@@ -196,10 +199,16 @@ func _montar() -> AnimationNodeBlendTree:
 
 
 func tocar(gesto: String) -> void:
+	var entra := 0.2
 	for g in GESTOS:
-		if g[0] != gesto:
-			_cancelar(g[0])
+		if g[0] == gesto:
+			entra = clampf(g[1] * 2.6, 0.15, 0.9)
+		elif get("parameters/%s/active" % g[0]):
+			set("parameters/%s/request" % g[0], AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
 	set("parameters/%s/request" % gesto, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	if active and is_inside_tree():
+		advance(0.0)                            # a pose nova já vale: a diferença até ela é medida agora
+	emenda.emendar(entra)
 
 
 ## Postura de corpo inteiro em que ele fica enquanto `machado` vale 1: "machado_pronto", "sentado_fogo"...

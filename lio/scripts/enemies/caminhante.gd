@@ -708,7 +708,7 @@ func levar_golpe(golpe: String, de_onde: Vector3, dano: int, como := {}) -> void
 		pesa *= 1.0 if com_cajado else 0.45
 	vida -= dano * fere
 	_postura -= dano * pesa
-	_tranco += d * clampf(dano * 0.018, 0.12, 0.55)
+	_tranco += d * clampf(dano * 0.026, 0.22, 0.85)
 	if resvala:
 		_resvalou(d, com_cajado)
 	if estava_aberto and com_cajado and not resvala:
@@ -720,7 +720,7 @@ func levar_golpe(golpe: String, de_onde: Vector3, dano: int, como := {}) -> void
 	_suspeita = 1.0
 	_seguidos += 1
 	Diretor.acertou(golpe)
-	velocity += d * (1.5 + dano * 0.07 + como.get("empurra", 0.0)) / ficha.tamanho ** 2.0
+	velocity += d * (2.0 + dano * 0.10 + como.get("empurra", 0.0)) / ficha.tamanho ** 2.0
 	velocity = Vector3(velocity.x, 0, velocity.z).limit_length(9.5) + Vector3(0, velocity.y, 0)
 	var p := Efeitos.particulas(Vector3.ZERO, 26, 0.7, Vector2(0.035, 0.035), Color(0.72, 0.42, 1.0), Color(0.35, 0.06, 0.9, 0.0), 2.6, 0.10, 4.0, Vector3(0, -4.5, 0))
 	_solta(p, global_position + Vector3.UP * 1.25 - d * 0.25, 1.0)

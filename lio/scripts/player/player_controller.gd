@@ -22,6 +22,7 @@ var levando: Node3D                     ## braçada de lenha nos braços: anda d
 var lanca: Node3D                       ## na mão direita, no lugar do cajado: mira com o botão direito, mesmo agachado
 var escala := 1.0                       ## tamanho do corpo; no especial ele cresce até virar o gigante
 var folego := Folego.new()              ## o ar: esquivar e disparar gastam
+var golpe_que_anda := false             ## o gesto que anda é um golpe ou um feitiço, e quem o faz diz a velocidade
 var gesto_que_anda := ""                ## este gesto leva o corpo junto, na direção de `para_onde`
 var para_onde := Vector3.FORWARD
 var cajado_costas: CajadoCostas
@@ -142,7 +143,8 @@ func _physics_process(dt: float) -> void:
 	if estados.livre():
 		_locomover(comando(), dt)
 	elif gesto_que_anda != "":
-		var v := para_onde * Deslocamento.rapidez(gesto_que_anda, estados.tempo) * estados.ritmo * passo()
+		# num golpe ou feitiço, `para_onde` já traz a velocidade; na esquiva, só a direção
+		var v := para_onde * (1.0 if golpe_que_anda else Deslocamento.rapidez(gesto_que_anda, estados.tempo) * passo()) * estados.ritmo
 		velocity = Vector3(v.x, velocity.y, v.z)
 	else:
 		_acelerar(Vector3.ZERO, freio_da_acao, dt)

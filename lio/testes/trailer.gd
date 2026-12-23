@@ -5,6 +5,15 @@
 extends Node
 
 const ORDEM := ["casa", "lenha", "lareira", "campo_frente", "campo", "luz", "templo", "fogo", "aldeia", "sombras", "puxa", "maos", "cajado", "feitico_maos", "feitico_cajado", "forja", "mestre", "gigante"]
+## Demonstração das armas: arma, runa, botões, nível, segundos, ângulo da câmera (0 = costas dele, -90 = lado), distância dela, distância do inimigo.
+const LUTAS := {
+	"c1": ["cajado", "chama", "LLL", 1, 2.5, 14, 4.3, 2.4], "c2": ["cajado", "chama", "LLL", 1, 2.5, -88, 4.6, 2.4],
+	"c3": ["cajado", "chama", "PLL", 1, 3.6, -80, 4.8, 2.6], "c4": ["cajado", "chama", "LPP", 1, 3.0, -52, 4.8, 2.3],
+	"c5": ["cajado", "chama", "F", 1, 1.9, 16, 4.4, 5.0], "c6": ["cajado", "chama", "G", 1, 2.6, -62, 5.4, 5.4],
+	"m1": ["maos", "", "LLL", 1, 2.1, 16, 3.9, 1.9], "m2": ["maos", "", "LLL", 1, 2.1, -88, 4.0, 1.9],
+	"m3": ["maos", "", "LPP", 1, 2.6, -70, 4.4, 1.9], "m4": ["maos", "", "F", 1, 1.7, -78, 4.4, 2.8],
+	"m5": ["maos", "", "G", 1, 2.4, -48, 5.2, 2.3], "m6": ["maos", "", "G", 1, 2.4, 14, 5.0, 2.3],
+}
 const PRE := 30                          ## quadros de preparação: a névoa e a luz assentam com a câmera já no lugar
 
 var mundo: Mundo
@@ -41,7 +50,10 @@ func _ready() -> void:
 	await _quadros(6)
 	var quais := OS.get_environment("PLANOS").split(",", false)
 	for nome: String in quais if not quais.is_empty() else PackedStringArray(ORDEM):
-		await call("_" + nome)
+		if LUTAS.has(nome):
+			await _uma_luta(nome)
+		else:
+			await call("_" + nome)
 		_limpa()
 	get_tree().quit()
 
@@ -450,6 +462,14 @@ func _praca(tipos: Array, longe: float) -> void:
 			continue
 		_bicho(tipos[i], _a([0.0, -3.2, 3.6, 0.8][i], 78.0 + longe + [0.0, 2.2, 2.8, 5.0][i]))
 	await _quadros(2)
+
+
+func _uma_luta(nome: String) -> void:
+	var x: Array = LUTAS[nome]
+	await _praca(["caminhante", "vulto", "caminhante_velho"], x[7])
+	_arma(x[0], x[1], x[3])
+	_foca(5.0, 9.0, 0.0)
+	await _orbita(nome, x[4], Vector2(x[5], x[5]), Vector2(x[6], x[6]), Vector2(1.45, 1.45), Vector2(46, 46), 1.15, func() -> void: _aperta(x[2]), 0.36)
 
 
 ## Elas saem da névoa, devagar, na direção de quem olha.

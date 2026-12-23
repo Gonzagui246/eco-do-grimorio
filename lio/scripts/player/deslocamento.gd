@@ -21,3 +21,18 @@ static func rapidez(gesto: String, t: float) -> float:
 	if i < 0 or i + 1 >= pts.size():
 		return 0.0
 	return Vector2(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]).length() * _d.qps
+
+
+## Quantos metros para a frente o corpo já andou no instante `t`.
+static func ate(gesto: String, t: float) -> float:
+	if not tem(gesto):
+		return 0.0
+	var pts: Array = _d.gestos[gesto]
+	var x := clampf(t * _d.qps, 0.0, pts.size() - 1.0)
+	var i := mini(int(x), pts.size() - 2)
+	return lerpf(pts[i][0], pts[i + 1][0], x - i)
+
+
+## m/s para a frente (negativo = recua) no instante `t`.
+static func frente(gesto: String, t: float) -> float:
+	return (ate(gesto, t + 0.0167) - ate(gesto, t)) * 60.0

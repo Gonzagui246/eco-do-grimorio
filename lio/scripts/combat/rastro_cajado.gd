@@ -105,7 +105,8 @@ func _physics_process(dt: float) -> void:
 		_passado = [[], [], [], []]
 	_onde = onde
 	_agora += dt
-	var dura: float = DURA[int(magia)]
+	var dura: float = DURA[int(magia)] * (0.5 if _das_maos else 1.0)
+	var corta := _cortando() if bate else 0.55
 	for i in 4:
 		var p := _passado[i]
 		if _das_maos != (i >= 2) or i - 2 >= _membros.size():
@@ -128,7 +129,7 @@ func _physics_process(dt: float) -> void:
 				ida = ida.normalized()
 				lado = Vector3.UP - ida * ida.y
 				lado = lado.normalized() if lado.length() > 0.45 else Vector3(sin(combate.lio.rumo + PI * 0.5), 0, cos(combate.lio.rumo + PI * 0.5))
-			var meia := 0.30 if magia > 0.0 else 0.07
+			var meia := 0.11 if magia > 0.0 else 0.05          # estreita: segue o punho sem esconder o corpo
 			ponta = meio + lado * meia
 			base = meio - lado * meia
 		# com poucos quadros por segundo a pose fica parada entre duas contas de física: repetir o ponto faria quinas na curva
@@ -137,12 +138,21 @@ func _physics_process(dt: float) -> void:
 			if not p.is_empty():
 				var passou := maxf(_agora - p[0][3], 0.001)
 				v = (meio - combate.lio.velocity * passou).distance_to(p[0][5]) / passou / combate.lio.escala
-			var f := smoothstep(3.5, 10.0, v) if i < 2 else smoothstep(1.8, 5.0, v)
-			p.push_front([ponta, base, f * _aceso * (1.0 if bate else 0.55 if i == 0 else 0.0), _agora, ponta - onde, meio])
+			var f := smoothstep(3.5, 10.0, v) if i < 2 else smoothstep(3.0, 7.5, v)
+			p.push_front([ponta, base, f * _aceso * (corta if bate or i == 0 else 0.0), _agora, ponta - onde, meio])
 		while p and _agora - p[-1][3] > dura:
 			p.pop_back()
 	_brasas.emitting = magia > 0.0 and _aceso > 0.5 and not _das_maos
 	_desenhar()
+
+
+## A fita só existe na hora do corte: no preparo o cajado sobe sem riscar o ar.
+func _cortando() -> float:
+	var k := 0.0
+	var t := combate.lio.estados.tempo
+	for a: float in Golpes.FICHAS.get(combate._golpe, {"acertos": [t]}).acertos:
+		k = maxf(k, smoothstep(a - 0.19, a - 0.11, t) * (1.0 - smoothstep(a + 0.12, a + 0.24, t)))
+	return k
 
 
 func _process(_dt: float) -> void:
@@ -160,7 +170,7 @@ func _process(_dt: float) -> void:
 func _desenhar() -> void:
 	_malha.clear_surfaces()
 	_lamina.global_transform = Transform3D(Basis(), combate.lio.global_position)
-	var dura: float = DURA[int(magia)]
+	var dura: float = DURA[int(magia)] * (0.5 if _das_maos else 1.0)
 	for i in 4:
 		var h := _passado[i]
 		if h.size() < 3 or not h.any(func(x: Array) -> bool: return x[2] > 0.02):

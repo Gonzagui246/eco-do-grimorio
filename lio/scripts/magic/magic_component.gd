@@ -18,6 +18,7 @@ var recargas := {}                      ## feitiço -> segundos que ainda faltam
 var _bola := BolaFogo.new()             ## a chama na palma, nos feitiços das mãos
 var _pedido := ""
 var _pedido_ha := INF
+var _avanca := 1.0                      ## quanto do caminho do gesto o corpo anda
 var _lancou := false
 var _qual := ""
 var _ficha := {}
@@ -128,6 +129,12 @@ func _comecar() -> void:
 	lio.freio_da_acao = 10.0
 	_apontar()
 	lio.virar_para(ponto, true)
+	if _ficha.has("arquivo") and Deslocamento.tem(_ficha.anim):          # o corpo avança com o gesto, sem atropelar ninguém
+		lio.gesto_que_anda = _ficha.anim
+		lio.golpe_que_anda = true
+		var perto := Vector3(mira.global_position - lio.global_position).slide(Vector3.UP).length() if is_instance_valid(mira) else INF
+		_avanca = clampf((perto - 1.3) / maxf(Deslocamento.ate(_ficha.anim, _ficha.fim), 0.2), 0.0, 1.0)
+		lio.para_onde = Vector3.ZERO
 	if _qual == "mago":
 		combate.especial.preparar()
 	elif _ficha.has("arquivo"):
@@ -140,6 +147,8 @@ func _comecar() -> void:
 
 func _conjurando() -> void:
 	var t := lio.estados.tempo
+	if lio.golpe_que_anda:
+		lio.para_onde = Feitico.frente(lio) * Deslocamento.frente(_ficha.anim, t) * lio.passo() * _avanca
 	if t < _ficha.solta:
 		if combate.arma == "maos" and _ficha.has("arquivo"):
 			_bola.forca = 0.8 * smoothstep(0.02, _ficha.solta * 0.8, t)
@@ -163,6 +172,8 @@ func _conjurando() -> void:
 
 func _acaba() -> void:
 	_bola.forca = 0.0
+	lio.gesto_que_anda = ""
+	lio.golpe_que_anda = false
 	lio.freio_da_acao = 14.0
 	lio.estados.trocar(S.IDLE, true)
 

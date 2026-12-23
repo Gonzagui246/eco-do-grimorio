@@ -250,7 +250,7 @@ func _filme(c: Caminhante, lances: PackedStringArray) -> void:
 		var gira := lio.camera.yaw
 		for i in 44:
 			var d := c.global_position - lio.global_position
-			gira = lerp_angle(gira, atan2(d.x, d.z) + PI + 0.45, 0.10)
+			gira = lerp_angle(gira, atan2(d.x, d.z) + PI + (deg_to_rad(float(OS.get_environment("GIRO"))) if OS.has_environment("GIRO") else 0.45), 0.10)
 			lio.camera.yaw = gira
 			lio.camera.pitch = lerpf(lio.camera.pitch, deg_to_rad(-10), 0.1)
 			if d.length() > (4.5 if p[1].left(1) in ["F", "G"] else 2.2):
