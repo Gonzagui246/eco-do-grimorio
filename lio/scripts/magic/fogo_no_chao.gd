@@ -19,7 +19,7 @@ static func criar(pai: Node, p: Vector3, r: float) -> void:
 
 
 func _ready() -> void:
-	_chamas = Efeitos.chamas(30 if MateriaisCenario.leve else 120, 0.8, Vector2(0.46, 0.58), 0.8, raio, 0.20)
+	_chamas = Efeitos.chamas(20 if MateriaisCenario.leve else int(clampf(60.0 * raio, 34, 120)), 0.75, Vector2(0.36, 0.52), 0.8, raio, 0.13)
 	var m: ParticleProcessMaterial = _chamas.process_material
 	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
 	m.emission_ring_axis = Vector3.UP

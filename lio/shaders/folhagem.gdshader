@@ -11,6 +11,11 @@ global uniform float casa_fogo;
 global uniform vec3 luz_ceu;          // cor e força do céu na hora do dia (atmosfera.gd)
 global uniform vec4 ao_ar_livre;      // rgb = quanto resta da luz mínima lá fora, a = quanto resta do céu
 global uniform float folha_abre;      // com o gigante, as folhas a menos destes metros da câmera se desfazem
+global uniform vec4 sopro_1;          // golpes de ar: x, z, raio da onda agora, força (scripts/combat/sopro.gd)
+global uniform vec4 sopro_2;
+global uniform vec4 queimado_1;       // capim queimado: x, z, raio, quanto
+global uniform vec4 queimado_2;
+global uniform vec4 queimado_3;
 uniform float fora = 0.0;             // 1 = peça ao ar livre
 uniform sampler2D cor : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D alfa : hint_default_white, filter_linear_mipmap, repeat_enable;
@@ -28,6 +33,17 @@ uniform float f_vela = 3.0;
 uniform float vento = 0.0;             // quanto a ponta balança, em metros por metro de altura
 uniform float contraluz = 0.0;
 varying float longe;
+varying float queimou;
+
+vec2 empurrao(vec2 p, vec4 s) {
+	vec2 d = p - s.xy;
+	float r = length(d) + 0.001;
+	return d / r * s.w * exp(-pow((r - s.z) / 1.3, 2.0));
+}
+
+float torra(vec2 p, vec4 q) {
+	return q.w * smoothstep(q.z, q.z * 0.62, distance(p, q.xy) + 0.35 * sin(p.x * 3.1) * sin(p.y * 2.7));
+}
 #ifdef CAMPO
 // capim alto que dobra e fica dobrado onde alguém passou (scripts/environments/capinzal.gd)
 uniform sampler2D pisado : filter_linear, hint_default_black;      // r = quanto deitou, gb = para que lado
@@ -42,6 +58,15 @@ void vertex() {
 	float t = TIME * 1.1 + w.x * 0.35 + w.z * 0.27;
 	VERTEX.x += (sin(t) + 0.45 * sin(t * 2.7 + VERTEX.y * 3.0)) * vento * VERTEX.y;
 	VERTEX.z += cos(t * 0.8) * vento * 0.6 * VERTEX.y;
+	// a onda de um golpe deita o capim e sacode os galhos; onde queimou, ele encolhe e fica preto
+	vec2 e = empurrao(w.xz, sopro_1) + empurrao(w.xz, sopro_2);
+	queimou = max(torra(w.xz, queimado_1), max(torra(w.xz, queimado_2), torra(w.xz, queimado_3))) * smoothstep(3.0, 1.2, VERTEX.y);
+	float deita = min(length(e), 1.0);
+	if (deita > 0.002 || queimou > 0.002) {
+		float haste = clamp(VERTEX.y, 0.0, 1.4);
+		VERTEX += (inverse(mat3(MODEL_MATRIX)) * vec3(e.x, -0.45 * deita, e.y)) * haste;
+		VERTEX.y *= 1.0 - 0.45 * queimou * step(VERTEX.y, 1.6);
+	}
 #endif
 #ifdef CAMPO
 	vec3 pe = MODEL_MATRIX[3].xyz;
@@ -63,6 +88,7 @@ void fragment() {
 #ifndef FORA
 	NORMAL_MAP = texture(relevo, UV).rgb;
 #endif
+	a *= 1.0 - 0.90 * queimou;
 	ALBEDO = a;
 	ROUGHNESS = clamp(o.g * aspereza, 0.05, 1.0);
 	METALLIC = o.b * metal;

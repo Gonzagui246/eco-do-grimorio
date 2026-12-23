@@ -156,6 +156,45 @@ class Clipe:
         return res
 
 
+class Espelho:
+    """O mesmo clipe visto no espelho: o que era da esquerda passa para a direita."""
+    def __init__(s, nome):
+        s.c = Clipe(nome)
+        s.dur = s.c.dur
+
+    def em(s, t, cru=False):
+        r = {}
+        for o, (p, q) in s.c.em(t).items():
+            n = o[:-2] + {'_l': '_r', '_r': '_l'}[o[-2:]] if o[-2:] in ('_l', '_r') else o
+            r[n] = (V((-p.x, p.y, p.z)), Quaternion((q.w, q.x, -q.y, -q.z)))
+        return r
+
+
+class Chaves:
+    """Vai de um instante de clipe a outro: (fase, clipe, segundo do clipe)... Serve para emendar clipes e para mudar o ritmo de um só."""
+    dur = 1.
+
+    def __init__(s, *ks):
+        s.ks = [(f, c if hasattr(c, 'em') else Clipe(c), t) for f, c, t in ks]
+
+    @staticmethod
+    def _parado(c, t):
+        """O instante do clipe sem o que ele anda pelo chão: quem leva o corpo é o jogo."""
+        e = c.em(min(c.dur, t))
+        r = e['root'][0] if 'root' in e else V()
+        return {o: (p - V((r.x, r.y, 0)), q) for o, (p, q) in e.items()} if abs(r.x) + abs(r.y) > .01 else e
+
+    def em(s, f, cru=False):
+        for (a, c1, t1), (b, c2, t2) in zip(s.ks, s.ks[1:]):
+            if f <= b or b >= s.ks[-1][0]:
+                k = max(0., min(1., (f - a) / max(1e-6, b - a)))
+                if c1 is c2:
+                    return s._parado(c1, t1 + (t2 - t1) * k)
+                k = G.suave(k)
+                e1, e2 = s._parado(c1, t1), s._parado(c2, t2)
+                return {o: (e1[o][0].lerp(e2[o][0], k), e1[o][1].slerp(e2[o][1], k)) for o in e1 if o in e2}
+
+
 DESC = {}                                                    # descanso da origem: pose em T, palmas para baixo
 DESC.update(Clipe('rest-pose').em(0, True))
 P0 = {o: v[0] for o, v in DESC.items()}
@@ -204,10 +243,13 @@ def _torce(p, lado):
     p.poe(lado + 'LowerArmTwist', Quaternion(e, ang * .6))
 
 
-def _bracos(p, e, dedos):
+PORTE = {'Spine': 0., 'Chest': -2.2, 'UpperChest': -4.5, 'Neck': -2.5, 'Head': -2.}
+
+
+def _bracos(p, e, dedos, porte=1.):
     peito = p.g['UpperChest'] @ e['spine_03'][1].inverted()
     for lado, l, sg in LADOS:
-        p.fixa(lado + 'Shoulder', peito @ e['clavicle_' + l][1])
+        p.fixa(lado + 'Shoulder', peito @ G.rot(G.ZZ, 6 * sg * porte) @ G.rot(G.Y, 2.5 * sg * porte) @ e['clavicle_' + l][1])
         for o, n in (('UpperArm', 'upperarm_'), ('LowerArm', 'lowerarm_'), ('Hand', 'hand_')):
             p.fixa(lado + o, peito @ e[n + l][1] @ AJ[lado + o])
         _torce(p, lado)
@@ -237,14 +279,15 @@ def _duas_maos(p, e):
     p.mao('Left', G.PUNHO, 34)
 
 
-def corpo(e, passo=(1., 1.), baixa=0., desvio=None, abre=.012, bracos=None, dedos=G.SOLTA, ergue=0.):
-    """Pose do Lio a partir de um instante do clipe. passo = quanto a passada cresce (frente, lado); ergue = quanto o tronco se endireita (0 a 1)."""
+def corpo(e, passo=(1., 1.), baixa=0., desvio=None, abre=.012, bracos=None, dedos=G.SOLTA, ergue=0., porte=1.):
+    """Pose do Lio a partir de um instante do clipe. passo = quanto a passada cresce (frente, lado); ergue = quanto o tronco se endireita (0 a 1);
+    porte = peito aberto, ombros para trás e cabeça erguida (homem forte, nunca curvado)."""
     p = G.Pose()
     p.quadril = (e['pelvis'][0] - P0['pelvis']) * ESC + V((0, 0, -baixa))
     p.r['Hips'] = e['pelvis'][1].copy()
     p.fk('Hips')
     for o, n in (('Spine', 'spine_01'), ('Chest', 'spine_02'), ('UpperChest', 'spine_03'), ('Neck', 'neck_01'), ('Head', 'head')):
-        p.fixa(o, e[n][1].slerp(Quaternion(), min(1., ergue * (1.35 if o in ('Neck', 'Head') else 1.))))
+        p.fixa(o, G.rot(G.X, PORTE[o] * porte) @ e[n][1].slerp(Quaternion(), min(1., ergue * (1.35 if o in ('Neck', 'Head') else 1.))))
     for lado, l, sg in LADOS:
         t, joe, cox = e['foot_' + l][0], e['calf_' + l][0], e['thigh_' + l][0]
         alvo = V((t.x * ESC * passo[1] + abre * sg, A[lado + 'Foot'].y + (t.y - P0['foot_' + l].y) * ESC * passo[0], A[lado + 'Foot'].z + (t.z - P0['foot_' + l].z) * ESC))
@@ -255,7 +298,7 @@ def corpo(e, passo=(1., 1.), baixa=0., desvio=None, abre=.012, bracos=None, dedo
         p.membro(lado + 'UpperLeg', lado + 'LowerLeg', lado + 'Foot', alvo, fora * 12 + e['foot_' + l][1] @ V((.10 * sg, -1, 0)) * .25, G.Y)
         p.fixa(lado + 'Foot', e['foot_' + l][1])
         p.fixa(lado + 'Toes', e['ball_' + l][1])
-    _bracos(p, bracos or e, dedos)
+    _bracos(p, bracos or e, dedos, porte)
     return p
 
 
@@ -273,7 +316,7 @@ def _batida(c):
     return (melhor[1] % n) / n
 
 
-def ciclo(nome, passada, direcao=(0, -1, 0), baixa=0., arma=None, bracos=None, dedos=G.SOLTA, abre=.012, ergue=0.):
+def ciclo(nome, passada, direcao=(0, -1, 0), baixa=0., arma=None, bracos=None, dedos=G.SOLTA, abre=.012, ergue=0., porte=1.):
     """Ciclo de 1 s que cobre `passada` metros; f = 0 é a batida do pé esquerdo."""
     c = Clipe(nome)
     f0 = _batida(c)
@@ -320,7 +363,7 @@ def ciclo(nome, passada, direcao=(0, -1, 0), baixa=0., arma=None, bracos=None, d
         k = (f % 1.) * n
         i, r = int(k) % n, k - int(k)
         dv = {l: d * float(corr[l][i] * (1 - r) + corr[l][(i + 1) % n] * r) for l in 'lr'}
-        p = corpo(em(f), passo, baixa, dv, abre, b.em(b.dur * ((f + b0) % 1.)) if b else None, dedos, ergue)
+        p = corpo(em(f), passo, baixa, dv, abre, b.em(b.dur * ((f + b0) % 1.)) if b else None, dedos, ergue, porte)
         if arma == 'duas':
             _duas_maos(p, em(f))
         elif arma:
@@ -333,27 +376,56 @@ def ciclo(nome, passada, direcao=(0, -1, 0), baixa=0., arma=None, bracos=None, d
     return pose
 
 
+PEGA_BAIXA = V((-.105, -.055, -.535))                         # a mão do cajado, contada a partir do ombro direito
+COPA_BAIXA = V((-.10, -.95, -.27))                           # cajado levado baixo, a copa à frente: arma na mão, nunca bengala
+
+
 def parado(solto=False, cansado=0.):
-    """Em pé, respirando; com o cajado fincado ao lado. cansado = curvado, puxando o ar."""
+    """Em pé, atento: peso numa perna, peito aberto, o cajado baixo ao lado do corpo. cansado = puxa o ar fundo, sem se curvar."""
     c = Clipe('idle-a')
 
     def pose(f):
-        p = corpo(c.em(c.dur * f), abre=.02, baixa=.05 * cansado)
         r = G.onda(f * (3 if cansado else 1))
+        p = corpo(c.em(c.dur * f), abre=.02, baixa=.03 * cansado + .004 * r, porte=1. - .5 * cansado)
         if cansado:
-            p.r['Spine'] = G.rot(G.X, 9 * cansado) @ p.r['Spine']
-            p.r['Chest'] = G.rot(G.X, (9 + 3 * r) * cansado) @ p.r['Chest']
-            p.r['UpperChest'] = G.rot(G.X, (6 + 3.5 * r) * cansado) @ p.r['UpperChest']
-            p.r['Head'] = G.rot(G.X, (-4 - 4 * r) * cansado) @ p.r['Head']
+            for o, k, v in (('Spine', 3, .5), ('Chest', 3, 2.6), ('UpperChest', 2, 3.4), ('Head', 0, -3)):
+                p.r[o] = G.rot(G.X, (k + v * r) * cansado) @ p.r[o]
+            for lado, _, sg in LADOS:
+                p.r[lado + 'Shoulder'] = G.rot(G.Y, (-3 - 3 * r) * sg * cansado) @ p.r[lado + 'Shoulder']
             p.g.clear()
             p.p.clear()
             p.fecha()
         if not solto:
-            p.cajado(V((-.360, -.300 - .02 * cansado, 1.118 - .06 * cansado)), V((.010, -.030, 1)), V((.35, -1, -.10)), V((-.62, .55, -.55)))
+            p.fk('RightUpperArm')
+            l = G.onda(f, .2)
+            p.cajado(p.p['RightUpperArm'] + PEGA_BAIXA + V((0, .004 * l, .004 * r)), COPA_BAIXA + V((.012 * l, 0, .010 * r)), V((.05, -.35, -1)), V((-.45, 1, -.1)))
             p.mao('Right', G.PUNHO, 34)
-            if cansado:                                      # as duas mãos no cajado, o peso em cima dele
-                p.braco('Left', V((-.27, -.33, 1.13 + .01 * r)), V((.8, .3, -.6)))
-                p.mao('Left', G.PUNHO, 30)
+        p.g.clear()
+        p.p.clear()
+        return p.fecha()
+    return pose
+
+
+def guarda_maos(f):
+    """Postura de luta de mãos vazias: guarda alta, joelhos vivos, pronto para sair."""
+    r, l = G.onda(f * 2), G.onda(f, .1)
+    p = corpo(Clipe('punch-jab').em(0.), baixa=.060 + .012 * r, abre=.02, dedos=(52, 64, 38), porte=.2)
+    p.quadril += V((.010 * l, .008 * G.onda(f, .35), 0))
+    p.r['Chest'] = G.rot(G.X, 1.4 * r) @ G.rot(G.ZZ, 2.0 * l) @ p.r['Chest']
+    p.g.clear()
+    p.p.clear()
+    return p.fecha()
+
+
+def agachado(clipe='crouch-idle'):
+    """Baixo e quieto, como quem espreita um bicho: o cajado rente ao chão."""
+    c = Clipe(clipe)
+
+    def pose(f):
+        p = corpo(c.em(c.dur * f), ergue=.18, porte=.4, dedos=(26, 34, 20))
+        p.fk('RightUpperArm')
+        _rente(p, f)
+        p.mao('Right', G.PUNHO, 34)
         p.g.clear()
         p.p.clear()
         return p.fecha()
@@ -367,6 +439,20 @@ DESLOCA = {}                                                 # nome -> [[frente,
 def _ao_lado(p, f):
     """Cajado baixo ao lado do corpo, a ponta de cima para a frente: não encosta no chão quando ele se abaixa."""
     p.cajado(p.p['RightUpperArm'] + V((-.14, -.20, -.36)), V((-.12, -.92, .40)), V((.05, -.35, -1)), V((-.45, 1, -.1)))
+
+
+def _rente(p, f):
+    """Agachado: cajado na horizontal, a um palmo do chão."""
+    p.fk("RightUpperArm")
+    o = p.p["RightUpperArm"]
+    p.cajado(V((o.x - .12, o.y - .20, max(.34, o.z - .46))), V((.10, -1, .10)), V((.05, -.35, -1)), V((-.45, 1, -.1)))
+
+
+def _caindo(p, f):
+    """Derrubado: o cajado cai com ele, deitado, sem furar o chão."""
+    o = p.p['RightUpperArm']
+    k = G.suave((o.z - .35) / .6)
+    p.cajado(V((o.x - .20, o.y - .26, max(.10, o.z - .42))), V((-.15, -.96, 0)).lerp(V((-.12, -.92, .30)), k), V((.05, -.35, -1)), V((-.45, 1, .3)))
 
 
 def _atravessado(p, f):
@@ -391,7 +477,7 @@ def gesto(nome, clipe, ini, fim, seg, rm=None, distancia=None, dedos=G.PUNHO, ar
     def no_ar(t):
         """Altura do ponto mais baixo do corpo: rente = o mergulho passa perto do chão, não por cima."""
         e = c.em(max(0., min(c.dur, t)))
-        return max(0., min(e[o][0].z for o in ('hand_l', 'hand_r', 'head', 'ball_l', 'ball_r', 'foot_l', 'foot_r', 'pelvis', 'spine_03')) - .09) * ESC
+        return max(-1. if rente == 'levanta' else 0., min(e[o][0].z for o in ('hand_l', 'hand_r', 'head', 'ball_l', 'ball_r', 'foot_l', 'foot_r', 'pelvis', 'spine_03')) - .09) * ESC
 
     def pose(f):
         baixa = sum(no_ar(tempo(f) + d) for d in (-.06, -.03, 0, .03, .06)) / 5 if rente else 0.
@@ -405,7 +491,49 @@ def gesto(nome, clipe, ini, fim, seg, rm=None, distancia=None, dedos=G.PUNHO, ar
     return pose
 
 
-PASSADA = {'andar': 1.40, 'correr': 2.70, 'disparar': 4.40, 'andar_tras': .95, 'andar_esquerda': .74, 'andar_direita': .74}
+def golpe(*ks, dedos=G.PUNHO, abertas=None, ergue=0., porte=.2, rente=False):
+    """Golpe de mãos vazias feito de instantes de clipes. abertas = (de, até): trecho em que as palmas se abrem."""
+    c = Chaves(*ks)
+
+    def pose(f):
+        e = c.em(f)
+        d = dedos
+        if abertas:
+            k = G.suave((f - abertas[0]) / .08) * (1 - G.suave((f - abertas[1]) / .14))
+            d = tuple(a + (b - a) * k for a, b in zip(dedos, (-18, -12, -8)))
+        baixa = max(0., min(e['ball_l'][0].z, e['ball_r'][0].z) - P0['ball_l'].z) * ESC if rente else 0.
+        p = corpo(e, dedos=d, ergue=ergue, porte=porte, baixa=baixa, desvio={l: V((0, 0, -baixa)) for l in 'lr'})
+        p.g.clear()
+        p.p.clear()
+        return p.fecha()
+    return pose
+
+
+_NAS_COSTAS_U = V((-.477, -.10, .873))                       # as mesmas de lio_historia.GUARDAR
+_NAS_COSTAS_M = V((.02, .235, .02)) + _NAS_COSTAS_U * .40
+
+
+def embainha(f):
+    """A troca para as mãos: o cajado vai às costas e a perna esquerda já entra chutando."""
+    e = Chaves((0, 'punch-jab', 0.), (.18, 'kick-front', .14), (.44, 'kick-front', .46), (.58, 'kick-front', .54), (1, 'kick-front', 1.1)).em(f)
+    p = corpo(e, dedos=G.PUNHO, porte=.2)
+    livre_ = {o: q.copy() for o, q in p.r.items() if o.startswith('Right') and not any(k in o for k in ('Leg', 'Foot', 'Toes'))}
+    k1, k2 = G.suave(f / .22), G.suave((f - .20) / .18)
+    p.fk('UpperChest')
+    b, q = p.p['UpperChest'], p.g['UpperChest']
+    m = (b + q @ V((-.32, -.34, -.16))).lerp(b + q @ V((-.40, .02, .34)), k1).lerp(b + q @ _NAS_COSTAS_M, k2)
+    u = V((.14, -.52, .84)).lerp(V((-.20, -.30, .95)), k1).lerp(_NAS_COSTAS_U, k2)
+    p.cajado(m, q @ u, q @ V((-.1, .3, -.2)).lerp(V((.2, .2, -1)), k2), q @ V((-1, .1, -.1)).lerp(V((-.9, -.35, .3)), k2))
+    p.mao('Right', G.PUNHO, 34)
+    s_ = G.suave((f - .46) / .22)                            # solta a madeira e volta para a guarda
+    for o, r in livre_.items():
+        p.r[o] = p.r[o].slerp(r, s_) if o in p.r else r
+    p.g.clear()
+    p.p.clear()
+    return p.fecha()
+
+
+PASSADA = {'andar': 1.62, 'correr': 2.85, 'disparar': 4.50, 'agachado_andar': 1.30, 'andar_tras': 1.05, 'andar_esquerda': .74, 'andar_direita': .74}
 
 
 def lista():
@@ -413,24 +541,46 @@ def lista():
     F = V((0, -1, 0))
     cx = lambda **k: ciclo(**k)
     lado_a_lado = lambda: G.carrega((-.15, -.13, -.40), .02, (-.04, -.55, 1), .004)
-    c['andar'] = (cx(nome='walk-relaxed', passada=S['andar'], baixa=.012, arma=G.bengala(S['andar'])), 1., True, F * S['andar'])
-    c['solto_andar'] = (cx(nome='walk-relaxed', passada=S['andar'], baixa=.012), 1., True, F * S['andar'])
+    c['andar'] = (cx(nome='walk', passada=S['andar'], baixa=.010, arma=G.carrega(tuple(PEGA_BAIXA), .10, tuple(COPA_BAIXA), .010)), 1., True, F * S['andar'])
+    c['solto_andar'] = (cx(nome='walk', passada=S['andar'], baixa=.010), 1., True, F * S['andar'])
     c['correr'] = (cx(nome='run-female', passada=S['correr'], abre=.030, arma=G.carrega((-.16, -.02, -.46), .13, (-.10, -.93, .22)), dedos=(38, 48, 30)), 1., True, F * S['correr'])
     c['solto_correr'] = (cx(nome='run-female', passada=S['correr'], abre=.030, dedos=(38, 48, 30)), 1., True, F * S['correr'])
     c['disparar'] = (cx(nome='sprint', passada=S['disparar'], ergue=.42, arma=G.carrega((-.17, .00, -.44), .14, (-.10, -.95, .14)), dedos=(40, 50, 30)), 1., True, F * S['disparar'])
     c['solto_disparar'] = (cx(nome='sprint', passada=S['disparar'], ergue=.42, dedos=(48, 58, 36)), 1., True, F * S['disparar'])
-    c['andar_tras'] = (cx(nome='walk-backwards', passada=S['andar_tras'], direcao=(0, 1, 0), arma=lado_a_lado()), 1., True, -F * S['andar_tras'])
+    c['andar_tras'] = (cx(nome='walk-backwards', passada=S['andar_tras'], direcao=(0, 1, 0), arma=G.carrega(tuple(PEGA_BAIXA), .06, tuple(COPA_BAIXA), .010)), 1., True, -F * S['andar_tras'])
     # no acervo, esquerda e direita dos passos de lado são as de quem olha
     c['andar_esquerda'] = (cx(nome='strafe-right', passada=S['andar_esquerda'], direcao=(1, 0, 0), arma=lado_a_lado()), 1., True, V((S['andar_esquerda'], 0, 0)))
     c['andar_direita'] = (cx(nome='strafe-left', passada=S['andar_direita'], direcao=(-1, 0, 0), arma=lado_a_lado()), 1., True, V((-S['andar_direita'], 0, 0)))
     c['parado'] = (parado(), 4., True, V())
     c['solto_parado'] = (parado(True), 4., True, V())
-    c['cansado'] = (parado(cansado=1.), 4.2, True, V())
-    c['solto_cansado'] = (parado(True, 1.), 4.2, True, V())
+    c['cansado'] = (parado(cansado=1.), 3.6, True, V())
+    c['solto_cansado'] = (parado(True, 1.), 3.6, True, V())
     c['esquiva_esq'] = (gesto('esquiva_esq', 'dodge-left', 0, .74, .56, 'dodge-left-rm', 1.75, ergue=.38), .56, False, V())
     c['esquiva_dir'] = (gesto('esquiva_dir', 'dodge-right', 0, .74, .56, 'dodge-right-rm', 1.75, ergue=.38), .56, False, V())
     c['esquiva_tras'] = (gesto('esquiva_tras', 'dodge-back', 0, .84, .60, 'dodge-back-rm', 1.60), .60, False, V())
     c['esquiva'] = (gesto('esquiva', 'roll', .12, 1.46, .92, 'roll-rm', 2.70, arma=_atravessado, rente=True), .92, False, V())
+    c['agachado_parado'] = (agachado(), 3.6, True, V())
+    c['agachado_andar'] = (cx(nome='crouch-walk', passada=S['agachado_andar'], arma=_rente, ergue=.18, porte=.4, dedos=(26, 34, 20)), 1., True, F * S['agachado_andar'])
+    # mãos: jabe, direto, gancho, chutes, ombrada, soco no chão
+    J, Q = 'punch-jab', 'melee-hook'
+    c['maos_guarda'] = (guarda_maos, 1.8, True, V())
+    for n, seg, fn in (
+            ('m_jabe', .42, golpe((0, J, .10), (.30, J, .27), (.55, J, .48), (1, J, .85))),
+            ('m_direto', .50, golpe((0, 'punch-cross', .15), (.32, 'punch-cross', .44), (.58, 'punch-cross', .66), (1, 'punch-cross', 1.10))),
+            ('m_gancho', .86, golpe((0, Q, 0.), (.24, Q, .17), (.40, Q, .29), (.56, Q, .46), (.62, 'melee-hook-rec', 0.), (1, 'melee-hook-rec', .58))),
+            ('m_chute', .84, golpe((0, J, 0.), (.14, 'kick-breach', .36), (.44, 'kick-breach', .74), (.56, 'kick-breach', .88), (1, 'kick-breach', 1.45))),
+            ('m_giro', .86, golpe((0, 'kick-spin', .10), (.46, 'kick-spin', .68), (.60, 'kick-spin', .80), (1, 'kick-spin', 1.45), rente=True)),
+            ('m_lado', .62, golpe((0, 'kick-side', .12), (.42, 'kick-side', .48), (.58, 'kick-side', .60), (1, 'kick-side', 1.15))),
+            ('m_meia', .62, golpe((0, 'kick-roundhouse', .15), (.42, 'kick-roundhouse', .48), (.58, 'kick-roundhouse', .58), (1, 'kick-roundhouse', 1.15))),
+            ('m_chao', .98, golpe((0, J, 0.), (.10, 'attack-ground-pound', .12), (.30, 'attack-ground-pound', .34), (.44, 'attack-ground-pound', .62), (.64, 'attack-ground-pound', .74), (1, 'attack-ground-pound', 1.05))),
+            ('m_corre', .62, golpe((0, 'shield-dash-rm', 0.), (.30, 'shield-dash-rm', .15), (.56, 'shield-dash-rm', .42), (1, 'shield-dash-rm', .95))),
+            ('m_esquiva', .70, golpe((0, Espelho(Q), .08), (.24, Espelho(Q), .20), (.40, Espelho(Q), .30), (.56, Espelho(Q), .44), (1, Espelho('melee-hook-rec'), .50))),
+            ('f_rajada', .66, golpe((0, J, 0.), (.24, 'power-up', .30), (.40, 'two-hand-blast', .05), (.70, 'two-hand-blast', .36), (1, J, 0.), abertas=(.30, .74))),
+            ('f_explosao', 1.16, golpe((0, J, 0.), (.16, 'power-burst', .50), (.32, 'power-burst', 1.10), (.42, 'power-burst', 1.35), (.50, 'power-burst', 2.35), (.76, 'power-burst', 3.0), (1, J, 0.), abertas=(.44, .80)))):
+        c[n] = (fn, seg, False, V())
+    c['embainha'] = (embainha, .66, False, V())
+    for r in ('hit-knockback',):
+        c['derrubado'] = (gesto('derrubado', r, 0., Clipe(r).dur, 1.55, 'hit-knockback-rm', 2.3, arma=_caindo, rente='levanta'), 1.55, False, V())
     return c
 
 

@@ -306,13 +306,13 @@
 		"passo": ["Andar e correr", "Ctrl anda devagar, Shift dispara", "Disparar gasta fôlego: a linha clara acima da vida"],
 		"esquiva": ["Esquiva", "Espaço com A, D ou S", "Passo curto: três seguidos e o ar acaba"],
 		"rola": ["Rolamento", "Espaço com W", "Vai mais longe e cansa mais"],
-		"golpes": ["Combos", "Botão esquerdo e Q, em ordens diferentes", "Tab abre o caderno com todas as sequências"],
-    "poderes": ["Poderes do cajado", "1 a 4 escolhem, F solta", "R mastiga uma erva"],
+		"golpes": ["Combos", "Botão esquerdo é leve, Q é forte: misture", "Tab abre o caderno com todas as sequências"],
+    "poderes": ["Poderes do cajado", "F leve, G pesado. A roda do mouse troca a runa", "Cada um tem o seu descanso; acertar golpes apressa"],
     "mago": ["Mago de Luz", "X, com o aro dourado cheio", "Ele cresce e você luta como o gigante"],
     "fogo": [
-			"Fogo",
-			"Mire com o botão direito e clique",
-			"O alvo é quem estiver perto do centro da tela"
-		]
+   "Duas armas",
+   "1 cajado, 2 mãos: a troca já bate",
+   "As mãos quebram a guarda; o cajado castiga quem ficou aberto"
+  ]
 	}
 }

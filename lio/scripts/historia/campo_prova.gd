@@ -4,7 +4,7 @@ class_name CampoProva
 extends Node
 
 const COMECO := Vector3(1.2, 0.02, -5.6)
-const ONDAS := [["caminhante"], ["caminhante", "caminhante"], ["caminhante_velho"], ["caminhante_velho", "caminhante"]]
+const ONDAS := [["caminhante"], ["caminhante_casca"], ["caminhante", "caminhante_casca"], ["vulto", "vulto", "caminhante_casca"], ["bruto"], ["caminhante_velho", "vulto"]]
 const DE_ONDE := [Vector3(1.0, 0, -18.2), Vector3(-0.6, 0, -21.4)]        ## na trilha, longe da vista
 
 var capitulo: Capitulo1
@@ -33,7 +33,6 @@ func _ready() -> void:
 	mundo.arredores.acender_lampiao(true)
 	for g: String in combate.liberado:
 		combate.liberar(g)
-	combate.magia.liberado = true
 	Progresso.entrar_na_prova(true)
 	combate.especial.carga = 100.0          # para experimentar logo
 	Diretor.recomecar()
@@ -57,7 +56,7 @@ func _recomecar() -> void:
 		await _licoes(["passo", "esquiva", "rola"], 9.0)
 		await _espera(14.0)
 	capitulo.tela.objetivo(_textos.objetivo)
-	_licoes(["golpes", "poderes", "mago", "fogo"], 5.5)
+	_licoes(["golpes", "fogo", "poderes", "mago"], 6.5)
 	await _espera(9.0)
 	if criatura == null:
 		_chega()

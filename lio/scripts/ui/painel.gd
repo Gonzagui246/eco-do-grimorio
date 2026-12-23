@@ -11,12 +11,13 @@ var _combate: CombatComponent
 var _visto := 0.0
 var _vida := 1.0                        ## a que está desenhada
 var _atraso := 1.0                      ## a parte clara, que demora a descer
-var _foco := 1.0
 var _carga := 0.0                       ## o aro do especial
 var _ar := 1.0                          ## o fôlego desenhado
 var _ar_visto := 0.0
 var _ar_nega := 0.0
-var _nega := 0.0                        ## pisca quando falta concentração
+var _nega := {"leve": 0.0, "pesado": 0.0}        ## pisca quando o feitiço ainda não voltou
+var _voltou := {"leve": 0.0, "pesado": 0.0}      ## clarão curto quando ele volta
+var _cheio := {"leve": 1.0, "pesado": 1.0}
 var _golpe := ""
 var _golpe_t := 0.0
 var _xp := 0
@@ -32,7 +33,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_combate = lio.get_node("CombatComponent")
-	_combate.magia.sem_concentracao.connect(func() -> void: _nega = 1.0)
+	_combate.magia.ainda_nao.connect(func(peso: String) -> void: _nega[peso] = 1.0)
+	_combate.trocou_de_arma.connect(func(_a: String) -> void: _mexeu = 2.5)
 	lio.folego.faltou.connect(func() -> void: _ar_nega = 1.0)
 	_combate.golpeou.connect(func(g: String, n: int) -> void:
 		if n > 0:
@@ -47,12 +49,18 @@ func _ready() -> void:
 func _process(dt: float) -> void:
 	var de_relogio := dt / maxf(Engine.time_scale, 0.01)
 	var luta := is_instance_valid(_combate.alvo) or _combate.vida < _combate.VIDA - 0.5 or _mexeu > 0.0
-	var pode: bool = lio.controlavel and (_combate.liberado.golpe or Progresso.poder != "") or lio.estados.atual == PlayerStateMachine.State.DEAD
+	var pode: bool = lio.controlavel and (_combate.liberado.golpe or Progresso.poder != "" or Progresso.maos) or lio.estados.atual == PlayerStateMachine.State.DEAD
 	_visto = move_toward(_visto, 1.0 if pode and (luta or Progresso.prova) else 0.0, de_relogio * 2.5)
 	_vida = lerpf(_vida, _combate.vida / _combate.VIDA, 1.0 - exp(-14.0 * de_relogio))
 	_atraso = maxf(_vida, move_toward(_atraso, _vida, de_relogio * 0.28))
-	_foco = lerpf(_foco, _combate.concentracao / 100.0, 1.0 - exp(-10.0 * de_relogio))
-	_nega = move_toward(_nega, 0.0, de_relogio * 1.6)
+	for q: String in _nega:
+		_nega[q] = move_toward(_nega[q], 0.0, de_relogio * 1.6)
+		_voltou[q] = move_toward(_voltou[q], 0.0, de_relogio * 2.2)
+		var f := _combate.magia.qual(q)
+		var k := _combate.magia.pronto(f) if f != "" else 0.0
+		if k >= 1.0 and _cheio[q] < 1.0 and f != "":
+			_voltou[q] = 1.0
+		_cheio[q] = k
 	var ar := lio.folego.ar / lio.dados.folego
 	_ar = lerpf(_ar, ar, 1.0 - exp(-16.0 * de_relogio))
 	_ar_visto = move_toward(_ar_visto, 1.0 if lio.controlavel and lio.escala < 1.1 and (ar < 0.72 or _ar_visto > 0.0 and ar < 0.995) else 0.0, de_relogio * 3.0)
@@ -86,18 +94,16 @@ func _draw() -> void:
 		return
 	var a := smoothstep(0.0, 1.0, _visto)
 	var y := size.y - 92.0
-	var p: Dictionary = Poderes.FICHAS.get(Progresso.poder, {})
+	var maos := _combate.arma == "maos"
+	var p: Dictionary = (Poderes.MAOS if Progresso.maos else {}) if maos else Poderes.FICHAS.get(Progresso.poder, {})
 	var cor: Color = p.get("cor", Interface.OURO)
-	# medalhão com o símbolo do poder aceso
+	# medalhão com a arma que está na mão: os punhos, a runa acesa ou só a madeira
 	var c := Vector2(X + 34, y + 16)
 	draw_circle(c, 37, Color(0.02, 0.022, 0.03, 0.62 * a))
 	for i in 3:
 		draw_arc(c, [37.0, 33.5, 26.0][i], 0, TAU, 64, Color(cor.lerp(Interface.CLARO, 0.35), [0.9, 0.35, 0.25][i] * a), [1.8, 1.0, 1.0][i], true)
 	_faixa_de_runas(c, 29.7, 6.0, Color(cor, 0.75 * a))
-	if p:
-		_simbolo(Progresso.poder, c, 14.0, Color(cor.lerp(Color.WHITE, 0.35), a))
-	else:
-		draw_line(c + Vector2(-5, 13), c + Vector2(4, -13), Color(Interface.CLARO, 0.75 * a), 2.6, true)
+	_simbolo("maos" if maos else Progresso.poder if p else "cajado", c, 14.0, Color(cor.lerp(Color.WHITE, 0.35), a))
 	if Progresso.especial:
 		_aro_do_especial(c, a)
 	# vida e concentração
@@ -108,16 +114,18 @@ func _draw() -> void:
 	var bate := 0.18 * maxf(0.0, sin(Time.get_ticks_msec() * 0.008)) if _vida < 0.3 else 0.0
 	_barra(Vector2(x, y), larg, 11, _vida, Color(VIDA.lightened(bate), a))
 	_barra(Vector2(x + 4, y + 2), larg - 8, 2.5, _vida, Color(1.0, 0.62, 0.50, 0.35 * a))
-	if Progresso.poder != "":
-		_barra(Vector2(x - 2, y + 18), 194, 9, 1.0, Color(0.02, 0.02, 0.025, 0.65 * a))
-		_barra(Vector2(x, y + 20), 190, 5, _foco, Color(cor.lerp(Color(1, 0.2, 0.1), _nega * absf(sin(_nega * 14.0))), 0.95 * a))
-		draw_line(Vector2(x + 190 * p.custo / 100.0, y + 18), Vector2(x + 190 * p.custo / 100.0, y + 27), Color(Interface.CLARO, 0.55 * a), 1.0)
-		_letra(_italico, Vector2(x, y + 48), p.nome, 22, Color(cor.lerp(Interface.CLARO, 0.55), a))
+	# os dois feitiços da arma que está na mão
+	var d := Vector2(x + 18, y + 40)
+	for q: String in ["leve", "pesado"]:
+		var f := _combate.magia.qual(q)
+		if f != "":
+			_mostrador(d, q, f, cor, a)
+			d.x += 26.0 + _italico.get_string_size(_combate.magia.ficha(f).nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 32.0
+	if not maos and Progresso.poderes.size() > 1:
 		for i in Progresso.poderes.size():
-			var q := Vector2(x + 110 + i * 27, y + 41)
 			var este := Progresso.poderes[i] == Progresso.poder
 			var cp: Color = Poderes.FICHAS[Progresso.poderes[i]].cor
-			_simbolo(Progresso.poderes[i], q, 8.0 if este else 5.5, Color(cp.lerp(Color.WHITE, 0.3 if este else 0.0), (1.0 if este else 0.5) * a))
+			_simbolo(Progresso.poderes[i], Vector2(X + 34 + (i - (Progresso.poderes.size() - 1) * 0.5) * 24, y + 72), 7.5 if este else 5.0, Color(cp.lerp(Color.WHITE, 0.3 if este else 0.0), (1.0 if este else 0.45) * a))
 	if Progresso.tem("erva") > 0:
 		_letra(_normal, Vector2(x + larg + 18, y + 12), "R", 17, Color(Interface.OURO, a))
 		_letra(_normal, Vector2(x + larg + 34, y + 12), "erva %d" % Progresso.tem("erva"), 17, Color(Interface.CLARO, 0.85 * a))
@@ -127,11 +135,32 @@ func _draw() -> void:
 	var n := _combate.acertos_seguidos
 	if _golpe_t > 0.0 and n > 0:
 		var g := a * minf(1.0, _golpe_t * 1.4)
-		var d := size.x - 420.0
-		_letra(_italico, Vector2(d, size.y * 0.27), _golpe, 32, Color(Interface.CLARO, g), HORIZONTAL_ALIGNMENT_RIGHT, 350)
+		var dx := size.x - 420.0
+		_letra(_italico, Vector2(dx, size.y * 0.27), _golpe, 32, Color(Interface.CLARO, g), HORIZONTAL_ALIGNMENT_RIGHT, 350)
 		if n > 1:
 			var pulo := 1.0 + 0.22 * maxf(0.0, _golpe_t - 2.0) / 0.2
-			_letra(_normal, Vector2(d, size.y * 0.27 + 42), "%d golpes seguidos" % n, int(22 * pulo), Color(cor.lerp(Interface.OURO, 0.5), g), HORIZONTAL_ALIGNMENT_RIGHT, 350)
+			_letra(_normal, Vector2(dx, size.y * 0.27 + 42), "%d golpes seguidos" % n, int(22 * pulo), Color(cor.lerp(Interface.OURO, 0.5), g), HORIZONTAL_ALIGNMENT_RIGHT, 350)
+
+
+## Um feitiço: a tecla dentro do círculo, a recarga em volta e o nome ao lado.
+func _mostrador(c: Vector2, peso: String, f: String, cor: Color, a: float) -> void:
+	var k: float = _cheio[peso]
+	var pronto := k >= 1.0
+	var nega: float = _nega[peso] * absf(sin(_nega[peso] * 14.0))
+	var r := 15.0
+	draw_circle(c, r + 2, Color(0.02, 0.022, 0.03, 0.66 * a))
+	if pronto:
+		draw_circle(c, r - 2, Color(cor, (0.30 + 0.5 * _voltou[peso]) * a))
+	draw_arc(c, r, 0, TAU, 40, Color(Interface.CLARO, 0.18 * a), 2.0, true)
+	draw_arc(c, r, -PI * 0.5, -PI * 0.5 + TAU * minf(k, 0.9999), 40, Color(cor.lerp(Color(1, 0.15, 0.08), nega), (1.0 if pronto else 0.75) * a), 2.6, true)
+	if _voltou[peso] > 0.0:
+		draw_arc(c, r + 10.0 * (1.0 - _voltou[peso]), 0, TAU, 40, Color(cor.lerp(Color.WHITE, 0.4), _voltou[peso] * a), 2.0, true)
+	var letra := "F" if peso == "leve" else "G"
+	if pronto:
+		_letra(_normal, c + Vector2(-20, 6), letra, 17, Color(Interface.CLARO, a), HORIZONTAL_ALIGNMENT_CENTER, 40)
+	else:
+		_letra(_normal, c + Vector2(-20, 6), str(ceili(_combate.magia.recargas.get(f, 0.0))), 16, Color(Interface.CLARO, 0.75 * a), HORIZONTAL_ALIGNMENT_CENTER, 40)
+	_letra(_italico, c + Vector2(24, 6), _combate.magia.ficha(f).nome, 19, Color(cor.lerp(Interface.CLARO, 0.6), (0.95 if pronto else 0.5) * a))
 
 
 ## O ar que resta: uma linha clara, só quando começa a faltar. Fica vermelha quando ele tenta e não consegue.
@@ -190,6 +219,15 @@ func _simbolo(p: String, c: Vector2, r: float, cor: Color) -> void:
 static func desenha_simbolo(n: CanvasItem, p: String, c: Vector2, r: float, cor: Color) -> void:
 	var w := maxf(1.3, r * 0.16)
 	match p:
+		"cajado":
+			n.draw_polyline(PackedVector2Array([c + Vector2(-r * 0.45, r), c + Vector2(-r * 0.10, 0), c + Vector2(r * 0.12, -r * 0.45), c + Vector2(r * 0.55, -r)]), cor, w * 1.3, true)
+			n.draw_line(c + Vector2(r * 0.12, -r * 0.45), c + Vector2(-r * 0.12, -r * 0.92), cor, w, true)
+		"maos":
+			# um punho fechado, de frente
+			for i in 4:
+				n.draw_arc(c + Vector2((i - 1.5) * r * 0.46, -r * 0.34), r * 0.24, PI, TAU, 10, cor, w, true)
+				n.draw_line(c + Vector2((i - 1.5) * r * 0.46 - r * 0.23, -r * 0.34), c + Vector2((i - 1.5) * r * 0.46 - r * 0.23, r * 0.10), cor, w, true)
+			n.draw_polyline(PackedVector2Array([c + Vector2(r * 0.92, -r * 0.34), c + Vector2(r * 0.92, r * 0.42), c + Vector2(r * 0.50, r * 0.95), c + Vector2(-r * 0.55, r * 0.95), c + Vector2(-r * 0.92, r * 0.40), c + Vector2(-r * 0.92, r * 0.10), c + Vector2(r * 0.30, r * 0.10), c + Vector2(r * 0.36, r * 0.42), c + Vector2(-r * 0.30, r * 0.46)]), cor, w, true)
 		"chama":
 			n.draw_polyline(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r * 0.55, -r * 0.10), c + Vector2(r * 0.50, r * 0.55), c + Vector2(0, r * 0.95), c + Vector2(-r * 0.50, r * 0.55), c + Vector2(-r * 0.48, 0), c + Vector2(-r * 0.12, -r * 0.35), c + Vector2(0, -r)]), cor, w, true)
 			n.draw_polyline(PackedVector2Array([c + Vector2(0, r * 0.62), c + Vector2(r * 0.18, r * 0.22), c + Vector2(0, -r * 0.10), c + Vector2(-r * 0.18, r * 0.22), c + Vector2(0, r * 0.62)]), cor, w, true)
@@ -231,6 +269,6 @@ func _inimigos_na_tela() -> void:
 		_barra(p - Vector2(2, 2), l + 4, 10, 1.0, Color(0.02, 0.02, 0.025, 0.7 * a))
 		_barra(p, l, 6, e[1], Color(0.95, 0.85, 0.75, 0.8 * a))
 		_barra(p, l, 6, e[0], Color((i.ficha.cor as Color).darkened(0.15), a))
-		_barra(p + Vector2(l * 0.1, 10), l * 0.8, 3, clampf(i._postura / i.ficha.postura, 0.0, 1.0), Color(0.92, 0.88, 0.80, 0.65 * a))
+		_barra(p + Vector2(l * 0.1, 10), l * 0.8, 3, i.guarda, Color(0.62, 0.66, 0.70, 0.95 * a) if i._casca > 0.0 else Color(0.92, 0.88, 0.80, 0.65 * a))
 		if d < 7.0:
 			_letra(_italico, p + Vector2(-60, -8), i.ficha.nome, 17, Color(Interface.CLARO, 0.8 * a), HORIZONTAL_ALIGNMENT_CENTER, l + 120)

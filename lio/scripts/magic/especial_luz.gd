@@ -156,6 +156,7 @@ func _brilha(m: ShaderMaterial) -> Callable:
 ## O começo da conjuração: os anéis fecham sobre ele e a luz sobe pela roupa.
 func preparar() -> void:
 	fase = F.PREPARA
+	lio.cajado_costas.ja(false)
 	for m: MeshInstance3D in _malhas:
 		m.material_overlay = _aura
 	_aneis.ritmo = 5.0

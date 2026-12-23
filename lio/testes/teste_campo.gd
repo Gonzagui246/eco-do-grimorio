@@ -124,21 +124,25 @@ func _luta() -> void:
 		combate.pedir("esquivar")
 	await _ate(func() -> bool: return c.estado != Caminhante.E.GOLPE, 4.0)
 	print("  dano levado esquivando: ", viu[1] - antes)
-	# fogo até o fim
+	# feitiços das duas armas até o fim
 	var vida := c.vida
 	var tiros := 0
-	while is_instance_valid(c) and c.estado != Caminhante.E.MORTO and tiros < 12:
+	while is_instance_valid(c) and c.estado != Caminhante.E.MORTO and tiros < 16:
 		combate.vida = combate.VIDA
 		lio.camera.yaw = atan2(c.global_position.x - lio.global_position.x, c.global_position.z - lio.global_position.z) + PI
 		lio.camera.encaixar()
 		await get_tree().process_frame
 		if lio.estados.livre():
-			combate.magia.pedir()
+			lio.cajado_costas.ja(tiros % 2 == 1 and lio.global_position.distance_to(c.global_position) < 4.0)
+			combate.magia.recargas.clear()
+			combate.magia.pedir("leve")
 			await _ate(func() -> bool: return lio.estados.atual == PlayerStateMachine.State.CAST, 0.5)
 			tiros += 1
-		await _ate(func() -> bool: return lio.estados.livre() and combate.magia._espera <= 0.0, 4.0)
-		print("  fogo %d: vida da criatura %.0f" % [tiros, c.vida if is_instance_valid(c) else 0.0])
-	_confere(tiros < 12, "o fogo mata (%d lançados, vida inicial %.0f)" % [tiros, vida])
+		await _ate(func() -> bool: return lio.estados.livre(), 4.0)
+		await _ate(func() -> bool: return false, 0.5)
+		print("  feitiço %d (%s): vida da criatura %.0f, %s a %.1f m" % [tiros, combate.arma, c.vida if is_instance_valid(c) else 0.0, Caminhante.E.keys()[c.estado] if is_instance_valid(c) else "-", lio.global_position.distance_to(c.global_position) if is_instance_valid(c) else 0.0])
+	lio.cajado_costas.ja(false)
+	_confere(tiros < 16, "os feitiços matam (%d lançados, vida inicial %.0f)" % [tiros, vida])
 	_confere(await _ate(func() -> bool: return not is_instance_valid(c), 9.0), "ela se desfaz")
 	_confere(await _ate(func() -> bool: return is_instance_valid(campo.criatura), 15.0), "vem outra")
 	await _golpes_e_poderes()
@@ -162,31 +166,44 @@ func _golpes_e_poderes() -> void:
 	var acertos := [0]
 	combate.comecou_golpe.connect(func(g: String, _s: String) -> void: saiu.append(g))
 	combate.golpeou.connect(func(_g: String, n: int) -> void: acertos[0] += n)
-	for s: String in Golpes.CADEIAS:
-		await _ate(func() -> bool: return lio.estados.livre() and combate._fim_do_golpe > CombatComponent.VOLTA_A_CORRENTE, 4.0)
-		saiu.clear()
-		acertos[0] = 0
-		_encosta(c)
-		for i in s.length():
-			combate.pedir({"L": "golpe", "P": "golpe_forte", "F": "feitico"}[s[i]])
-			await _ate(func() -> bool: return saiu.size() > i, 2.0)
+	for arma: String in Golpes.CADEIAS:
+		lio.cajado_costas.ja(arma == "maos")
+		for s: String in Golpes.CADEIAS[arma]:
+			await _ate(func() -> bool: return lio.estados.livre() and combate._fim_do_golpe > CombatComponent.VOLTA_A_CORRENTE, 4.0)
+			saiu.clear()
+			acertos[0] = 0
+			_encosta(c)
+			for i in s.length():
+				combate.pedir({"L": "golpe", "P": "golpe_forte"}[s[i]])
+				await _ate(func() -> bool: return saiu.size() > i, 2.0)
+				combate.vida = combate.VIDA
+			var quer: Array[String] = []
+			for i in s.length():
+				quer.append(Golpes.CADEIAS[arma][s.left(i + 1)])
+			await _ate(func() -> bool: return lio.estados.livre(), 2.0)
+			_confere(saiu == quer and acertos[0] > 0, "%s %s: %s, %d acertos" % [arma, s, " > ".join(saiu), acertos[0]])
+	await _troca_de_arma(c, saiu, acertos)
+	for f: String in Poderes.FEITICOS:
+		var ficha: Dictionary = Poderes.FEITICOS[f]
+		for nivel in [1, 3]:
+			await _ate(func() -> bool: return lio.estados.livre(), 4.0)
+			lio.cajado_costas.ja(ficha.arma == "maos")
+			if ficha.arma != "maos":
+				Progresso.poder = ficha.arma
+			Progresso.niveis[f] = nivel
+			Progresso.mudou.emit()
 			combate.vida = combate.VIDA
-		var quer: Array[String] = []
-		for i in s.length():
-			quer.append(Golpes.CADEIAS[s.left(i + 1)])
-		await _ate(func() -> bool: return lio.estados.livre(), 2.0)
-		_confere(saiu == quer and acertos[0] > 0, "%s: %s, %d acertos" % [s, " > ".join(saiu), acertos[0]])
-	for p: String in Poderes.FICHAS:
-		await _ate(func() -> bool: return lio.estados.livre() and combate.magia._espera <= 0.0, 4.0)
-		Progresso.poder = p
-		Progresso.mudou.emit()
-		combate.concentracao = 100.0
-		combate.vida = combate.VIDA
-		_encosta(c, 3.0)
-		c._some = 0.0
-		var antes := c.vida
-		combate.magia.pedir("")
-		_confere(await _ate(func() -> bool: return c.vida < antes - 15.0, 3.0), "poder %s fere (%.0f)" % [p, antes - c.vida])
+			_encosta(c, 2.6 if ficha.arma == "maos" else 3.4)
+			c._some = 0.0
+			var antes := c.vida
+			combate.magia.recargas.clear()
+			combate.magia.pedir(ficha.peso)
+			_confere(await _ate(func() -> bool: return c.vida < antes - 10.0, 3.0), "%s (%s, nível %d) fere (%.0f)" % [ficha.nome, ficha.arma, nivel, antes - c.vida])
+			_confere(await _ate(func() -> bool: return combate.magia.pronto(f) < 1.0, 0.5), "  e entra em recarga")
+			await _ate(func() -> bool: return false, 0.8)
+	lio.cajado_costas.ja(false)
+	Progresso.poder = "chama"
+	Progresso.mudou.emit()
 	# seta de sombra rebatida
 	await _ate(func() -> bool: return lio.estados.livre(), 3.0)
 	_encosta(c, 6.0)
@@ -218,12 +235,40 @@ func _golpes_e_poderes() -> void:
 	print("  força da luta: %.2f" % Diretor.forca)
 
 
+## No meio do combo a arma muda, já batendo, e a sequência continua com a outra.
+func _troca_de_arma(c: Caminhante, saiu: Array[String], acertos: Array) -> void:
+	for caso: Array in [[false, ["golpe", "golpe", "arma_maos", "golpe"], ["golpe_1", "golpe_2", "embainha", "m_direto"]], [true, ["golpe", "golpe", "arma_cajado", "golpe_forte"], ["m_jabe", "m_direto", "saque", "ascende"]]]:
+		await _ate(func() -> bool: return lio.estados.livre() and combate._fim_do_golpe > CombatComponent.VOLTA_A_CORRENTE, 4.0)
+		lio.cajado_costas.ja(caso[0])
+		saiu.clear()
+		acertos[0] = 0
+		_encosta(c)
+		for i in 4:
+			combate.pedir(caso[1][i])
+			await _ate(func() -> bool: return saiu.size() > i, 2.0)
+			combate.vida = combate.VIDA
+		await _ate(func() -> bool: return lio.estados.livre(), 2.0)
+		_confere(Array(saiu) == caso[2] and acertos[0] >= 3, "troca no meio do combo: %s, %d acertos" % [" > ".join(saiu), acertos[0]])
+	# em paz, é só o gesto
+	await _ate(func() -> bool: return lio.estados.livre() and combate._fim_do_golpe > CombatComponent.VOLTA_A_CORRENTE, 4.0)
+	_encosta(c, 14.0)
+	c.remove_from_group("alvo")
+	combate.alvo = null
+	lio.cajado_costas.ja(false)
+	saiu.clear()
+	combate.pedir("arma_maos")
+	_confere(await _ate(func() -> bool: return combate.arma == "maos" and not lio.cajado_costas.ocupado, 2.0) and saiu.is_empty(), "longe da luta, guardar o cajado é só um gesto")
+	combate.pedir("arma_cajado")
+	_confere(await _ate(func() -> bool: return combate.arma == "cajado" and not lio.cajado_costas.ocupado, 2.0) and saiu.is_empty(), "e puxar também")
+	c.add_to_group("alvo")
+
+
 ## O especial: conjura, cresce, luta como gigante e volta ao tamanho dele.
 func _especial() -> void:
 	await _ate(func() -> bool: return campo.criatura != null and campo.criatura.is_on_floor(), 3.0)
 	var c := campo.criatura
 	var e := combate.especial
-	var livre := func() -> bool: return lio.estados.livre() and combate.magia._espera <= 0.0
+	var livre := func() -> bool: return lio.estados.livre() and combate.magia.recargas.get("chuva", 0.0) <= 0.0
 	c.vida = 1e6
 	await _ate(livre, 4.0)
 	e.carga = 60.0
@@ -273,7 +318,7 @@ func _especial() -> void:
 	_confere(combate.vida == vida and e.carga < luz and lio.estados.livre(), "um golpe nele gasta a luz, não a vida")
 	_encosta(c, 6.0)
 	antes = c.vida
-	combate.magia.pedir("")
+	combate.magia.pedir("leve")
 	_confere(await _ate(func() -> bool: return c.vida < antes - 60.0, 3.0), "chuva de luz (%.0f de dano)" % (antes - c.vida))
 	await _ate(livre, 3.0)
 	_encosta(c, 6.0)
@@ -402,8 +447,8 @@ func _fotos() -> void:
 			await get_tree().physics_frame
 			campo.criatura._aparencia(0.05)
 		if t[0] in ["junta", "voa"]:
-			combate.magia._espera = 0.0
-			combate.magia.pedir()
+			combate.magia.recargas.clear()
+			combate.magia.pedir("leve")
 			var alvo_t := 0.50 if t[0] == "junta" else 0.70
 			await _ate(func() -> bool: return lio.estados.atual == PlayerStateMachine.State.CAST and lio.estados.tempo > alvo_t, 3.0)
 		elif t[0] == "estoura":

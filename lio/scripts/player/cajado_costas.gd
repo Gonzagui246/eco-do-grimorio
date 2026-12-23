@@ -4,8 +4,8 @@ extends Node
 
 ## Lugar nas costas, medido a partir do peito com o corpo em pé (o mesmo de blender/lio_historia.py, GUARDAR).
 const LUGAR := Vector3(0.02, 0.02, -0.215)
-## Trecho do gesto, de 0 a 1, em que o cajado passa da mão para as costas.
-const ENTREGA := {"guardar": Vector2(0.50, 0.72), "puxar": Vector2(0.28, 0.50)}
+## Trecho do gesto, de 0 a 1, em que o cajado passa da mão para as costas (ou volta). Os dois últimos são golpes: a troca no meio da luta.
+const ENTREGA := {"guardar": Vector2(0.50, 0.72), "puxar": Vector2(0.28, 0.50), "embainha": Vector2(0.20, 0.42), "saque": Vector2(0.0, 0.15)}
 
 var lio: PlayerController
 var guardado := false
@@ -17,6 +17,7 @@ var _e: Skeleton3D
 var _peito := -1
 var _osso := -1
 var _presa: Transform3D
+var _passagem: Tween
 
 
 func _ready() -> void:
@@ -30,22 +31,33 @@ func _ready() -> void:
 	_e.skeleton_updated.connect(_acompanhar)
 
 
-func levar(para_as_costas: bool) -> void:
-	if ocupado or guardado == para_as_costas:
+## `gesto` vazio = o gesto calmo, tocado daqui; num golpe de troca quem toca é o combate, e aqui só passa a madeira de um lugar para o outro.
+func levar(para_as_costas: bool, gesto := "") -> void:
+	if guardado == para_as_costas:
 		return
+	guardado = para_as_costas
 	ocupado = true
-	var gesto := "guardar" if para_as_costas else "puxar"
-	var dura := lio.animador.duracao(gesto)
-	var e: Vector2 = ENTREGA[gesto] * dura
-	lio.animador.tocar(gesto)
-	var t := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	t.tween_interval(e.x)
-	t.tween_property(self, "_nas_costas", 1.0 if para_as_costas else 0.0, e.y - e.x).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	t.tween_callback(func() -> void: lio.animador.maos_livres = 1.0 if para_as_costas else 0.0)
-	t.tween_interval(maxf(0.0, dura - e.y))
-	t.tween_callback(func() -> void:
-		guardado = para_as_costas
-		ocupado = false)
+	if gesto == "":
+		gesto = "guardar" if para_as_costas else "puxar"
+		lio.animador.tocar(gesto)
+	var e: Vector2 = ENTREGA[gesto] * lio.animador.duracao(gesto)
+	if _passagem:
+		_passagem.kill()
+	_passagem = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_passagem.tween_interval(maxf(0.001, e.x))
+	_passagem.tween_property(self, "_nas_costas", 1.0 if para_as_costas else 0.0, e.y - e.x).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_passagem.parallel().tween_callback(func() -> void: lio.animador.maos_livres = 1.0 if para_as_costas else 0.0)
+	_passagem.tween_callback(func() -> void: ocupado = false)
+
+
+## Sem gesto: para as cenas e para quando a partida recomeça.
+func ja(nas_costas: bool) -> void:
+	if _passagem:
+		_passagem.kill()
+	guardado = nas_costas
+	ocupado = false
+	_nas_costas = 1.0 if nas_costas else 0.0
+	lio.animador.maos_livres = _nas_costas
 
 
 func _acompanhar() -> void:

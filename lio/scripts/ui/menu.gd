@@ -6,6 +6,7 @@ signal escolheu(opcao: String)
 
 var _caixa: VBoxContainer
 var _fundo: ColorRect
+var _controles: GridContainer
 
 
 func _ready() -> void:
@@ -25,7 +26,33 @@ func _ready() -> void:
 	hide()
 
 
-func abrir(titulo: String, sub: String, opcoes: Dictionary) -> void:
+## Os controles, à direita: teclado e mouse numa coluna, controle na outra.
+func _mostra_controles() -> void:
+	_controles = GridContainer.new()
+	_controles.columns = 3
+	_controles.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	_controles.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_controles.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_controles.offset_right = -110
+	_controles.add_theme_constant_override("h_separation", 38)
+	_controles.add_theme_constant_override("v_separation", 5)
+	for l: Array in [["", "teclado e mouse", "controle"]] + Controles.NA_PAUSA:
+		for i in 3:
+			var t := Label.new()
+			t.text = l[i]
+			t.add_theme_font_override("font", load(Interface.FONTE % ("500-normal" if i == 1 and l[0] != "" else "400-italic")))
+			t.add_theme_font_size_override("font_size", 21)
+			t.add_theme_color_override("font_color", Color(Interface.OURO, 0.75) if l[0] == "" else Color(Interface.CLARO, [0.72, 1.0, 0.60][i]))
+			_controles.add_child(t)
+	add_child(_controles)
+
+
+func abrir(titulo: String, sub: String, opcoes: Dictionary, com_controles := false) -> void:
+	if is_instance_valid(_controles):
+		_controles.queue_free()
+	if com_controles:
+		_mostra_controles()
+	_fundo.color.a = 0.66 if com_controles else 0.35
 	for c in _caixa.get_children():
 		c.queue_free()
 	_letra(titulo, 110, "400-normal", Interface.CLARO)

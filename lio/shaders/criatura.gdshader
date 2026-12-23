@@ -12,6 +12,9 @@ uniform float energia = 1.0;          // 0 a 1 de sempre; passa de 1 quando arma
 uniform float queima = 0.0;           // fogo do Lio agarrado na pele
 uniform float clarao = 0.0;           // pisca quando leva um golpe
 uniform float sumindo : hint_range(0.0, 1.0) = 0.0;
+uniform float esvai = 0.0;            // mãos e pernas que se desfazem em fumaça
+uniform float placa = 0.0;            // 1 = casca de pedra por cima do corpo
+uniform float quebra = 0.0;           // 0 a 1: quanto os punhos já racharam a casca
 varying vec3 descanso;
 
 void vertex() {
@@ -60,6 +63,17 @@ void fragment() {
 		}
 		some = smoothstep(0.10, 0.0, borda);
 	}
+	float ponta_some = 0.0;
+	if (esvai > 0.0) {
+		// 1 nas mãos e nos pés, 0 no tronco e na cabeça
+		float longe = max(smoothstep(0.42, 0.95, abs(p.x)), smoothstep(0.78, 0.10, p.z)) * smoothstep(1.75, 1.45, p.z);
+		float fio_n = tri(ruido, p * vec3(2.6, 2.6, 1.5) - vec3(0.0, 0.0, TIME * 0.22), w) * 0.7 + tri(ruido, p * vec3(7.0, 7.0, 3.0) - vec3(0.0, 0.0, TIME * 0.5), w) * 0.3;
+		float falta = fio_n - longe * esvai * 0.62 + 0.06;
+		if (falta < 0.0) {
+			discard;
+		}
+		ponta_some = smoothstep(0.085, 0.0, falta) * longe;
+	}
 	// a casca: riscos finos no sentido do corpo (a textura corre em pé)
 	float h = tri(fibra, p * vec3(3.4, 3.4, 1.9), w);
 	float fino = tri(fibra, p * vec3(9.0, 9.0, 5.0) + 0.37, w);
@@ -89,13 +103,24 @@ void fragment() {
 	luz += COLOR.b * mix(brasa, vec3(0.95, 0.72, 1.0), smoothstep(0.35, 0.70, ch)) * (1.0 + 3.2 * ch) * energia;
 	// contorno frio, para a silhueta existir na noite
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
-	luz += vec3(0.10, 0.12, 0.15) * fres * 0.30 * (0.3 + oc);
+	luz += vec3(0.10, 0.12, 0.15) * fres * 0.50 * (0.3 + oc);
 	// fogo agarrado
 	float lingua = smoothstep(0.60, 0.88, tri(ruido, p * vec3(3.0, 3.0, 1.6) - vec3(0.0, 0.0, TIME * 0.7), w) + queima * 0.18 - 0.08);
-	luz += vec3(1.0, 0.30, 0.05) * lingua * queima * 1.6 + mix(brasa, vec3(1.0), 0.35) * clarao * (fio * 1.6 + fres * 0.7);
-	luz += brasa * some * 6.0;
+	luz += vec3(1.0, 0.30, 0.05) * lingua * queima * 1.6 + mix(brasa, vec3(1.0), 0.35) * clarao * (fio * 0.55 + fres * 1.1);
+	luz += brasa * some * 6.0 + brasa * ponta_some * 0.55 * energia;
+	if (placa > 0.5) {
+		// pedra seca com líquen; rachaduras largas que acendem conforme os punhos batem
+		float grao = tri(ruido, p * 6.0, w);
+		c = mix(vec3(0.030, 0.031, 0.033), vec3(0.150, 0.150, 0.148), alt * 0.75 + grao * 0.45) * mix(0.25, 1.0, oc);
+		c = mix(c, vec3(0.075, 0.095, 0.050), smoothstep(0.52, 0.70, tri(ruido, p * 1.9 + 0.7, w)) * 0.75);
+		float lasca = rachadura(p * vec3(13.0, 13.0, 9.0) + (n - 0.5) * 2.0);
+		float veio = smoothstep(0.02 + 0.13 * quebra, 0.0, lasca) * smoothstep(0.75 - 0.75 * quebra, 0.95 - 0.55 * quebra, grao * 0.6 + n * 0.5 + quebra * 0.35);
+		c *= 1.0 - 0.7 * smoothstep(0.05 + 0.10 * quebra, 0.0, lasca) * smoothstep(0.0, 0.25, quebra + 0.12);
+		luz = mix(brasa, vec3(1.0, 0.80, 1.0), 0.10) * veio * (0.4 + 1.5 * quebra) * step(0.02, quebra) * (0.7 + 0.3 * energia) + vec3(0.10, 0.12, 0.15) * fres * 0.45 * oc + vec3(0.9, 0.8, 0.7) * clarao * fres * 0.6 + brasa * some * 6.0;
+		luz += vec3(1.0, 0.30, 0.05) * lingua * queima * 0.8;
+	}
 	ALBEDO = c * (1.0 - 0.7 * COLOR.b);
-	ROUGHNESS = mix(0.72, 0.42, alt * oc);
+	ROUGHNESS = mix(mix(0.72, 0.42, alt * oc), 0.92, placa);
 	SPECULAR = 0.35;
 	AO = oc;
 	AO_LIGHT_AFFECT = 0.5;

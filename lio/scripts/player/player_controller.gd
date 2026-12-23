@@ -25,6 +25,7 @@ var folego := Folego.new()              ## o ar: esquivar e disparar gastam
 var gesto_que_anda := ""                ## este gesto leva o corpo junto, na direção de `para_onde`
 var para_onde := Vector3.FORWARD
 var cajado_costas: CajadoCostas
+var pernas := PernasLio.new()           ## quadril, chão embaixo dos pés e trancos no corpo
 var _v_antes := 0.0
 var _embalo_quadro := 0
 var _embalo := 0.0                      ## a velocidade que o corpo está fazendo força para ter
@@ -55,7 +56,14 @@ func _ready() -> void:
 	animador.preparar(self)
 	var olhar := OlharLio.new()
 	olhar.lio = self
-	(visual.find_child("Skeleton3D", true, false) as Skeleton3D).add_child(olhar)
+	pernas.lio = self
+	var esqueleto: Skeleton3D = visual.find_child("Skeleton3D", true, false)
+	esqueleto.add_child(pernas)
+	esqueleto.add_child(olhar)
+	cajado_costas = CajadoCostas.new()
+	cajado_costas.lio = self
+	cajado_costas.name = "CajadoCostas"
+	add_child(cajado_costas)
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -78,6 +86,16 @@ func velocidade_plana() -> float:
 ## Quanto o tamanho pesa no andar: o gigante cobre mais chão, mas a passada é lenta.
 func passo() -> float:
 	return 1.0 + (escala - 1.0) * 0.13
+
+
+## Sem cajado na mão e já sabendo lutar: os punhos sobem diante de alguém.
+func luta_com_as_maos() -> bool:
+	return cajado_costas != null and (cajado_costas.guardado or not $Equipment/Staff/Cajado.visible)
+
+
+## Nem com os braços cheios, nem com outra coisa na mão, nem antes de o cajado ser dele.
+func pode_trocar_de_arma() -> bool:
+	return levando == null and lanca == null and animador.machado < 0.1 and $Equipment/Staff/Cajado.visible
 
 
 ## Metros do centro do Lio até onde o corpo dele termina, além do tamanho comum: os monstros param na barra do manto.
@@ -165,7 +183,8 @@ func _locomover(d: Vector3, dt: float) -> void:
 	if em_foco():
 		estados.trocar(S.CROUCH if agachado else S.WALK)
 		_olhar_na_luta()
-		_acelerar(d * (dados.agachado * 0.7 if agachado else dados.foco) * passo() * (1.25 if encarando() else 1.0), dados.na_luta, dt)
+		var recuo := lerpf(1.0, 0.72, smoothstep(0.2, 0.9, -Vector3(sin(rumo), 0, cos(rumo)).dot(d.normalized())))
+		_acelerar(d * (dados.agachado * 0.7 if agachado else dados.foco * recuo) * passo() * (1.25 if encarando() else 1.0), dados.na_luta, dt)
 		return
 
 	if not agachado and escala < 1.1 and v > dados.velocidade_minima and rad_to_deg(plana.angle_to(d)) > dados.angulo_meia_volta:
@@ -275,21 +294,19 @@ func _altura(h: float) -> void:
 
 ## Nas cenas em que ele está de mãos vazias.
 func cajado_visivel(sim: bool) -> void:
+	cajado_costas.ja(false)
 	$Equipment/Staff/Cajado.visible = sim
 	animador.maos_livres = 0.0 if sim else 1.0
 
 
-## Leva o cajado da mão para as costas, ou das costas para a mão, com o gesto. Falta ligar a uma tecla e à luta.
+## Leva o cajado da mão para as costas, ou das costas para a mão, com o gesto calmo. Na luta quem troca é o CombatComponent.
 func guardar_cajado(sim: bool) -> void:
-	if not cajado_costas:
-		cajado_costas = CajadoCostas.new()
-		cajado_costas.lio = self
-		add_child(cajado_costas)
 	cajado_costas.levar(sim)
 
 
 ## Põe uma peça na mão direita, no lugar do cajado; null tira.
 func na_mao(peca: Node3D) -> void:
+	cajado_costas.ja(false)
 	var osso: Node3D = $Equipment/Staff
 	for f in osso.get_children():
 		if not f.name in [&"Cajado", &"Rastro"]:

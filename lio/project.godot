@@ -62,6 +62,26 @@ folha_abre={
 "type": "float",
 "value": 0.0
 }
+sopro_1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+sopro_2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+queimado_1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+queimado_2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+queimado_3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 
 [rendering]
 

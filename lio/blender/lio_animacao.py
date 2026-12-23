@@ -373,20 +373,20 @@ def agachado_parado(f):
 
 
 def freia(f):
-    """Para uma corrida: corpo para trás, perna da frente trava, depois assenta."""
-    k = suave(f / .22) * (1 - suave((f - .34) / .66))
+    """Para uma corrida com firmeza: a perna da frente trava, o quadril baixa, o tronco não despenca."""
+    k = suave(f / .18) * (1 - suave((f - .30) / .62))
     p = Pose()
-    p.quadril = V((.01, .10 * k, -.035 - .125 * k))
-    p.poe('Hips', rot(ZZ, 5 + 14 * k) @ rot(X, -5 * k))
-    p.tronco(5 - 4 * k + 10 * k * suave((f - .2) / .3), -2, -6 - 6 * k)
-    p.cabeca(2 + 5 * k, 3 - 6 * k)
-    p.perna('Left', V((-.085, .02 + .20 * k, 0)), 30 * k, 10)
-    p.perna('Right', V((.055, -.10 - .30 * k, 0)), -14 * k * (1 - suave((f - .16) / .16)), 17)
-    p.braco_solto('Left', 5 + 26 * k, 11 + 26 * k, 20 + 34 * k, 0)
+    p.quadril = V((.01, .12 * k, -.028 - .135 * k))
+    p.poe('Hips', rot(ZZ, 6 + 16 * k) @ rot(X, -6 * k))
+    p.tronco(-1 - 5 * k + 11 * k * suave((f - .16) / .3), -1, -6 - 8 * k)
+    p.cabeca(-1 + 3 * k, 3 - 6 * k)
+    p.perna('Left', V((-.05, -.06 + .30 * k, 0)), 32 * k, 10)
+    p.perna('Right', V((.02, .02 - .46 * k, 0)), -14 * k * (1 - suave((f - .12) / .14)), 17)
+    p.braco_solto('Left', 5 + 30 * k, 13 + 24 * k, 22 + 34 * k, 0)
     p.mao('Left', (22, 28, 18), 12)
-    q = 1 - suave((f - .30) / .60)
-    a, u0, b, u1 = V((-.40, -.10, .98)), V((.05, -.75, .60)), V((-.360, -.300, 1.118)), V((.010, -.030, 1))
-    p.cajado(b.lerp(a, q), u1.lerp(u0, q), V((.35, -1, -.10)).lerp(V((.05, -.6, -1)), q), V((-.62, .65, -.45)))
+    q = 1 - suave((f - .26) / .60)
+    a, u0, b, u1 = V((-.42, .06, .96)), V((-.05, -.95, .20)), V(_calmo['m']), V(_calmo['u'])
+    p.cajado(b.lerp(a, q), u1.lerp(u0, q), V((.05, -.45, -1)), V((-.55, .85, -.30)))
     p.mao('Right', PUNHO, 34)
     return p.fecha()
 
@@ -507,22 +507,25 @@ ESQUIVA_TRAS = gesto(
     (.20, dict(q=(0, .10, -.20), h=(0, -4, 0), t=(16, 0, 0), c=(-12, 6), e=(-.02, -.10, .10, 0), d=(0, .50, .08, 20), b=(50, 40, 50), m=(-.38, -.36, 1.05), u=(.35, -.40, .80))),
     (.48, dict(q=(0, .12, -.28), h=(0, 2, 0), t=(26, 0, 0), c=(-22, 6), e=(-.02, -.34, .0, -10), d=(0, .46, 0, 30), b=(56, 44, 44), m=(-.36, -.44, 1.00), u=(.40, -.45, .75))),
     (1, GUARDA))
-_calmo = dict(q=(.02, .0, -.03), h=(3, 2, 0), t=(5, -2, -4), c=(0, 3), e=(-.06, -.02, 0, 0), d=(.04, -.04, 0, 0), b=(8, 11, 22), m=(-.360, -.300, 1.118), u=(.010, -.030, 1), j=0, g=0)
-ABAIXAR = gesto(                                             # ajoelha e toca o chão com a mão esquerda
+# em paz: coluna ereta, base firme, o cajado baixo na mão direita, a copa à frente. Nunca apoiado no chão
+_calmo = dict(q=(.02, .0, -.025), h=(6, -1, 0), t=(-1, -1, -6), c=(-1, 3), e=(-.02, -.12, 0, 0), d=(-.02, .10, 0, 8), b=(5, 13, 22), m=(-.340, -.090, .885), u=(-.10, -.95, -.27), j=0, g=0)
+_baixo = dict(m=(-.40, -.16, .50), u=(-.04, -1, -.03))        # agachado, o cajado vai na horizontal, a um palmo do chão
+ABAIXAR = gesto(                                             # agacha de uma vez, tronco firme, toca o chão com a mão esquerda e levanta
     (0, _calmo),
-    (.34, dict(q=(0, .06, -.44), h=(4, 20, 0), t=(34, -4, 10), c=(4, 4), e=(-.02, -.26, 0, 0), d=(.02, .22, 0, 56), b=(64, 6, 24), m=(-.42, -.26, .84), u=(-.36, .48, .74))),
-    (.68, dict(q=(0, .06, -.46), t=(38, -4, 14), c=(8, 2), b=(58, 4, 16), m=(-.42, -.26, .82))),
+    (.30, dict(_baixo, q=(0, .10, -.47), h=(4, 16, 0), t=(20, -3, 8), c=(6, 4), e=(-.02, -.26, 0, 0), d=(.02, .24, 0, 54), b=(66, 6, 18))),
+    (.58, dict(q=(0, .10, -.485), t=(23, -3, 11), c=(8, 2), b=(62, 4, 12))),
+    (.74, dict(c=(-10, 6), t=(14, -2, 4), b=(40, 10, 40), q=(0, .08, -.38))),
     (1, _calmo))
 ALCANCAR = gesto(                                            # estende a mão esquerda para tocar algo à altura do peito
     (0, _calmo),
-    (.32, dict(q=(.02, -.05, -.05), h=(-6, 5, 0), t=(12, -2, -10), c=(6, 8), e=(-.05, -.22, 0, 0), d=(.03, .06, 0, 14), b=(70, 6, 26))),
-    (.66, dict(t=(14, -2, -12), c=(8, 8), b=(74, 4, 18))),
+    (.32, dict(q=(.02, -.06, -.05), h=(-8, 3, 0), t=(6, -1, -12), c=(4, 10), e=(-.05, -.26, 0, 0), d=(.0, .12, 0, 16), b=(70, 6, 26))),
+    (.66, dict(t=(8, -1, -14), c=(6, 10), b=(74, 4, 18))),
     (1, _calmo))
 PROTEGE = gesto(                                             # ergue o braço contra a claridade e vai baixando
     (0, _calmo),
-    (.12, dict(q=(.02, .10, -.09), h=(4, -5, 0), t=(-6, 2, 10), c=(10, 12), e=(-.05, -.04, 0, 0), d=(.04, .20, 0, 0), b=(98, 2, 104), g=-34, m=(-.42, -.16, 1.10), u=(-.10, .10, 1))),
+    (.12, dict(q=(.02, .10, -.11), h=(4, -5, 0), t=(-4, 2, 10), c=(8, 12), e=(-.05, -.10, 0, 0), d=(.04, .28, 0, 0), b=(98, 2, 104), g=-34, m=(-.44, -.02, .96), u=(-.20, -.80, .50))),
     (.45, dict(q=(.02, .09, -.07), t=(-4, 2, 9), c=(6, 10), b=(92, 2, 100))),
-    (.75, dict(q=(.02, .02, -.04), h=(3, 0, 0), t=(3, -1, 0), c=(-2, 4), d=(.04, .04, 0, 0), b=(42, 10, 56), g=-8, m=(-.37, -.27, 1.115), u=(0, 0, 1))),
+    (.75, dict(q=(.02, .02, -.04), h=(3, 0, 0), t=(0, -1, 0), c=(-2, 4), d=(.04, .12, 0, 4), b=(42, 10, 56), g=-8, m=(-.37, -.08, .92), u=(-.12, -.92, -.10))),
     (1, _calmo))
 
 
@@ -575,7 +578,7 @@ ACENDER = gesto(                                             # ajoelha e bate a 
 
 
 # ---- cozinhar e comer. Sentado: banco a 45 cm, mesa a 76 cm, a tigela uns 52 cm à frente dele
-_sentado = dict(q=(0, .02, -.425), h=(0, 2, 0), t=(14, 0, 0), c=(10, 0), e=(-.03, -.40, 0, 0), d=(.03, -.34, 0, 0), b=(30, 8, 70), g=-10, j=0, k=1, l=(.15, -.40, .85))
+_sentado = dict(q=(0, .02, -.425), h=(0, 2, 0), t=(10, 0, 0), c=(10, 0), e=(-.03, -.40, 0, 0), d=(.03, -.34, 0, 0), b=(30, 8, 70), g=-10, j=0, k=1, l=(.15, -.40, .85))
 _FACA = [(0, dict(_sentado, t=(20, 0, 0), c=(20, 2), l=(.085, -.47, .855), m=(-.13, -.42, .895), u=(.62, -.62, -.02)))]
 for _i, _f in enumerate((.10, .33, .56, .79)):               # quatro cortes; a raiz anda um pouco a cada um
     _x = .006 * _i
@@ -658,10 +661,10 @@ def lista():
     c['bracada'] = (bracada, 4., True, V())
     c['machado_pronto'] = (machado_pronto, 3.2, True, V())
     c['agachado_parado'] = (agachado_parado, 3.6, True, V())
-    c['parar'] = (freia, .7, False, V())
-    c['virar'] = (vira, .5, False, V())
+    c['parar'] = (freia, .56, False, V())
+    c['virar'] = (vira, .42, False, V())
     for n, fn, seg in (('esquiva', ESQUIVA, .60), ('esquiva_tras', ESQUIVA_TRAS, .55),
-                       ('abaixar', ABAIXAR, 2.4), ('alcancar', ALCANCAR, 1.8), ('proteger', PROTEGE, 4.0), ('conjurar', CONJURA, 1.05), ('apanhar', APANHA, .60), ('cair', CAI, 1.8), ('rachar', RACHA, 1.9), ('acender', ACENDER, 5.2), ('cortar', CORTAR, 3.6), ('mexer', MEXER, 9.0), ('comer', COMER, 13.0), ('acordar', acorda, 6.0)):
+                       ('abaixar', ABAIXAR, 1.6), ('alcancar', ALCANCAR, 1.3), ('proteger', PROTEGE, 3.6), ('conjurar', CONJURA, 1.05), ('apanhar', APANHA, .60), ('cair', CAI, 1.8), ('rachar', RACHA, 1.9), ('acender', ACENDER, 5.2), ('cortar', CORTAR, 3.6), ('mexer', MEXER, 9.0), ('comer', COMER, 13.0), ('acordar', acorda, 6.0)):
         c[n] = (fn, seg, False, V())
     import lio_combate
     import lio_historia

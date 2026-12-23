@@ -241,3 +241,16 @@
 - **Jeito de trabalhar (22/12, depois de "Está sendo criado coisas ruins"):** nada novo de magia, golpe ou arena até o contexto estar fechado com ele. Cada coisa vira primeiro uma amostra curta em vídeo; só com a aprovação dela o resto é montado.
 - Movimento do Lio: pesado e realista (escolha dele). Ele ganha velocidade aos poucos, freia com o corpo, perde velocidade na curva e anda para onde o corpo aponta. Lutando ou mirando, responde mais rápido. Números em `movement_data.gd`.
 - **Escala dos poderes (Guilherme):** Luz no topo (família do Lio, no lugar do fogo), Sombras em segundo (o chefe), depois os domínios dos mestres. Luz e Sombras extraem o poder dos outros magos; as Sombras querem a Luz. O dom de mesclar saiu. Detalhes em `docs/LIO_SETE_DOMINIOS.md`; onde a bíblia, a história completa ou o roteiro disserem "mesclar", vale isto.
+
+## 22/12, 23h25: a noite de trabalho (decisões do Guilherme)
+- Nesta noite caem três regras: esperar o ok dele a cada amostra, não mexer no corpo do Lio e não criar magia, golpe ou arena. O resto continua valendo.
+- **Lio tem uns 40 anos**, forte, acostumado a caçar, cortar lenha e lutar. O grisalho fica; a fragilidade sai: coluna ereta, passada larga, nada de cajado usado como bengala.
+- **Armas:** tecla 1 puxa o cajado, tecla 2 o guarda nas costas e libera as mãos (direcional no controle). Troca rápida, no meio do combo, com golpe próprio. F é o feitiço leve e G o pesado, no toque, cada um com recarga. Os do cajado vêm da runa equipada; a roda do mouse troca a runa.
+- **Recusado:** cravar o cajado no chão e chamá-lo de volta.
+- **Provisório, fácil de trocar:** a primeira magia das mãos parece fogo, com um dourado estranho que ninguém explica; o mestre do Vau continua com a Travessia.
+- Som e trilha ficam para o fim, com ele. Nada vai para o `main`; o PR 1 não é juntado.
+
+- **Duas armas (23/12):** teclas 1 e 2 (direcional no controle); diante do inimigo a troca já sai batendo (Saque e Guarda e chuta) e o combo continua com a outra arma. F leve, G pesado, cada um com o seu descanso; acertar golpes apressa. A concentração saiu.
+- **Fraqueza que se vê (23/12):** casca de pedra = mãos (o cajado resvala com faísca; os punhos racham as placas, que acendem e caem, e ele fica tonto). Corpo de fumaça = cajado (o punho atravessa). Com a guarda aberta o cajado fere quase o dobro.
+- **Aviso dos golpes (23/12):** um brilho na garra um instante antes; roxo é golpe comum, vermelho derruba.
+- **Monstros (23/12):** Caminhante Sombrio, Caminhante de Casca, Caminhante Antigo, Vulto e Bruto das Sombras, da folha de criaturas aprovada. O Rastreador e a Aparição ficam para depois.

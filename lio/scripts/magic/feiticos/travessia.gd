@@ -1,11 +1,14 @@
 ## Travessia: o Lio vira um risco de luz, passa por dentro de quem estiver na frente e o corte chega atrasado.
 extends Node
 
-const LONGE := 7.0
+const LONGES := [7.0, 9.0, 9.0]
 const DURA := 0.17
-const DANO := 40
+const DANO := 38.0
 
 var m: MagicComponent
+var nivel := 1
+var LONGE := 7.0
+var _volta := false
 var _de: Vector3
 var _para: Vector3
 var _t := 0.0
@@ -13,9 +16,12 @@ var _feridos: Array[Node3D] = []
 var _cor: Color = Poderes.FICHAS.travessia.cor
 
 
-static func soltar(magia: MagicComponent) -> void:
-	var n: Node = load("res://scripts/magic/poder_travessia.gd").new()
+static func soltar(magia: MagicComponent, nivel: int, volta := Vector3.ZERO) -> void:
+	var n: Node = load("res://scripts/magic/feiticos/travessia.gd").new()
 	n.m = magia
+	n.nivel = nivel
+	n.LONGE = Feitico.por(LONGES, nivel)
+	n.set_meta("volta", volta)
 	magia.add_child(n)
 
 
@@ -29,11 +35,20 @@ func _ready() -> void:
 	else:
 		d = lio.comando() if lio.comando().length() > 0.1 else d
 		d = d.normalized() * LONGE
+	var volta: Vector3 = get_meta("volta")
+	if volta != Vector3.ZERO:
+		_volta = true
+		d = volta - _de
 	_para = _livre(_de, d)
 	m.combate.intocavel = true
 	lio.visual.visible = false
 	lio.get_node("Equipment/Staff").visible = false
 	_risco()
+	var pai: Node3D = lio.get_parent()
+	var l: float = Feitico.por(Feitico.LARGURA, nivel)
+	Feitico.jato(pai, _de + Vector3.UP * 1.05, _para + Vector3.UP * 1.05, Vector2(0.55, 0.35) * l, 1.6, 0.62 * l, "travessia", 0.62, 2 + 2 * nivel, {"janela": 1.1})
+	Feitico.choque(pai, _de + Vector3.UP * 1.05, (_para - _de).normalized(), Vector2(0.4, 1.9 * l), 0.5 * l, "travessia", 0.45, 3)
+	Sopro.bater(_de, 3.5, 1.2)
 	EfeitosGolpe.ar(lio.get_parent(), _de + Vector3.UP, 3.4, _cor)
 	EfeitosGolpe.clarao(lio.get_parent(), _de + Vector3.UP, _cor, 2.0, 5.0)
 	lio.camera.empurrar(-0.25)
@@ -92,10 +107,13 @@ func _chega() -> void:
 		var p := a.global_position + Vector3.UP * 1.15
 		_corte(p, d)
 		EfeitosGolpe.faisca(lio.get_parent(), p, d, _cor, 1.6, 1.0)
-		a.levar_golpe("travessia", _de, DANO, {"postura": 1.2, "poder": "travessia"})
+		a.levar_golpe("travessia", _de, roundi(DANO * Feitico.por([1.0, 1.4, 1.2], nivel)), {"arma": "cajado", "feitico": true, "postura": 1.2, "poder": "travessia"})
+		m.combate.acertou_feitico(1)
 		Sons.tocar("corte_luz", p, 0.0, randf_range(0.95, 1.1))
 	if _feridos:
 		lio.camera.tremer(0.045)
+	if nivel == 3 and not _volta:
+		soltar(m, nivel, _de)
 	queue_free()
 
 
@@ -135,6 +153,9 @@ func _risco() -> void:
 
 ## O talho que aparece no corpo do inimigo.
 func _corte(p: Vector3, d: Vector3) -> void:
+	for i in (1 if nivel == 1 else 2):
+		var b := Basis(Vector3.UP, atan2(d.x, d.z)) * Basis(Vector3.BACK, [0.75, -0.65][i])
+		FitaLarga.no(m.lio.get_parent(), Transform3D(b, p), FitaLarga.arco(Vector2.ONE * 1.7, -105, 105, 0, 0, Basis(), 0.9), Vector3(0.04, 0.6, 0.04), "travessia", {"dura": 0.36, "janela": 0.8, "forca": 1.3})
 	for lado: float in [-0.7, 0.55]:
 		var malha := ImmediateMesh.new()
 		var s := ShaderMaterial.new()

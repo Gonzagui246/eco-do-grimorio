@@ -34,7 +34,7 @@ Cuidados: na imagem, Fogo, Memória, Selo e o Mago de Luz são todos alaranjados
 
 ## O que outros jogos fazem (só a ideia, nada copiado)
 
-- **God of War (2018):** o machado fica cravado onde foi lançado, Kratos luta de mãos vazias e chama o machado de volta batendo no caminho.
+- **God of War (2018):** duas armas de caráter bem diferente, trocadas no meio da luta, cada uma melhor contra um tipo de inimigo.
 - **Black Myth: Wukong:** um cajado só com três posturas, e transformações em inimigos vencidos por tempo limitado.
 - **Devil May Cry 5:** trocar de estilo e de arma no meio do combo é a própria graça da luta.
 - **Small Magic:** o feitiço muda o mundo em volta.
@@ -61,4 +61,4 @@ Cuidados: na imagem, Fogo, Memória, Selo e o Mago de Luz são todos alaranjados
 ## Gesto do dia a dia
 
 - Guardar e puxar o cajado das costas quando quiser (pedido dele): com ele, a runa; sem ele, mãos e luta corporal.
-- Ideia a mostrar: cravar o cajado no chão, para ele segurar a magia da runa ali enquanto o Lio luta com as mãos, e chamá-lo de volta.
+- Recusado pelo Guilherme (22/12): cravar o cajado no chão e chamá-lo de volta. O cajado vai para as costas (tecla 2) e volta para a mão (tecla 1).

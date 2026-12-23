@@ -5,11 +5,10 @@ signal mudou
 signal ganhou_experiencia(quanto: int)
 
 const VIDA_BASE := 100.0
-const CONCENTRACAO_BASE := 100.0
 ## Pertences: nome, descrição e o que acontece ao usar.
 const PERTENCES := {
 	"erva": {"nome": "Mil-folhas seca", "texto": "Estanca o sangue. Mastigada, devolve parte da vida.", "cura": 45.0, "usa": true},
-	"raiz": {"nome": "Raiz de valeriana", "texto": "Acalma as mãos. Devolve a concentração.", "foco": 60.0, "usa": true},
+	"raiz": {"nome": "Raiz de valeriana", "texto": "Acalma as mãos. Os feitiços voltam na hora.", "recarrega": 99.0, "usa": true},
 	"cinza": {"nome": "Cinza de sombra", "texto": "O que sobra quando uma delas se desfaz. O mercador deve querer.", "usa": false},
 	"cachimbo": {"nome": "Cachimbo do vizinho", "texto": "Estava na ruína. Ainda cheira a fumo.", "usa": false},
 }
@@ -18,6 +17,8 @@ var experiencia := 0
 var golpes := {}                        ## golpes comprados no caderno
 var poderes: Array[String] = []         ## poderes do cajado, na ordem em que vieram
 var poder := ""                         ## o que está aceso no cajado
+var maos := false                       ## a magia das mãos já acordou (no templo)
+var niveis := {}                        ## feitiço -> nível, de 1 a 3
 var especial := false                   ## já pode virar o mago gigante de luz
 var pertences := {}
 var escritos: Array[String] = []        ## papéis já lidos (textos/escritos.json), na ordem em que apareceram
@@ -56,6 +57,8 @@ func _ler(d: Dictionary) -> void:
 	golpes = d.get("golpes", {})
 	poderes.assign(d.get("poderes", []))
 	poder = d.get("poder", "")
+	maos = d.get("maos", false)
+	niveis = d.get("niveis", {})
 	especial = d.get("especial", false)
 	pertences = d.get("pertences", {})
 	escritos.assign(d.get("escritos", []))
@@ -64,7 +67,7 @@ func _ler(d: Dictionary) -> void:
 
 
 func _dados() -> Dictionary:
-	return {"experiencia": experiencia, "golpes": golpes, "poderes": poderes, "poder": poder, "especial": especial, "pertences": pertences, "escritos": escritos, "vida_extra": vida_extra}
+	return {"experiencia": experiencia, "golpes": golpes, "poderes": poderes, "poder": poder, "maos": maos, "niveis": niveis, "especial": especial, "pertences": pertences, "escritos": escritos, "vida_extra": vida_extra}
 
 
 func salvar() -> void:
@@ -92,7 +95,11 @@ func entrar_na_prova(sim: bool) -> void:
 			golpes[g] = true
 		poderes.assign(Poderes.FICHAS.keys())
 		poder = poderes[0]
+		maos = true
 		especial = true
+		niveis = {}
+		for f: String in Poderes.FEITICOS:
+			niveis[f] = 3
 		pertences = {"erva": 5, "raiz": 3, "cinza": 0}
 		mudou.emit()
 	else:
@@ -120,6 +127,32 @@ func aprender(golpe: String) -> bool:
 		return false
 	experiencia -= preco
 	golpes[golpe] = true
+	salvar()
+	return true
+
+
+func nivel(feitico: String) -> int:
+	return clampi(int(niveis.get(feitico, 1)), 1, 3)
+
+
+## Quanto custa levar o feitiço ao próximo nível; 0 se já está no último.
+func preco_do_nivel(feitico: String) -> int:
+	var n := nivel(feitico)
+	return 0 if n >= 3 else Poderes.PRECO_NIVEL[Poderes.FEITICOS[feitico].peso][n]
+
+
+## O Lio já pode usar este feitiço?
+func tem_feitico(feitico: String) -> bool:
+	var a: String = Poderes.FEITICOS[feitico].arma
+	return maos if a == "maos" else a in poderes
+
+
+func melhorar(feitico: String) -> bool:
+	var preco := preco_do_nivel(feitico)
+	if preco == 0 or experiencia < preco or not tem_feitico(feitico):
+		return false
+	experiencia -= preco
+	niveis[feitico] = nivel(feitico) + 1
 	salvar()
 	return true
 

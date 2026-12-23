@@ -1,11 +1,13 @@
 ## Voz: um grito que sai do peito em anéis de símbolos e empurra o ar, a poeira e quem estiver na frente.
 extends Node3D
 
-const LONGE := 10.0
 const ABRE := 40.0                      ## graus para cada lado
 const DURA := 0.62
-const DANO := 26
+const DANO := 26.0
 
+var m: MagicComponent
+var nivel := 1
+var LONGE := 10.0
 var lio: PlayerController
 var _d := Vector3.FORWARD
 var _t := 0.0
@@ -16,9 +18,12 @@ var _cor: Color = Poderes.FICHAS.voz.cor
 var _proxima_poeira := 0.0
 
 
-static func soltar(m: MagicComponent) -> void:
-	var n: Node3D = load("res://scripts/magic/poder_voz.gd").new()
+static func soltar(m: MagicComponent, nivel: int) -> void:
+	var n: Node3D = load("res://scripts/magic/feiticos/voz.gd").new()
 	n.lio = m.lio
+	n.m = m
+	n.nivel = nivel
+	n.LONGE = Feitico.por([10.0, 13.0, 16.0], nivel)
 	var o := m.lio.global_position + Vector3.UP * 1.35
 	n._d = Vector3(sin(m.lio.rumo), 0, cos(m.lio.rumo))
 	n.position = o + n._d * 0.35
@@ -47,9 +52,17 @@ func _ready() -> void:
 	_luz.light_volumetric_fog_energy = 1.2
 	add_child(_luz)
 	var pai := lio.get_parent()
-	EfeitosGolpe.clarao(pai, position, _cor, 2.6, 7.0, 0.4)
+	EfeitosGolpe.clarao(pai, position, _cor, 2.6, 3.6, 0.4)
 	EfeitosGolpe.faiscas(pai, position, _d, _cor, 70, 15.0, 0.012, 30.0)
 	EfeitosGolpe.selo(pai, lio.global_position, 3.2, _cor, 0.8, 1.2, 0.45)
+	var l: float = Feitico.por(Feitico.LARGURA, nivel)
+	Feitico.jato(pai, position, position + _d * LONGE * 0.9, Vector2(0.25, LONGE * 0.26), 0.8, 0.9 * l, "voz", 0.70, Feitico.quantas(nivel))
+	for i in 2 + nivel:
+		Feitico.choque(pai, position + _d * LONGE * (0.10 + 0.24 * i), _d, Vector2(0.4 + 0.5 * i, 1.4 + 0.95 * i), 0.42 * l, "voz", 0.45, 3, {"espera": 0.09 * i})
+	Sopro.bater(lio.global_position + _d * 2.0, LONGE, 1.7)
+	if nivel == 3:
+		EfeitosGolpe.onda(pai, lio.global_position, 4.0, _cor, 1.0)
+		EfeitosGolpe.entulho(pai, lio.global_position + _d * 2.0, 10, 5.0)
 	Sons.tocar("voz_grita", position, 5.0)
 	lio.camera.tremer(0.07)
 	lio.camera.empurrar(-0.16)
@@ -80,6 +93,6 @@ func _physics_process(dt: float) -> void:
 		v.y = 0.0
 		if not a in _feridos and v.length() < frente + 0.5 and (rad_to_deg(v.angle_to(_d)) < ABRE or v.length() < 1.6):
 			_feridos.append(a)
-			a.levar_golpe("voz", lio.global_position, DANO, {"postura": 1.0, "empurra": 8.0 * (1.0 - 0.6 * v.length() / LONGE), "poder": "voz", "tonteia": true})
+			a.levar_golpe("voz", lio.global_position, roundi(DANO * Feitico.por(Feitico.DANO, nivel)), {"arma": "cajado", "feitico": true, "postura": 1.0, "empurra": 8.0 * (1.0 - 0.6 * v.length() / LONGE), "poder": "voz", "tonteia": true})
 	if _t > DURA * 2.3:
 		queue_free()

@@ -69,7 +69,7 @@ for _i, _f in enumerate((.20, .36, .52, .68)):               # quatro lascas par
 TALHAR = gesto((0, G._calmo), (.13, _talha), *_LASCAS, (.86, dict(m=(-.18, -.40, .84), l=(.12, -.44, .92), u=(.30, -.40, .70), c=(8, 0), t=(24, 0, 0))), (1, G._calmo))
 
 # ---------------------------------------------------------------- diante da fogueira. Tronco a 40 cm do chão
-_no_tronco = dict(q=(0, .06, -.50), h=(0, 4, 0), t=(24, 0, 0), c=(6, 0), e=(-.05, -.42, 0, 0), d=(.06, -.34, 0, 0), L=(.13, -.46, .58), Lf=(-.35, -.75, -.40), Lp=(-.35, .10, -1), Lc=.30,
+_no_tronco = dict(q=(0, .06, -.50), h=(0, 2, 0), t=(15, 0, 0), c=(6, 0), e=(-.05, -.42, 0, 0), d=(.06, -.34, 0, 0), L=(.13, -.46, .58), Lf=(-.35, -.75, -.40), Lp=(-.35, .10, -1), Lc=.30,
                   R=(-.15, -.44, .60), Rf=(.35, -.70, -.45), Rp=(.35, .10, -1), Rc=.36)
 
 
@@ -78,18 +78,28 @@ _costas_u = V((-.477, -.10, .873))
 _costas_m = G.A['UpperChest'] + V((.02, .235, .02)) + _costas_u * .40
 GUARDAR = gesto(
     (0, G._calmo),
-    (.20, dict(m=(-.47, -.17, 1.33), u=(-.08, -.24, 1), t=(6, -2, -8), c=(0, 2))),
-    (.40, dict(m=(-.47, .06, 1.62), u=(-.28, -.34, .86), P=(-1, .1, -.1), t=(5, -5, -14), c=(4, -10))),
-    (.54, dict(m=tuple(_costas_m), u=tuple(_costas_u), P=(-.9, -.35, .30), t=(8, -4, -10), c=(6, -8))),
-    (.72, dict(m=tuple(_costas_m - _costas_u * .03), t=(9, -3, -8))),
-    (.86, dict(m=(-.46, -.10, 1.50), u=(-.35, -.10, .90), P=(-1, .1, -.2), t=(6, -2, -5), c=(2, 0))),
-    (1, dict(G._calmo, m=(-.42, -.14, 1.06), P=(-.7, .55, -.55))))
+    (.22, dict(m=(-.50, -.20, 1.28), u=(-.16, -.36, .92), t=(0, -2, -8), c=(-1, 2), P=(-.9, .35, -.35))),
+    (.40, dict(m=(-.47, .06, 1.62), u=(-.28, -.34, .86), P=(-1, .1, -.1), t=(0, -4, -14), c=(0, -10))),
+    (.54, dict(m=tuple(_costas_m), u=tuple(_costas_u), P=(-.9, -.35, .30), t=(2, -3, -10), c=(2, -8))),
+    (.72, dict(m=tuple(_costas_m - _costas_u * .03), t=(2, -2, -8))),
+    (.86, dict(m=(-.46, -.10, 1.50), u=(-.35, -.10, .90), P=(-1, .1, -.2), t=(0, -2, -5), c=(0, 0))),
+    (1, dict(G._calmo, P=(-.7, .55, -.55))))
+
+
+# no meio da luta: o cajado sai das costas por cima do ombro e já desce batendo
+SAQUE = gesto(
+    (0, dict(q=(0, .02, -.10), h=(-16, 4, 0), t=(0, -3, -20), c=(-2, 26), e=(-.02, -.24, 0, 0), d=(-.02, .24, 0, 10), b=(60, 16, 70), m=tuple(_costas_m), u=tuple(_costas_u), P=(-.9, -.35, .30), g=-6)),
+    (.18, dict(m=tuple(_costas_m + V((.0, .02, .16))), t=(-6, -2, -24), q=(-.02, .06, -.06), b=(84, 14, 50))),
+    (.36, dict(q=(0, .0, .0), h=(-6, -4, 0), t=(-14, 0, -10), c=(6, 12), e=(-.02, -.44, .10, 0), d=(0, .22, .02, 24), m=(-.16, -.06, 1.88), u=(-.14, .50, .85), P=(-.8, .3, .2), b=(60, 30, 40))),
+    (.52, dict(q=(.02, -.22, -.30), h=(14, 16, 0), t=(30, -3, 18), c=(-22, -10), e=(-.02, -.68, 0, 0), d=(0, .28, 0, 52), m=(.02, -.70, .92), u=(.12, -.96, -.22), P=(-.7, .55, -.55), b=(-30, 44, 40))),
+    (.68, dict(q=(.02, -.22, -.31), m=(.04, -.66, .84), u=(.16, -.92, -.34))),
+    (1, dict(GUARDA)))
 
 
 def sentado_fogo(f):
-    """Curvado para o calor, as mãos soltas entre os joelhos."""
+    """Sentado diante do fogo, costas firmes, os antebraços nos joelhos."""
     r, l = onda(f), onda(f, .3)
-    return livre((0, dict(_no_tronco, t=(24 + 1.4 * r, 0, 2 * l), c=(8 - r, 5 * l), L=(.13, -.46 + .006 * l, .58 + .004 * r), R=(-.15, -.44, .60 + .005 * r))), (1, {}))(0)
+    return livre((0, dict(_no_tronco, t=(15 + 1.4 * r, 0, 2 * l), c=(8 - r, 5 * l), L=(.13, -.46 + .006 * l, .58 + .004 * r), R=(-.15, -.44, .60 + .005 * r))), (1, {}))(0)
 
 
 _espeto = dict(m=(-.17, -.50, .66), u=(.10, -.95, .22), j=0, k=1, l=(.17, -.40, .60))
@@ -149,6 +159,6 @@ ABAFA = livre(                                               # bate com o casaco
 def lista():
     c = {'lanca_mira': (mira_lanca, 3.4, True, V()), 'sentado_fogo': (sentado_fogo, 4.6, True, V()), 'assa': (assa, 5.0, True, V())}
     for n, fn, seg in (('arremesso', ARREMESSO, .95), ('talhar', TALHAR, 5.2), ('come_carne', COME_CARNE, 9.0), ('fogo_peito', FOGO_PEITO, 2.2), ('fogo_circulo', FOGO_CIRCULO, 2.0), ('fogo_palma', FOGO_PALMA, 1.5),
-                       ('guardar', GUARDAR, 1.25), ('puxar', lambda f: GUARDAR(1 - f), 1.15), ('feitico', FEITICO, 4.2), ('queimou', QUEIMOU, 3.0), ('abafa', ABAFA, 2.6)):
+                       ('guardar', GUARDAR, .95), ('puxar', lambda f: GUARDAR(1 - f), .80), ('saque', SAQUE, .72), ('feitico', FEITICO, 4.2), ('queimou', QUEIMOU, 3.0), ('abafa', ABAFA, 2.6)):
         c[n] = (fn, seg, False, V())
     return c

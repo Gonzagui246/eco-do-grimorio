@@ -61,7 +61,7 @@ static func ar(pai: Node, p: Vector3, tam: float, cor: Color, dura := 0.45, forc
 
 ## Faíscas compridas que voam para `d` e quicam para o chão.
 static func faiscas(pai: Node, p: Vector3, d: Vector3, cor: Color, n: int, vel: float, tam := 0.012, abre := 55.0) -> void:
-	var g := Efeitos.particulas(p, _menos(n), 0.65, Vector2(tam, tam * 7.0), cor.lerp(Color.WHITE, 0.45), Color(cor, 0.0), vel, 0.06, 7.0, Vector3(0, -9.0, 0))
+	var g := Efeitos.particulas(p, _menos(n), 0.75, Vector2(tam * 0.75, tam * 6.0), cor.lerp(Color(1.0, 0.95, 0.85), 0.18), Color(cor.r, cor.g * 0.5, cor.b * 0.4, 0.0), vel, 0.06, 4.2, Vector3(0, -9.0, 0))
 	var m: ParticleProcessMaterial = g.process_material
 	m.direction = d
 	m.spread = abre
@@ -70,7 +70,9 @@ static func faiscas(pai: Node, p: Vector3, d: Vector3, cor: Color, n: int, vel: 
 	m.damping_max = 4.0
 	g.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
 	((g.draw_pass_1 as QuadMesh).material as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
-	Efeitos.uma_vez(pai, g, 1.0)
+	m.scale_min = 0.35
+	m.scale_max = 1.25
+	Efeitos.uma_vez(pai, g, 1.1)
 
 
 ## Um golpe pegou: lascas de luz para trás, um clarão curto e o ar que treme.
@@ -93,7 +95,10 @@ static func tapete(mundo: World3D, c: Vector3, raio: float, partes := 14) -> Arr
 			var q := Vector2(i, j) / partes * 2.0 - Vector2.ONE
 			var p := c + Vector3(q.x, 0, q.y) * raio
 			var h := e.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.2, p + Vector3.DOWN * 1.6, 1))
-			v.append(Vector3(q.x * raio, (h.position.y - c.y if h else 0.0) + 0.035, q.y * raio))
+			var alto: float = h.position.y - c.y if h else 0.0
+			if alto > 0.35 + q.length() * raio * 0.28:          # em cima de um boneco, de um muro: segue rente ao chão
+				alto = 0.0
+			v.append(Vector3(q.x * raio, alto + 0.035, q.y * raio))
 			u.append(q)
 			if i < partes and j < partes:
 				var k := j * (partes + 1) + i
@@ -203,13 +208,78 @@ static func torroes(pai: Node, p: Vector3, raio: float, n: int, vel: float) -> v
 
 ## Pancada no chão: onda de luz, rachaduras, poeira e pedra.
 static func onda(pai: Node3D, p: Vector3, raio: float, cor: Color, magia: float, simbolos := 0.0) -> void:
+	Sopro.bater(p, raio * 1.6, clampf(raio * 0.35, 0.4, 1.4))
 	poeira(pai, p, raio, int(8 + raio * 6), 1.0 + raio * 0.6)
 	torroes(pai, p, raio * 0.6, int(10 + raio * 9), 2.0 + raio * 0.7)
 	if magia > 0.0:
-		selo(pai, p, raio, cor, simbolos, 1.1 + 0.5 * simbolos, 1.0)
-		clarao(pai, p + Vector3.UP * 0.35, cor, raio * 1.1, 2.0 + raio, 0.40)
+		selo(pai, p, raio, cor, simbolos, 1.1 + 0.5 * simbolos, 0.42)
+		clarao(pai, p + Vector3.UP * 0.35, cor, raio * 1.0, 1.0 + raio * 0.45, 0.40)
 		faiscas(pai, p + Vector3.UP * 0.1, Vector3.UP, cor, int(20 + raio * 16), 3.0 + raio * 1.6, 0.013, 75.0)
 		ar(pai, p + Vector3.UP * 0.5, raio * 2.4, cor, 0.5)
+
+
+## Queimado com rachaduras que ardem e esfriam. Fica `dura` segundos no chão; as mais velhas saem quando há marcas demais.
+static var _marcas: Array[MeshInstance3D] = []
+
+static func marca(pai: Node3D, p: Vector3, raio: float, cor: Color, racha := 1.0, dura := 26.0) -> void:
+	var m := MeshInstance3D.new()
+	var s := ShaderMaterial.new()
+	s.shader = preload("res://shaders/marca.gdshader")
+	s.set_shader_parameter("ruido", Caminhante.ruido())
+	s.set_shader_parameter("cor", cor)
+	s.set_shader_parameter("racha", racha)
+	s.set_shader_parameter("semente", randf())
+	m.mesh = tapete(pai.get_world_3d(), p, raio, 10 if raio < 2.5 else 16)
+	m.material_override = s
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.position = p
+	m.sorting_offset = -2.0
+	pai.add_child(m)
+	_marcas = _marcas.filter(func(x: Variant) -> bool: return is_instance_valid(x))
+	_marcas.append(m)
+	if _marcas.size() > (6 if MateriaisCenario.leve else 16):
+		_marcas.pop_front().queue_free()
+	var t := m.create_tween()
+	t.tween_method(func(k: float) -> void: s.set_shader_parameter("quente", k * k), 1.0, 0.0, minf(6.5, dura * 0.6))
+	t.tween_interval(maxf(0.1, dura - 10.0))
+	t.tween_method(func(k: float) -> void: s.set_shader_parameter("some", k), 0.0, 1.0, 3.5)
+	t.tween_callback(m.queue_free)
+
+
+## Pedras de verdade arrancadas do chão: voam, quicam, rolam e ficam um tempo por ali.
+static var _entulho: Array[RigidBody3D] = []
+
+static func entulho(pai: Node3D, p: Vector3, n: int, vel: float, tam := 0.09) -> void:
+	_entulho = _entulho.filter(func(x: Variant) -> bool: return is_instance_valid(x))
+	for i in _menos(n):
+		if _entulho.size() > 26:
+			_entulho.pop_front().queue_free()
+		var b := RigidBody3D.new()
+		var r := tam * randf_range(0.55, 1.5)
+		var f := CollisionShape3D.new()
+		f.shape = SphereShape3D.new()
+		f.shape.radius = r * 0.8
+		b.add_child(f)
+		var m := MeshInstance3D.new()
+		m.mesh = pedra()
+		m.material_override = material_pedra()
+		m.scale = Vector3.ONE * r
+		b.add_child(m)
+		b.collision_layer = 0
+		b.collision_mask = 1
+		b.mass = 2.0
+		b.angular_damp = 1.4
+		var a := randf() * TAU
+		var d := Vector3(sin(a), 0, cos(a))
+		b.position = p + d * randf_range(0.1, 0.5) + Vector3.UP * (r + 0.12)
+		b.linear_velocity = (d * randf_range(0.4, 1.0) + Vector3.UP * randf_range(0.7, 1.3)) * vel
+		b.angular_velocity = Vector3(randf_range(-9, 9), randf_range(-9, 9), randf_range(-9, 9))
+		pai.add_child(b)
+		_entulho.append(b)
+		var t := b.create_tween()
+		t.tween_interval(randf_range(6.0, 9.0))
+		t.tween_property(m, "scale", Vector3.ONE * 0.001, 0.8)
+		t.tween_callback(b.queue_free)
 
 
 ## Colunas curtas de luz que rompem o chão num círculo.
@@ -257,14 +327,29 @@ static func coluna(pai: Node, p: Vector3, raio: float, alto: float, cor: Color, 
 static func do_golpe(lio: PlayerController, g: Dictionary, frente: Vector3, cor: Color, magia: float, tam := 1.0) -> void:
 	var pai: Node3D = lio.get_parent()
 	var p := lio.global_position
+	var tinta: String = lio.get_node("CombatComponent").rastro.nome_da_cor
 	match g.efeito:
 		"onda":
-			onda(pai, p + frente * (1.35 if g.raio < 2.5 else 0.7) * tam, g.raio * tam, cor, magia, 1.0 if tam > 1.0 else 0.0)
-			Sons.tocar("chao_bate", p, -2.0 if g.raio * tam > 2.0 else -8.0, (1.0 if g.raio > 2.0 else 1.3) / sqrt(tam))
-		"runas":
-			onda(pai, p, g.raio * tam, cor, magia, 1.0)
+			var o := p + frente * (1.35 if g.raio < 2.5 else 0.7) * tam
+			var r: float = g.raio * tam
+			onda(pai, o, r, cor, magia, 1.0 if tam > 1.0 else 0.0)
 			if magia > 0.0:
-				pilares(pai, p, g.raio * tam, cor, 9 if not MateriaisCenario.leve else 5)
+				Feitico.roda(pai, Transform3D(Basis(), o + Vector3.UP * 0.22 * tam), Vector2(r * 0.25, r * 1.5), 0.50 * r * 0.6, tinta, 0.50, 3 if g.raio < 2.5 else 5, {"inclina": 8.0, "deita": 0.7})
+				if g.raio > 2.5:
+					Feitico.redemoinho(pai, Transform3D(Basis(), o), Vector2(0.3, r * 0.55), Vector2(-0.1, 2.6 * tam), 0.8, 0.6 * tam, tinta, 0.60, 4, {"janela": 0.7})
+				marca(pai, o, r * 0.85, cor, 0.8, 16.0)
+			if g.raio > 2.0:
+				entulho(pai, o, 5, 3.8 * sqrt(tam), 0.08 * tam)
+			Sons.tocar("chao_bate", p, -2.0 if r > 2.0 else -8.0, (1.0 if g.raio > 2.0 else 1.3) / sqrt(tam))
+		"runas":
+			var r: float = g.raio * tam
+			onda(pai, p, r, cor, magia, 1.0)
+			if magia > 0.0:
+				pilares(pai, p, r, cor, 9 if not MateriaisCenario.leve else 5)
+				Feitico.redemoinho(pai, Transform3D(Basis(), p), Vector2(r * 0.35, r * 0.85), Vector2(0.0, 3.2 * tam), 0.8, 0.75 * tam, tinta, 0.75, 5, {"janela": 0.75})
+				Feitico.roda(pai, Transform3D(Basis(), p + Vector3.UP * 0.2), Vector2(0.4, r * 1.35), 0.9 * tam, tinta, 0.55, 4, {"inclina": 5.0, "deita": 0.8})
+				marca(pai, p, r * 0.8, cor, 1.0, 20.0)
+			entulho(pai, p, 6, 4.2 * sqrt(tam), 0.08 * tam)
 			Sons.tocar("chao_bate", p, 0.0, 0.85 / sqrt(tam))
 			if magia > 0.0:
 				Sons.tocar("selo", p, -3.0)
@@ -273,29 +358,42 @@ static func do_golpe(lio: PlayerController, g: Dictionary, frente: Vector3, cor:
 			poeira(pai, p + frente * 1.1 * tam, 0.6 * tam, 7, 1.0)
 			if magia > 0.0:
 				faiscas(pai, p + frente * 1.2 * tam + Vector3.UP * 0.3, Vector3.UP, cor, 60, 9.0 * sqrt(tam), 0.014, 18.0)
-				coluna(pai, p + frente * 1.3 * tam, 0.30 * tam, 3.0 * tam, cor, 0.5)
+				Feitico.redemoinho(pai, Transform3D(Basis(), p + frente * 1.1 * tam), Vector2(0.55, 0.25) * tam, Vector2(0.0, 3.0 * tam), 1.1, 0.55 * tam, tinta, 0.50, 3, {"janela": 0.7})
 		"ponta":
 			if magia > 0.0:
 				var o := p + Vector3.UP * 1.15 * tam + frente * 1.5 * tam
+				Feitico.jato(pai, o - frente * 0.6 * tam, o + frente * 1.9 * tam, Vector2(0.06, 0.30) * tam, 1.2, 0.30 * tam, tinta, 0.32, 3)
 				faiscas(pai, o, frente, cor, 34, 13.0, 0.011 * sqrt(tam), 9.0)
 				clarao(pai, o + frente * 0.5, cor, 0.9 * tam, 2.4, 0.16)
-		"palma":
-			var o := p + Vector3.UP * 1.2 * tam + frente * 0.9 * tam
-			var fogo := Efeitos.chamas(_menos(46), 0.55, Vector2(0.45, 0.80) * tam, 8.5 * sqrt(tam), 0.15 * tam, 0.36, Vector3(0, 1.5, 0))
-			(fogo.process_material as ParticleProcessMaterial).direction = frente
-			(fogo.process_material as ParticleProcessMaterial).spread = 24.0
-			(fogo.process_material as ParticleProcessMaterial).damping_min = 8.0
-			(fogo.process_material as ParticleProcessMaterial).damping_max = 12.0
-			fogo.position = o
-			Efeitos.uma_vez(pai, fogo, 1.0)
-			faiscas(pai, o, frente, BolaFogo.COR, 60, 12.0, 0.013, 26.0)
-			clarao(pai, o, BolaFogo.COR, 1.9 * tam, 7.0, 0.30)
-			ar(pai, o + frente * 0.4, 2.8, BolaFogo.COR, 0.4)
+		"murro":
+			# um soco cheio empurra o ar e levanta poeira do chão batido
+			ar(pai, p + Vector3.UP * 1.15 + frente * 1.15, 1.9, Color(1.0, 0.86, 0.66), 0.32, 0.9)
+			poeira(pai, p + frente * 0.7, 0.5, 7, 1.7)
+			Sopro.bater(p + frente * 0.8, 1.8, 0.55)
 		"":
 			# até os cortes simples do gigante riscam o chão
 			if tam > 1.0:
 				onda(pai, p + frente * 1.75 * tam, 0.95 * tam, cor, magia)
 				Sons.tocar("chao_bate", p, -8.0, 0.8)
+
+
+## Golpe de mãos ou pés: com a magia acordada, um anel e um sopro curto saem do punho para a frente.
+static func soco(lio: PlayerController, nome: String, g: Dictionary, frente: Vector3, acertou: bool, magia: float) -> void:
+	var pai: Node3D = lio.get_parent()
+	var e: Skeleton3D = lio.visual.find_child("Skeleton3D", true, false)
+	var o := e.global_transform * e.get_bone_global_pose(e.find_bone(RastroCajado.MEMBROS[g.punho])).origin
+	var pesa := clampf(g.dano / 14.0, 0.55, 1.5)
+	if magia <= 0.0:
+		if acertou:
+			ar(pai, o + frente * 0.15, 1.1 * pesa, Color(1.0, 0.92, 0.82), 0.22, 0.7)
+		return
+	var cor: Color = Poderes.MAOS.cor
+	if nome != "m_giro" and nome != "m_meia":
+		Feitico.choque(pai, o + frente * 0.18, frente, Vector2(0.12, 0.72 * pesa), 0.30 * pesa, "maos", 0.26, 2)
+		Feitico.jato(pai, o - frente * 0.35, o + frente * (0.8 + 0.6 * pesa), Vector2(0.10, 0.32 * pesa), 0.9, 0.30 * pesa, "maos", 0.30, 2)
+	if acertou:
+		clarao(pai, o + frente * 0.2, cor, 0.9 * pesa, 2.6 * pesa, 0.18)
+		faiscas(pai, o, frente, cor, int(22 * pesa), 8.0, 0.011, 42.0)
 
 
 ## A esquiva deixa o chão riscado; com magia, fitas e brasas ficam no lugar de onde ele saiu.

@@ -213,7 +213,7 @@ func _abrir_caderno() -> void:
 
 func _pausa() -> void:
 	get_tree().paused = true
-	menu.abrir("Pausa", "", {"voltar": "Voltar ao jogo", "caderno": "Caderno", "menu": "Tela inicial", "sair": "Sair"})
+	menu.abrir("Pausa", "", {"voltar": "Voltar ao jogo", "caderno": "Caderno", "menu": "Tela inicial", "sair": "Sair"}, true)
 	var o: String = await menu.escolheu
 	get_tree().paused = false
 	if o == "caderno":

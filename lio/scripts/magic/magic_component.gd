@@ -1,22 +1,23 @@
-## Conjurações do Lio: o fogo da mão (a história libera no templo) e o poder aceso no cajado (poderes.gd).
-## Quem recebe o botão é o CombatComponent; aqui ficam a mira, o preparo e a hora de soltar.
+## Os feitiços do Lio: um leve (F) e um pesado (G) para a arma que está na mão, cada um com a sua recarga, e as magias do gigante.
+## As fichas estão em poderes.gd; o que cada um faz, em feiticos/. Saem no toque: não há barra a gastar nem botão a segurar.
 class_name MagicComponent
 extends Node
 
 signal conjurou(qual: String)
-signal sem_concentracao
+signal ainda_nao(peso: String)          ## pediu antes de a recarga acabar
 
 const S := PlayerStateMachine.State
-const MAO := {"nome": "Fogo da mão", "anim": "conjurar", "solta": 0.60, "fim": 0.98, "custo": 0.0, "recarga": 1.1, "som": "fogo_junta"}
-const LEMBRA := 0.35
+const LEMBRA := 0.40
 
-var liberado := false                   ## o fogo da mão
+var liberado: bool:                     ## a magia das mãos: só depois do templo
+	get: return Progresso.maos
+	set(v): Progresso.maos = v
 var mira: Node3D                        ## quem vai receber
 var ponto := Vector3.ZERO               ## onde vai bater
-var _bola := BolaFogo.new()
+var recargas := {}                      ## feitiço -> segundos que ainda faltam
+var _bola := BolaFogo.new()             ## a chama na palma, nos feitiços das mãos
 var _pedido := ""
 var _pedido_ha := INF
-var _espera := 0.0
 var _lancou := false
 var _qual := ""
 var _ficha := {}
@@ -34,12 +35,42 @@ func _ready() -> void:
 	b.add_child(_bola)
 
 
-## "mao" = fogo da mão; "" = o poder aceso no cajado, ou a mão se não houver nenhum.
-func pedir(qual := "mao") -> void:
-	if combate.especial.ativo and not Poderes.GIGANTE.has(qual):
-		qual = "chuva"                      # gigante, a magia é outra
-	_pedido = qual if qual != "" else Progresso.poder if Progresso.poder != "" else "mao"
+## O feitiço que o botão "leve" ou "pesado" solta agora; vazio se a arma na mão ainda não tem magia.
+func qual(peso: String) -> String:
+	if combate.especial.ativo:
+		return "chuva"                      # gigante, a magia é outra
+	if combate.arma == "maos" and not liberado:
+		return ""
+	return Poderes.da_arma(combate.arma).get(peso, "")
+
+
+func ficha(f: String) -> Dictionary:
+	return Poderes.GIGANTE[f] if Poderes.GIGANTE.has(f) else Poderes.FEITICOS[f]
+
+
+## 0 = acabou de sair, 1 = pronto.
+func pronto(f: String) -> float:
+	var r: float = ficha(f).recarga
+	return 1.0 if r <= 0.0 else 1.0 - clampf(recargas.get(f, 0.0) / r, 0.0, 1.0)
+
+
+## `o_que`: "leve", "pesado" ou uma magia do gigante.
+func pedir(o_que: String) -> void:
+	var f := o_que if Poderes.GIGANTE.has(o_que) else qual(o_que)
+	if f == "":
+		return
+	if recargas.get(f, 0.0) > LEMBRA:
+		ainda_nao.emit(o_que)
+		Sons.tocar("aviso", Vector3.INF, -18.0, 0.6)
+		return
+	_pedido = f
 	_pedido_ha = 0.0
+
+
+## Quem luta bem recarrega mais depressa: cada golpe que acerta tira um pouco da espera.
+func adianta(s: float) -> void:
+	for f: String in recargas:
+		recargas[f] = maxf(0.0, recargas[f] - s)
 
 
 ## A ponta do cajado, de onde saem os poderes.
@@ -47,41 +78,62 @@ func ponta() -> Vector3:
 	return combate.rastro.global_transform * RastroCajado.PONTAS[0][0]
 
 
+## Direção plana até quem vai receber.
+func para_o_alvo() -> Vector3:
+	var d := (mira.global_position if is_instance_valid(mira) else ponto) - lio.global_position
+	d.y = 0.0
+	return d.normalized() if d.length() > 0.3 else Feitico.frente(lio)
+
+
+## O lugar no chão onde o feitiço cai, no máximo a `longe` metros.
+func no_chao(longe: float) -> Vector3:
+	var d := (mira.global_position if is_instance_valid(mira) else ponto) - lio.global_position
+	if not is_instance_valid(mira):
+		d = d.limit_length(minf(longe, 6.0))
+	return lio.global_position + d.limit_length(longe)
+
+
 func _physics_process(dt: float) -> void:
 	_pedido_ha += dt
-	_espera = maxf(0.0, _espera - dt)
+	for f: String in recargas:
+		recargas[f] = maxf(0.0, recargas[f] - dt)
 	if lio.estados.atual == S.CAST:
 		_conjurando()
 		return
 	_bola.forca = move_toward(_bola.forca, 0.0, dt * 6.0)
-	if _pedido_ha < LEMBRA and _espera <= 0.0 and lio.controlavel and not lio.agachado and lio.is_on_floor() and _da_para_comecar():
+	if _pedido_ha < LEMBRA and recargas.get(_pedido, 0.0) <= 0.0 and lio.controlavel and not lio.levando and lio.is_on_floor() and _da_para_comecar():
 		_comecar()
 
 
-## Livre, ou no fim de um golpe: o poder também entra na sequência.
+## Livre, saindo da esquiva ou logo depois de um golpe acertar: o feitiço entra na sequência.
 func _da_para_comecar() -> bool:
 	if lio.estados.livre():
 		return true
-	return lio.estados.atual in [S.ATTACK_LIGHT, S.ATTACK_HEAVY] and lio.estados.tempo > 0.42
+	return lio.estados.atual in [S.ATTACK_LIGHT, S.ATTACK_HEAVY] and combate.ja_bateu()
 
 
 func _comecar() -> void:
 	_pedido_ha = INF
 	_qual = _pedido
-	_ficha = MAO if _qual == "mao" else Poderes.GIGANTE[_qual] if Poderes.GIGANTE.has(_qual) else Poderes.FICHAS[_qual]
-	if combate.concentracao < _ficha.custo:
-		sem_concentracao.emit()
-		Sons.tocar("aviso", Vector3.INF, -18.0, 0.6)
-		return
-	combate.concentracao -= _ficha.custo
+	_ficha = ficha(_qual)
 	_lancou = false
+	if lio.agachado:
+		lio.alternar_agachado()
+		if lio.agachado:
+			return
+	combate.largar_golpe()
 	lio.estados.trocar(S.IDLE, true)
 	lio.estados.trocar(S.CAST, true)
 	lio.animador.tocar(_ficha.anim)
 	lio.freio_da_acao = 10.0
 	_apontar()
+	lio.virar_para(ponto, true)
 	if _qual == "mago":
 		combate.especial.preparar()
+	elif _ficha.has("arquivo"):
+		var s: GDScript = load("res://scripts/magic/feiticos/%s.gd" % _ficha.arquivo)
+		if s.has_method("juntar"):
+			s.juntar(self, Progresso.nivel(_qual))
 	if _ficha.som != "":
 		Sons.tocar(_ficha.som, lio.global_position + Vector3.UP * 1.3, 0.0, randf_range(0.97, 1.05))
 
@@ -89,36 +141,46 @@ func _comecar() -> void:
 func _conjurando() -> void:
 	var t := lio.estados.tempo
 	if t < _ficha.solta:
-		if _qual == "mao":
-			_bola.forca = smoothstep(0.02, 0.42, t)
-			_bola.abre = lerpf(1.9, 0.75, smoothstep(0.0, 0.5, t))          # os anéis vêm de fora e se fecham na palma
+		if combate.arma == "maos" and _ficha.has("arquivo"):
+			_bola.forca = 0.8 * smoothstep(0.02, _ficha.solta * 0.8, t)
+			_bola.abre = lerpf(1.9, 0.75, smoothstep(0.0, 0.5, t))
 		_apontar()
+		# o corpo não fica preso: até soltar, a esquiva ainda corta o gesto (e não gasta o feitiço)
+		if _qual != "mago" and t < _ficha.solta * 0.7 and combate.quer("esquivar"):
+			_acaba()
 	elif not _lancou:
 		_lancou = true
 		_bola.forca = 0.0
-		_espera = _ficha.recarga
-		if _qual == "mao":
-			var de := _bola.global_position
-			FeiticoFogo.lancar(lio.get_parent(), de, ponto, lio, mira).name = "Fogo"
-			lio.camera.tremer(0.014)
-			Sons.tocar("fogo_lanca", de, 2.0, randf_range(0.95, 1.05))
-		elif Poderes.GIGANTE.has(_qual):
+		recargas[_qual] = _ficha.recarga
+		if Poderes.GIGANTE.has(_qual):
 			combate.especial.soltar(_qual)
 		else:
-			load(_ficha.efeito).soltar(self)
+			load("res://scripts/magic/feiticos/%s.gd" % _ficha.arquivo).soltar(self, Progresso.nivel(_qual))
 		conjurou.emit(_qual)
-	if t >= _ficha.fim:
-		lio.freio_da_acao = 14.0
-		lio.estados.trocar(S.IDLE, true)
+	if t >= _ficha.fim or _lancou and t > _ficha.solta + 0.22 and combate.quer(""):
+		_acaba()
+
+
+func _acaba() -> void:
+	_bola.forca = 0.0
+	lio.freio_da_acao = 14.0
+	lio.estados.trocar(S.IDLE, true)
 
 
 ## Quem está perto do centro da tela; se ninguém estiver, o inimigo que o Lio encara; por fim, o ponto que a câmera olha.
+## Com as mãos vazias a magia é de perto: vale quem estiver ao alcance, para onde o jogador aponta.
 func _apontar() -> void:
 	var cam := lio.camera.cam
 	var o := cam.global_position
 	var f := -cam.global_basis.z
 	var espaco := lio.get_world_3d().direct_space_state
 	mira = null
+	if combate.arma == "maos" and not combate.especial.ativo:
+		var d := lio.comando()
+		mira = combate._alvo_perto(d if d.length() > 0.1 else Feitico.frente(lio), 7.0)
+		ponto = mira.global_position + Vector3.UP * 1.15 if mira else lio.global_position + (d.normalized() if d.length() > 0.1 else Feitico.frente(lio)) * 4.0 + Vector3.UP * 1.15
+		lio.virar_para(ponto)
+		return
 	var nota := INF
 	for a: Node3D in get_tree().get_nodes_in_group("alvo"):
 		var p := a.global_position + Vector3.UP * 1.15
@@ -132,7 +194,7 @@ func _apontar() -> void:
 			continue
 		nota = ang + d * 0.4
 		mira = a
-	if not mira and is_instance_valid(combate.alvo) and not lio.em_foco() and combate.alvo.global_position.distance_to(lio.global_position) < 6.0:
+	if not mira and is_instance_valid(combate.alvo) and not lio.em_foco() and combate.alvo.global_position.distance_to(lio.global_position) < 9.0:
 		mira = combate.alvo
 	if mira:
 		ponto = mira.global_position + Vector3.UP * 1.15

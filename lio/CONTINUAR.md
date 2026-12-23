@@ -1,3 +1,21 @@
+# Trabalho da noite (22/12, 23h25 em diante): LER PRIMEIRO
+
+Pedido inteiro em `contexto/PEDIDOS.md` (22/12, 23h25) e decisões em `contexto/DECISOES.md` ("a noite de trabalho"). Ele dorme: **não perguntar nada**. Ramo `claude/project-thread-7kzhe8`, nunca o main. Etiqueta `antes-da-noite` = como estava antes. Cópia do que muda: `backup/2026-12-22_noite/` (só neste PC, não vai para o git).
+
+**Ordem:** 1 base · 2 Lio (movimento e aparência) · 3 combate mãos e cajado · 4 Carvalhal inteiro · 5 escrituras e história · 6 outros reinos (Moinho, Santa Pedra, Vau, Ribeira, Alta, Olmo, castelo) · 7 cenas em vídeo no Blender · relatório `docs/RELATORIO_DA_NOITE.md` e jogo aberto na tela inicial.
+
+**Onde está cada parte** (atualizar sempre que uma mudar):
+| Parte | Estado |
+|---|---|
+| 1 Base | feita: os três testes passam no commit 8edc538 (entrada da jornada confirmada) |
+| 2 Lio, movimento | feito e gravado no `lio.glb`: postura ereta, corrida, guarda das mãos, quedas, gestos de espera. Falta filmar de costas e tirar as falas de velho |
+| 2 Lio, aparência | esperando o gerador de imagem local (`D:\Jogo Mago\Ferramentas\imagem_local`) |
+| 3 Combate | feito: `golpes.gd` (fichas por arma), `poderes.gd` (dez feitiços, três níveis), `magic/feiticos/`, `fita_larga.gd`, `marca.gdshader`, `sopro.gd`, árvore por arma no caderno, controles na pausa. Fotos: `FOTO=rajada1,explosao3,socos,troca1,caderno_maos,pausa … -- --luta --fotos=<pasta>`; `TIPO=bruto` escolhe o monstro; `FILME=maos:LLL,maos:1LP` filma |
+| 3 Inimigos | feito: fraqueza por arma (`fraco` em `fichas_monstros.gd`): casca de pedra que os punhos quebram, corpo de fumaça que só o cajado corta; brilho na garra antes do golpe, vermelho derruba; investida, cerco, bruto. Modelos: `blender --background --python blender/caminhante.py -- --tipo caminhante|bruto|forjador` |
+| 4 Carvalhal | em andamento: `scripts/historia/estrada.gd` (lebre, fogueira, lago, cabana, templo) e a região da aldeia |
+| 5 a 7 | não começadas |
+
+---
 # Continuar no Claude Code do PC (22/12, 20h15)
 
 O trabalho do Lio roda todo no PC de casa; a nuvem parou de editar. Onde este arquivo ou o `CENAS.md` ainda falarem em "nuvem", agora é aqui.
@@ -9,7 +27,7 @@ O trabalho do Lio roda todo no PC de casa; a nuvem parou de editar. Onde este ar
 - **Agora (22/12, 22h): período de teste da jogabilidade, em rodadas no Campo de prova; só avançar com o ok dele.** Rodada 1 (fôlego, andar, correr, esquivar): pronta, esperando ele jogar. Rodada 2: duas formas de lutar, mãos e cajado, cada uma com combos e magias exageradas. Rodada 3: o cajado sendo aprimorado. Depois: história e ordem dos fatos, sonho jogável na abertura, Lio novo. Detalhes em `contexto/DECISOES.md`. Teste do corpo: `SO=corpo` com `-- --campo --teste`. Mudar movimentos: `blender/lio_captura.py`, depois `lio.py -- --so-animacao` (5 min) e `--import`.
 - **Parou aqui (22/12, 23h20):** a rodada 1 foi reprovada ("Movimentação horrível"), refeita com peso e corrida nova, e ele aprovou como caminho ("Está no caminho"). Testes de movimento, luta e história passam. O gesto de guardar e puxar o cajado das costas existe (`cajado_costas.gd`, `lio.guardar_cajado(sim)`; filma com `LADO=1 GESTO=1` em `testes/FilmaAndar.tscn`), **sem tecla e sem ligação com a luta**: esperando ele aprovar o vídeo. Defeito conhecido: o pano do ombro direito deforma com o braço no alto. Falta fechar `docs/LIO_SETE_DOMINIOS.md` com ele (poder do Vau; primeira magia das mãos, luz ou fogo). Nada de magia, golpe ou arena antes disso.
 - **O modelo do Lio vai mudar:** não gastar tempo com detalhe do corpo ou da roupa atual.
-- **Regras:** som, trilha e audiovisual só no fim, com ele. O interior da casa está aprovado e não muda. Sem mira na tela. Poucos testes e fotos.
+- **Regras:** som, trilha e audiovisual só no fim, com ele. O interior da casa está aprovado e não muda. Sem mira na tela. Poucos testes e fotos. **Na noite de 22/12 caíram** as regras de esperar o ok a cada amostra, de não mexer no corpo do Lio e de não criar magia, golpe ou arena.
 
 **Máquina (DESKTOP-HK85ULO):** GTX 1660 de 6 GB, driver 591.74; i7-4790; 32 GB de memória; 294 GB livres em D:. Blender 5.2.2 em `C:\Program Files\Blender Foundation\Blender 5.2\`. Python 3.12 com numpy e PIL, mas **sem bpy**. Godot 4.8 (fora do PATH) em `%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.8-stable_win64_console.exe`.
 

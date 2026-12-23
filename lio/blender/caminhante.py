@@ -1,7 +1,10 @@
 """Caminhante Sombrio: a primeira criatura do jogo (contexto/referencias/lio_criaturas_22-12.jpg).
 
-Uso:   python caminhante.py          (--foto grava /tmp/caminhante_*.png; --blend salva /tmp/caminhante.blend)
-Saída: ../assets/characters/criaturas/caminhante.glb
+Uso:   blender --background --python caminhante.py -- [--tipo caminhante|bruto|forjador] [--foto pasta]
+Saída: ../assets/characters/criaturas/<tipo>.glb
+
+O caminhante leva uma segunda malha, "Placas": a casca de pedra que só os encouraçados mostram e que as mãos quebram.
+O bruto e o forjador saem do mesmo corpo com outras medidas; as animações se ajustam sozinhas.
 
 O corpo seco vem do prepara_base.py (base_caminhante.npz); cada osso é esticado e afinado, a pele vira
 fibra e costela, e a cabeça, os chifres, as garras e os espinhos são modelados aqui. Não há textura no
@@ -26,17 +29,27 @@ import lio_modelo as L  # noqa: E402
 
 rampa, ruido, OSSOS = L.rampa, L.ruido, L.OSSOS
 rnd = random.Random(11)
+TIPO = sys.argv[sys.argv.index('--tipo') + 1] if '--tipo' in sys.argv else 'caminhante'
 
 # comprimento e grossura de cada osso em relação a uma pessoa
 MEDIDA = {'Hips': (1., .80), 'Spine': (1.25, .56), 'Chest': (1.2, .70), 'UpperChest': (1.02, 1.14), 'Neck': (1.02, .78), 'Head': (1.1, 1.), 'Jaw': (1.1, 1.),
           'Shoulder': (1.22, 1.08), 'UpperArm': (1.10, 1.06), 'LowerArm': (1.32, 1.20), 'Hand': (1.38, 1.30), 'UpperLeg': (1.02, .98), 'LowerLeg': (1.06, 1.04), 'Foot': (1.22, 1.20), 'Toes': (1.7, 1.15)}
 FALANGES = ('Thumb', 'Index', 'Middle', 'Ring', 'Little')
+if TIPO == 'bruto':
+    MEDIDA = {'Hips': (1.05, 1.30), 'Spine': (1.10, 1.34), 'Chest': (1.15, 1.42), 'UpperChest': (1.12, 1.78), 'Neck': (.70, 1.75), 'Head': (1.1, 1.2), 'Jaw': (1.1, 1.2),
+              'Shoulder': (1.62, 1.62), 'UpperArm': (1.22, 1.85), 'LowerArm': (1.42, 2.15), 'Hand': (1.45, 2.05), 'UpperLeg': (.92, 1.50), 'LowerLeg': (.90, 1.62), 'Foot': (1.25, 1.75), 'Toes': (1.5, 1.6)}
+elif TIPO == 'forjador':
+    MEDIDA = {'Hips': (1.05, 1.16), 'Spine': (1.08, 1.12), 'Chest': (1.12, 1.18), 'UpperChest': (1.10, 1.42), 'Neck': (.86, 1.3), 'Head': (1.05, 1.1), 'Jaw': (1.05, 1.1),
+              'Shoulder': (1.36, 1.34), 'UpperArm': (1.14, 1.42), 'LowerArm': (1.20, 1.52), 'Hand': (1.20, 1.45), 'UpperLeg': (1.04, 1.24), 'LowerLeg': (1.04, 1.28), 'Foot': (1.15, 1.35), 'Toes': (1.1, 1.2)}
+GROSSO = {'caminhante': (1.80, 1.12), 'bruto': (1.62, 1.95), 'forjador': (1.15, 1.45)}[TIPO]
+ESC_CAB = {'caminhante': 1., 'bruto': 1.45, 'forjador': 1.18}[TIPO]
+SECO = {'caminhante': 1., 'bruto': .12, 'forjador': .0}[TIPO]          # costelas e barriga funda
 
 
 def medida(o):
     n = o.replace('Left', '').replace('Right', '').replace('Twist', '')
     if any(d in n for d in FALANGES):
-        return 1.80, 1.12
+        return GROSSO
     return MEDIDA.get(n, (1., 1.))
 
 
@@ -121,7 +134,7 @@ def corpo(mat):
         x = (f - .66) * amp
         # costelas: arcos que descem do esterno para os lados, com a pele chupada entre elas
         z, frente = p[2], -n[i][1]
-        caixa = tronco[i] * rampa(z, zc - .05, zc + .04) * (1 - rampa(z, zp - .20, zp - .10)) * rampa(frente, -.75, -.1)
+        caixa = SECO * tronco[i] * rampa(z, zc - .05, zc + .04) * (1 - rampa(z, zp - .20, zp - .10)) * rampa(frente, -.75, -.1)
         if caixa > .01:
             fase = (z - zc + .55 * abs(p[0]) - .9 * p[0] * p[0]) / .047
             crista = abs(math.sin(math.pi * fase)) ** .7
@@ -130,7 +143,7 @@ def corpo(mat):
             x += caixa * (crista * .019 - .017)
             f = f * (1 - caixa) + caixa * crista
         # barriga funda e bacia saltada
-        oco = tronco[i] * math.exp(-((z - (zq + .14)) / .075) ** 2) * rampa(frente, -.2, .8)
+        oco = SECO * tronco[i] * math.exp(-((z - (zq + .14)) / .075) ** 2) * rampa(frente, -.2, .8)
         x -= .030 * oco
         novo[i] = p + n[i] * x
         alt[i] = f
@@ -227,7 +240,8 @@ def chifres(mat):
     out = []
     for s in (1, -1):
         torto = .012 * s
-        pts = [(.040, -.010, .118), (.082, .012, .158), (.126, .030, .190), (.163, .034, .236), (.178, .020, .292), (.168, -.004, .344), (.148, -.024, .390 + torto), (.136, -.030, .432 + torto * 2)]
+        # o bruto leva dois arcos pesados que descem ao lado da cara e apontam para a frente
+        pts = [(.040, .000, .112), (.100, .030, .140), (.165, .050, .130), (.215, .030, .080), (.225, -.030, .026), (.196, -.105, .000), (.150, -.170, .014 + torto), (.108, -.215, .052 + torto * 2)] if TIPO == 'bruto' else [(.040, -.010, .118), (.082, .012, .158), (.126, .030, .190), (.163, .034, .236), (.178, .020, .292), (.168, -.004, .344), (.148, -.024, .390 + torto), (.136, -.030, .432 + torto * 2)]
         fino = np.linspace(0, len(pts) - 1, 60)
         cam = []
         for t in fino:
@@ -236,7 +250,7 @@ def chifres(mat):
             a, b, c, d = (V(pts[max(0, i - 1)]), V(pts[i]), V(pts[i + 1]), V(pts[min(len(pts) - 1, i + 2)]))
             q = .5 * (2 * b + (c - a) * k + (2 * a - 5 * b + 4 * c - d) * k * k + (3 * b - a - 3 * c + d) * k ** 3)
             cam.append(CAB + V((q.x * s, q.y, q.z)))
-        raio = [.039 * (1 - i / 59) ** .75 + .0008 for i in range(60)]
+        raio = [(.045 if TIPO == 'bruto' else .039) * (1 - i / 59) ** .75 + .0008 for i in range(60)]
         o = L.tubo('Chifre', cam, raio, mat, 20, False, lambda i, a, s=s: (1 + .10 * abs(math.sin(i * .62 + .3 * math.sin(a))) + .09 * abs(math.sin(a * 3 + i * .10))) * (.9 + .2 * abs(math.cos(a))))
         L.pesa(o, [{'Head': 1.}] * len(o.data.vertices))
         out.append(o)
@@ -291,6 +305,8 @@ def espinhos(alvo, mat):
         h, *_ = arv.ray_cast(V(centro) + f * .5, -f)
         if not h:
             return
+        if TIPO != 'caminhante':
+            comp, r = comp * 1.75, r * 1.7
         _, _, i, _ = kd.find_nearest(h)
         ww = w[alvo.data.polygons[i].vertices[0]]
         out.append(ponta(h, aponta, comp, r, {OSSOS[k]: float(ww[k]) for k in np.nonzero(ww > .03)[0]}, mat, curva, torto=.12))
@@ -324,6 +340,95 @@ def espinhos(alvo, mat):
         crava(j.lerp(A[lado + 'Foot'], .35), (s * .4, 1, 0), (s * .2, .9, .6), .042, .012)
         crava(A[lado + 'Foot'] + V((0, 0, .02)), (0, 1, 0), (0, 1, .45), .050, .013)
     return out
+
+
+# ---------------------------------------------------------------- casca
+def lasca(centro, fora, ao_longo, larg, comp, grossa, w, mat, levanta=.25):
+    """Placa de pedra irregular, deitada na pele como telha: a beira de baixo se afasta do corpo."""
+    n = V(fora).normalized()
+    d = (V(ao_longo) - n * V(ao_longo).dot(n)).normalized()
+    lado = d.cross(n)
+    n2 = (n + d * levanta).normalized()
+    d2 = (d - n2 * d.dot(n2)).normalized()
+    pts = []
+    for k in range(15):
+        a = k / 15 * math.tau + rnd.uniform(-.16, .16)
+        r = rnd.uniform(.80, 1.08)
+        q = V((math.copysign(abs(math.cos(a)) ** .75, math.cos(a)) * r, math.copysign(abs(math.sin(a)) ** .75, math.sin(a)) * r))
+        pts.append((q.x, q.y, -.55))
+        pts.append((q.x * rnd.uniform(.62, .84), q.y * rnd.uniform(.62, .86), rnd.uniform(.30, .75)))
+    pts += [(rnd.uniform(-.35, .35), rnd.uniform(-.4, .4), rnd.uniform(.75, 1.05)) for _ in range(3)]
+    import bmesh
+    bm = bmesh.new()
+    for x, y, z in pts:
+        bm.verts.new(V(centro) + lado * (x * larg) + d2 * (y * comp) + n2 * (z * grossa + grossa * .35))
+    r = bmesh.ops.convex_hull(bm, input=bm.verts)
+    bmesh.ops.delete(bm, geom=[g for g in r['geom_interior'] if isinstance(g, bmesh.types.BMVert)], context='VERTS')
+    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=min(larg, comp) * .055, segments=1, affect='EDGES')
+    me = bpy.data.meshes.new('Lasca')
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new('Lasca', me)
+    bpy.context.scene.collection.objects.link(o)
+    me.materials.append(mat)
+    L.pesa(o, [w] * len(me.vertices))
+    return o
+
+
+def placas(alvo, mat):
+    """A casca inteira: ombros, braços, peito, costas, coxas, canelas e testa."""
+    arv = L.arvore(alvo)
+    w = pesos(alvo)
+    kd = L.BVHTree.FromPolygons([v.co for v in alvo.data.vertices], [p.vertices for p in alvo.data.polygons])
+    K = {'caminhante': 1., 'bruto': 1.55, 'forjador': 1.3}[TIPO]
+    out = []
+
+    def poe(centro, fora, ao_longo, larg, comp, grossa=.026, levanta=.25):
+        f = V(fora).normalized()
+        h, nn, *_ = arv.ray_cast(V(centro) + f * .6, -f)
+        if not h:
+            return
+        _, _, i, _ = kd.find_nearest(h)
+        ww = w[alvo.data.polygons[i].vertices[0]]
+        forte = int(np.argmax(ww))
+        out.append(lasca(h, (nn + f).normalized(), ao_longo, larg * K * rnd.uniform(.88, 1.14), comp * K * rnd.uniform(.88, 1.14), grossa * K, {OSSOS[forte]: 1.}, mat, levanta))
+    for s, lado in ((1, 'Left'), (-1, 'Right')):
+        cl, sh, co, pu = A[lado + 'Shoulder'], A[lado + 'UpperArm'], A[lado + 'LowerArm'], A[lado + 'Hand']
+        baixo = co - sh
+        for k in range(3):                              # ombreira em três telhas
+            poe(sh.lerp(co, .02 + .16 * k), (s, -.05, .75 - .40 * k), baixo, .070 - .006 * k, .078, .034, .42)
+        poe(cl.lerp(sh, .55), (0, -.1, 1), V((s, 0, -.2)), .058, .072, .028, .3)
+        for k in range(2):
+            poe(sh.lerp(co, .58 + .24 * k), (s, .35 - .5 * k, .1), baixo, .046, .064, .024)
+        ante = pu - co
+        for k in range(4):                              # antebraço: quatro anéis de duas lascas
+            for v in (-1, 1):
+                poe(co.lerp(pu, .10 + .22 * k), (s * .9, .5 * v, .25), ante, .040 + .006 * (k % 2), .058, .024, .30)
+        q, j, t = A[lado + 'UpperLeg'], A[lado + 'LowerLeg'], A[lado + 'Foot']
+        for k in range(3):
+            poe(q.lerp(j, .20 + .24 * k), (s * (.55 - .2 * k), -1, 0), j - q, .060, .078, .028)
+            poe(q.lerp(j, .24 + .24 * k), (s, .15, 0), j - q, .054, .074, .026)
+        poe(j + V((0, 0, .03)), (0, -1, .1), t - j, .046, .056, .034, .1)
+        for k in range(3):
+            poe(j.lerp(t, .16 + .26 * k), (s * .25, -1, 0), t - j, .044, .066, .026)
+        for k in range(3):                              # peito em leque e flancos
+            z = A['Chest'].z + (A['Neck'].z - A['Chest'].z) * (.28 + .26 * k)
+            poe((s * (.052 + .016 * k), 0, z), (s * .18, -1, .05), V((s * .35, 0, -1)), .066, .072, .030, .22)
+            poe((s * .10, 0, z - .05), (s, -.35, 0), V((0, 0, -1)), .056, .072, .026)
+            poe((s * .060, 0, z - .02), (s * .3, 1, .1), V((s * .2, 0, -1)), .070, .080, .032, .3)
+        poe((s * .075, 0, A['Hips'].z + .02), (s, -.5, .1), V((0, 0, -1)), .062, .080, .028, .35)
+    for k in range(2):
+        poe((0, 0, A['Spine'].z + .05 + .10 * k), (0, -1, 0), V((0, 0, -1)), .060, .062, .024)
+        poe((0, 0, A['Spine'].z + .06 + .11 * k), (0, 1, 0), V((0, 0, -1)), .068, .070, .028)
+    return out
+
+
+def escala_cabeca(objs):
+    if ESC_CAB != 1.:
+        m = Matrix.Translation(CAB) @ Matrix.Scale(ESC_CAB, 4) @ Matrix.Translation(-CAB)
+        for o in objs:
+            o.data.transform(m)
+    return objs
 
 
 # ---------------------------------------------------------------- dados que o shader lê
@@ -529,17 +634,25 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     pele, fogo = simples('Criatura', (.05, .045, .055)), simples('CriaturaBoca', (0, 0, 0), 12)
     c, alt = corpo(pele)
-    ossos = [cranio(pele), mandibula(pele)] + dentes(pele) + chifres(pele) + garras(pele) + espinhos(c, pele)
     luz = brasa(fogo)
+    ossos = escala_cabeca([cranio(pele), mandibula(pele)] + dentes(pele) + chifres(pele) + [luz])[:-1] + garras(pele) + espinhos(c, pele)
+    casca = placas(c, pele)
     MUNDO = L.arvore(c, *ossos)
     marca(c, alt)
     for o in ossos:
         marca(o, None)
     marca(luz, None, 1.)
     tudo = L.une([c] + ossos, 'Caminhante')
+    MUNDO = L.arvore(tudo, *casca)
+    for o in casca:
+        marca(o, None)
+    casca = L.une(casca, 'Placas')
     arm = esqueleto()
-    for o in (tudo, luz):
-        o.data.shade_smooth()
+    for o in (tudo, luz, casca):
+        if o is not casca:
+            o.data.shade_smooth()
+        else:
+            o.data.shade_flat()
         o.parent = arm
         o.modifiers.new('Esqueleto', 'ARMATURE').object = arm
     bpy.context.scene.render.fps = G.QPS
@@ -551,10 +664,10 @@ def main():
         n = int(round(seg * G.QPS))
         G.grava_acao(arm, nome, [fn(k / n) for k in range(n if repete else n + 1)], [{}] * (n + 1), n, base)
     os.makedirs(SAIDA, exist_ok=True)
-    arq = os.path.join(SAIDA, 'caminhante.glb')
+    arq = os.path.join(SAIDA, TIPO + '.glb')
     bpy.ops.export_scene.gltf(filepath=arq, export_format='GLB', export_yup=True, export_animations=True, export_animation_mode='ACTIONS', export_force_sampling=True, export_optimize_animation_size=True,
                               export_vertex_color='ACTIVE', export_all_vertex_colors=True, export_rest_position_armature=True)
-    print('caminhante.glb %.1f MB, %d faces, altura %.2f m' % (os.path.getsize(arq) / 1e6, sum(len(o.data.polygons) for o in (tudo, luz)), max(v.co.z for v in tudo.data.vertices)))
+    print(TIPO + '.glb %.1f MB, %d faces, altura %.2f m' % (os.path.getsize(arq) / 1e6, sum(len(o.data.polygons) for o in (tudo, luz)), max(v.co.z for v in tudo.data.vertices)))
     if '--foto' in sys.argv:
         foto(arm)
     if '--blend' in sys.argv:
@@ -601,7 +714,7 @@ def foto(arm):
         cam.data.lens = mm
         cam.location = de
         cam.rotation_euler = (V(para) - V(de)).to_track_quat('-Z', 'Y').to_euler()
-        sc.render.filepath = '/tmp/caminhante_%s.png' % arq
+        sc.render.filepath = os.path.join(sys.argv[sys.argv.index('--foto') + 1], TIPO + '_%s.png' % arq)
         bpy.ops.render.render(write_still=True)
 
 

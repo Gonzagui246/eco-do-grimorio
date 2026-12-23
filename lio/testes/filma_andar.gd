@@ -10,10 +10,16 @@ const GUARDA := [
 	[[], 0.8], [["GUARDA"], 2.2], [["mover_frente"], 1.8], [[], 1.0], [["PUXA"], 2.2],
 	[["mover_frente", "ANDA"], 1.0], [["mover_frente", "ANDA", "GUARDA"], 1.8], [["mover_frente"], 1.2], [["mover_frente", "PUXA"], 1.8], [[], 1.4]]
 const ROTEIRO := [
-	[[], 1.0], [["mover_frente", "ANDA"], 2.6], [[], 1.0],
-	[["mover_frente"], 2.6], [[], 1.4],
-	[["mover_frente"], 1.2], [["mover_dir"], 1.4], [["mover_tras"], 1.4], [["mover_frente"], 1.8],
-	[["mover_frente", "disparar"], 2.2], [[], 1.8]]
+	[[], 1.6], [["mover_frente", "ANDA"], 2.2], [[], 0.9],
+	[["mover_frente"], 2.0], [[], 1.0],
+	[["mover_frente"], 1.0], [["mover_dir"], 1.1], [["mover_tras"], 1.1], [["mover_frente"], 1.4],
+	[["mover_frente", "disparar"], 2.0], [[], 1.2],
+	[["mover_dir", "esquivar"], 0.7], [["mover_esq", "esquivar"], 0.7], [["esquivar"], 0.9], [["mover_frente", "esquivar"], 1.1], [[], 0.4],
+	[["golpe"], 0.42], [["golpe"], 0.44], [["golpe"], 1.0], [["golpe_forte"], 1.3], [[], 7.5]]
+## em volta de um alvo, olhando para ele: frente, lados e costas
+const FOCO := [
+	[["foco"], 0.6], [["foco", "mover_frente"], 1.2], [["foco", "mover_dir"], 1.5], [["foco", "mover_esq"], 1.8], [["foco", "mover_tras"], 1.5],
+	[["foco", "mover_frente", "mover_dir"], 1.2], [["foco", "mover_tras", "mover_esq"], 1.2], [["foco"], 1.0]]
 
 
 func _ready() -> void:
@@ -61,17 +67,23 @@ func _ready() -> void:
 		_cam.fov = 34
 		_cam.make_current()
 	await _espera(0.5)
-	for passo: Array in (GUARDA if OS.get_environment("GESTO") == "1" else ROTEIRO):
+	var luta: CombatComponent = lio.get_node("CombatComponent")
+	for g: String in luta.liberado:
+		luta.liberar(g)
+	for passo: Array in {"1": GUARDA, "foco": FOCO}.get(OS.get_environment("GESTO"), ROTEIRO):
 		if "GUARDA" in passo[0] or "PUXA" in passo[0]:
 			lio.guardar_cajado("GUARDA" in passo[0])
 		if "ANDA" in passo[0]:
 			lio._andar_travado = true
 		for t: String in passo[0]:
-			if not t in ["ANDA", "GUARDA", "PUXA"]:
+			if t in ["golpe", "golpe_forte", "esquivar"]:
+				await _espera(0.05)             # a direção da esquiva sai do que já está apertado
+				luta.pedir(t)
+			elif not t in ["ANDA", "GUARDA", "PUXA"]:
 				Input.action_press(t)
 		await _espera(passo[1])
 		for t: String in passo[0]:
-			if not t in ["ANDA", "GUARDA", "PUXA"]:
+			if not t in ["ANDA", "GUARDA", "PUXA", "golpe", "golpe_forte", "esquivar"]:
 				Input.action_release(t)
 		lio._andar_travado = false
 	get_tree().quit()
