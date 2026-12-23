@@ -63,6 +63,7 @@ Cinco agentes, definidos em `.claude/agents/`. Cada um tem a própria cópia de 
 | teste-e-desempenho | `agentes\equipe` | `lio/equipe` |
 
 - Trabalhe só na sua pasta. `D:\Jogo Mago\EcoDoGrimorio` é a cópia que o Guilherme joga: só o agente de teste a atualiza.
+- Exceção (22/12): a sessão do Claude Code que o Guilherme abre em `EcoDoGrimorio`, no ramo `claude/project-thread-7kzhe8`, faz a luz do mapa e as cenas ali mesmo. Só uma sessão por vez nessa pasta. Enquanto ela trabalha, os agentes não mexem em `scripts/historia/cenas`, no modelo do senhor nem na luz da jornada, e o de teste não atualiza a pasta.
 - Comece com `git fetch origin` e `git merge origin/lio/equipe`. Termine com commit e `git push origin <seu ramo>`.
 - Quem junta os ramos em `lio/equipe` é o agente de teste. Ninguém junta em `main` nem mexe no PR 1 sem o Guilherme pedir. Nunca use `--force`.
 - Precisa mudar arquivo de outra área? Faça a menor mudança possível e avise no commit.
