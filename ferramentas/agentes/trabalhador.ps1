@@ -158,12 +158,25 @@ function BaseBoa {
     return $false
 }
 
+# Blender ou Godot abertos, ou a placa trabalhando: pode ser o Guilherme jogando ou a luz sendo calculada.
+function PlacaLivre {
+    if (Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(blender|godot)' }) { return $false }
+    if (-not (Get-Command nvidia-smi -ErrorAction SilentlyContinue)) { return $true }
+    for ($i = 0; $i -lt 5; $i++) {
+        $uso = @(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits)[0]
+        if ("$uso" -match '^\s*(\d+)' -and [int]$Matches[1] -gt 30) { return $false }
+        Start-Sleep 2
+    }
+    return $true
+}
+
 # Testes e FPS da versao da equipe, uma vez por versao.
 function Saude {
     $v = [string](G rev-parse --short 'origin/lio/equipe')
     if (-not $script:GitOk) { return }
     $arq = Join-Path $Tar 'saude.md'
     if ((Test-Path -LiteralPath $arq) -and [IO.File]::ReadAllText($arq).Contains("equipe $v")) { return }
+    if (-not (PlacaLivre)) { Diz 'Placa em uso: meco o FPS outra hora.'; return }
     Diz "Testando e medindo a versao $v"
     $c = Confere @('-Medir')
     Limpa
