@@ -35,7 +35,15 @@ func arquivo(nome: String) -> String:
 		teste = teste or a != "--leve"
 	var pasta := "user://testes/" if teste else "user://partida/"
 	DirAccess.make_dir_recursive_absolute(pasta)
+	if not teste:
+		_traz("user://" + nome, pasta + nome)
 	return pasta + nome
+
+
+## Partida começada antes de existir a pasta própria: muda de lugar uma vez só.
+func _traz(antigo: String, novo: String) -> void:
+	if FileAccess.file_exists(antigo) and not FileAccess.file_exists(novo):
+		DirAccess.rename_absolute(antigo, novo)
 
 
 func _ready() -> void:
