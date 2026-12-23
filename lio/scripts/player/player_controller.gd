@@ -21,6 +21,9 @@ var caminho: Array[Vector3] = []        ## nas cutscenes, por onde o Lio anda so
 var levando: Node3D                     ## braçada de lenha nos braços: anda devagar, sem correr nem agachar
 var lanca: Node3D                       ## na mão direita, no lugar do cajado: mira com o botão direito, mesmo agachado
 var escala := 1.0                       ## tamanho do corpo; no especial ele cresce até virar o gigante
+var folego := Folego.new()              ## o ar: esquivar e disparar gastam
+var gesto_que_anda := ""                ## este gesto leva o corpo junto, na direção de `para_onde`
+var para_onde := Vector3.FORWARD
 var virou_luz := 0.0                    ## 1 = o corpo comum sumiu dentro do corpo de luz
 var _capsula: CapsuleShape3D
 var _rumo_alvo := 0.0
@@ -39,6 +42,9 @@ func _ready() -> void:
 	_rumo_alvo = rumo
 	rotation = Vector3.ZERO             # só o visual gira; o corpo de colisão fica reto
 	visual.basis = Basis(Vector3.UP, rumo)
+	folego.lio = self
+	folego.name = "Folego"
+	add_child(folego)
 	camera.preparar(self)
 	animador.preparar(self)
 	var olhar := OlharLio.new()
@@ -111,6 +117,9 @@ func encarando(longe := 7.0) -> Node3D:
 func _physics_process(dt: float) -> void:
 	if estados.livre():
 		_locomover(comando(), dt)
+	elif gesto_que_anda != "":
+		var v := para_onde * Deslocamento.rapidez(gesto_que_anda, estados.tempo) * estados.ritmo * passo()
+		velocity = Vector3(v.x, velocity.y, v.z)
 	else:
 		_acelerar(Vector3.ZERO, freio_da_acao, dt)
 	if is_on_floor() and velocity.y <= 0.0:
@@ -167,7 +176,7 @@ func _locomover(d: Vector3, dt: float) -> void:
 	elif levando:
 		alvo = dados.andar * 0.92
 		estados.trocar(S.WALK)
-	elif Input.is_action_pressed("disparar") and forca > 0.6:
+	elif Input.is_action_pressed("disparar") and forca > 0.6 and not folego.esgotado:
 		alvo = dados.disparar
 		estados.trocar(S.SPRINT)
 	elif _andar_travado or forca < 0.55:
@@ -175,6 +184,8 @@ func _locomover(d: Vector3, dt: float) -> void:
 		estados.trocar(S.WALK)
 	else:
 		estados.trocar(S.RUN)
+		if folego.esgotado:
+			alvo *= dados.sem_ar
 	alvo *= passo()
 	_rumo_alvo = atan2(d.x, d.z)
 	# responde na hora; só correndo no máximo a curva abre um pouco, com peso

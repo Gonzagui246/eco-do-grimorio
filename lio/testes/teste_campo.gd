@@ -1,5 +1,5 @@
 ## Confere o campo de prova. Sem janela, o Lio luta sozinho: godot --headless --fixed-fps 60 --path lio -- --campo --teste
-## SO=especial confere só o mago gigante.
+## SO=especial confere só o mago gigante; SO=corpo, só o fôlego e as esquivas.
 ## Com FOTO=<nomes> e --fotos=<pasta>, monta as cenas da criatura e do fogo e as fotografa.
 extends Node
 
@@ -23,7 +23,9 @@ func _ready() -> void:
 	if OS.has_environment("FOTO"):
 		await _fotos()
 	else:
-		if OS.get_environment("SO") == "especial":
+		if OS.get_environment("SO") == "corpo":
+			await _corpo()
+		elif OS.get_environment("SO") == "especial":
 			campo._chega()
 			await _especial()
 		else:
@@ -46,6 +48,63 @@ func _ate(c: Callable, limite: float) -> bool:
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
 	return c.call()
+
+
+## Uma esquiva para onde a tecla aponta: devolve o nome do gesto e quanto o corpo andou.
+func _uma_esquiva(tecla: String) -> Array:
+	await _ate(func() -> bool: return lio.estados.livre() and lio.velocidade_plana() < 0.1 and combate._saiu_da_esquiva > 0.7, 3.0)
+	lio.camera.yaw = lio.rumo + PI
+	lio.camera.encaixar()
+	if tecla != "":
+		Input.action_press(tecla)
+	combate.pedir("esquivar")
+	await _ate(func() -> bool: return lio.estados.atual == PlayerStateMachine.State.DODGE, 1.0)
+	var antes := lio.global_position
+	if tecla != "":
+		Input.action_release(tecla)
+	await _ate(func() -> bool: return lio.estados.livre(), 2.0)
+	return [combate._esquiva, Vector2(lio.global_position.x - antes.x, lio.global_position.z - antes.z).length()]
+
+
+## O fôlego: três passos e acabou; disparar esgota; descansar devolve. E cada direção tem a sua esquiva.
+func _corpo() -> void:
+	var f := lio.folego
+	await _ate(func() -> bool: return lio.estados.livre(), 3.0)
+	for caso: Array in [["", "esquiva_tras", 1.6], ["mover_esq", "esquiva_esq", 1.75], ["mover_dir", "esquiva_dir", 1.75], ["mover_tras", "esquiva_tras", 1.6], ["mover_frente", "esquiva", 2.7]]:
+		lio.teleportar(CampoProva.COMECO, 0.0)
+		f.encher()
+		var r := await _uma_esquiva(caso[0])
+		_confere(r[0] == caso[1] and absf(r[1] - caso[2]) < 0.35, "%s: %s, %.2f m, sobra %.0f de ar" % [caso[0] if caso[0] else "parado", r[0], r[1], f.ar])
+	lio.teleportar(CampoProva.COMECO, 0.0)
+	f.encher()
+	var feitas := [0]
+	var conta := func() -> void: feitas[0] += 1
+	combate.esquivou.connect(conta)
+	var negou := [false]
+	f.faltou.connect(func() -> void: negou[0] = true)
+	var t := 0.0
+	while t < 3.2:                          # martelando o botão
+		if int(t * 60) % 6 == 0:
+			combate.pedir("esquivar")
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	combate.esquivou.disconnect(conta)
+	_confere(feitas[0] == 3 and negou[0], "martelando a esquiva em 3 s: %d saem, depois falta ar" % feitas[0])
+	await _ate(func() -> bool: return f.ar >= lio.dados.folego, 8.0)
+	_confere(f.ar >= lio.dados.folego, "parado, o ar volta")
+	lio.teleportar(CampoProva.COMECO, PI)
+	lio.dados.folego_corrida *= 6.0         # no quintal não cabe a corrida inteira
+	Input.action_press("mover_frente")
+	Input.action_press("disparar")
+	_confere(await _ate(func() -> bool: return f.esgotado, 6.0), "disparar esgota")
+	await _ate(func() -> bool: return lio.estados.atual != PlayerStateMachine.State.SPRINT, 1.0)
+	_confere(lio.estados.atual != PlayerStateMachine.State.SPRINT, "esgotado, ele para de disparar")
+	Input.action_release("mover_frente")
+	Input.action_release("disparar")
+	lio.dados.folego_corrida /= 6.0
+	_confere(await _ate(func() -> bool: return not f.esgotado, 6.0), "e recupera")
+	f.encher()
+	lio.teleportar(CampoProva.COMECO, PI)
 
 
 func _luta() -> void:
@@ -260,6 +319,35 @@ func _posa(p: Vector3, olha: Vector3, acao: String, tempo: float) -> void:
 	c._aparencia(0.4)
 
 
+## Pela câmera do jogo, com a tela: correndo, no meio da esquiva e sem ar.
+func _foto_do_folego(pasta: String) -> void:
+	lio.camera.cam.make_current()
+	lio.teleportar(CampoProva.COMECO, PI)
+	Input.action_press("mover_frente")
+	await get_tree().create_timer(1.1).timeout
+	await _salva(pasta + "folego_corre.png")
+	Input.action_release("mover_frente")
+	Input.action_press("mover_esq")
+	for i in 3:
+		await _ate(func() -> bool: return lio.estados.livre(), 2.0)
+		combate.pedir("esquivar")
+		await _ate(func() -> bool: return lio.estados.atual == PlayerStateMachine.State.DODGE, 1.0)
+		if i == 2:
+			await get_tree().create_timer(0.2).timeout
+			await _salva(pasta + "folego_esquiva.png")
+		await get_tree().create_timer(0.3).timeout
+	Input.action_release("mover_esq")
+	lio.folego.ar = 0.5
+	lio.folego._tira(0.5)
+	await get_tree().create_timer(1.2).timeout
+	await _salva(pasta + "folego_cansado.png")
+
+
+func _salva(arq: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(arq)
+
+
 func _fotos() -> void:
 	var pasta := ""
 	for a in OS.get_cmdline_user_args():
@@ -268,6 +356,9 @@ func _fotos() -> void:
 	_cam.near = 0.03
 	add_child(_cam)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if "folego" in OS.get_environment("FOTO"):
+		await _foto_do_folego(pasta)
+		return
 	mundo.capitulo.tela.hide()
 	campo._chega()
 	var l := Vector3(0.4, 0.02, -6.4)

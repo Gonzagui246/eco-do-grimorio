@@ -1,0 +1,439 @@
+"""Leva os movimentos do Mesh2Motion (CC0, dados/movimentos/*.glb) ao corpo do Lio.
+
+Cada função devolve fase -> Pose, como em lio_animacao: a túnica, o cajado e a gravação continuam os mesmos.
+Só depende dos nomes dos ossos do Lio: quando o modelo dele mudar, basta gerar de novo.
+"""
+import json
+import math
+import os
+import struct
+
+import numpy as np
+from mathutils import Quaternion, Vector as V
+
+import lio_animacao as G
+
+A = G.A
+AQUI = os.path.dirname(os.path.abspath(__file__))
+PASTA = os.path.join(AQUI, 'dados', 'movimentos')
+LADOS = (('Left', 'l', 1), ('Right', 'r', -1))
+
+
+# ---------------------------------------------------------------- arquivo (glTF com EXT_meshopt_compression)
+TIPO = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
+NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
+
+
+def _descompacta(d, n, st, filtro):
+    bl = min((8192 // st) & ~15, 256)
+    base = np.frombuffer(d[-st:], np.uint8).astype(int).copy()
+    o, out = 1, np.zeros((n, st), np.uint8)
+    for i0 in range(0, n, bl):
+        m = min(bl, n - i0)
+        gr = (m + 15) // 16
+        for k in range(st):
+            cab = d[o:o + (gr + 3) // 4]
+            o += (gr + 3) // 4
+            v = np.zeros(gr * 16, int)
+            for g in range(gr):
+                modo = (cab[g // 4] >> ((g % 4) * 2)) & 3
+                if modo == 3:
+                    v[g * 16:g * 16 + 16] = list(d[o:o + 16])
+                    o += 16
+                elif modo:
+                    bits = 2 * modo
+                    cheio, q = (1 << bits) - 1, 2 * bits
+                    c = d[o:o + q]
+                    o += q
+                    for e in range(16):
+                        x = (c[e * bits // 8] >> (8 - bits - (e * bits) % 8)) & cheio
+                        if x == cheio:
+                            x = d[o]
+                            o += 1
+                        v[g * 16 + e] = x
+            v = v[:m]
+            r = (base[k] + np.cumsum(np.where(v & 1, -(v >> 1) - 1, v >> 1))) & 255
+            out[i0:i0 + m, k] = r
+            base[k] = r[-1]
+    if filtro == 'QUATERNION':
+        a = np.frombuffer(out.tobytes(), np.int16).reshape(-1, 4)
+        w3 = a[:, 3].astype(int)
+        x = a[:, :3] / (w3 | 3)[:, None] * math.sqrt(.5)
+        r, L = np.zeros((n, 4)), np.arange(n)
+        for t, c in ((1, x[:, 0]), (2, x[:, 1]), (3, x[:, 2]), (0, np.sqrt(np.maximum(0, 1 - (x ** 2).sum(1))))):
+            r[L, ((w3 & 3) + t) % 4] = c
+        return np.round(r * 32767).astype(np.int16).tobytes()
+    if filtro == 'EXPONENTIAL':
+        a = np.frombuffer(out.tobytes(), np.int32)
+        return (((a << 8) >> 8) * np.exp2((a >> 24).astype(float))).astype(np.float32).tobytes()
+    return out.tobytes()
+
+
+class Clipe:
+    """Posição e giro (em relação ao descanso) de cada osso, nos eixos do Blender: frente = -Y, esquerda = +X."""
+    _feitos = {}
+
+    def __new__(cls, nome):
+        if nome not in cls._feitos:
+            cls._feitos[nome] = super().__new__(cls)
+            cls._feitos[nome]._le(nome)
+        return cls._feitos[nome]
+
+    def _le(s, nome):
+        b = open(os.path.join(PASTA, nome + '.glb'), 'rb').read()
+        n = struct.unpack('<I', b[12:16])[0]
+        j, bn = json.loads(b[20:20 + n]), b[20 + n + 8:]
+        vistas = []
+        for bv in j['bufferViews']:
+            x = bv.get('extensions', {}).get('EXT_meshopt_compression')
+            if x:
+                o = x.get('byteOffset', 0)
+                vistas.append((_descompacta(bn[o:o + x['byteLength']], x['count'], x['byteStride'], x.get('filter')) if x['mode'] == 'ATTRIBUTES' else b'', x['byteStride']))
+            else:
+                o = bv.get('byteOffset', 0)
+                vistas.append((bn[o:o + bv['byteLength']], bv.get('byteStride', 0)))
+
+        def dados(i):
+            a = j['accessors'][i]
+            buf, st = vistas[a['bufferView']]
+            t, k = TIPO[a['componentType']], NC[a['type']]
+            tam = k * np.dtype(t).itemsize
+            st, o = max(st, tam), a.get('byteOffset', 0)
+            v = np.stack([np.frombuffer(buf[o + q * st:o + q * st + tam], t) for q in range(a['count'])]).astype(float)
+            return np.maximum(v / np.iinfo(t).max, -1) if a.get('normalized') else v
+        s.nos = [x.get('name', '') for x in j['nodes']]
+        s.pai = {}
+        for i, x in enumerate(j['nodes']):
+            for c in x.get('children', []):
+                s.pai[c] = i
+        s.T = [V(x.get('translation', (0, 0, 0))) for x in j['nodes']]
+        s.R = [Quaternion((r[3], r[0], r[1], r[2])) for r in (x.get('rotation', (0, 0, 0, 1)) for x in j['nodes'])]
+        s.canais, s.dur = {}, 0.
+        for an in j.get('animations', [])[:1]:
+            for c in an['channels']:
+                sm = an['samplers'][c['sampler']]
+                if c['target']['path'] in ('rotation', 'translation'):
+                    t = dados(sm['input'])[:, 0]
+                    s.canais[(c['target']['node'], c['target']['path'])] = (t, dados(sm['output']))
+                    s.dur = max(s.dur, float(t[-1]))
+        s.memo = {}
+
+    def em(s, t, cru=False):
+        """{osso: (posição, giro)} no instante t; cru = sem descontar o descanso."""
+        t = round(t, 4)
+        if (t, cru) in s.memo:
+            return s.memo[(t, cru)]
+        g, p = {}, {}
+
+        def valor(i, qual):
+            ts, vs = s.canais[(i, qual)]
+            k = int(max(0, min(len(ts) - 1, np.searchsorted(ts, t, 'right') - 1)))
+            q = min(k + 1, len(ts) - 1)
+            f = max(0., min(1., (t - ts[k]) / (ts[q] - ts[k]))) if q > k else 0.
+            a, b = vs[k], vs[q]
+            if qual == 'translation':
+                return V(a * (1 - f) + b * f)
+            return Quaternion((a[3], a[0], a[1], a[2])).slerp(Quaternion((b[3], b[0], b[1], b[2])), f)
+
+        def vai(i):
+            if i in g:
+                return
+            r = valor(i, 'rotation') if (i, 'rotation') in s.canais else s.R[i]
+            d = valor(i, 'translation') if (i, 'translation') in s.canais else s.T[i]
+            if i in s.pai:
+                vai(s.pai[i])
+                p[i], g[i] = p[s.pai[i]] + g[s.pai[i]] @ d, g[s.pai[i]] @ r
+            else:
+                p[i], g[i] = d.copy(), r.copy()
+        res = {}
+        for i, nome in enumerate(s.nos):
+            vai(i)
+            q, v = g[i].normalized(), p[i]
+            if not cru:
+                q = q @ DESC[nome][1].inverted() if nome in DESC else q
+            res[nome] = (V((v.x, -v.z, v.y)), q if cru else Quaternion((q.w, q.x, -q.z, q.y)))
+        s.memo[(t, cru)] = res
+        return res
+
+
+DESC = {}                                                    # descanso da origem: pose em T, palmas para baixo
+DESC.update(Clipe('rest-pose').em(0, True))
+P0 = {o: v[0] for o, v in DESC.items()}
+ESC = ((A['LeftUpperLeg'] - A['LeftLowerLeg']).length + (A['LeftLowerLeg'] - A['LeftFoot']).length) / ((P0['thigh_l'] - P0['calf_l']).length + (P0['calf_l'] - P0['foot_l']).length)
+ESC_BRACO = ((A['LeftUpperArm'] - A['LeftLowerArm']).length + (A['LeftLowerArm'] - A['LeftHand']).length) / ((P0['upperarm_l'] - P0['lowerarm_l']).length + (P0['lowerarm_l'] - P0['hand_l']).length)
+
+
+def _dobras():
+    """Eixo em que o cotovelo da origem dobra, medido numa corrida, no referencial do braço em descanso."""
+    r, c = {}, Clipe('sprint')
+    for _, l, _ in LADOS:
+        soma = V()
+        for k in range(20):
+            e = c.em(c.dur * k / 20)
+            d1, d2 = e['lowerarm_' + l][0] - e['upperarm_' + l][0], e['hand_' + l][0] - e['lowerarm_' + l][0]
+            soma += e['upperarm_' + l][1].inverted() @ d1.cross(d2)
+        r[l] = soma.normalized()
+    return r
+
+
+DOBRA = _dobras()
+
+
+def _ajustes():
+    """Giro que põe cada osso do braço do Lio, em descanso, como o da origem em descanso."""
+    c = {}
+    for lado, l, sg in LADOS:
+        r1, r2 = A[lado + 'LowerArm'] - A[lado + 'UpperArm'], A[lado + 'Hand'] - A[lado + 'LowerArm']
+        h = r1.cross(r2)
+        c[lado + 'UpperArm'] = G.gira(r1, h, P0['lowerarm_' + l] - P0['upperarm_' + l], DOBRA[l])
+        c[lado + 'LowerArm'] = G.gira(r2, h, P0['hand_' + l] - P0['lowerarm_' + l], DOBRA[l])
+        c[lado + 'Hand'] = G.gira(A[lado + 'MiddleProximal'] - A[lado + 'Hand'], A[lado + 'IndexProximal'] - A[lado + 'LittleProximal'],
+                                  P0['middle_01_' + l] - P0['hand_' + l], P0['index_01_' + l] - P0['pinky_01_' + l])
+    return c
+
+
+AJ = _ajustes()
+
+
+# ---------------------------------------------------------------- do clipe para a pose do Lio
+def _torce(p, lado):
+    """O antebraço leva parte do giro da mão, para o punho não estrangular."""
+    e = (A[lado + 'Hand'] - A[lado + 'LowerArm']).normalized()
+    q = p.g[lado + 'LowerArm'].inverted() @ p.g[lado + 'Hand']
+    ang = (2 * math.atan2(V((q.x, q.y, q.z)).dot(e), q.w) + math.pi) % (2 * math.pi) - math.pi
+    p.poe(lado + 'LowerArmTwist', Quaternion(e, ang * .6))
+
+
+def _bracos(p, e, dedos):
+    peito = p.g['UpperChest'] @ e['spine_03'][1].inverted()
+    for lado, l, sg in LADOS:
+        p.fixa(lado + 'Shoulder', peito @ e['clavicle_' + l][1])
+        for o, n in (('UpperArm', 'upperarm_'), ('LowerArm', 'lowerarm_'), ('Hand', 'hand_')):
+            p.fixa(lado + o, peito @ e[n + l][1] @ AJ[lado + o])
+        _torce(p, lado)
+        p.mao(lado, dedos, 12)
+
+
+def _duas_maos(p, e):
+    """As duas mãos no cajado, onde as da origem seguram a arma; a ponta de cima vai para o lado da mão esquerda."""
+    peito = p.g['UpperChest'] @ e['spine_03'][1].inverted()
+    palma = {l: e['hand_' + l][0].lerp(e['middle_01_' + l][0], .9) for l in 'lr'}
+    p.fk('RightUpperArm')
+    m = p.p['RightUpperArm'] + peito @ (palma['r'] - e['upperarm_r'][0]) * ESC_BRACO
+    d = peito @ (palma['l'] - palma['r'])
+    u = d.normalized()
+    f = peito @ (e['middle_01_r'][0] - e['hand_r'][0])
+    cot = peito @ (e['lowerarm_r'][0] - e['upperarm_r'][0].lerp(e['hand_r'][0], .5))
+    p.cajado(m, u, f, cot)
+    p.mao('Right', G.PUNHO, 34)
+    esp = lambda v: V((-v.x, v.y, v.z))
+    f = peito @ (e['middle_01_l'][0] - e['hand_l'][0])
+    f = (f - u * f.dot(u)).normalized()
+    g = G.gira(esp(G.U0), esp(G.F0), u, f)
+    cot = peito @ (e['lowerarm_l'][0] - e['upperarm_l'][0].lerp(e['hand_l'][0], .5))
+    p.braco('Left', m + d * ESC_BRACO - g @ esp(G.PEGA), cot)
+    p.fixa('LeftHand', g)
+    _torce(p, 'Left')
+    p.mao('Left', G.PUNHO, 34)
+
+
+def corpo(e, passo=(1., 1.), baixa=0., desvio=None, abre=.012, bracos=None, dedos=G.SOLTA, ergue=0.):
+    """Pose do Lio a partir de um instante do clipe. passo = quanto a passada cresce (frente, lado); ergue = quanto o tronco se endireita (0 a 1)."""
+    p = G.Pose()
+    p.quadril = (e['pelvis'][0] - P0['pelvis']) * ESC + V((0, 0, -baixa))
+    p.r['Hips'] = e['pelvis'][1].copy()
+    p.fk('Hips')
+    for o, n in (('Spine', 'spine_01'), ('Chest', 'spine_02'), ('UpperChest', 'spine_03'), ('Neck', 'neck_01'), ('Head', 'head')):
+        p.fixa(o, e[n][1].slerp(Quaternion(), min(1., ergue * (1.35 if o in ('Neck', 'Head') else 1.))))
+    for lado, l, sg in LADOS:
+        t, joe, cox = e['foot_' + l][0], e['calf_' + l][0], e['thigh_' + l][0]
+        alvo = V((t.x * ESC * passo[1] + abre * sg, A[lado + 'Foot'].y + (t.y - P0['foot_' + l].y) * ESC * passo[0], A[lado + 'Foot'].z + (t.z - P0['foot_' + l].z) * ESC))
+        if desvio:
+            alvo += desvio[l]
+        eixo = (t - cox).normalized()
+        fora = (joe - cox) - eixo * (joe - cox).dot(eixo)
+        p.membro(lado + 'UpperLeg', lado + 'LowerLeg', lado + 'Foot', alvo, fora * 12 + e['foot_' + l][1] @ V((.10 * sg, -1, 0)) * .25, G.Y)
+        p.fixa(lado + 'Foot', e['foot_' + l][1])
+        p.fixa(lado + 'Toes', e['ball_' + l][1])
+    _bracos(p, bracos or e, dedos)
+    return p
+
+
+# ---------------------------------------------------------------- ciclos: a passada certa, sem o pé escorregar
+def _batida(c):
+    """Fração do ciclo em que o pé esquerdo encosta no chão."""
+    n = 120
+    z = np.array([min(c.em(c.dur * k / n)['ball_l'][0].z, c.em(c.dur * k / n)['foot_l'][0].z - P0['foot_l'].z + P0['ball_l'].z) for k in range(n)])
+    no = z < z.min() + .028
+    corre, melhor = 0, (0, 0)
+    for k in range(2 * n):                                   # começo do maior trecho no chão
+        corre = corre + 1 if no[k % n] else 0
+        if corre > melhor[0] and corre < n:
+            melhor = (corre, k - corre + 1)
+    return (melhor[1] % n) / n
+
+
+def ciclo(nome, passada, direcao=(0, -1, 0), baixa=0., arma=None, bracos=None, dedos=G.SOLTA, abre=.012, ergue=0.):
+    """Ciclo de 1 s que cobre `passada` metros; f = 0 é a batida do pé esquerdo."""
+    c = Clipe(nome)
+    f0 = _batida(c)
+    b = Clipe(bracos) if bracos else None
+    b0 = _batida(b) if b else 0
+    d = V(direcao)
+    n = 60
+    em = lambda f: c.em(c.dur * ((f + f0) % 1.))
+    # passo: quanto cada pé anda enquanto está no chão, em relação ao que devia andar
+    chao, pos = {}, {}
+    for _, l, _ in LADOS:
+        z = np.array([em(k / n)['ball_' + l][0].z for k in range(n)])
+        pos[l] = np.array([em(k / n)['ball_' + l][0].dot(d) * ESC for k in range(n)])
+        vel = np.array([pos[l][(k + 1) % n] - pos[l][k - 1] for k in range(n)]) * n / 2
+        chao[l] = (z < z.min() + .025) & (vel < 0)
+    v0 = np.mean([np.median([(pos[l][(k + 1) % n] - pos[l][k - 1]) * n / 2 for k in range(n) if chao[l][k]]) for l in 'lr'])
+    fator = max(.6, min(1.35, passada / -v0))
+    eixo = 0 if abs(d.y) > .5 else 1
+    passo = (fator, 1.) if eixo == 0 else (1., fator)
+    corr = {}
+    for _, l, _ in LADOS:
+        ks = {k for k in range(n) if chao[l][k] or chao[l][k - 1] and chao[l][(k + 1) % n]}
+        trecho = []
+        for ini in range(n):                                 # o maior trecho seguido no chão
+            t = []
+            while len(t) < n and (ini + len(t)) % n in ks:
+                t.append(ini + len(t))
+            if len(t) > len(trecho):
+                trecho = t
+        x = np.array([pos[l][k % n] * fator for k in trecho])
+        ideal = -passada * np.array([(k - trecho[0]) / n for k in trecho])
+        er = ideal - x
+        er -= er.mean()
+        v = np.zeros(n)
+        for k, q in zip(trecho, er):
+            v[k % n] = q
+        solto = n - len(trecho)
+        for i in range(solto):
+            v[(trecho[-1] + 1 + i) % n] = er[-1] + (er[0] - er[-1]) * G.suave((i + 1) / (solto + 1))
+        corr[l] = v
+    print('ciclo %-15s batida %.2f  passada natural %.2f m -> %.2f (x%.2f)  ajuste maximo %.0f cm' % (nome, f0, -v0, passada, fator, 100 * max(abs(v).max() for v in corr.values())))
+
+    def pose(f):
+        k = (f % 1.) * n
+        i, r = int(k) % n, k - int(k)
+        dv = {l: d * float(corr[l][i] * (1 - r) + corr[l][(i + 1) % n] * r) for l in 'lr'}
+        p = corpo(em(f), passo, baixa, dv, abre, b.em(b.dur * ((f + b0) % 1.)) if b else None, dedos, ergue)
+        if arma == 'duas':
+            _duas_maos(p, em(f))
+        elif arma:
+            arma(p, f)
+            if not hasattr(arma, 'solta'):
+                p.mao('Right', G.PUNHO, 34)
+        p.g.clear()
+        p.p.clear()
+        return p.fecha()
+    return pose
+
+
+def parado(solto=False, cansado=0.):
+    """Em pé, respirando; com o cajado fincado ao lado. cansado = curvado, puxando o ar."""
+    c = Clipe('idle-a')
+
+    def pose(f):
+        p = corpo(c.em(c.dur * f), abre=.02, baixa=.05 * cansado)
+        r = G.onda(f * (3 if cansado else 1))
+        if cansado:
+            p.r['Spine'] = G.rot(G.X, 9 * cansado) @ p.r['Spine']
+            p.r['Chest'] = G.rot(G.X, (9 + 3 * r) * cansado) @ p.r['Chest']
+            p.r['UpperChest'] = G.rot(G.X, (6 + 3.5 * r) * cansado) @ p.r['UpperChest']
+            p.r['Head'] = G.rot(G.X, (-4 - 4 * r) * cansado) @ p.r['Head']
+            p.g.clear()
+            p.p.clear()
+            p.fecha()
+        if not solto:
+            p.cajado(V((-.360, -.300 - .02 * cansado, 1.118 - .06 * cansado)), V((.010, -.030, 1)), V((.35, -1, -.10)), V((-.62, .55, -.55)))
+            p.mao('Right', G.PUNHO, 34)
+            if cansado:                                      # as duas mãos no cajado, o peso em cima dele
+                p.braco('Left', V((-.27, -.33, 1.13 + .01 * r)), V((.8, .3, -.6)))
+                p.mao('Left', G.PUNHO, 30)
+        p.g.clear()
+        p.p.clear()
+        return p.fecha()
+    return pose
+
+
+# ---------------------------------------------------------------- gestos: o corpo anda o que o clipe anda
+DESLOCA = {}                                                 # nome -> [[frente, esquerda] em metros a cada 1/30 s]
+
+
+def _ao_lado(p, f):
+    """Cajado baixo ao lado do corpo, a ponta de cima para a frente: não encosta no chão quando ele se abaixa."""
+    p.cajado(p.p['RightUpperArm'] + V((-.14, -.20, -.36)), V((-.12, -.92, .40)), V((.05, -.35, -1)), V((-.45, 1, -.1)))
+
+
+def _atravessado(p, f):
+    """No rolamento o cajado vai atravessado diante do peito; quando ele se levanta, volta para o lado."""
+    k, q = G.suave(max(0., min(1., (f - .62) / .30))), p.g['UpperChest']
+    pega = (p.p['RightUpperArm'] + q @ V((.05, -.36, -.14))).lerp(p.p['RightUpperArm'] + V((-.14, -.20, -.36)), k)
+    u = (q @ V((1, -.10, .20))).lerp(V((-.12, -.92, .40)), k)
+    p.cajado(pega, u, (q @ V((0, -1, -.15))).lerp(V((.05, -.35, -1)), k), (q @ V((-.6, .2, -.8))).lerp(V((-.45, 1, -.1)), k))
+
+
+def gesto(nome, clipe, ini, fim, seg, rm=None, distancia=None, dedos=G.PUNHO, arma=_ao_lado, ergue=0., rente=False):
+    c = Clipe(clipe)
+    tempo = lambda f: ini + (fim - ini) * f
+    if rm:
+        r = Clipe(rm)
+        n = int(round(seg * G.QPS))
+        o = r.em(ini)['root'][0]
+        pts = [r.em(tempo(k / n))['root'][0] - o for k in range(n + 1)]
+        k = distancia / pts[-1].length if distancia else ESC
+        DESLOCA[nome] = [[round(-q.y * k, 4), round(q.x * k, 4)] for q in pts]
+
+    def no_ar(t):
+        """Altura do ponto mais baixo do corpo: rente = o mergulho passa perto do chão, não por cima."""
+        e = c.em(max(0., min(c.dur, t)))
+        return max(0., min(e[o][0].z for o in ('hand_l', 'hand_r', 'head', 'ball_l', 'ball_r', 'foot_l', 'foot_r', 'pelvis', 'spine_03')) - .09) * ESC
+
+    def pose(f):
+        baixa = sum(no_ar(tempo(f) + d) for d in (-.06, -.03, 0, .03, .06)) / 5 if rente else 0.
+        p = corpo(c.em(min(c.dur, tempo(f))), baixa=baixa, desvio={l: V((0, 0, -baixa)) for l in 'lr'}, dedos=(30, 40, 26), ergue=ergue)
+        p.fk('RightUpperArm')
+        arma(p, f)
+        p.mao('Right', dedos, 34)
+        p.g.clear()
+        p.p.clear()
+        return p.fecha()
+    return pose
+
+
+PASSADA = {'andar': 1.40, 'correr': 2.45, 'disparar': 4.40, 'andar_tras': .95, 'andar_esquerda': .74, 'andar_direita': .74}
+
+
+def lista():
+    c, S = {}, PASSADA
+    F = V((0, -1, 0))
+    cx = lambda **k: ciclo(**k)
+    lado_a_lado = lambda: G.carrega((-.15, -.13, -.40), .02, (-.04, -.55, 1), .004)
+    c['andar'] = (cx(nome='walk-relaxed', passada=S['andar'], baixa=.012, arma=G.bengala(S['andar'])), 1., True, F * S['andar'])
+    c['solto_andar'] = (cx(nome='walk-relaxed', passada=S['andar'], baixa=.012), 1., True, F * S['andar'])
+    c['correr'] = (cx(nome='polearm-run', passada=S['correr'], baixa=.02, arma='duas'), 1., True, F * S['correr'])
+    c['solto_correr'] = (cx(nome='polearm-run', passada=S['correr'], baixa=.02, bracos='sprint', dedos=(38, 48, 30)), 1., True, F * S['correr'])
+    c['disparar'] = (cx(nome='sprint', passada=S['disparar'], ergue=.42, arma=G.carrega((-.20, .06, -.44), .10, (-.14, .96, .24)), dedos=(40, 50, 30)), 1., True, F * S['disparar'])
+    c['solto_disparar'] = (cx(nome='sprint', passada=S['disparar'], ergue=.42, dedos=(48, 58, 36)), 1., True, F * S['disparar'])
+    c['andar_tras'] = (cx(nome='walk-backwards', passada=S['andar_tras'], direcao=(0, 1, 0), arma=lado_a_lado()), 1., True, -F * S['andar_tras'])
+    # no acervo, esquerda e direita dos passos de lado são as de quem olha
+    c['andar_esquerda'] = (cx(nome='strafe-right', passada=S['andar_esquerda'], direcao=(1, 0, 0), arma=lado_a_lado()), 1., True, V((S['andar_esquerda'], 0, 0)))
+    c['andar_direita'] = (cx(nome='strafe-left', passada=S['andar_direita'], direcao=(-1, 0, 0), arma=lado_a_lado()), 1., True, V((-S['andar_direita'], 0, 0)))
+    c['parado'] = (parado(), 4., True, V())
+    c['solto_parado'] = (parado(True), 4., True, V())
+    c['cansado'] = (parado(cansado=1.), 4.2, True, V())
+    c['solto_cansado'] = (parado(True, 1.), 4.2, True, V())
+    c['esquiva_esq'] = (gesto('esquiva_esq', 'dodge-left', 0, .74, .56, 'dodge-left-rm', 1.75, ergue=.38), .56, False, V())
+    c['esquiva_dir'] = (gesto('esquiva_dir', 'dodge-right', 0, .74, .56, 'dodge-right-rm', 1.75, ergue=.38), .56, False, V())
+    c['esquiva_tras'] = (gesto('esquiva_tras', 'dodge-back', 0, .84, .60, 'dodge-back-rm', 1.60), .60, False, V())
+    c['esquiva'] = (gesto('esquiva', 'roll', .12, 1.46, .92, 'roll-rm', 2.70, arma=_atravessado, rente=True), .92, False, V())
+    return c
+
+
+def grava_deslocamento(arq):
+    with open(arq, 'w', encoding='utf-8') as f:
+        json.dump({'qps': G.QPS, 'gestos': DESLOCA}, f, separators=(',', ':'))

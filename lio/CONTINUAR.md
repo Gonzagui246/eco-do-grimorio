@@ -6,6 +6,7 @@ O trabalho do Lio roda todo no PC de casa; a nuvem parou de editar. Onde este ar
 - **Ramo:** `claude/project-thread-7kzhe8`, com `git pull --rebase` antes do push. O `CLAUDE.md` manda enviar para o `main`; para o Lio vale este ramo. Não juntar o PR 1 sem ele pedir.
 - **Ler:** `CLAUDE.md`, `contexto/`, este arquivo e `CENAS.md`.
 - **Ordem (mudou em 22/12, 21h30: "foque na jogabilidade e cenário", cenas por último):** caça da lebre → fogueira (juntar e acender) → lago → cabana → templo → upgrade da jogabilidade → e só então as cenas (vídeo da comida, o senhor e a conversa, fogueira, cabana, templo) e o sonho jogável. O cenário de cada trecho é melhorado junto com ele.
+- **Agora (22/12, 22h): período de teste da jogabilidade, em rodadas no Campo de prova; só avançar com o ok dele.** Rodada 1 (fôlego, andar, correr, esquivar): pronta, esperando ele jogar. Rodada 2: duas formas de lutar, mãos e cajado, cada uma com combos e magias exageradas. Rodada 3: o cajado sendo aprimorado. Depois: história e ordem dos fatos, sonho jogável na abertura, Lio novo. Detalhes em `contexto/DECISOES.md`. Teste do corpo: `SO=corpo` com `-- --campo --teste`. Mudar movimentos: `blender/lio_captura.py`, depois `lio.py -- --so-animacao` (5 min) e `--import`.
 - **O modelo do Lio vai mudar:** não gastar tempo com detalhe do corpo ou da roupa atual.
 - **Regras:** som, trilha e audiovisual só no fim, com ele. O interior da casa está aprovado e não muda. Sem mira na tela. Poucos testes e fotos.
 

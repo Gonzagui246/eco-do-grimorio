@@ -13,6 +13,9 @@ var _vida := 1.0                        ## a que está desenhada
 var _atraso := 1.0                      ## a parte clara, que demora a descer
 var _foco := 1.0
 var _carga := 0.0                       ## o aro do especial
+var _ar := 1.0                          ## o fôlego desenhado
+var _ar_visto := 0.0
+var _ar_nega := 0.0
 var _nega := 0.0                        ## pisca quando falta concentração
 var _golpe := ""
 var _golpe_t := 0.0
@@ -30,6 +33,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_combate = lio.get_node("CombatComponent")
 	_combate.magia.sem_concentracao.connect(func() -> void: _nega = 1.0)
+	lio.folego.faltou.connect(func() -> void: _ar_nega = 1.0)
 	_combate.golpeou.connect(func(g: String, n: int) -> void:
 		if n > 0:
 			_golpe = Golpes.FICHAS[g].nome
@@ -49,6 +53,10 @@ func _process(dt: float) -> void:
 	_atraso = maxf(_vida, move_toward(_atraso, _vida, de_relogio * 0.28))
 	_foco = lerpf(_foco, _combate.concentracao / 100.0, 1.0 - exp(-10.0 * de_relogio))
 	_nega = move_toward(_nega, 0.0, de_relogio * 1.6)
+	var ar := lio.folego.ar / lio.dados.folego
+	_ar = lerpf(_ar, ar, 1.0 - exp(-16.0 * de_relogio))
+	_ar_visto = move_toward(_ar_visto, 1.0 if lio.controlavel and lio.escala < 1.1 and (ar < 0.72 or _ar_visto > 0.0 and ar < 0.995) else 0.0, de_relogio * 3.0)
+	_ar_nega = move_toward(_ar_nega, 0.0, de_relogio * 1.4)
 	_carga = lerpf(_carga, _combate.especial.carga / 100.0, 1.0 - exp(-9.0 * de_relogio))
 	_golpe_t -= de_relogio
 	_xp_t -= de_relogio
@@ -73,6 +81,7 @@ func _letra(f: Font, p: Vector2, texto: String, tam: int, cor: Color, lado := HO
 
 func _draw() -> void:
 	_inimigos_na_tela()
+	_folego()
 	if _visto < 0.01:
 		return
 	var a := smoothstep(0.0, 1.0, _visto)
@@ -123,6 +132,21 @@ func _draw() -> void:
 		if n > 1:
 			var pulo := 1.0 + 0.22 * maxf(0.0, _golpe_t - 2.0) / 0.2
 			_letra(_normal, Vector2(d, size.y * 0.27 + 42), "%d golpes seguidos" % n, int(22 * pulo), Color(cor.lerp(Interface.OURO, 0.5), g), HORIZONTAL_ALIGNMENT_RIGHT, 350)
+
+
+## O ar que resta: uma linha clara, só quando começa a faltar. Fica vermelha quando ele tenta e não consegue.
+func _folego() -> void:
+	if _ar_visto < 0.01:
+		return
+	var a := smoothstep(0.0, 1.0, _ar_visto)
+	var p := Vector2(X + 84, size.y - 104.0)
+	var cor := Color(0.80, 0.88, 0.82) if not lio.folego.esgotado else Color(0.86, 0.52, 0.34)
+	cor = cor.lerp(Color(1.0, 0.18, 0.12), _ar_nega * absf(cos(_ar_nega * 11.0)))
+	_barra(p - Vector2(2, 2), 194, 8, 1.0, Color(0.02, 0.02, 0.025, 0.62 * a))
+	_barra(p, 190, 4, _ar, Color(cor, 0.95 * a))
+	var m := p.x + 190 * lio.dados.folego_minimo / lio.dados.folego
+	if lio.folego.esgotado:                 # até onde precisa encher para ele aguentar de novo
+		draw_line(Vector2(m, p.y - 3), Vector2(m, p.y + 7), Color(Interface.CLARO, 0.7 * a), 1.0)
 
 
 ## O aro dourado em volta do medalhão: enche lutando e escorre enquanto ele é gigante.

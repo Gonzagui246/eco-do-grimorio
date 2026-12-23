@@ -7,6 +7,7 @@ const ALTO := 300
 
 
 func _ready() -> void:
+	get_window().mode = Window.MODE_WINDOWED
 	get_window().size = Vector2i(LARG, ALTO)
 	var amb := WorldEnvironment.new()
 	amb.environment = Environment.new()
@@ -49,6 +50,8 @@ func _ready() -> void:
 			await RenderingServer.frame_post_draw
 			var im := get_viewport().get_texture().get_image()
 			im.convert(Image.FORMAT_RGB8)
-			folha.blit_rect(im, Rect2i(0, 0, LARG, ALTO), Vector2i(LARG * i, ALTO * l))
+			if im.get_height() != ALTO:         # tela cheia ou janela com largura mínima
+				im.resize(im.get_width() * ALTO / im.get_height(), ALTO)
+			folha.blit_rect(im, Rect2i((im.get_width() - LARG) / 2, 0, LARG, ALTO), Vector2i(LARG * i, ALTO * l))
 	folha.save_png(OS.get_environment("SAIDA"))
 	get_tree().quit()

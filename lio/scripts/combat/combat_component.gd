@@ -11,7 +11,14 @@ signal apanhou(dano: int)
 signal caiu
 
 const S := PlayerStateMachine.State
-const ESQUIVA := {"fim": 0.46, "velocidade": 8.6, "livre_de": 0.02, "livre_ate": 0.34}
+## fim = devolve o controle; golpe = a partir daqui um golpe sai por cima; entre livre_de e livre_ate nada o acerta.
+## Quanto o corpo anda vem da animação (Deslocamento); quanto cansa, de MovementData.
+const ESQUIVAS := {
+	"esquiva_esq": {"fim": 0.50, "golpe": 0.30, "livre_de": 0.02, "livre_ate": 0.32},
+	"esquiva_dir": {"fim": 0.50, "golpe": 0.30, "livre_de": 0.02, "livre_ate": 0.32},
+	"esquiva_tras": {"fim": 0.54, "golpe": 0.34, "livre_de": 0.02, "livre_ate": 0.32},
+	"esquiva": {"fim": 0.84, "golpe": 0.64, "livre_de": 0.04, "livre_ate": 0.52},
+}
 const TONTO := 0.50                     ## segundos sem controle ao levar um golpe
 const LEMBRA := 0.45                    ## um botão apertado cedo ainda vale por este tempo
 const VOLTA_A_CORRENTE := 0.55          ## depois do fim de um golpe, a sequência ainda continua por este tempo
@@ -36,6 +43,8 @@ var _bateu := 0                         ## quantos acertos da ficha já acontece
 var _andou := 0                         ## quantos passos da ficha já foram dados
 var _fim_do_golpe := 0.0
 var _saiu_da_esquiva := INF
+var _esquiva := "esquiva"               ## qual das quatro está em curso
+var _olhava := Vector3.FORWARD          ## para onde ele olhava nela
 var _sem_acerto := 0.0
 var _pedido := ""
 var _pedido_ha := 0.0
@@ -141,8 +150,9 @@ func _physics_process(dt: float) -> void:
 			elif t >= g.fim:
 				_terminar()
 		S.DODGE:
-			intocavel = t > ESQUIVA.livre_de and t < ESQUIVA.livre_ate
-			if t >= ESQUIVA.fim or t > 0.24 and _pedido in ["golpe", "golpe_forte"]:
+			var e: Dictionary = ESQUIVAS[_esquiva]
+			intocavel = t > e.livre_de and t < e.livre_ate
+			if t >= e.fim or t > e.golpe and _pedido in ["golpe", "golpe_forte"]:
 				_saiu_da_esquiva = 0.0
 				_terminar()
 		S.HIT:
@@ -181,6 +191,7 @@ func _terminar() -> void:
 	intocavel = false
 	_golpe = ""
 	_fim_do_golpe = 0.0
+	lio.gesto_que_anda = ""
 	lio.freio_da_acao = 14.0
 	lio.estados.trocar(S.IDLE, true)
 	if _pedido != "":
@@ -189,6 +200,8 @@ func _terminar() -> void:
 
 func _atender() -> void:
 	var p := _pedido
+	if p == "esquivar" and _saiu_da_esquiva < lio.dados.entre_esquivas:
+		return                              # o corpo ainda assenta: o pedido espera
 	_pedido = ""
 	if lio.agachado:
 		lio.alternar_agachado()
@@ -212,6 +225,7 @@ func _atender() -> void:
 func _golpear(nome: String, sequencia: String) -> void:
 	var g: Dictionary = Golpes.FICHAS[nome]
 	_golpe = nome
+	lio.gesto_que_anda = ""
 	_sequencia = sequencia
 	_bateu = 0
 	_andou = 0
@@ -329,6 +343,7 @@ func apanhar(dano: int, de_onde: Vector3) -> bool:
 	var d := lio.global_position - de_onde
 	d.y = 0.0
 	lio.virar_para(de_onde)
+	lio.gesto_que_anda = ""
 	lio.freio_da_acao = 11.0
 	lio.velocity = d.normalized() * (2.2 + dano * 0.07) + Vector3(0, lio.velocity.y, 0)
 	lio.camera.tremer(0.02 + dano * 0.0012)
@@ -351,6 +366,7 @@ func reviver() -> void:
 	especial.cancelar()
 	vida = VIDA
 	concentracao = 100.0
+	lio.folego.encher()
 	lio.animador.soltar()
 	lio.estados.trocar(S.IDLE, true)
 
@@ -388,21 +404,46 @@ func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
 
+## Para onde ele olha ao esquivar: o inimigo que encara; correndo, o caminho; parado, a frente da câmera.
+func _frente_da_esquiva() -> Vector3:
+	var quem := lio.encarando(9.0)
+	if quem != null:
+		var p := quem.global_position - lio.global_position
+		p.y = 0.0
+		if p.length() > 0.1:
+			return p.normalized()
+	if _saiu_da_esquiva < 0.6:              # uma atrás da outra: continua olhando para o mesmo lado
+		return _olhava
+	if lio.velocidade_plana() > 2.4 or lio.comando().length() < 0.1:
+		return Vector3(sin(lio.rumo), 0, cos(lio.rumo))
+	return -Vector3(sin(lio.camera.yaw), 0, cos(lio.camera.yaw))
+
+
+## Passo curto para os lados ou para trás; para a frente ele rola por baixo, mais longe e mais caro.
 func _esquivar() -> void:
 	var d := lio.comando()
-	var tras := d.length() < 0.1
-	if tras:
-		d = -Vector3(sin(lio.rumo), 0, cos(lio.rumo))
-	elif not alvo:
-		lio.virar_para(lio.global_position + d, true)
+	var frente := _frente_da_esquiva()
+	if d.length() < 0.1:
+		d = -frente
+	d = d.normalized()
+	var ang := rad_to_deg(frente.signed_angle_to(d, Vector3.UP))        # + = para a esquerda dele
+	var qual := "esquiva"
+	if absf(ang) > 135.0:
+		qual = "esquiva_tras"
+	elif absf(ang) > 45.0:
+		qual = "esquiva_esq" if ang > 0.0 else "esquiva_dir"
+	if not lio.folego.gastar(lio.dados.folego_rolamento if qual == "esquiva" else lio.dados.folego_passo):
+		return
 	_golpe = ""
 	_sequencia = ""
+	_esquiva = qual
 	lio.estados.trocar(S.IDLE, true)
 	lio.estados.trocar(S.DODGE, true)
-	var frente := Vector3(sin(lio.rumo), 0, cos(lio.rumo))
-	lio.animador.tocar("esquiva_tras" if tras or d.dot(frente) < -0.4 else "esquiva")
-	lio.freio_da_acao = 17.0
-	lio.velocity = d.normalized() * ESQUIVA.velocidade * lio.passo() * (0.85 if tras else 1.0) + Vector3(0, lio.velocity.y, 0)
+	_olhava = d if qual == "esquiva" else frente
+	lio.virar_para(lio.global_position + _olhava, true)
+	lio.animador.tocar(qual)
+	lio.gesto_que_anda = qual
+	lio.para_onde = d
 	Sons.tocar("assobio_2", lio.global_position + Vector3.UP, -14.0, 0.75)
 	EfeitosGolpe.esquiva(lio, rastro.cor, rastro.magia)
 	esquivou.emit()

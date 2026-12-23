@@ -302,6 +302,10 @@
 	"campo": {
 		"objetivo": "Campo de prova: algo se mexe na mata",
 		"outro": "Desfeito. Outros vão sentir o cheiro",
+		"movimento": "Rodada 1: ande, corra e esquive. O monstro só vem depois",
+		"passo": ["Andar e correr", "Ctrl anda devagar, Shift dispara", "Disparar gasta fôlego: a linha clara acima da vida"],
+		"esquiva": ["Esquiva", "Espaço com A, D ou S", "Passo curto: três seguidos e o ar acaba"],
+		"rola": ["Rolamento", "Espaço com W", "Vai mais longe e cansa mais"],
 		"golpes": ["Combos", "Botão esquerdo e Q, em ordens diferentes", "Tab abre o caderno com todas as sequências"],
     "poderes": ["Poderes do cajado", "1 a 4 escolhem, F solta", "R mastiga uma erva"],
     "mago": ["Mago de Luz", "X, com o aro dourado cheio", "Ele cresce e você luta como o gigante"],

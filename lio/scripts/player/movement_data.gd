@@ -23,6 +23,17 @@ extends Resource
 @export var velocidade_parada := 2.9   ## a partir daqui ele freia com o corpo; qualquer comando interrompe
 @export var velocidade_minima := 4.4   ## abaixo disso não há meia-volta: ele só vira
 
+@export_group("Fôlego")
+@export var folego := 100.0            ## quanto ar cabe
+@export var folego_passo := 30.0       ## esquiva curta, para os lados ou para trás: três seguidas e acabou
+@export var folego_rolamento := 45.0   ## rolar para a frente: vai mais longe e cansa mais
+@export var folego_corrida := 10.0     ## por segundo disparado
+@export var folego_volta := 24.0       ## por segundo, descansando; correndo volta mais devagar
+@export var folego_descanso := 0.9     ## segundos sem esforço até o ar começar a voltar
+@export var folego_minimo := 35.0      ## depois de esgotar, só esquiva e dispara daqui para cima
+@export var entre_esquivas := 0.28     ## segundos no chão entre uma esquiva e outra
+@export var sem_ar := 0.80             ## quanto da corrida sobra quando ele está esgotado
+
 @export_group("Corpo")
 @export var altura_em_pe := 1.82
 @export var altura_agachado := 1.30

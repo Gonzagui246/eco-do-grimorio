@@ -667,6 +667,9 @@ def lista():
     import lio_historia
     c.update(lio_combate.lista())
     c.update(lio_historia.lista())
+    import lio_captura                                       # andar, corrida, descanso e esquivas de animador (Mesh2Motion, CC0)
+    c.update(lio_captura.lista())
+    lio_captura.grava_deslocamento(lio_captura.os.path.join(lio_captura.AQUI, '..', 'resources', 'player', 'deslocamento.json'))
     return c
 
 

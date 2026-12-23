@@ -17,6 +17,7 @@ var criatura: Caminhante:                ## a primeira que ainda está de pé
 		return null
 var _vez := 0
 var _textos: Dictionary
+var _primeira := true                   ## na primeira vez há tempo para experimentar o corpo antes do monstro
 
 @onready var mundo: Mundo = capitulo.mundo
 @onready var lio: PlayerController = mundo.lio
@@ -50,17 +51,22 @@ func _process(_dt: float) -> void:
 func _recomecar() -> void:
 	capitulo.volta_ao_jogo("noite", COMECO, Vector3(0, 0, -1))
 	lio.cajado_visivel(true)
+	if _primeira and not "--teste" in OS.get_cmdline_user_args():
+		_primeira = false
+		capitulo.tela.objetivo(_textos.movimento)
+		await _licoes(["passo", "esquiva", "rola"], 9.0)
+		await _espera(14.0)
 	capitulo.tela.objetivo(_textos.objetivo)
-	_licoes()
+	_licoes(["golpes", "poderes", "mago", "fogo"], 5.5)
 	await _espera(9.0)
 	if criatura == null:
 		_chega()
 
 
-func _licoes() -> void:
-	for l: String in ["golpes", "poderes", "mago", "fogo"]:
+func _licoes(quais: Array, cada: float) -> void:
+	for l: String in quais:
 		capitulo.tela.licao(_textos[l][0], _textos[l][1], _textos[l][2])
-		await _espera(5.5)
+		await _espera(cada)
 	capitulo.tela.fecha_licao()
 
 
