@@ -1,12 +1,13 @@
 ## Capítulo 1: a lenha e a lareira (inverno.gd), o sonho com a mãe, a noite em que a luz o chama até a casa do velho,
-## a casa vazia, o que o avô escondeu e a partida (volta.gd) e, antes dela, a manhã do rastro e do treino nos bonecos.
+## a casa vazia, o que o avô escondeu e a partida (volta.gd), com a manhã do rastro e do treino nos bonecos antes dela; depois, na estrada,
+## a caça e a fogueira (cacada.gd), o lago e a cabana (lago_luta.gd) e o templo (templo.gd).
 ## Cada etapa é uma função que espera o jogador; o progresso fica salvo entre elas. Os textos estão em textos/capitulo1.json.
 class_name Capitulo1
 extends Node
 
 signal etapa_mudou(etapa: int)
 
-enum Etapa { LENHA, LAREIRA, DESCANSO, SONHO, LUZ, CASA_VAZIA, VOLTA, MANHA, TREINO, PARTIDA, FIM }
+enum Etapa { LENHA, LAREIRA, DESCANSO, SONHO, LUZ, CASA_VAZIA, VOLTA, MANHA, TREINO, PARTIDA, LEBRE, FOGUEIRA, LAGO, CABANA, TEMPLO, FIM }
 const SALVO := "capitulo1_volta.json"     ## na pasta da partida (Progresso.arquivo); o nome muda quando a ordem das etapas muda
 const TEXTOS := "res://textos/capitulo1.json"
 const FILMES := "res://assets/filmes/"
@@ -20,6 +21,10 @@ var luz: LuzGuia
 var etapa := Etapa.LENHA
 var inverno := Inverno.new()
 var volta := Volta.new()
+var cacada := Cacada.new()
+var lago_luta := LagoLuta.new()
+var templo := Templo.new()
+var batalha: Batalha                     ## a luta marcada que está acontecendo
 var textos: Dictionary
 var _bonecos: Array[BonecoTreino] = []
 var _coisas := {}                       ## nome -> Interagivel
@@ -38,10 +43,11 @@ func _ready() -> void:
 	cena.tela = tela
 	cena.lio = lio
 	add_child(cena)
-	inverno.cap = self
-	add_child(inverno)
-	volta.cap = self
-	add_child(volta)
+	for parte: Node in [inverno, volta, cacada, lago_luta, templo]:
+		parte.set("cap", self)
+		add_child(parte)
+	combate.apanhou.connect(func(_d: int) -> void: tela.ferir(combate.vida / combate.VIDA))
+	combate.caiu.connect(_caiu_fora_de_luta)
 	for i in mundo.arredores.bonecos.size():
 		var b := BonecoTreino.new()
 		mundo.arredores.add_child(b)
@@ -56,7 +62,7 @@ func _ready() -> void:
 static func etapa_salva() -> int:
 	var salvo := Progresso.arquivo(SALVO)
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(salvo)) if FileAccess.file_exists(salvo) else null
-	return clampi(int(d.get("etapa", 0)), 0, Etapa.PARTIDA) if d is Dictionary else 0
+	return clampi(int(d.get("etapa", 0)), 0, Etapa.FIM - 1) if d is Dictionary else 0
 
 
 func _salvar(e: Etapa) -> void:
@@ -71,7 +77,10 @@ func _salvar(e: Etapa) -> void:
 func jogar(desde: int) -> void:
 	for e in range(desde, Etapa.FIM):
 		_salvar(e as Etapa)
-		examinaveis(_coisas.keys() if e >= Etapa.MANHA else [])
+		examinaveis(_coisas.keys() if e >= Etapa.MANHA and e <= Etapa.PARTIDA else [])
+		if e > Etapa.TREINO:
+			for g: String in combate.liberado:
+				combate.liberar(g)
 		match e:
 			Etapa.LENHA: await inverno.lenha()
 			Etapa.LAREIRA: await inverno.lareira(desde == e)
@@ -83,6 +92,11 @@ func jogar(desde: int) -> void:
 			Etapa.MANHA: await _manha()
 			Etapa.TREINO: await _treino(desde == e)
 			Etapa.PARTIDA: await volta.partida(desde == e)
+			Etapa.LEBRE: await cacada.caca(desde == e)
+			Etapa.FOGUEIRA: await cacada.fogueira(desde == e)
+			Etapa.LAGO: await lago_luta.lago(desde == e)
+			Etapa.CABANA: await lago_luta.cabana(desde == e)
+			Etapa.TEMPLO: await templo.templo(desde == e)
 	await _fim_do_trecho()
 	etapa = Etapa.FIM
 	etapa_mudou.emit(etapa)
@@ -587,3 +601,73 @@ func volta_ao_jogo(hora: String, onde: Vector3, olha: Vector3) -> void:
 	lio.camera.cam.make_current()
 	tela.escurecer(1.0, 0.0)
 	tela.escurecer(0.0, 1.6)
+
+
+## Retoma na estrada, no ponto dado da trilha.
+func na_jornada(hora: String, indice: int) -> void:
+	tela.escurecer(1.0, 0.0)
+	mundo.ir_para_jornada()
+	lio.cajado_visivel(true)
+	var c := mundo.jornada.curva
+	volta_ao_jogo(hora, c[indice] + Vector3(0, 0.15, 0), (c[indice + 2] - c[indice]) * Vector3(1, 0, 1))
+
+
+## A luz volta a existir em `onde`.
+func acender_luz(onde: Vector3, s := 1.2) -> void:
+	if not is_instance_valid(luz):
+		luz = LuzGuia.new()
+		luz.lio = lio
+		mundo.add_child(luz)
+	luz.colocar(onde)
+	luz.acender(s)
+
+
+## O chão embaixo (ou logo acima) de um ponto.
+func no_chao(p: Vector3) -> Vector3:
+	var r := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 2.5, p + Vector3.DOWN * 8.0, 1, [lio.get_rid()])
+	var h := mundo.get_world_3d().direct_space_state.intersect_ray(r)
+	return h.position if h else p
+
+
+## Uma marca colada no chão (rastro, pegada, sangue), com o alto da imagem apontado para `rumo`.
+func marca_no_chao(p: Vector3, rumo: Vector3, tam: float, mat: Material) -> void:
+	var h := mundo.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 2.0, p + Vector3.DOWN * 6.0, 1, [lio.get_rid()]))
+	if not h:
+		return
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(tam, tam)
+	m.mesh = q
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mundo.add_child(m)
+	var n: Vector3 = h.normal
+	var f := (rumo - n * n.dot(rumo)).normalized()
+	m.global_transform = Transform3D(Basis(f.cross(n), f, n), h.position + n * 0.012)
+
+
+## Põe algo nos pertences e diz o que foi.
+func guardar(item: String, n := 1) -> void:
+	Progresso.guardar(item, n)
+	Sons.tocar("aprende", Vector3.INF, -14.0, 1.3)
+	var p: Dictionary = Progresso.PERTENCES[item]
+	tela.licao(p.nome + (" × %d" % n if n > 1 else ""), "Tab abre o caderno", "")
+	await espera(3.4)
+	tela.fecha_licao()
+
+
+func _process(_dt: float) -> void:
+	if mundo.em_jogo or etapa > Etapa.TREINO:
+		tela.sangue(1.0 - combate.vida / combate.VIDA)
+
+
+## Caiu sem ser numa luta marcada: levanta de onde pisava em paz.
+func _caiu_fora_de_luta() -> void:
+	if batalha or Progresso.prova:
+		return
+	var onde := lio.global_position
+	await espera(1.5)
+	tela.escurecer(1.0, 1.0)
+	await espera(1.3)
+	combate.reviver()
+	volta_ao_jogo(mundo.atmosfera.hora, onde + Vector3(0, 0.1, 0), Vector3(-sin(lio.camera.yaw), 0, -cos(lio.camera.yaw)))

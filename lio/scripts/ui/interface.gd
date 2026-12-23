@@ -65,6 +65,8 @@ func _ready() -> void:
 	add_child(_licao)
 	_licao_nome = _linha(38, "500-normal", OURO)
 	_licao_tecla = _linha(23, "400-normal", CLARO)
+	_licao_tecla.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_licao_tecla.custom_minimum_size.x = 350
 	_licao_conta = _linha(21, "400-italic", Color(CLARO, 0.8))
 	_marca = Control.new()
 	_marca.draw.connect(_desenha_marca)

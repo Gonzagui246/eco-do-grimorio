@@ -77,8 +77,7 @@ func _primeira_machadada() -> void:
 	# de longe: a casa sem fumaça, o galpão, um homem só
 	cena.plano(cepo + Vector3(-3.5, 0.95, -1.5), cepo + Vector3(1.6, 0.75, 0.3), cepo + Vector3(-3.3, 1.05, -1.9), cepo + Vector3(1.8, 0.8, 0.3), 8.0, 56, 52)
 	_poe_acha()
-	await cena.fala(cap.textos.pensamentos.inverno[1], 0.1)
-	await cena.fala(cap.textos.pensamentos.inverno[2], 0.6)
+	await cena.fala(cap.textos.pensamentos.inverno[1], 0.6)
 	cena.termina()
 
 

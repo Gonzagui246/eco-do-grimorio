@@ -18,6 +18,7 @@ const TECLAS := {
 	"especial": [KEY_X],
 	"arma_cajado": [KEY_1],
 	"arma_maos": [KEY_2],
+	"gesto_3": [KEY_3],
 	"erva": [KEY_R],
 	"caderno": [KEY_TAB],
 	"esquivar": [KEY_SPACE],
@@ -35,7 +36,7 @@ const EIXOS := {
 const BOTOES := {
 	"disparar": JOY_BUTTON_LEFT_STICK, "agachar": JOY_BUTTON_B, "interagir": JOY_BUTTON_Y, "golpe": JOY_BUTTON_RIGHT_SHOULDER,
 	"segura_magia": JOY_BUTTON_LEFT_SHOULDER, "especial": JOY_BUTTON_RIGHT_STICK, "esquivar": JOY_BUTTON_A, "soltar_mouse": JOY_BUTTON_START, "pular_cena": JOY_BUTTON_X,
-	"caderno": JOY_BUTTON_BACK, "erva": JOY_BUTTON_DPAD_DOWN, "arma_cajado": JOY_BUTTON_DPAD_RIGHT, "arma_maos": JOY_BUTTON_DPAD_LEFT, "poder_seguinte": JOY_BUTTON_DPAD_UP,
+	"caderno": JOY_BUTTON_BACK, "erva": JOY_BUTTON_DPAD_DOWN, "arma_cajado": JOY_BUTTON_DPAD_RIGHT, "arma_maos": JOY_BUTTON_DPAD_LEFT, "poder_seguinte": JOY_BUTTON_DPAD_UP, "gesto_3": JOY_BUTTON_DPAD_UP,
 }
 const MOUSE := {"foco": MOUSE_BUTTON_RIGHT, "golpe": MOUSE_BUTTON_LEFT, "golpe_forte": MOUSE_BUTTON_MIDDLE,
 	"poder_anterior": MOUSE_BUTTON_WHEEL_UP, "poder_seguinte": MOUSE_BUTTON_WHEEL_DOWN}

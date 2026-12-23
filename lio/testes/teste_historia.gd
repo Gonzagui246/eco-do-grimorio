@@ -4,7 +4,7 @@
 ## ETAPA escolhe o começo e ULTIMA, a última etapa a jogar: assim dá para conferir várias ao mesmo tempo.
 extends Node
 
-const LIMITE := 300.0                   ## segundos de jogo numa etapa sem terminar = travou
+var LIMITE := OS.get_environment("LIMITE").to_float() if OS.has_environment("LIMITE") else 300.0                   ## segundos de jogo numa etapa sem terminar = travou
 ## Por onde se anda entre os móveis do senhor, nas medidas da sala, e de qual desses pontos se alcança cada coisa.
 const SALA := [Vector3(-0.05, 0, 1.2), Vector3(0.75, 0, 0.45), Vector3(1.2, 0, 0.25), Vector3(1.15, 0, -0.8), Vector3(0.0, 0, -1.05)]
 const NA_SALA := {"folha_nomes": 3, "folha_curral": 2, "folha_criaturas": 4, "relogio_carta": 4, "sair": 0}
@@ -22,6 +22,14 @@ var _anda := false
 var _acao := 0.0
 var _terminou := false
 var _pula := false
+var _errou := false                     ## no templo, erra a ordem uma vez de propósito
+var _quedas := 0
+var _rota_nome := ""
+var _rota_i := 0
+var _marco := Vector3.INF
+var _marco_ha := 0.0
+var _desvio := 0.0
+var _voltas := 0
 var _cada := OS.get_environment("FOTO_CADA").to_float()
 var _proxima := OS.get_environment("FOTO_DE").to_float()
 
@@ -33,6 +41,9 @@ func _ready() -> void:
 	_pula = " ".join(OS.get_cmdline_user_args()).contains("--pula")
 	process_physics_priority = -20
 	cap.etapa_mudou.connect(_mudou)
+	cap.combate.caiu.connect(func() -> void:
+		_quedas += 1
+		print("%6.1f s  caiu na luta (%d)" % [_t, _quedas]))
 	await get_tree().process_frame
 	if _cada > 0.0:
 		_fotografa()
@@ -83,6 +94,7 @@ func _physics_process(dt: float) -> void:
 		return
 	if _t - _desde > LIMITE:
 		print("FALHOU: parou na etapa %s, em %s" % [Capitulo1.Etapa.keys()[cap.etapa], lio.global_position])
+		print("  cena %s  controlavel %s  estado %s  agachado %s  objetivo %s" % [cap.cena.ativa, lio.controlavel, PlayerStateMachine.State.keys()[lio.estados.atual], lio.agachado, cap._coisas.keys().filter(func(n: String) -> bool: return is_instance_valid(cap._coisas[n]) and cap._coisas[n].ativo)])
 		get_tree().quit(1)
 		_terminou = true
 		return
@@ -97,11 +109,14 @@ func _physics_process(dt: float) -> void:
 		cap.cena.pulou = _pula or cap.cena.pulou or (is_instance_valid(cap.tela._filme) and _t > 2.0)
 		return
 	cap.inverno.pede_golpe()
-	var emendando: bool = cap.etapa == Capitulo1.Etapa.TREINO and cap.combate.liberado.golpe
+	var emendando: bool = cap.etapa == Capitulo1.Etapa.TREINO and cap.combate.liberado.golpe or cap.batalha != null
 	if not lio.controlavel or not (lio.estados.livre() or emendando):
 		_soltar()
 		return
 	_acao -= dt
+	if cap.batalha:
+		_lutar()
+		return
 	var c := cap._coisas
 	match cap.etapa:
 		Capitulo1.Etapa.LENHA:
@@ -132,6 +147,157 @@ func _physics_process(dt: float) -> void:
 				_seguir_curva()
 			else:
 				_usar(c.get("portao"))
+		Capitulo1.Etapa.LEBRE:
+			_cacar()
+		Capitulo1.Etapa.FOGUEIRA:
+			if c.has("graveto_415"):
+				_primeira(["graveto_415", "graveto_419", "graveto_413", "acender_fogueira"])
+			elif lio.global_position.distance_to(mundo.jornada.lugares.acampamento) > 8.0:
+				_seguir_curva()
+			else:
+				_ir(mundo.jornada.lugares.acampamento)
+		Capitulo1.Etapa.LAGO:
+			if lio.global_position.distance_to(mundo.jornada.lugares.praia) > 4.5:
+				_seguir_curva()
+			else:
+				_soltar()
+		Capitulo1.Etapa.CABANA:
+			_na_cabana()
+		Capitulo1.Etapa.TEMPLO:
+			_no_templo()
+
+
+func _aperta(acao: String) -> void:
+	for sim in [true, false]:
+		var e := InputEventAction.new()
+		e.action = acao
+		e.pressed = sim
+		Input.parse_input_event(e)
+
+
+## Agacha, chega perto, espera a mão firmar e arremessa.
+func _cacar() -> void:
+	var cz := cap.cacada
+	var c := cap._coisas
+	for n in ["pegar_lebre", "recolher"]:
+		if c.has(n) and is_instance_valid(c[n]) and c[n].ativo:
+			_usar(c[n])
+			return
+	if not cz._cacando:
+		_primeira(["rastro_lebre", "galho"])
+		return
+	if cz._voando or cz._arremessando or not cz.lebre.quieta():
+		_soltar()
+		return
+	var d := cz.lebre.global_position - lio.global_position
+	if d.length() > 8.0:
+		if lio.agachado != (d.length() < 13.0):
+			lio.alternar_agachado()
+		_ir(cz.lebre.global_position)
+		return
+	_soltar()
+	Input.action_press("foco")
+	var v := cz.lebre.alvo() - lio.camera.cam.global_position
+	lio.camera.yaw = atan2(-v.x, -v.z)
+	lio.camera.pitch = atan2(v.y, Vector2(v.x, v.z).length())
+	if cz._firme > 1.1 and _acao <= 0.0:
+		_acao = 1.0
+		print("%6.1f s  arremessa a %.1f m" % [_t, d.length()])
+		_aperta("golpe")
+
+
+## Luta simples: troca de arma conforme a casca, bate de perto e às vezes esquiva.
+func _lutar() -> void:
+	var alvo: Caminhante = null
+	for m: Caminhante in get_tree().get_nodes_in_group("criatura"):
+		if m.estado != Caminhante.E.MORTO and (alvo == null or m.global_position.distance_to(lio.global_position) < alvo.global_position.distance_to(lio.global_position)):
+			alvo = m
+	if not alvo:
+		_soltar()
+		return
+	var d := alvo.global_position - lio.global_position
+	d.y = 0.0
+	var quer := "maos" if alvo._casca > 0.0 else "cajado"
+	if cap.combate.arma != quer and _acao <= 0.0:
+		_aperta("arma_" + quer)
+		_acao = 0.6
+	if alvo.estado == Caminhante.E.GOLPE and d.length() < 3.2 and randf() < 0.05:
+		_aperta("esquivar")
+	if d.length() > 1.7:
+		_ir(alvo.global_position)
+		return
+	_soltar()
+	lio.camera.yaw = atan2(-d.x, -d.z)
+	if _acao <= 0.0:
+		_aperta("golpe" if randf() < 0.75 else "golpe_forte")
+		_acao = 0.24
+
+
+func _na_cabana() -> void:
+	var l := mundo.jornada.lugares
+	var c := cap._coisas
+	if c.has("manual"):
+		if lio.global_position.z > l.porta.z + 0.3 and lio.global_position.distance_to(l.porta) > 0.8:
+			_ir(l.porta + Vector3(0, 0, 0.6) if lio.global_position.distance_to(l.porta + Vector3(0, 0, 0.6)) > 0.4 and lio.global_position.z > l.porta.z + 0.7 else l.porta + Vector3(0, 0, -1.2))
+		else:
+			_primeira(["bau_cabana", "manual"])
+	elif lio.global_position.distance_to(l.porta) > 6.0:
+		_seguir_curva()
+	elif lio.global_position.z > l.porta.z + 0.7:
+		_ir(l.porta + Vector3(0, 0, 0.5))
+	else:
+		_ir(l.cabana)
+
+
+func _no_templo() -> void:
+	var t := cap.templo
+	var c := cap._coisas
+	var l := mundo.jornada.lugares
+	if t._pode:
+		_soltar()
+		if t._ocupado or _acao > 0.0:
+			return
+		_acao = 0.4
+		if not _errou:
+			_errou = true
+			_aperta("arma_cajado")
+		else:
+			_aperta(["arma_maos", "gesto_3", "arma_cajado"][mini(t._feitos.size(), 2)])
+	elif c.has("abafar") and c.abafar.ativo:
+		_usar(c.abafar)
+	elif Progresso.maos and c.has("abafar"):
+		_soltar()
+		if _acao <= 0.0:
+			_acao = 1.4
+			_aperta("feitico" if cap.combate.magia._qual != "rajada" else "feitico_pesado")
+	elif c.has("ver_mural_cajado"):
+		var falta := ["ver_mural_cajado", "ver_mural_capuz", "ver_mural_perdido"].filter(func(n: String) -> bool: return c[n].ativo)
+		if falta.is_empty():
+			if lio.global_position.distance_to(l.patio) > 5.0:
+				if lio.global_position.z < -161.0:
+					_rota("sair", [Vector3(405.85, 0, -170.3), Vector3(405.85, 0, -167.6), Vector3(404.7, 0, -166.9), Vector3(402.8, 0, -164.4), Vector3(402.0, 0, -160.0)])
+				else:
+					_ir(l.patio)
+			else:
+				_soltar()
+				Input.action_press("foco")
+		elif falta[0] == "ver_mural_perdido" and lio.global_position.z > -170.0:
+			_rota("entrar", [Vector3(402.8, 0, -164.6), Vector3(404.7, 0, -166.9), Vector3(405.85, 0, -167.6), Vector3(405.85, 0, -170.6)])
+		else:
+			_usar(c[falta[0]])
+	elif mundo.jornada.lugares.cabana.distance_to(lio.global_position) < 4.2 and lio.global_position.z < l.porta.z + 0.4:
+		_ir(l.porta + Vector3(0, 0, -0.9) if absf(lio.global_position.x - l.porta.x) > 0.35 and lio.global_position.z < l.porta.z - 0.6 else l.porta + Vector3(0, 0, 1.6))
+	else:
+		_seguir_curva()
+
+
+## Passa pelos pontos, um depois do outro.
+func _rota(nome: String, pontos: Array) -> void:
+	if _rota_nome != nome:
+		_rota_nome = nome
+		_rota_i = 0
+	if _rota_i < pontos.size() and _ir(pontos[_rota_i]):
+		_rota_i += 1
 
 
 ## Vira as páginas, guarda o papel e, no mapa, prende o botão até o caminho aparecer.
@@ -181,6 +347,20 @@ func _ir(p: Vector3) -> bool:
 		return true
 	lio.camera.yaw = atan2(d.x, d.z) + PI
 	Input.action_press("mover_frente")
+	# anda, anda e não sai do lugar: contorna por um lado, depois pelo outro, cada vez mais longe
+	var passo := get_physics_process_delta_time()
+	_desvio -= passo
+	_marco_ha += passo
+	if _marco_ha > 2.0:
+		if a.distance_to(_marco) < 0.7:
+			_voltas += 1
+			_desvio = 0.7 + 0.35 * _voltas
+		elif a.distance_to(_marco) > 2.0:
+			_voltas = 0
+		_marco = a
+		_marco_ha = 0.0
+	if _desvio > 0.0:
+		lio.camera.yaw += (1.5 if _voltas % 2 else -1.5)
 	# travou em alguma coisa: anota e contorna
 	if _anda and a.distance_to(_antes) < 0.004:
 		_parado += get_physics_process_delta_time()

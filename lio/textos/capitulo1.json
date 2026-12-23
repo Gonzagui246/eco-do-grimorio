@@ -43,7 +43,22 @@
 		"juntar": "Junte a lenha rachada",
 		"galpao": "Leve a lenha ao galpão, ao lado da casa",
 		"lareira": "Entre e acenda a lareira",
-		"descanso": "A noite é sua. Durma quando quiser"
+		"descanso": "A noite é sua. Durma quando quiser",
+		"rastro_lebre": "Procure caça no capim alto",
+		"lanca": "Ache um galho reto",
+		"cacar": "Chegue perto da lebre sem ser visto",
+		"recolher": "Recolha a lança",
+		"pegar_lebre": "Pegue a lebre",
+		"acampar": "Ache onde passar a noite",
+		"gravetos": "Junte galhos secos para o fogo",
+		"fogo": "Acenda a fogueira",
+		"cabana": "Siga a luz até a cabana",
+		"vasculhar": "Procure algo que explique as letras",
+		"subir": "Suba a montanha com a luz",
+		"murais": "Olhe as pinturas do templo",
+		"concentrar": "No pátio, segure o botão direito e respire",
+		"gestos": "Faça os três gestos, na ordem que as paredes ensinam",
+		"apagar": "Abafe o fogo antes que ele cresça"
 	},
 	"pensamentos": {
 		"conheceu": [
@@ -113,7 +128,7 @@
 			"Esta capa é grossa demais."
 		],
 		"quem_tinha_de_ir": [
-			"Quarenta invernos esperando que ela voltasse.",
+			"Trinta e cinco invernos esperando que ela voltasse.",
 			"Ninguém me contou que era eu quem tinha de ir."
 		],
 		"longe_de_casa": [
@@ -160,7 +175,7 @@
 			"Vieram mais perto do que no inverno passado."
 		],
 		"rastro_depois": [
-			"Meu braço está enferrujado. É melhor não esperar."
+			"Faz tempo que não bato em nada que bata de volta. Melhor treinar."
 		],
 		"longe": [
 			"Escurece logo. Não vou mais longe do que isto."
@@ -170,22 +185,22 @@
 			"Nunca foram brinquedo."
 		],
 		"golpe_ok": [
-			"O braço ainda lembra."
+			"O braço lembra."
 		],
 		"forte_ok": [
 			"Com o corpo todo. Assim."
 		],
 		"esquiva_ok": [
-			"Os joelhos reclamam. Mas obedecem."
+			"As pernas entendem antes de mim."
 		],
 		"treino_fim": [
 			"Chega. A montanha não vem até mim."
 		],
 		"cajado": [
-			"Velho e quebrado. Como eu."
+			"Partido ao meio. E pesa como se estivesse inteiro."
 		],
 		"antes_de_dormir": [
-			"Mais um dia."
+			"Amanhã eu olho aquele rastro."
 		],
 		"desperta": [
 			"Essa voz..."
@@ -221,9 +236,8 @@
 			"Se elas vierem, é a mim que procuram."
 		],
 		"inverno": [
-			"Mais um inverno.",
-			"A casa aguenta.",
-			"Eu também."
+			"Inverno cedo este ano.",
+			"Mais duas braçadas e a casa aguenta."
 		],
 		"esta_fica": [
 			"Esta fica. Esta vem comigo."
@@ -236,12 +250,113 @@
 		],
 		"tabua": [
 			"Preciso pregar isto."
+		],
+		"rastro_lebre": [
+			"Lebre. Fresco."
+		],
+		"talha": [
+			"Reto, e verde por dentro. Serve."
+		],
+		"fugiu": [
+			"Ouviu. Mais baixo, e contra o vento."
+		],
+		"fugiu_2": [
+			"Ela não sai do campo. Tem toca por aqui."
+		],
+		"fugiu_3": [
+			"Foi para a toca. Agora, sem pressa."
+		],
+		"obrigado": [
+			"Obrigado. Hoje eu como por sua causa."
+		],
+		"acampamento": [
+			"Pedra nas costas, céu na frente. Serve."
+		],
+		"fogueira": [
+			"Primeira noite longe de casa.",
+			"Ninguém no mundo sabe que eu estou aqui."
+		],
+		"acordou_luz": [
+			"Você de novo."
+		],
+		"lago": [
+			"Água parada. Nem um sapo."
+		],
+		"calou": [
+			"Os grilos pararam."
+		],
+		"resvala": [
+			"Pedra. O cajado não morde."
+		],
+		"nao_eram_bichos": [
+			"Não eram bichos. O senhor tinha razão."
+		],
+		"outra_casa": [
+			"Outra casa vazia.",
+			"E as mesmas letras da minha."
+		],
+		"estante": [
+			"Livros inteiros dessas letras. Alguém aqui sabia ler."
+		],
+		"lareira_fria": [
+			"Cinza de muitos invernos. Saíram com o fogo aceso."
+		],
+		"li_manual": [
+			"Isto não é reza. É instrução."
+		],
+		"subida": [
+			"O ar é limpo aqui em cima. Nunca vi tão longe."
+		],
+		"templo": [
+			"Bonecos de madeira. Iguais aos do meu quintal."
+		],
+		"mural_cajado": [
+			"A mão no peito, os olhos fechados.",
+			"E um pau que acende."
+		],
+		"mural_capuz": [
+			"As mãos em volta de um círculo.",
+			"O rosto, alguém arrancou."
+		],
+		"mural_perdido": [
+			"Aqui havia um terceiro. Quebraram de propósito.",
+			"Eu vi essa mão aberta. No livro da cabana."
+		],
+		"mural_circulo": [
+			"Sete, e uma luz no meio."
+		],
+		"como_pode": [
+			"Como pode? Como eles fazem isso?"
+		],
+		"eu_consigo": [
+			"Eu consigo conjurar feitiços?"
+		],
+		"quase": [
+			"Esquentou. Eu senti. De novo."
+		],
+		"queimou": [
+			"Fumaça. Não era essa a ordem."
+		],
+		"apaga": [
+			"O boneco. Vai pegar no resto!"
+		],
+		"saiu_de_mim": [
+			"Isso saiu de mim.",
+			"E fogo nenhum tem essa cor."
+		],
+		"fumaca": [
+			"Fumaça. Lá embaixo não mora mais ninguém."
 		]
 	},
 	"luz": {
 		"desperta": "Ajude-me...",
 		"caminho": "Venha...",
-		"casa": "Ajude-me..."
+		"casa": "Ajude-me...",
+		"ajudar": "Eu vou lhe ajudar.",
+		"concentre": "Se concentre! Você verá o que ainda não vê.",
+		"potencia": "Todo aquele que encontra a sua potência interior consegue conjurar feitiços.",
+		"somente": "Somente quem conjura feitiços pode me ver e ter essas visões.",
+		"conseguiu": "Você conseguiu!"
 	},
 	"licoes": {
 		"golpe": [
@@ -263,11 +378,21 @@
 			"Combine tudo",
 			"",
 			"Golpeie, esquive e golpeie de novo"
+		],
+		"rajada": [
+			"Rajada",
+			"2 guarda o cajado, F solta",
+			"Um sopro curto que abre a guarda"
+		],
+		"explosao": [
+			"Explosão",
+			"G",
+			"O fogo sai em volta do corpo inteiro"
 		]
 	},
 	"fim": [
 		"Continua",
-		"A caça da lebre, o lago, a cabana e o templo vêm no próximo trecho."
+		"Lá embaixo, a aldeia ainda queima."
 	],
 	"preambulo": [
 		"Esta floresta já teve vozes.",
@@ -276,43 +401,124 @@
 		"Faz tanto tempo que quase não lembro os nomes."
 	],
 	"cena_comida": {
-		"sal": ["Falta sal. Sempre falta sal."]
+		"sal": [
+			"Falta sal. Sempre falta sal."
+		]
 	},
 	"conversa": [
-		["corta"],
-		["lio", "Ouvi alguém pedir socorro. O senhor está ferido?"],
-		["senhor", "Não sou eu quem precisa de ajuda. É você. Sente-se, a sopa esfria."],
-		["corta"],
-		["senhor", "Este vale teve sete aldeias. Ninguém trancava a porta. Havia quem cuidasse disso. Protetores."],
-		["lio", "Histórias de criança."],
-		["corta"],
-		["senhor", "Depois veio uma noite em que o céu mudou de cor. As sete caíram antes do amanhecer."],
-		["senhor", "Aquilo não veio tomar nada. Veio procurar alguém."],
-		["lio", "Procurar quem?"],
-		["senhor", "Coma. Você está magro."],
-		["corta"],
-		["senhor", "Passou a vida guardando uma casa e nunca perguntou o que ela guardava. Encontre o seu sentido, Lio."],
-		["corta"],
-		["lio", "Eu sonho com a minha mãe. Tem alguma coisa atrás de nós, e ela me deixa numa árvore."],
-		["senhor", "Um oco daquele tamanho não nasce. Alguém o cavou, semanas antes."],
-		["lio", "Quem?"],
-		["senhor", "Você passou a vida pisando na resposta."],
-		["corta"]
+		[
+			"corta"
+		],
+		[
+			"lio",
+			"Ouvi alguém pedir socorro. O senhor está ferido?"
+		],
+		[
+			"senhor",
+			"Não sou eu quem precisa de ajuda. É você. Sente-se, a sopa esfria."
+		],
+		[
+			"corta"
+		],
+		[
+			"senhor",
+			"Este vale teve sete aldeias. Ninguém trancava a porta. Havia quem cuidasse disso. Protetores."
+		],
+		[
+			"lio",
+			"Histórias de criança."
+		],
+		[
+			"corta"
+		],
+		[
+			"senhor",
+			"Depois veio uma noite em que o céu mudou de cor. As sete caíram antes do amanhecer."
+		],
+		[
+			"senhor",
+			"Aquilo não veio tomar nada. Veio procurar alguém."
+		],
+		[
+			"lio",
+			"Procurar quem?"
+		],
+		[
+			"senhor",
+			"Coma. Você está magro."
+		],
+		[
+			"corta"
+		],
+		[
+			"senhor",
+			"Passou a vida guardando uma casa e nunca perguntou o que ela guardava. Encontre o seu sentido, Lio."
+		],
+		[
+			"corta"
+		],
+		[
+			"lio",
+			"Eu sonho com a minha mãe. Tem alguma coisa atrás de nós, e ela me deixa numa árvore."
+		],
+		[
+			"senhor",
+			"Um oco daquele tamanho não nasce. Alguém o cavou, semanas antes."
+		],
+		[
+			"lio",
+			"Quem?"
+		],
+		[
+			"senhor",
+			"Você passou a vida pisando na resposta."
+		],
+		[
+			"corta"
+		]
 	],
 	"campo": {
 		"objetivo": "Campo de prova: algo se mexe na mata",
 		"outro": "Desfeito. Outros vão sentir o cheiro",
 		"movimento": "Rodada 1: ande, corra e esquive. O monstro só vem depois",
-		"passo": ["Andar e correr", "Ctrl anda devagar, Shift dispara", "Disparar gasta fôlego: a linha clara acima da vida"],
-		"esquiva": ["Esquiva", "Espaço com A, D ou S", "Passo curto: três seguidos e o ar acaba"],
-		"rola": ["Rolamento", "Espaço com W", "Vai mais longe e cansa mais"],
-		"golpes": ["Combos", "Botão esquerdo é leve, Q é forte: misture", "Tab abre o caderno com todas as sequências"],
-    "poderes": ["Poderes do cajado", "F leve, G pesado. A roda do mouse troca a runa", "Cada um tem o seu descanso; acertar golpes apressa"],
-    "mago": ["Mago de Luz", "X, com o aro dourado cheio", "Ele cresce e você luta como o gigante"],
-    "fogo": [
-   "Duas armas",
-   "1 cajado, 2 mãos: a troca já bate",
-   "As mãos quebram a guarda; o cajado castiga quem ficou aberto"
-  ]
-	}
+		"passo": [
+			"Andar e correr",
+			"Ctrl anda devagar, Shift dispara",
+			"Disparar gasta fôlego: a linha clara acima da vida"
+		],
+		"esquiva": [
+			"Esquiva",
+			"Espaço com A, D ou S",
+			"Passo curto: três seguidos e o ar acaba"
+		],
+		"rola": [
+			"Rolamento",
+			"Espaço com W",
+			"Vai mais longe e cansa mais"
+		],
+		"golpes": [
+			"Combos",
+			"Botão esquerdo é leve, Q é forte: misture",
+			"Tab abre o caderno com todas as sequências"
+		],
+		"poderes": [
+			"Poderes do cajado",
+			"F leve, G pesado. A roda do mouse troca a runa",
+			"Cada um tem o seu descanso; acertar golpes apressa"
+		],
+		"mago": [
+			"Mago de Luz",
+			"X, com o aro dourado cheio",
+			"Ele cresce e você luta como o gigante"
+		],
+		"fogo": [
+			"Duas armas",
+			"1 cajado, 2 mãos: a troca já bate",
+			"As mãos quebram a guarda; o cajado castiga quem ficou aberto"
+		]
+	},
+	"capitulo_1": [
+		"Capítulo 1",
+		"O fogo que não tem cor de fogo"
+	]
 }

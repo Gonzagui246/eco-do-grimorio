@@ -1,6 +1,6 @@
 """Desenha o que o Lio encontra para ler: as folhas do senhor, o diário e o retrato do avô, e o mapa.
 
-Uso: python escritos.py [nomes|criaturas|diario|mapa|retrato]     grava lio/assets/escritos/  (sem argumento, faz tudo)
+Uso: python escritos.py [nomes|criaturas|diario|manual|mapa|retrato]     grava lio/assets/escritos/  (sem argumento, faz tudo)
 São só os traços de tinta, com fundo transparente: o papel e os textos entram no jogo (scripts/ui/folha.gd e textos/escritos.json).
 Os desenhos saem do que existe: as criaturas, da arte do Guilherme; os bonecos, o carvalho e o cajado, dos modelos do jogo.
 """
@@ -269,6 +269,100 @@ def diario():
     F = num(im)
     cola(F, pena(c, m, 1.2), 30, 90)
     grava(F, "diario_5")
+
+
+# ------------------------------------------------------------------ o manual da cabana
+
+def relevo(w, h, caps, luz=(-.55, -.62, .56)):
+    """Formas roliças (a, b, raio em a, raio em b), unidas e iluminadas: serve de modelo para o bico de pena."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    z = np.zeros((h, w), np.float32)
+    for a, b, ra, rb in caps:
+        a, b = np.float32(a), np.float32(b)
+        d = b - a
+        t = np.clip(((xx - a[0]) * d[0] + (yy - a[1]) * d[1]) / max(1e-6, float(d @ d)), 0, 1)
+        q = np.hypot(xx - a[0] - t * d[0], yy - a[1] - t * d[1])
+        ra_ = ra + (rb - ra) * t
+        z = np.maximum(z, np.sqrt(np.maximum(ra_ ** 2 - q ** 2, 0)))
+    dentro = (z > 0).astype(np.float32)
+    zz = borra(z, 1.6)
+    gy, gx = np.gradient(zz)
+    n = np.stack([-gx, -gy, np.ones_like(gx)], 2)
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    return np.clip(n @ (np.float32(luz) / np.linalg.norm(luz)), 0, 1) * .8 + .12, borra(dentro, .8)
+
+
+def _labareda(d, x, y, q):
+    """Três línguas de fogo, uma dentro da outra, com o pé em (x, y) e altura q."""
+    for alto, larg, dx, grossa, forca in ((1.0, .32, 0, 10, 250), (.82, .25, .05, 5, 215), (.64, .17, .02, 7, 235), (.40, .09, -.03, 5, 220)):
+        for lado in (-1, 1):
+            p = []
+            for t in np.linspace(0, 1, 40):
+                v = q * alto
+                b = np.sin(np.pi * t ** .62) ** .85 * larg * q * (1 + .22 * np.sin(6.5 * t + lado + 9 * dx))
+                p.append((x + dx * q + lado * b + .10 * q * t * t * np.sin(3.2 * t + 1.2), y - v * t))
+            for k in range(len(p) - 1):
+                d.line([p[k], p[k + 1]], fill=forca, width=max(1, int(round(grossa * (1 - .72 * k / len(p))))))
+    for k in range(9):                              # faíscas
+        a, b = x + q * r.uniform(-.34, .34), y - q * r.uniform(.85, 1.35)
+        d.ellipse([a - 2.2, b - 2.2, a + 2.2, b + 2.2], fill=200)
+
+
+def _raiz(caps, p, an, ra, g, foge, fina=5.0):
+    """Uma raiz que afina, solta filhas e se enrola para longe do fogo."""
+    p = np.array(p, float)
+    while ra > fina:
+        q = p + 13 * np.array([np.cos(an), np.sin(an)])
+        caps.append((tuple(p), tuple(q), ra, ra * .978))
+        d = q - foge
+        perto = np.exp(-(np.hypot(*d) / 250) ** 2)
+        quer = np.arctan2(d[1], d[0])
+        an += g.normal(0, .10) + .55 * perto * np.sin(quer - an)
+        if perto > .30:                          # a ponta se enrola para trás e seca
+            an -= .20
+            ra *= .955
+        if q[1] < 330:
+            ra *= .90
+        if g.random() < .035 and ra > 10:
+            _raiz(caps, q, an + g.choice([-1, 1]) * g.uniform(.5, .9), ra * .55, g, foge, fina)
+        p, ra = q, ra * .978
+
+
+def manual():
+    W, H = 800, 1080
+    # 1: a mão aberta que solta o fogo
+    im, d = branca(W, H)
+    runas(d, 95, 90, 715, 230, 38)
+    _labareda(d, 392, 500, 250)
+    c, m = mao_do_lio(640, 620)
+    F = num(im)
+    F[330:950, 80:720] *= 1 - np.clip(borra(m, 2) * 1.6, 0, 1)
+    cola(F, pena(c, m, 1.2), 80, 330)
+    grava(F, "manual_1")
+    # 2: a raiz roxa e o fogo que a encolhe
+    im, d = branca(W, H)
+    runas(d, 95, 95, 715, 215, 36)
+    _labareda(d, 590, 900, 260)
+    F = num(im)
+    g = np.random.default_rng(11)
+    caps = []
+    for k in range(6):
+        _raiz(caps, (70 + 40 * k, 990 - 8 * k), -1.35 + .15 * k + g.normal(0, .08), 25 - 1.6 * k, g, np.array([600.0, 790.0]))
+    c, m = relevo(W, H, caps)
+    cola(F, pena(c, m, 1.3), 0, 0)
+    grava(F, "manual_2")
+
+
+def mao_do_lio(w, h):
+    """A mão esquerda do modelo, aberta, vista pela palma (fotografada no Blender por foto_mao.py)."""
+    import shutil
+    import subprocess
+    import tempfile
+    para = os.path.join(tempfile.gettempdir(), "lio_mao.png")
+    blender = os.environ.get("BLENDER") or shutil.which("blender") or "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe"
+    subprocess.run([blender, "--background", "--python", os.path.join(AQUI, "foto_mao.py"), "--", para, str(w), str(h)], check=True, stdout=subprocess.DEVNULL)
+    a = np.asarray(Image.open(para).convert("RGBA"), np.float32) / 255
+    return a[..., :3].mean(2), a[..., 3]
 
 
 def _enfileira(o):

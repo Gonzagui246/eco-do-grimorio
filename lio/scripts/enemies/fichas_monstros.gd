@@ -18,6 +18,11 @@ const FICHAS := {
 		"poderes": ["seta", "espinhos", "passo"], "experiencia": 70, "deixa": [["cinza", 1.0], ["erva", 0.6], ["raiz", 0.5]]},
 	"vulto": {"nome": "Vulto", "vida": 130.0, "postura": 40.0, "fraco": "cajado", "esvai": 1.35, "dano": 0.85, "ritmo": 1.18, "tamanho": 0.94, "corre": 1.2, "cor": Color(0.45, 0.42, 1.0),
 		"poderes": ["seta", "passo"], "experiencia": 40, "deixa": [["cinza", 1.0], ["erva", 0.35]]},
+	# quem ficou no lago: lento, pingando, sem poder de longe
+	"afogado": {"nome": "Afogado", "vida": 120.0, "postura": 48.0, "fraco": "cajado", "esvai": 0.55, "dano": 0.75, "ritmo": 0.86, "corre": 0.72, "cor": Color(0.36, 0.40, 1.0),
+		"golpes": [["garra_1", 0.8], ["esmaga", 0.2]], "experiencia": 30, "deixa": [["cinza", 1.0], ["erva", 0.6]]},
+	"afogado_lama": {"nome": "Afogado de Lama", "vida": 130.0, "postura": 52.0, "fraco": "maos", "casca": 40.0, "dano": 0.8, "ritmo": 0.84, "corre": 0.68, "cor": Color(0.42, 0.36, 1.0),
+		"golpes": [["garra_1", 0.7], ["esmaga", 0.3]], "experiencia": 35, "deixa": [["cinza", 1.0], ["erva", 0.6]]},
 	"bruto": {"nome": "Bruto das Sombras", "corpo": "bruto", "vida": 560.0, "postura": 150.0, "fraco": "maos", "casca": 150.0, "dano": 1.45, "ritmo": 0.84, "tamanho": 1.30, "braco": 1.55, "corre": 0.82,
 		"capsula": Vector2(0.62, 2.1), "golpes": [["garra_1", 0.42], ["esmaga", 0.33], ["investe", 0.25]], "cor": Color(0.80, 0.24, 1.0),
 		"poderes": ["espinhos"], "experiencia": 160, "deixa": [["cinza", 1.0], ["erva", 1.0], ["raiz", 1.0]]},

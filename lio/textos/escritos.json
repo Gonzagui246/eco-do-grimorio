@@ -1,48 +1,429 @@
 {
-	"nomes": {"nome": "Sete nomes", "tipo": "folha", "dono": "senhor",
-		"paginas": [
-			{"desenho": "nomes"}]},
-	"curral": {"nome": "O curral cheio", "tipo": "folha", "dono": "senhor",
-		"paginas": [
-			{"desenho": "marca", "textos": [
-				["Não são bichos. Bicho caça porque tem fome.", [115, 170, 690], 58],
-				["Estes passaram pelo curral cheio e não olharam. Foram direto para a casa da menina que acendia velas com os dedos.", [115, 170, 690], 58],
-				["Nada que nasceu neste mundo anda assim.", [115, 170, 690], 58]]}]},
-	"criaturas": {"nome": "Desenhos das sombras", "tipo": "folha", "dono": "senhor",
-		"paginas": [
-			{"desenho": "criaturas", "textos": [
-				["O pequeno fareja e chama os outros. O que anda como homem recua antes de bater, e a pele dele acende. Depois do golpe, demora a se firmar.", [85, 688, 745], 42],
-				["Do grande só tenho o desenho da pegada. Não esperei pelo resto.", [395, 985, 410], 40]]}]},
-	"carta": {"nome": "A quem entrar depois de mim", "tipo": "folha", "dono": "senhor",
-		"paginas": [
-			{"desenho": "marca", "textos": [
-				["A quem entrar depois de mim.", [105, 110, 700], 52],
-				["Fiquei porque alguém precisava anotar. Os protetores partiram para o norte e nenhum voltou. A lenha acaba esta semana.", [105, 110, 700], 48],
-				["Na noite do Carvalhal vi uma mulher atravessar a mata, sozinha, com tudo aquilo atrás dela. Podia ter descido em silêncio até o rio. Subiu para a montanha, gritando, para que a ouvissem.", [105, 110, 700], 48]]},
-			{"textos": [
-				["Levei anos para entender. Ela estava levando as criaturas para longe de alguma coisa.", [105, 130, 700], 52],
-				["Procurei por ela até a neve fechar o caminho. Nunca encontrei um corpo.", [105, 130, 700], 52],
-				["Se houver fogo nesta lareira quando você chegar, não fui eu que acendi.", [105, 130, 700], 52]]}]},
-	"diario": {"nome": "O diário do avô", "tipo": "livro", "dono": "avo",
-		"paginas": [
-			{"desenho": "diario_1", "textos": [
-				["O menino nasceu hoje. Berrou até eu chegar perto e então ficou me olhando, muito sério, como quem cobra uma dívida.", [880, 130, 620], 42]]},
-			{"desenho": "diario_2", "textos": [
-				["Fiz três bonecos de madeira no quintal. Um do tamanho dele. A mãe diz que é cedo. Espero que ela tenha razão.", [880, 130, 620], 42]]},
-			{"desenho": "diario_3", "textos": [
-				["Abri o oco do carvalho até o porão antigo. Cabe uma criança, sentada. Trabalhei duas semanas nisso e rezo para ter sido à toa.", [880, 130, 620], 42]]},
-			{"desenho": "diario_4", "textos": [
-				["Combinei com a mãe dele o que fazer se o pior vier: o menino no oco, e ela para a montanha, fazendo barulho.", [880, 110, 620], 38],
-				["Ela não chorou. Só perguntou quem volta para buscá-lo. Eu disse: quem de nós sobrar.", [880, 110, 620], 38]]},
-			{"desenho": "diario_5", "textos": [
-				["Parto antes da neve e espero por ela lá em cima.", [880, 130, 620], 40],
-				["O cajado fica. Está partido, mas madeira boa não esquece. Guardem longe do fogo e longe de perguntas.", [880, 130, 620], 40]]},
-			{"desenho": "diario_6", "textos": [
-				["Lio, se for você lendo, perdoe a letra. Um velho esquece que o neto cresce.", [880, 90, 620], 34],
-				["Se elas vierem, é você que procuram. O motivo eu não escrevo, porque este caderno pode cair em outras mãos. Deixei no lugar do mapa tudo o que você precisa saber sobre nós, e sobre você.", [880, 90, 620], 34],
-				["Seu avô", [1180, 900, 320], 42]]}]},
-	"mapa": {"nome": "O mapa da montanha", "tipo": "mapa", "dono": "avo", "caminho": [[262, 770], [300, 862], [430, 905], [560, 880], [690, 835], [820, 832], [930, 800], [978, 705], [960, 610], [1010, 540], [1105, 500], [1090, 420], [985, 385], [905, 330]],
-		"paginas": [
-			{"desenho": "mapa", "textos": [
-				["A verdade aparece, se sua vontade for ela.", [200, 1068, 1100], 32, "meio"]]}]}
+ "nomes": {
+  "nome": "Sete nomes",
+  "tipo": "folha",
+  "dono": "senhor",
+  "paginas": [
+   {
+    "desenho": "nomes"
+   }
+  ]
+ },
+ "curral": {
+  "nome": "O curral cheio",
+  "tipo": "folha",
+  "dono": "senhor",
+  "paginas": [
+   {
+    "desenho": "marca",
+    "textos": [
+     [
+      "Não são bichos. Bicho caça porque tem fome.",
+      [
+       115,
+       170,
+       690
+      ],
+      58
+     ],
+     [
+      "Estes passaram pelo curral cheio e não olharam. Foram direto para a casa da menina que acendia velas com os dedos.",
+      [
+       115,
+       170,
+       690
+      ],
+      58
+     ],
+     [
+      "Nada que nasceu neste mundo anda assim.",
+      [
+       115,
+       170,
+       690
+      ],
+      58
+     ]
+    ]
+   }
+  ]
+ },
+ "criaturas": {
+  "nome": "Desenhos das sombras",
+  "tipo": "folha",
+  "dono": "senhor",
+  "paginas": [
+   {
+    "desenho": "criaturas",
+    "textos": [
+     [
+      "O pequeno fareja e chama os outros. O que anda como homem recua antes de bater, e a pele dele acende. Depois do golpe, demora a se firmar.",
+      [
+       85,
+       688,
+       745
+      ],
+      42
+     ],
+     [
+      "Do grande só tenho o desenho da pegada. Não esperei pelo resto.",
+      [
+       395,
+       985,
+       410
+      ],
+      40
+     ]
+    ]
+   }
+  ]
+ },
+ "carta": {
+  "nome": "A quem entrar depois de mim",
+  "tipo": "folha",
+  "dono": "senhor",
+  "paginas": [
+   {
+    "desenho": "marca",
+    "textos": [
+     [
+      "A quem entrar depois de mim.",
+      [
+       105,
+       110,
+       700
+      ],
+      52
+     ],
+     [
+      "Fiquei porque alguém precisava anotar. Os protetores partiram para o norte e nenhum voltou. A lenha acaba esta semana.",
+      [
+       105,
+       110,
+       700
+      ],
+      48
+     ],
+     [
+      "Na noite do Carvalhal vi uma mulher atravessar a mata, sozinha, com tudo aquilo atrás dela. Podia ter descido em silêncio até o rio. Subiu para a montanha, gritando, para que a ouvissem.",
+      [
+       105,
+       110,
+       700
+      ],
+      48
+     ]
+    ]
+   },
+   {
+    "textos": [
+     [
+      "Levei anos para entender. Ela estava levando as criaturas para longe de alguma coisa.",
+      [
+       105,
+       130,
+       700
+      ],
+      52
+     ],
+     [
+      "Procurei por ela até a neve fechar o caminho. Nunca encontrei um corpo.",
+      [
+       105,
+       130,
+       700
+      ],
+      52
+     ],
+     [
+      "Se houver fogo nesta lareira quando você chegar, não fui eu que acendi.",
+      [
+       105,
+       130,
+       700
+      ],
+      52
+     ]
+    ]
+   }
+  ]
+ },
+ "diario": {
+  "nome": "O diário do avô",
+  "tipo": "livro",
+  "dono": "avo",
+  "paginas": [
+   {
+    "desenho": "diario_1",
+    "textos": [
+     [
+      "O menino nasceu hoje. Berrou até eu chegar perto e então ficou me olhando, muito sério, como quem cobra uma dívida.",
+      [
+       880,
+       130,
+       620
+      ],
+      42
+     ]
+    ]
+   },
+   {
+    "desenho": "diario_2",
+    "textos": [
+     [
+      "Fiz três bonecos de madeira no quintal. Um do tamanho dele. A mãe diz que é cedo. Espero que ela tenha razão.",
+      [
+       880,
+       130,
+       620
+      ],
+      42
+     ]
+    ]
+   },
+   {
+    "desenho": "diario_3",
+    "textos": [
+     [
+      "Abri o oco do carvalho até o porão antigo. Cabe uma criança, sentada. Trabalhei duas semanas nisso e rezo para ter sido à toa.",
+      [
+       880,
+       130,
+       620
+      ],
+      42
+     ]
+    ]
+   },
+   {
+    "desenho": "diario_4",
+    "textos": [
+     [
+      "Combinei com a mãe dele o que fazer se o pior vier: o menino no oco, e ela para a montanha, fazendo barulho.",
+      [
+       880,
+       110,
+       620
+      ],
+      38
+     ],
+     [
+      "Ela não chorou. Só perguntou quem volta para buscá-lo. Eu disse: quem de nós sobrar.",
+      [
+       880,
+       110,
+       620
+      ],
+      38
+     ]
+    ]
+   },
+   {
+    "desenho": "diario_5",
+    "textos": [
+     [
+      "Parto antes da neve e espero por ela lá em cima.",
+      [
+       880,
+       130,
+       620
+      ],
+      40
+     ],
+     [
+      "O cajado fica. Está partido, mas madeira boa não esquece. Guardem longe do fogo e longe de perguntas.",
+      [
+       880,
+       130,
+       620
+      ],
+      40
+     ]
+    ]
+   },
+   {
+    "desenho": "diario_6",
+    "textos": [
+     [
+      "Lio, se for você lendo, perdoe a letra. Um velho esquece que o neto cresce.",
+      [
+       880,
+       90,
+       620
+      ],
+      34
+     ],
+     [
+      "Se elas vierem, é você que procuram. O motivo eu não escrevo, porque este caderno pode cair em outras mãos. Deixei no lugar do mapa tudo o que você precisa saber sobre nós, e sobre você.",
+      [
+       880,
+       90,
+       620
+      ],
+      34
+     ],
+     [
+      "Seu avô",
+      [
+       1180,
+       900,
+       320
+      ],
+      42
+     ]
+    ]
+   }
+  ]
+ },
+ "mapa": {
+  "nome": "O mapa da montanha",
+  "tipo": "mapa",
+  "dono": "avo",
+  "caminho": [
+   [
+    262,
+    770
+   ],
+   [
+    300,
+    862
+   ],
+   [
+    430,
+    905
+   ],
+   [
+    560,
+    880
+   ],
+   [
+    690,
+    835
+   ],
+   [
+    820,
+    832
+   ],
+   [
+    930,
+    800
+   ],
+   [
+    978,
+    705
+   ],
+   [
+    960,
+    610
+   ],
+   [
+    1010,
+    540
+   ],
+   [
+    1105,
+    500
+   ],
+   [
+    1090,
+    420
+   ],
+   [
+    985,
+    385
+   ],
+   [
+    905,
+    330
+   ]
+  ],
+  "paginas": [
+   {
+    "desenho": "mapa",
+    "textos": [
+     [
+      "A verdade aparece, se sua vontade for ela.",
+      [
+       200,
+       1068,
+       1100
+      ],
+      32,
+      "meio"
+     ]
+    ]
+   }
+  ]
+ },
+ "manual": {
+  "nome": "O manual da cabana",
+  "tipo": "livro",
+  "dono": "senhor",
+  "paginas": [
+   {
+    "desenho": "manual_1",
+    "textos": [
+     [
+      "Traduzi o que pude. As letras mudam quando eu canso.",
+      [
+       880,
+       130,
+       620
+      ],
+      42
+     ],
+     [
+      "Primeiro acalme o peito. Depois dê forma. Só então solte.",
+      [
+       880,
+       130,
+       620
+      ],
+      46
+     ],
+     [
+      "Quem solta antes da hora só faz fumaça. Eu só faço fumaça.",
+      [
+       880,
+       130,
+       620
+      ],
+      42
+     ]
+    ]
+   },
+   {
+    "desenho": "manual_2",
+    "textos": [
+     [
+      "A raiz roxa veio com eles. Não se corta: cresce no lugar do corte, mais grossa.",
+      [
+       880,
+       130,
+       620
+      ],
+      42
+     ],
+     [
+      "Mas encolhe de perto do braseiro. O forjador da aldeia de baixo riu quando contei. Disse que tudo o que é vivo tem medo dele.",
+      [
+       880,
+       130,
+       620
+      ],
+      42
+     ],
+     [
+      "Vou descer e pedir que me ensine. Se eu não voltar, a porta está encostada.",
+      [
+       880,
+       130,
+       620
+      ],
+      42
+     ]
+    ]
+   }
+  ]
+ }
 }

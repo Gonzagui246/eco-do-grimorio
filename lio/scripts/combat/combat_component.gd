@@ -30,6 +30,7 @@ const CONTRA := 0.40                    ## depois da esquiva, o golpe rápido vi
 const ADIANTA := 0.35                   ## segundos de recarga que cada acerto tira dos feitiços
 
 var liberado := {"golpe": false, "golpe_forte": false, "esquivar": false}
+var travado := false                    ## na caça e nos gestos do templo os botões servem a outra coisa
 var intocavel := false                  ## durante a esquiva, nada acerta o Lio
 var vida := 100.0
 var acertos_seguidos := 0
@@ -78,7 +79,7 @@ func liberar(qual: String) -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if not lio.controlavel or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and e is InputEventMouseButton:
+	if travado or not lio.controlavel or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and e is InputEventMouseButton:
 		return
 	# no controle, L1 seguro transforma os dois golpes nos dois feitiços
 	var com_l1 := (e is InputEventJoypadButton or e is InputEventJoypadMotion) and Input.is_action_pressed("segura_magia")

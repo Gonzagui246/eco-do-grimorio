@@ -21,6 +21,12 @@ const HORAS := {
 		"astro": Color(0.70, 0.84, 0.96), "energia": 0.62, "ceu": Vector3(1.18, 1.97, 3.28), "longe": Vector3(0.028, 0.045, 0.058),
 		"vivo": Color(0.50, 0.56, 0.68), "vivo_e": 0.45, "saturacao": 0.95, "satur_fora": 0.85, "bancos": Color(0.050, 0.078, 0.098),
 		"fora": Color(0.26, 0.31, 0.36, 0.34), "vivo_fora": 0.16, "ar": 0.034, "ar_cor": Color(0.84, 0.94, 1.0), "ar_astro": 1.1, "contraste": 1.0, "vinheta": 0.60, "luar": 1.7},
+	# a lua sai de trás das nuvens: o que se levanta da água vira silhueta contra a névoa clara
+	"luar": {
+		"topo": Color(0.092, 0.134, 0.176), "horizonte": Color(0.120, 0.168, 0.215), "nevoa": Color(0.082, 0.124, 0.162), "fim": 46.0, "leve": 2.5,
+		"astro": Color(0.76, 0.87, 1.0), "energia": 1.25, "ceu": Vector3(2.4, 3.4, 4.9), "longe": Vector3(0.066, 0.096, 0.124),
+		"vivo": Color(0.52, 0.60, 0.74), "vivo_e": 0.66, "saturacao": 0.95, "satur_fora": 0.86, "bancos": Color(0.100, 0.145, 0.190),
+		"fora": Color(0.50, 0.58, 0.67, 0.42), "vivo_fora": 0.30, "ar": 0.027, "ar_cor": Color(0.84, 0.94, 1.0), "ar_astro": 1.3, "contraste": 1.04, "vinheta": 0.50, "luar": 3.0},
 	# a noite acabando: cinza-azulado, com um fio de claridade morna rente ao chão
 	"amanhecer": {
 		"topo": Color(0.165, 0.205, 0.250), "horizonte": Color(0.430, 0.425, 0.410), "nevoa": Color(0.255, 0.290, 0.320), "fim": 38.0, "leve": 1.4,
