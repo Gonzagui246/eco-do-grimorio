@@ -38,15 +38,25 @@ varying float v_fino;
 varying float v_cheio;
 varying float v_longe;
 
+// COLOR aqui guarda números, não cor; o modo leve (OpenGL) os converte como se fossem cor, e isto desfaz
+vec3 dado(vec3 c) {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+#else
+	return c;
+#endif
+}
+
 void vertex() {
+	vec4 d = vec4(dado(COLOR.rgb), COLOR.a);
 	float w = UV2.x * LARGURA_MAX;
 	vec3 c = VERTEX - TANGENT * (UV.x - 0.5) * w;
 	vec3 dir = normalize(cross(NORMAL, TANGENT));
 	vec3 cw = (MODEL_MATRIX * vec4(c, 1.0)).xyz;
 	vec3 dw = normalize((MODEL_MATRIX * vec4(dir, 0.0)).xyz);
-	float solto = UV.y * UV.y * COLOR.b * COLOR.b * step(UV2.y, 0.25);
+	float solto = UV.y * UV.y * d.b * d.b * step(UV2.y, 0.25);
 	cw += arrasto * solto;
-	cw += vec3(sin(TIME * 1.7 + cw.y * 9.0 + COLOR.r * 6.0), 0.0, cos(TIME * 1.3 + cw.y * 7.0 + COLOR.r * 5.0)) * vento * solto;
+	cw += vec3(sin(TIME * 1.7 + cw.y * 9.0 + d.r * 6.0), 0.0, cos(TIME * 1.3 + cw.y * 7.0 + d.r * 5.0)) * vento * solto;
 	vec3 v = CAMERA_POSITION_WORLD - cw;
 	float dist = length(v);
 	w *= engrossa * mix(1.0, 1.55, smoothstep(perto * 0.7, perto, dist));
@@ -58,15 +68,15 @@ void vertex() {
 	v_tipo = floor(UV2.y * 4.0);
 	v_cheio = fract(UV2.y * 4.0);
 	float solto_aqui = 1.0 - smoothstep(0.25, 0.75, v_cheio);
-	float sorte = fract(floor(COLOR.r * 255.0 + 0.5) * 0.61803);          // igual no fio inteiro
+	float sorte = fract(floor(d.r * 255.0 + 0.5) * 0.61803);          // igual no fio inteiro
 	larg *= mix(1.0, v_tipo > 2.5 ? longe_cilio : step(sorte, mix(1.0, v_fino * longe_solto, solto_aqui)), v_longe);
 	cw += lado * (UV.x - 0.5) * larg * mix(0.55, 1.0, smoothstep(0.0, 0.12, UV.y));
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(cw, 1.0)).xyz;
 	v_t = (VIEW_MATRIX * vec4(dw, 0.0)).xyz;
-	float b = COLOR.a * 2.0 - 1.0;
+	float b = d.a * 2.0 - 1.0;
 	v_n = normalize((MODELVIEW_MATRIX * vec4(NORMAL * sqrt(max(0.0, 1.0 - b * b)) + dir * b, 0.0)).xyz);
 	v_t01 = UV.y;
-	v_cor = COLOR;
+	v_cor = d;
 }
 
 vec3 pelo(float m) {                         // a mesma rampa de cor do Blender

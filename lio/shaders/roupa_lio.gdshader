@@ -19,10 +19,20 @@ varying flat float v_camada;
 varying flat float v_forca;
 varying flat vec2 v_giro;
 
+// COLOR aqui guarda números, não cor; o modo leve (OpenGL) os converte como se fossem cor, e isto desfaz
+vec3 dado(vec3 c) {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+#else
+	return c;
+#endif
+}
+
 void vertex() {
-	v_camada = floor(COLOR.r * 255.0 / 16.0 + 0.5);
-	v_forca = COLOR.g * 3.0;
-	float a = -floor(COLOR.b * 255.0 / 64.0 + 0.5) * 1.5707963;
+	vec3 d = dado(COLOR.rgb);
+	v_camada = floor(d.r * 255.0 / 16.0 + 0.5);
+	v_forca = d.g * 3.0;
+	float a = -floor(d.b * 255.0 / 64.0 + 0.5) * 1.5707963;
 	v_giro = vec2(cos(a), sin(a));
 }
 

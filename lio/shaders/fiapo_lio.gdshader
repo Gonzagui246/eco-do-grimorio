@@ -13,6 +13,15 @@ const float LARGURA_MAX = 0.002;
 varying vec3 v_lado;
 varying vec3 v_cor;
 
+// a cor de cada ponto vem gravada como na tela; o modo leve (OpenGL) já a entrega em luz
+vec3 luz(vec3 c) {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	return c;
+#else
+	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+#endif
+}
+
 void vertex() {
 	float w = UV2.x * LARGURA_MAX;
 	vec3 c = VERTEX - TANGENT * (UV.x - 0.5) * w;
@@ -35,7 +44,7 @@ void vertex() {
 	cw += lado * (UV.x - 0.5) * max(larg * ponta, min(larg, menor));
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(cw, 1.0)).xyz;
 	v_lado = (VIEW_MATRIX * vec4(lado, 0.0)).xyz * (UV.x - 0.5) * 1.5;
-	v_cor = mix(COLOR.rgb / 12.92, pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, COLOR.rgb)) * (tipo < 0.5 ? tom.x * mix(0.35, 1.05, fract(sorte * 7.3)) * cabe : tipo < 1.5 ? tom.y * cabe : tom.z);
+	v_cor = luz(COLOR.rgb) * (tipo < 0.5 ? tom.x * mix(0.35, 1.05, fract(sorte * 7.3)) * cabe : tipo < 1.5 ? tom.y * cabe : tom.z);
 }
 
 void fragment() {
