@@ -1,7 +1,8 @@
 ## Filme curto do Lio no Campo de prova, com a luz do jogo: chegando, rosto de perto, correndo, golpes e as quatro conjurações.
 ## Uso: godot --path lio --resolution 1920x1080 --fixed-fps 30 res://testes/FilmaNovo.tscn -- --saida=<pasta>
 ## Grava 0001.png, 0002.png... (junte com blender/cutscenes/lenha/video.py, fps=30).
-## SO=rosto,peso escolhe os planos. FOTOS=0.5,1.2 grava só esses segundos de cada plano. PREVIA=1 veste previa.glb.
+## SO=rosto,peso escolhe os planos. FOTOS=0.5,1.2-1.6 grava só esses segundos (ou trechos) de cada plano. PREVIA=1 veste previa.glb.
+## Sem MODO, a imagem sai inteira e alisada em 4; MODO=fsr1 e MODO=fsr2 filmam com a imagem reduzida e ampliada, como na hora de jogar.
 extends Node
 
 ## o tempo de cada plano, em segundos de filme (a câmera lenta dos golpes não encurta nada)
@@ -53,6 +54,14 @@ func _ready() -> void:
 	v.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	v.scaling_3d_scale = 1.0
 	v.msaa_3d = Viewport.MSAA_4X
+	if OS.get_environment("MODO") == "fsr1":
+		v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
+		v.scaling_3d_scale = 0.62
+		v.msaa_3d = Viewport.MSAA_2X
+	elif OS.get_environment("MODO") == "fsr2":
+		v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
+		v.scaling_3d_scale = 0.62
+		v.msaa_3d = Viewport.MSAA_DISABLED
 	add_child(_cam)
 	_cam.near = 0.05
 	process_priority = 100                                # depois do Lio e da câmera do jogo
@@ -222,7 +231,8 @@ func _process(_dt: float) -> void:
 		return
 	var vale := _fotos.is_empty()
 	for f in _fotos:
-		vale = vale or absf(_t - f.to_float()) < 0.017
+		var p := f.split("-")
+		vale = vale or (_t > p[0].to_float() - 0.017 and _t < p[-1].to_float() + 0.017)
 	RenderingServer.render_loop_enabled = vale
 	_t += 1.0 / 30.0
 
