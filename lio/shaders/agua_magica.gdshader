@@ -12,13 +12,14 @@ uniform float some = 0.0;                    // 0 a 1: rasga-se em gotas
 uniform float labio = 0.0;                   // quanto a beira de cima já nasce rasgada em fios
 uniform float relogio = 0.0;
 uniform float corre = 1.0;                   // velocidade dos veios
+uniform float gota = 0.0;                    // 1 = gota solta, sem as cores do vértice
 uniform float detalhe = 1.0;                 // 0 na versão leve: sem a imagem entortada
 uniform vec2 grao = vec2(1.0, 1.0);
 
 varying vec4 c;
 
 void vertex() {
-	c = COLOR;
+	c = mix(COLOR, vec4(1.0, 0.5, 0.0, 1.0), gota);
 }
 
 void fragment() {

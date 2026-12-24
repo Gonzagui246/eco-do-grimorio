@@ -14,6 +14,7 @@ var raio := RAIO
 var ritmo := 1.0                        ## até a queda; depois tudo corre no tempo normal
 var _peca := PecaConjurada.new()
 var _luz := OmniLight3D.new()
+var _alto := OmniLight3D.new()          ## desce com o selo de cima e mostra as placas
 var _po: GPUParticles3D
 var _caiu := false
 
@@ -42,6 +43,10 @@ func _ready() -> void:
 	_luz.light_volumetric_fog_energy = 1.1
 	_luz.position.y = 0.55
 	add_child(_luz)
+	_alto.light_color = Color(0.55, 0.70, 1.0)
+	_alto.omni_range = raio * 2.0
+	_alto.omni_attenuation = 0.9
+	add_child(_alto)
 	_po = MaoConjurada.po_de_luz(COR, 260 if u else 50, 1.6, 0.5, raio * 0.75, Vector3(0, 1.9, 0), 0.006)
 	(_po.process_material as ParticleProcessMaterial).emission_shape_scale = Vector3(1, 0.08, 1)
 	_po.position.y = 0.1
@@ -60,6 +65,9 @@ func _process(dt: float) -> void:
 	_peca.luz("Fita", 0.9)
 	_peca.fita(_peca.ctl("fita_ponta"), _peca.ctl("fita_cauda"))
 	_luz.light_energy = 2.6 * _peca.ctl("luz")
+	var no_ar := smoothstep(0.1, 1.0, _peca.t) * (1.0 - smoothstep(CAI, BAQUE, _peca.t))
+	_alto.position.y = 0.8 + 3.4 * no_ar
+	_alto.light_energy = 3.2 * no_ar + 1.4 * _peca.ctl("luz") * float(_peca.t >= CAI)
 	_po.emitting = _peca.t < CAI
 	if not _caiu and _peca.t >= BAQUE:
 		_caiu = true
@@ -73,10 +81,10 @@ func _desaba() -> void:
 	var pai: Node3D = get_parent()
 	var u := PecaConjurada.ultra()
 	var k := raio / RAIO
-	FogoFolha.poeira(pai, position + Vector3.UP * 0.05, 1.55 * k, COR)
+	FogoFolha.poeira(pai, position + Vector3.UP * 0.05, 1.7 * k, COR, Color(0.42, 0.40, 0.38), 1.0)
 	for i in (4 if u else 0):               # nuvens menores na beira, para o anel ter volume de qualquer lado
 		var a := TAU * (i + randf() * 0.6) / 4.0
-		FogoFolha.poeira(pai, position + Vector3(cos(a), 0, sin(a)) * raio * 0.72, randf_range(0.55, 0.85) * k, COR, Color(0.20, 0.19, 0.18), 0.6, randf_range(0.7, 0.95))
+		FogoFolha.poeira(pai, position + Vector3(cos(a), 0, sin(a)) * raio * 0.72, randf_range(0.55, 0.85) * k, COR, Color(0.40, 0.38, 0.36), 0.9, randf_range(0.7, 0.95))
 	EfeitosGolpe.clarao(pai, position + Vector3.UP * 0.4, COR, raio * 1.3, 5.0, 0.30)
 	EfeitosGolpe.marca(pai, position, raio, COR, 1.0, 30.0)
 	EfeitosGolpe.entulho(pai, position, 8, 4.6, 0.11)

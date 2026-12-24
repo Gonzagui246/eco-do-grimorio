@@ -435,7 +435,7 @@ def cheia_onda():
         anima(o, lambda t, i=i: (V(((i - 1) * .95, -.30, .62)), gira('z', math.pi / 2) @ gira('y', (1.8 if i % 2 else -1.8) * t), max(NADA, sobe(t, .05 * i, .45) * (1 - sobe(t, 1.3, 1.7)))), ONDA)
     for i in range(70):                                      # gotas que o lábio atira, uma leva atrás da outra
         o = _gota('Gota_%d' % i, i)
-        t0, u, tam = r.uniform(.10, 1.45), r.uniform(-.85, .85), r.uniform(.008, .030)
+        t0, u, tam = r.uniform(.10, 1.45), r.uniform(-.85, .85), r.uniform(.006, .022)
         p0, v0 = V((u * 1.6, -.25, 1.35 * (1 - abs(u) ** 2.6) ** .6)), V((u * .8 + r.uniform(-.5, .5), r.uniform(-2.8, -.4), r.uniform(.4, 2.4)))
         vida = r.uniform(.45, .8)
 
@@ -488,7 +488,7 @@ def cheia_quebra():
         fita('Fita_%d' % i, ps, r.uniform(.03, .06), lambda t: (V(), gira('z', 1.4 * sai(t, 2.2)), .6 + .8 * sai(t, 4)), dura, r.uniform(0, .25), r.random())
     for i in range(64):
         o = _gota('Gota_%d' % i, i + 80)
-        a, vh, vz, tam = r.uniform(0, PI2), r.uniform(.6, 3.8), r.uniform(2.2, 6.2), r.uniform(.010, .038)
+        a, vh, vz, tam = r.uniform(0, PI2), r.uniform(.6, 3.8), r.uniform(2.2, 6.2), r.uniform(.007, .027)
         p0, v0 = V((math.cos(a) * .4, math.sin(a) * .4, .1)), V((math.cos(a) * vh, math.sin(a) * vh, vz))
 
         def fn(t, p0=p0, v0=v0, tam=tam):

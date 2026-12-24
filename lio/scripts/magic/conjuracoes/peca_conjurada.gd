@@ -83,6 +83,8 @@ func _material(chave: String, p: String) -> ShaderMaterial:
 		s.shader = preload("res://shaders/magia_linha.gdshader")
 		s.set_shader_parameter("tipo", TIPOS[p])
 		s.set_shader_parameter("cor", cor)
+		if cor.b > cor.r:                   # nas magias frias o miolo do traço é branco, não de brasa
+			s.set_shader_parameter("miolo", cor.lerp(Color.WHITE, 0.6))
 		s.set_shader_parameter("letras", preload("res://assets/conjuracoes/letras.png"))
 		s.set_shader_parameter("selo", preload("res://assets/conjuracoes/selo.png"))
 		s.set_shader_parameter("detalhe", 1.0 if ultra() else 0.0)
@@ -98,6 +100,7 @@ func _agua(p: String) -> ShaderMaterial:
 		s.set_shader_parameter("cor", cor)
 		s.set_shader_parameter("ruido", Caminhante.ruido())
 		s.set_shader_parameter("detalhe", 1.0 if ultra() else 0.0)
+		s.set_shader_parameter("gota", 1.0 if p == "Gota" else 0.0)
 		materiais[p] = s
 	return materiais[p]
 

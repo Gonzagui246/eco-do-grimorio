@@ -221,8 +221,8 @@ func _enquadra() -> void:
 			a = Vector3(0.2, 1.05, 2.4).lerp(Vector3(0.4, 1.0, LONGE + 0.8), g)
 			_cam.fov = 58.0
 		"cheia_impacto":
-			p = Vector3(-4.2, 1.0, 11.6)
-			a = Vector3(0.4, 1.0, 7.4)
+			p = Vector3(-5.2, 1.25, 13.2)
+			a = Vector3(0.6, 1.15, 8.6)
 			_cam.fov = 56.0
 		"voz_perto":
 			var k := smoothstep(0.3, 1.3, _t)
@@ -246,7 +246,7 @@ func _enquadra() -> void:
 			_cam.fov = 50.0
 		"mago_longe":
 			var g := smoothstep(1.55, 3.0, _t)
-			p = Vector3(1.9, 1.3, 5.6).lerp(Vector3(2.6, 0.9, 10.5), g)
+			p = Vector3(1.9, 1.3, 5.6).lerp(Vector3(0.5, 0.9, 9.8), g)
 			a = Vector3(0.0, 1.3, 0.0).lerp(Vector3(0.0, 3.5, 0.0), g)
 			_cam.fov = 54.0
 		"chama_perto":

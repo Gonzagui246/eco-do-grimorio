@@ -58,7 +58,7 @@ func _process(dt: float) -> void:
 	for f: Array in [["Fita", "fita"], ["Asa", "asa"], ["Raio", "raio"]]:
 		peca.fita(peca.ctl(f[1] + "_ponta"), peca.ctl(f[1] + "_cauda"), f[0])
 	_luz.light_energy = 1.9 * peca.ctl("luz")
-	_luz.position.y = 0.6 if peca.t < SOLTA else 2.2
+	_luz.position = Vector3(0.35, 1.0, 1.15) if peca.t < SOLTA else Vector3(0, 2.2, 0.6)          # diante dele, para o rosto aparecer
 	_po.emitting = peca.ctl("po") > 0.05
 	if not _foi and peca.t >= SOLTA:
 		_foi = true

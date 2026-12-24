@@ -79,15 +79,16 @@ Tudo o que se mexe vem pronto do Blender; o Godot só toca. Fontes em `blender/c
 
 | Passo | Arquivo | Roda com |
 | --- | --- | --- |
-| Corpo, mãos e dedos (`chama` inteira e `chama_luta`, mais curta) | `lio_chama.py <.blend com o Esqueleto>` | bpy |
-| Anéis de letras, selo, fitas, pedras e comandos (`Ctl_`) | `chama_malhas.py` | bpy |
+| Corpo, mãos e dedos (`chama`, `peso`, `cheia`, `voz`, `mago`; as `_luta` são as curtas) | `lio_conjuras.py <.blend com o Esqueleto>` | bpy |
+| Anéis de letras, selo, fitas, pedras e comandos (`Ctl_`) da Chama | `chama_malhas.py` | bpy |
+| Placas do chão, onda, coroa de água, frentes de som, asas | `conjuras_malhas.py [peça]` | bpy |
 | Letras e selo em campo de distância | `texturas_magia.py` | Python comum |
-| Fogo: simular, filmar e juntar em folhas | `fogo_simula.py`, `fogo_filma.py`, `folha_de_quadros.py` | Blender, bpy, Python comum |
+| Fogo e poeira: simular, filmar e juntar em folhas | `fogo_simula.py`, `fogo_filma.py`, `folha_de_quadros.py` | Blender, bpy, Python comum |
 
-- No jogo: `scripts/magic/conjuracoes/` (`PecaConjurada` toca o arquivo e lê os comandos; `FogoFolha` mostra o fogo; `ChamaConjurada`, `ChamaVoo` e `ChamaEstouro` são as três partes). Shaders `fogo_folha` e `magia_linha`.
+- No jogo: `scripts/magic/conjuracoes/` (`PecaConjurada` toca o arquivo e lê os comandos; `FogoFolha` mostra o fogo; `MaoConjurada` é o que nasce na mão ou na boca; `ChamaVoo`, `ChamaEstouro`, `PesoCampo`, `CheiaOnda`, `CheiaQuebra`, `VozGrito` e `MagoSobe` são o que acontece no mundo). Quem fere e quanto continua em `scripts/magic/feiticos/` e, no especial, em `especial_luz.gd`. Shaders `fogo_folha`, `magia_linha`, `agua_magica` e `ar_som`.
 - Qualidade: `PecaConjurada.qualidade` (BAIXA ou ULTRA).
-- Conferir sem carregar o mundo: `FOTOS=1.4,2.1 CAMS=perto,voo PASTA=/tmp godot --path . --fixed-fps 30 res://testes/PalcoChama.tscn` (`BAIXA=1` mostra a leve). Na trilha do jogo: `PLANO=perto|voo|jogo` com `-- --chama`.
-- Conjuração nova: copiar `lio_chama.py` e `chama_malhas.py`, pôr o `_lio.glb` em `CONJURACOES` e o gesto em `GESTOS` (`player_animator.gd`), e a ficha em `poderes.gd`.
+- Conferir sem carregar o mundo: `FOTOS=1.4,2.1 CAMS=perto,voo PASTA=/tmp godot --path . --fixed-fps 30 res://testes/PalcoChama.tscn` (`CONJURA=peso|cheia|voz|mago` troca a conjuração; `BAIXA=1` mostra a leve; `MEDE=1 ATE=4` escreve o tempo por quadro). Na trilha do jogo: `PLANO=perto|voo|jogo` com `-- --chama`.
+- Conjuração nova: uma ficha em `lio_conjuras.py`, uma função em `conjuras_malhas.py`, o gesto em `GESTOS` (`player_animator.gd`) e a ficha em `poderes.gd`.
 
 ## Cutscenes em vídeo
 
