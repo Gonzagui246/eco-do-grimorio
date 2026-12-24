@@ -16,6 +16,8 @@
 - **Qualidade Baixa** (modo leve): folhas `_leve.png` de 1024, sem a trama por cima, um de cada três fios, mais grosso.
 - No jogo, `scripts/player/roupa_nova.gd` veste as peças com `roupa_lio`, `corda_lio` e `fiapo_lio`.
 
+- **Saia**: `scripts/player/saia_colide.gd` faz o pano cair, deitar na coxa e abrir com a passada. Ele não usa as animações gravadas dos ossos `Saia*`, que viravam a frente para cima. Para conferir sem abrir o jogo: `testes/PosesSaia.tscn` grava os movimentos e `fontes/mede_saia.py` diz quanto da perna fura o pano. Se a saia mudar de forma, meça de novo a tabela `PANO`.
+
 Como refazer, a partir de `Lio_cutscene_v6b.blend` (pasta de trabalho à parte, com o `bpy` ou o Blender 5.2, scipy, Pillow e meshoptimizer):
 
 1. `extrai.py <modelo> .` → `malha.py` (malhas leves e lugar nas folhas) → `fiapos.py` (fitas e cordas) → `tramas.py tex tramas.png`.
