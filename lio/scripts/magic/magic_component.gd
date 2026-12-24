@@ -9,7 +9,7 @@ signal ainda_nao(peso: String)          ## pediu antes de a recarga acabar
 const S := PlayerStateMachine.State
 const LEMBRA := 0.40
 
-var liberado: bool:                     ## a magia das mãos: só depois do templo
+var liberado: bool:                     ## a magia das mãos: só depois do mestre do Fogo
 	get: return Progresso.maos
 	set(v): Progresso.maos = v
 var mira: Node3D                        ## quem vai receber

@@ -329,6 +329,16 @@ func empunhar(peca: Node3D) -> void:
 	animador.maos_livres = 0.0 if peca else 1.0
 
 
+## Uma coisa na mão direita e o cajado nas costas (o archote); null devolve o cajado à mão. Quem tira a peça da mão é o dono dela.
+func levar_na_mao(peca: Node3D) -> void:
+	empunhar(peca)
+	if peca:
+		nas_costas(preload("res://assets/characters/lio/cajado.glb").instantiate(), Transform3D(Basis(Vector3.BACK, 0.50) * Basis(Vector3.RIGHT, 0.10), Vector3(0.02, 0.02, -0.215)))
+	else:
+		nas_costas(null)
+		cajado_visivel(true)
+
+
 ## Troca o cajado pela lança: ele vai para as costas. null devolve o cajado à mão.
 func pegar_lanca(peca: Node3D) -> void:
 	empunhar(peca)

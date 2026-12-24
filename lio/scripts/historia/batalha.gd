@@ -68,6 +68,15 @@ func _vem(c: Caminhante, s: float) -> void:
 		c._acorda()
 
 
+## Um tranco forte pode jogar alguém para trás de uma parede, onde o Lio não alcança: ele volta por onde entrou.
+func _physics_process(_dt: float) -> void:
+	if not limites.is_valid() or Engine.get_physics_frames() % 60 != 0:
+		return
+	for c in vivos:
+		if is_instance_valid(c) and c.estado != Caminhante.E.MORTO and c.acordada and limites.call(c.global_position.x, c.global_position.z) > 1.5:
+			c.global_position = cap.no_chao(onde + olha * 6.0 + Vector3.UP * 0.5) + Vector3.UP * 0.1
+
+
 func _morreu() -> void:
 	for c in vivos:
 		if is_instance_valid(c) and c.estado != Caminhante.E.MORTO:

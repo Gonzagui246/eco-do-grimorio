@@ -76,6 +76,12 @@ func _salvar(e: Etapa) -> void:
 
 ## Começa na etapa dada e segue até o fim.
 func jogar(desde: int) -> void:
+	# o fogo só vem do mestre, no fim do capítulo: quem retoma antes disso está sem ele, mesmo numa partida gravada quando era diferente
+	if not Progresso.prova:
+		Progresso.maos = false
+		Progresso.poderes.clear()
+		Progresso.poder = ""
+		Progresso.mudou.emit()
 	for e in range(desde, Etapa.FIM):
 		_salvar(e as Etapa)
 		if e == Etapa.LAREIRA or e == Etapa.DESCANSO:

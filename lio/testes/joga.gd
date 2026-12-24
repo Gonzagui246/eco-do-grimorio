@@ -30,7 +30,7 @@ func _physics_process(dt: float) -> void:
 	_respira -= dt
 	for a in ["mover_esq", "mover_dir", "mover_frente", "mover_tras"]:
 		Input.action_release(a)
-	var livre := lio.controlavel and not cap.cena.ativa and Folha.aberta == null and Exame.aberto == null
+	var livre := lio.controlavel and not cap.cena.ativa and Folha.aberta == null and Exame.aberto == null and Montagem.aberta == null
 	if _yaw == INF or not livre and absf(angle_difference(_yaw, lio.camera.yaw)) > 0.02 or absf(angle_difference(_yaw, lio.camera.yaw)) > 0.6:
 		_yaw = lio.camera.yaw               # a história mexeu na câmera
 		_vel = 0.0
@@ -157,7 +157,7 @@ func _lutar() -> void:
 	if _acao > 0.0 and _ha < 0.2:
 		return
 	var da_arma: Dictionary = Poderes.da_arma(comb.arma)
-	var pronto := func(qual: String) -> bool: return da_arma.has(qual) and comb.magia.recargas.get(da_arma[qual], 0.0) <= 0.0
+	var pronto := func(qual: String) -> bool: return comb.magia.qual(qual) != "" and da_arma.has(qual) and comb.magia.recargas.get(da_arma[qual], 0.0) <= 0.0
 	if _plano == "" and _respira <= 0.0 and _ha > 0.5 and lio.estados.livre():
 		if pronto.call("pesado") and (longe < 3.2 and (perto > 1 or alvo.ficha.tamanho > 1.1) if comb.arma == "maos" else longe > 2.6 and longe < 8.0):
 			_aperta("feitico_pesado")

@@ -2,6 +2,7 @@
 
 Proposta do Claude de 22/12/2026, a partir do pedido do Guilherme (15:28). Ele pediu para focar no Capítulo 1 e terminar isto depois (15:31). Nada aqui foi aprovado ainda.
 Reescrito em 23/12/2026 para a escala de poderes do Guilherme (Luz, Sombras, domínios): ninguém mais "mescla" artes.
+Corrigido em 24/12/2026 pelo Guilherme: **a luz que guia Lio é Gaspar, o avô**, que se transformou nela para Abel não ter a Luz e para o neto poder derrotá-lo. O destino de Inês está em aberto. No Capítulo 1 Lio não tem poder nenhum até vencer o Forjador e tomar o fogo dele.
 Falta escrever: os textos de todas as escrituras, o guia completo dos puzzles de Santa Pedra em diante e o manual botânico inteiro.
 
 ## A Noite das Sete Portas
@@ -29,7 +30,7 @@ Gaspar guardava um segredo que só a casa dele conhecia. A chama do Carvalhal er
 - Voltou às portas. Ofereceu a cada mestre desfazer a própria culpa. Cinco abriram. Ele tirou a arte de cada um e deixou no lugar um pedaço de sombra. Assim foram tomados.
 - **As criaturas são tentativas.** As Sombras copiam a forma, mas não devolvem a vida. Cada vez que ele tenta trazer Alba, nasce uma. Por isso ignoram o gado e procuram quem tem arte: falta a ele a Luz.
 - Mandou a primeira delas ao Carvalhal buscar o sangue que domina a Luz. É a coisa grande na fumaça do sonho.
-- Inês levou as criaturas para a montanha, como combinado. No templo, ela e Gaspar abriram a Luz inteira e prenderam Abel no castelo. Gaspar morreu. **Inês virou a luz que segura a porta.** Quarenta anos depois ela está acabando: "Ajude-me."
+- Inês levou as criaturas para a montanha, como combinado. No templo, Gaspar abriu a Luz inteira e prendeu Abel no castelo. Para que Abel nunca tivesse a Luz, **Gaspar se transformou nela**: é o resquício que segue Lio. Quarenta anos depois ele está acabando: "Ajude-me." O que aconteceu com Inês falta decidir com o Guilherme.
 
 ### A escala, dita só para nós
 
@@ -39,17 +40,17 @@ Gaspar guardava um segredo que só a casa dele conhecia. A chama do Carvalhal er
 
 As duas de cima fazem a mesma coisa. O que separa Lio de Abel é o que cada um deixa para trás: Lio fica até o fim com quem caiu e ouve o que ele tem a dizer. O jogador só percebe a semelhança no Olmo, quando ela já incomoda.
 
-O que o jogo mostra, e quando: no Capítulo 1 a magia das mãos parece fogo, com um dourado que ninguém explica; o Forjador estranha ("Ouro por dentro") e morre sem dizer o nome. A palavra "Luz" como arte só aparece na Ribeira, num reflexo. Que o avô a dominava, só no Olmo.
+O que o jogo mostra, e quando: no Capítulo 1 Lio só ganha o fogo no fim, tomado do Forjador; na mão dele esse fogo fica dourado, e o Forjador estranha ("Ouro por dentro") e morre sem dizer o nome. Na visão do templo, o mago que não se deixou tomar se fecha num ponto de luz, e a luz-guia está exatamente ali quando Lio volta a si. O jogador pode desconfiar; ninguém confirma. A palavra "Luz" como arte só aparece na Ribeira, num reflexo. Que o avô a dominava, só no Olmo.
 
 ## Viradas que seguram o jogador
 
 1. O chefe do Carvalhal, ao cair, encolhe, segura um cavalinho de madeira e pergunta: "Inês?" Lio não conhece o nome. O outro cavalinho está na ruína dos vizinhos.
 2. Lio recupera a mãe em três partes: o nome (Carvalhal), o rosto (Ribeira) e a voz (Alta).
 3. Meio do jogo, Ribeira: no reflexo, um homem de costas, com o cajado inteiro, queima uma criança. Lio acha que carrega a arma do vilão. O rosto do homem só aparece no Olmo: é o avô.
-4. Alta: a voz da mãe é a voz da luz. Armadilha ou verdade? A luz se cala durante todo o Olmo.
+4. **(A rever: a luz agora é o avô.)** Alta: a voz da mãe é a voz da luz. Armadilha ou verdade? A luz se cala durante todo o Olmo.
 5. Olmo: Abel nunca quis matar Lio. Precisa do cajado inteiro nas mãos de quem tem a Luz. Lio juntou para ele as sete runas.
 6. Os mestres, ao caírem, dizem frases que se completam: "Inês?" / "Ele me deixou leve. Não deixe..." / "Ele não quer matar você." / "Ele precisa que você chegue." / "Eu menti. O homem do cajado chorava." / "A voz é dela mesmo." / "Inteiro, o cajado faz o que ele quer. Partimos por isso."
-7. Castelo: Abel oferece devolver a mãe em troca da filha. Depois da luta, Lio faz o oitavo gesto: não a Volta, a Despedida. Alba leva o pai. A luz: "Eu disse que voltava." Lio: "Eu sei. Eu fiquei."
+7. **(A rever a parte da luz.)** Castelo: Abel oferece devolver a mãe em troca da filha. Depois da luta, Lio faz o oitavo gesto: não a Volta, a Despedida. Alba leva o pai. A luz: "Eu disse que voltava." Lio: "Eu sei. Eu fiquei."
 8. Última cena: Lio serve duas tigelas, o gesto de que desistiu no Capítulo 1. Batem à porta. É o mercador: "Trouxe sal."
 
 ## O que cada região é

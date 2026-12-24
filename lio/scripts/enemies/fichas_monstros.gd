@@ -27,7 +27,7 @@ const FICHAS := {
 		"capsula": Vector2(0.62, 2.1), "golpes": [["garra_1", 0.42], ["esmaga", 0.33], ["investe", 0.25]], "cor": Color(0.80, 0.24, 1.0),
 		"poderes": ["espinhos"], "experiencia": 160, "deixa": [["cinza", 1.0], ["erva", 1.0], ["raiz", 1.0]]},
 	# o mestre do Fogo (forjador.gd): ferro em brasa que as mãos racham; aberto, o cajado castiga
-	"forjador": {"nome": "O Forjador", "corpo": "forjador", "vida": 1150.0, "postura": 190.0, "fraco": "maos", "casca": 190.0, "dano": 1.35, "ritmo": 0.92, "tamanho": 1.24, "braco": 1.75, "corre": 0.86, "firme": true,
+	"forjador": {"nome": "O Forjador", "corpo": "forjador", "vida": 860.0, "postura": 165.0, "fraco": "maos", "casca": 150.0, "dano": 1.2, "ritmo": 0.92, "tamanho": 1.24, "braco": 1.75, "corre": 0.86, "firme": true,
 		"capsula": Vector2(0.56, 2.1), "golpes": [["garra_1", 0.36], ["esmaga", 0.38], ["investe", 0.26]], "cor": Color(1.0, 0.40, 0.10),
 		"poderes": ["fenda", "chuva"], "experiencia": 400, "deixa": [["erva", 1.0], ["raiz", 1.0]]},
 }

@@ -22,7 +22,7 @@ var _anda := false
 var _acao := 0.0
 var _terminou := false
 var _pula := false
-var _errou := false                     ## no templo, erra a ordem uma vez de propósito
+var _errou := false                     ## no templo, tenta uma vez a pintura errada de propósito
 var _viu_golpe := false
 var _errou_bacia := false               ## na praça também
 var _leu: Array[String] = []            ## papéis da aldeia que já foram lidos
@@ -104,6 +104,9 @@ func _physics_process(dt: float) -> void:
 		return
 	if Folha.aberta or Exame.aberto:
 		_le()
+		return
+	if Montagem.aberta:
+		_monta()
 		return
 	Input.action_release("foco")
 	if cap.cena.ativa:
@@ -292,42 +295,81 @@ func _no_templo() -> void:
 	var t := cap.templo
 	var c := cap._coisas
 	var l := mundo.jornada.lugares
-	if t._pode:
-		_soltar()
-		if t._ocupado or _acao > 0.0:
+	var eu := lio.global_position
+	if t.seguindo:
+		if eu.z < -167.0:
+			_sai_da_nave()
+		else:
+			_ir(l.patio + Vector3(-6.4, 0, 0.6))
+	elif c.has("ver_mural_cajado") and eu.distance_to(l.patio) < 26.0:
+		if not _errou and not t.achados.is_empty() and eu.z > -168.0:
+			_usar(c.ver_mural_cajado if MuralPartido.PECAS[t.achados[0]].painel == "mural_capuz" else c.ver_mural_capuz)            # de propósito: monta com pedaço de outra parede, vê que não cola e sai
 			return
-		_acao = 0.4
-		if not _errou:
-			_errou = true
-			_aperta("arma_cajado")
-		else:
-			_aperta(["arma_maos", "gesto_3", "arma_cajado"][mini(t._feitos.size(), 2)])
-	elif c.has("abafar") and c.abafar.ativo:
-		_usar(c.abafar)
-	elif Progresso.maos and c.has("abafar"):
-		_soltar()
-		if _acao <= 0.0:
-			_acao = 1.4
-			_aperta("feitico" if cap.combate.magia._qual != "rajada" else "feitico_pesado")
-	elif c.has("ver_mural_cajado"):
-		var falta := ["ver_mural_cajado", "ver_mural_capuz", "ver_mural_perdido"].filter(func(n: String) -> bool: return c[n].ativo)
-		if falta.is_empty():
-			if lio.global_position.distance_to(l.patio) > 5.0:
-				if lio.global_position.z < -161.0:
-					_rota("sair", [Vector3(405.85, 0, -170.3), Vector3(405.85, 0, -167.6), Vector3(404.7, 0, -166.9), Vector3(402.8, 0, -164.4), Vector3(402.0, 0, -160.0)])
-				else:
-					_ir(l.patio)
+		var fora: Interagivel = null
+		var dentro: Interagivel = null
+		for n: String in MuralPartido.PECAS:
+			var i: Interagivel = c["pedaco_" + n]
+			if not i.ativo:
+				continue
+			if i.global_position.z < -168.5:
+				if not dentro or i.global_position.distance_to(eu) < dentro.global_position.distance_to(eu):
+					dentro = i
+			elif not fora or i.global_position.distance_to(eu) < fora.global_position.distance_to(eu):
+				fora = i
+		if fora:
+			_usar(fora)
+		elif dentro or not "mural_perdido" in t.vistos:
+			if eu.z > -170.0:
+				_rota("entrar", [Vector3(402.8, 0, -164.6), Vector3(404.7, 0, -166.9), Vector3(405.85, 0, -167.6), Vector3(405.85, 0, -170.6)])
 			else:
-				_soltar()
-				Input.action_press("foco")
-		elif falta[0] == "ver_mural_perdido" and lio.global_position.z > -170.0:
-			_rota("entrar", [Vector3(402.8, 0, -164.6), Vector3(404.7, 0, -166.9), Vector3(405.85, 0, -167.6), Vector3(405.85, 0, -170.6)])
+				_usar(dentro if dentro else c.ver_mural_perdido)
+		elif eu.z < -167.2 and not "mural_capuz" in t.vistos:
+			_sai_da_nave()
 		else:
-			_usar(c[falta[0]])
-	elif mundo.jornada.lugares.cabana.distance_to(lio.global_position) < 4.2 and lio.global_position.z < l.porta.z + 0.4:
-		_ir(l.porta + Vector3(0, 0, -0.9) if absf(lio.global_position.x - l.porta.x) > 0.35 and lio.global_position.z < l.porta.z - 0.6 else l.porta + Vector3(0, 0, 1.6))
+			if "mural_capuz" in t.vistos and eu.x > 398.4:
+				_rota("por_fora", [Vector3(402.8, 0, -164.4), Vector3(400.0, 0, -162.4), Vector3(398.0, 0, -164.4)])
+			else:
+				_primeira(["ver_mural_capuz", "ver_mural_cajado"])
+	elif l.cabana.distance_to(eu) < 4.2 and eu.z < l.porta.z + 0.4:
+		_ir(l.porta + Vector3(0, 0, -0.9) if absf(eu.x - l.porta.x) > 0.35 and eu.z < l.porta.z - 0.6 else l.porta + Vector3(0, 0, 1.6))
 	else:
 		_seguir_curva()
+
+
+func _sai_da_nave() -> void:
+	_rota("sair", [Vector3(405.85, 0, -170.3), Vector3(405.85, 0, -167.6), Vector3(404.7, 0, -166.9), Vector3(402.8, 0, -164.4)])
+
+
+## A pintura quebrada: leva cada pedaço dela ao lugar, virando no caminho; os das outras paredes ficam.
+func _monta() -> void:
+	var m := Montagem.aberta
+	var dt := get_physics_process_delta_time()
+	_acao -= dt
+	if m._saindo or m._t < 1.2:
+		return
+	var n := m.na_mao
+	if n == "":
+		var meus := m.onde.keys().filter(func(x: String) -> bool: return MuralPartido.PECAS[x].painel == m.painel)
+		if meus.is_empty() or not _errou:
+			_errou = true
+			m.fechar()
+			return
+		if _leva(m, m.onde[meus[0]], dt) and _acao <= 0.0:
+			m.pegar_ou_soltar()
+			_acao = 0.35
+		return
+	if absf(m.giros[n]) > 0.15 and _acao <= 0.0:
+		m.girar(1 if m.giros[n] > 0.0 else -1)
+		_acao = 0.14
+	if _leva(m, MuralPartido.centro(n), dt) and absf(m.giros[n]) <= 0.15 and _acao <= 0.0:
+		m.pegar_ou_soltar()
+		_acao = 0.9
+
+
+func _leva(m: Montagem, para: Vector2, dt: float) -> bool:
+	var d := para - m.mao
+	m.mover(d.limit_length(minf(1.7, 0.25 + d.length() * 3.2) * dt))
+	return d.length() < 0.04
 
 
 ## Solta a magia da arma pedida, olhando para `onde`.
@@ -356,18 +398,22 @@ func _na_aldeia() -> void:
 	var eu := lio.global_position
 	if not m.raizes.passagem.aberta:
 		var r: Vector3 = m.raizes.passagem.global_position
+		if eu.z < -31.0 and _pega_o_fogo():
+			return
 		if eu.distance_to(r) > 3.2:
 			_seguir_curva()
 		else:
-			_magia("maos", "feitico_pesado", r)
+			_usar(c.queimar_passagem)
 	elif c.has("bau_barraco") and c.bau_barraco.ativo and eu.z < -53.0 and eu.z > -61.5:
 		_ir(l.barraco) if eu.distance_to(c.bau_barraco.global_position) > 3.4 else _usar(c.bau_barraco)
 	elif not m.resinas.portao.acesa:
+		if _pega_o_fogo():
+			return
 		var b := Aldeia.p(6.2, 59.0, eu.y)
 		if eu.distance_to(b) > 1.9:
 			_ir(b if eu.z < -53.0 else l.clareira)
 		else:
-			_magia("maos", "feitico_pesado", b)
+			_usar(c.incendiar_0)
 	elif eu.z > -66.0:
 		if m.moveis.corda.visible:
 			_ir(Aldeia.p(0.0, 60.0, eu.y))
@@ -384,12 +430,23 @@ func _na_aldeia() -> void:
 		if falta.is_empty() or (al._acesos.size() > 0 and al._acesos != Aldeia.ORDEM.slice(0, al._acesos.size())):
 			_soltar()
 			return
+		if _pega_o_fogo():
+			return
 		var b: Vector3 = m.braseiros[falta[0]].global_position
 		b.y = eu.y
 		if eu.distance_to(b) > 2.6:
 			_ir(b)
 		else:
-			_magia("maos", "feitico_pesado", b)
+			_usar(c["acender_" + falta[0]])
+
+
+## O archote na mão e aceso; verdadeiro enquanto ainda está cuidando disso.
+func _pega_o_fogo() -> bool:
+	var a := cap.aldeia.archote
+	if a.na_mao and a.aceso:
+		return false
+	_usar(cap._coisas.acender_archote if a.na_mao else cap._coisas.archote)
+	return true
 
 
 func _no_mestre() -> void:
@@ -414,11 +471,12 @@ func _no_mestre() -> void:
 				_magia("cajado", "feitico", r.global_position)
 		else:
 			_ir(m.lugares.moinho)
+	elif cap.aldeia.ensinando != "":
+		_magia(cap.aldeia.arma_da_vez, "feitico" if cap.aldeia.ensinando in ["meia_lua", "rajada"] else "feitico_pesado", eu + Vector3(0, 0, 3))
 	elif not cap.aldeia.venceu:
 		_ir(Aldeia.p(2.0, 84.0, eu.y))
 	else:
 		_soltar()
-		_magia("cajado", "feitico" if cap.combate.magia._qual != "meia_lua" else "feitico_pesado", eu + Vector3(0, 0, 3))
 
 
 ## O caminho inteiro em pontos, a partir do mais próximo do Lio.

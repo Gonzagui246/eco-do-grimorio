@@ -1,4 +1,6 @@
-# Situação em 24/12, 10h30: LER PRIMEIRO
+# Situação em 24/12, 14h: LER PRIMEIRO
+
+**Capítulo 1 sem poderes (pedido de 24/12, 11h15): feito, aguardando o Guilherme ver.** Templo com o enigma das pinturas (`templo.gd`); aldeia com o archote (`archote.gd`) e os três braseiros que chamam o Forjador; ele entrega o fogo e só então vêm as conjurações (`aldeia.gd`, `_a_cinza_dele` e `_aprende_o_fogo`). `capitulo1.gd jogar()` zera os poderes de quem retoma antes do fim. Falta decidir com ele o destino da mãe, porque a luz agora é o avô.
 
 **Ordem do Guilherme (24/12):** terminar o Lio novo no jogo e só então continuar com o cenário. O Lio novo é feito em outra conversa (`D:\Jogo Mago\Lio_Novo`, ramo `lio-novo`, nuvem `claude/project-thread-is7prx`); não mexer nele aqui.
 
@@ -97,11 +99,7 @@ Cada trecho é um arquivo em `scripts/historia/`, no molde de `inverno.gd` (rece
 
 **6. Cabana.** A porta abre sozinha quando a luz entra e as velas acendem (`jornada.acender_velas(true, 2.0)`). Lio: "Outra casa vazia. E as mesmas letras da minha." Examinar mesa, estante, baú (moedas e ervas) e o **manual**: mostra o terceiro gesto, que falta no mural destruído, e a frase "Primeiro acalme o peito. Depois dê forma. Só então solte." Voz: "Eu vou lhe ajudar."
 
-**7. Templo** (`templo.gd`, hora "templo"). Subida com a luz. Os dois murais ensinam o 1º gesto (mão no peito) e o 2º (mãos em volta de um círculo); o terceiro está destruído e está no manual.
-- Voz: "Se concentre! Você verá o que ainda não vê." Segurar o botão direito: a respiração fica leve e aparecem os cinco magos dourados treinando nos bonecos.
-- "Como pode? Como eles fazem isso?" / "Todo aquele que encontra a sua potência interior, consegue conjurar feitiços." / "Eu consigo conjurar feitiços?" / "Somente quem conjura feitiços, pode me ver e ter essas visões."
-- Teclas 1, 2 e 3 fazem os gestos. Ordem errada, ou rápido demais: só fumaça e o gesto queimou. Duas falhas são da história; na terceira tentativa certa sai o feixe de fogo pelas mãos e acerta o boneco. "Você conseguiu!"
-- O boneco continua queimando e o fogo cresce: ele tem 12 s para apagar (E, quatro vezes, gesto abafa). Fim do Capítulo 1.
+**7. Templo** (`templo.gd`, `mural_partido.gd`, `montagem.gd`, hora "templo"), refeito em 24/12: sem poderes. Sete pedaços de pintura no chão (E ergue, a luz ronda o que falta); diante de cada parede abre a montagem (mouse leva, clique pega e solta, roda vira). Com as três prontas vem a visão, a luz conta e pede que ele a siga. O terceiro mago inteiro é `texturas/afresco/perdido.jpg` (`afresco.py inteiro`).
 
 **8. Sonho jogável** (por último): menino segue a mãe pela aldeia em chamas até o carvalho.
 
