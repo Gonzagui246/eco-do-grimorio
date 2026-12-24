@@ -132,6 +132,11 @@ func preparar(nome: String) -> void:
 		ResourceLoader.load_threaded_request("res://assets/environments/%s/%s.glb" % [nome, nome])
 
 
+## Já dá para entrar sem espera?
+func pronto(nome: String) -> bool:
+	return mapas.has(nome) or ResourceLoader.load_threaded_get_status("res://assets/environments/%s/%s.glb" % [nome, nome]) != ResourceLoader.THREAD_LOAD_IN_PROGRESS
+
+
 func ir_para(nome: String) -> RegiaoMapa:
 	if not mapas.has(nome):
 		var r := RegiaoMapa.new()
@@ -145,6 +150,8 @@ func ir_para(nome: String) -> RegiaoMapa:
 ## Tira da memória uma região que não volta mais.
 func largar(nome: String) -> void:
 	if mapas.has(nome):
+		var dele: Array = mapas[nome].luares
+		atmosfera.luares = atmosfera.luares.filter(func(l: SpotLight3D) -> bool: return l not in dele)
 		mapas[nome].queue_free()
 		mapas.erase(nome)
 

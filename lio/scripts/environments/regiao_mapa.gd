@@ -6,7 +6,7 @@ extends Regiao
 const COR_VELA := Color(1.0, 0.62, 0.32)
 const MUSGO := {"namaqualand_cliff_01": 0.45, "namaqualand_cliff_02": 0.45, "rock_face_01": 0.45, "rock_face_02": 0.45, "boulder_01": 0.55, "ardosia": 0.55, "fuligem": 0.0, "ferro": 0.0}
 ## Até onde cada peça é desenhada; o que não está aqui aparece sempre.
-const ALCANCE := {"trilha": 60.0, "escaneados": 64.0, "descida": 80.0, "menina": 80.0, "saidas": 70.0, "queimadas": 95.0, "braseiros": 80.0}
+const ALCANCE := {"trilha": 60.0, "escaneados": 64.0, "descida": 80.0, "menina": 80.0, "saidas": 70.0, "candeias": 80.0, "juncos": 44.0, "vau": 60.0, "cabana_dentro": 26.0, "queimadas": 95.0, "braseiros": 80.0}
 
 var nome := ""
 var moveis := {}                    ## peças soltas (portões, cordas, tampas): nome -> MeshInstance3D
@@ -19,6 +19,10 @@ var caminhos := {}
 var rios: Array[MeshInstance3D] = []
 var giros: Array = []               ## o que gira sozinho: [nó, eixo, voltas por segundo]
 var cinza_forca := 1.0
+var candeias := {}                  ## postes com fogo que o Lio acende: nome -> Candeia
+var lago: Lago                      ## só onde o mapa marca um
+var agua_baixa := PackedFloat32Array()      ## as alturas a que a água desce, em ordem
+var velas: VelasDaCasa              ## as que acendem sozinhas, da porta para o fundo
 var _cinza: GPUParticles3D
 
 
@@ -135,6 +139,18 @@ func _coisas() -> void:
 		baus[f[3]] = b
 	for f: Array in _lista("luares"):
 		_luar(ponto(f), Vector3(f[3], f[4], f[5]))
+	for f: Array in _lista("candeias"):
+		var c := Candeia.new(f[3], ponto(f))
+		add_child(c)
+		candeias[f[3]] = c
+	for f: Array in _lista("lago"):
+		lago = Lago.new()
+		add_child(lago)
+		lago.montar(ponto(f), Vector2(f[3], f[4]))
+		agua_baixa = [f[5], f[6]]
+	if _lista("velas_cabana"):
+		velas = VelasDaCasa.new(_lista("velas_cabana").map(func(f: Array) -> Vector3: return ponto(f)), lugares.manual + Vector3(-0.30, 0.42, -0.10), lugares.porta)
+		add_child(velas)
 
 
 func _lampiao(p: Vector3, forca: float) -> void:

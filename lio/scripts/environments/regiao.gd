@@ -224,6 +224,12 @@ static func ondas(frequencia := 0.022, forca := 5.0) -> NoiseTexture2D:
 
 ## Chama de vela ou de lampião.
 func _chama(p: Vector3, tam: Vector2, forca: float, apoiada := true) -> MeshInstance3D:
+	var m := chama(p, tam, forca, apoiada)
+	add_child(m)
+	return m
+
+
+static func chama(p: Vector3, tam: Vector2, forca: float, apoiada := true) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = tam
@@ -238,7 +244,6 @@ func _chama(p: Vector3, tam: Vector2, forca: float, apoiada := true) -> MeshInst
 	m.mesh = q
 	m.position = p
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(m)
 	return m
 
 

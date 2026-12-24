@@ -37,6 +37,9 @@ var _cada := OS.get_environment("FOTO_CADA").to_float()
 var _proxima := OS.get_environment("FOTO_DE").to_float()
 
 
+var _braco := ""                        ## o caminho do lago em que ele está
+
+
 func _ready() -> void:
 	mundo = get_parent()
 	cap = mundo.capitulo
@@ -55,6 +58,12 @@ func _ready() -> void:
 		if c.mouse_filter != Control.MOUSE_FILTER_IGNORE:
 			falhas += 1
 			print("FALHOU: %s na frente do mouse" % c.get_class())
+	if OS.has_environment("ERVAS"):                   # quem começa no meio do capítulo já teria juntado algumas
+		Progresso.pertences["erva"] = OS.get_environment("ERVAS").to_int()
+	if OS.get_environment("ETAPA").to_int() > Capitulo1.Etapa.TEMPLO:      # depois do templo a magia das mãos já acordou
+		Progresso.maos = true
+	if not OS.has_environment("MARCOS"):              # MARCOS=1 continua do meio do trecho, como quem saiu e voltou
+		DirAccess.remove_absolute(Progresso.arquivo(Capitulo1.SALVO))
 	await cap.jogar(OS.get_environment("ETAPA").to_int())
 	_acabou()
 
@@ -180,10 +189,10 @@ func _physics_process(dt: float) -> void:
 			else:
 				_ir(mundo.jornada.lugares.acampamento)
 		Capitulo1.Etapa.LAGO:
-			if lio.global_position.distance_to(mundo.jornada.lugares.praia) > 4.5:
+			if mundo.regiao == mundo.jornada:
 				_seguir_curva()
 			else:
-				_soltar()
+				_no_lago()
 		Capitulo1.Etapa.CABANA:
 			_na_cabana()
 		Capitulo1.Etapa.TEMPLO:
@@ -270,15 +279,89 @@ func _lutar() -> void:
 		_acao = 0.24
 
 
-func _na_cabana() -> void:
-	var l := mundo.jornada.lugares
+## Procura o azeite, acende as três candeias e atravessa: cada lugar tem o seu caminho a partir da praia.
+func _no_lago() -> void:
+	var m: RegiaoMapa = mundo.regiao
+	var l := m.lugares
 	var c := cap._coisas
-	if c.has("manual"):
+	if not cap.feito("praia"):
+		if lio.global_position.distance_to(l.praia) > 4.5 and lio.global_position.z > l.praia.z:
+			_seguir_curva()
+		else:
+			_soltar()
+	elif not cap.feito("azeite"):
+		if not _pula and c.has("folha_candeias") and c.folha_candeias.ativo:
+			_vai_volta(m, "barcos", c.folha_candeias)
+		else:
+			_vai_volta(m, "barcos", c.get("azeite"))
+	elif not m.candeias.praia.acesa:
+		_vai_volta(m, "", c.candeia_praia)
+	elif not m.candeias.pesca.acesa:
+		_vai_volta(m, "pesca", c.candeia_pesca if cap.feito("pesca") else null)
+	elif not m.baus.lago.aberto:
+		_vai_volta(m, "pesca", c.bau_lago)
+	elif not m.candeias.ilha.acesa:
+		_vai_volta(m, "ilha", c.candeia_ilha)
+	elif not cap.feito("travessia"):
+		_vai_volta(m, "", null)
+	else:
+		_vai_volta(m, "", null, true)
+
+
+## Anda pelo caminho dado até perto do fim dele e usa `i`; se está noutro caminho, volta primeiro para a praia. Com `trilha`, segue para o norte.
+func _vai_volta(m: RegiaoMapa, qual: String, i: Interagivel, trilha := false) -> void:
+	var a := lio.global_position
+	var praia: Vector3 = m.lugares.praia
+	var na_praia := Vector2(a.x - praia.x, maxf(absf(a.z - praia.z) - 8.0, 0.0)).length() < 13.0
+	if na_praia:
+		_braco = qual
+	if _braco != qual and _braco != "":
+		var volta: PackedVector3Array = m.caminhos[_braco]
+		_ir(volta[maxi(_perto_de(volta, a) - 2, 0)])
+		return
+	if qual == "":
+		if trilha:
+			_seguir_curva()
+		elif i:
+			_usar(i)
+		else:
+			_ir(praia)
+		return
+	var c: PackedVector3Array = m.caminhos[qual]
+	var k := _perto_de(c, a)
+	if na_praia and a.distance_to(c[k]) > 2.0 and k < c.size() / 2:
+		_ir(c[0] if a.distance_to(c[0]) > 1.5 and k == 0 else c[k])
+	elif k >= c.size() - 4:
+		if i:
+			_usar(i)
+		else:
+			_ir(c[c.size() - 1])
+	else:
+		_ir(c[mini(k + 2, c.size() - 1)])
+
+
+func _perto_de(c: PackedVector3Array, a: Vector3) -> int:
+	var i := 0
+	for k in c.size():
+		if c[k].distance_to(a) < c[i].distance_to(a):
+			i = k
+	return i
+
+
+func _na_cabana() -> void:
+	var l: Dictionary = mundo.regiao.lugares
+	var c := cap._coisas
+	if c.has("manual") and is_instance_valid(c.manual) and c.manual.ativo:
 		if lio.global_position.z > l.porta.z + 0.3 and lio.global_position.distance_to(l.porta) > 0.8:
 			_ir(l.porta + Vector3(0, 0, 0.6) if lio.global_position.distance_to(l.porta + Vector3(0, 0, 0.6)) > 0.4 and lio.global_position.z > l.porta.z + 0.7 else l.porta + Vector3(0, 0, -1.2))
 		else:
 			_primeira(["bau_cabana", "manual"] if _pula else ["bau_cabana", "copia_carta", "manual"])
-	elif lio.global_position.distance_to(l.porta) > 6.0:
+	elif c.has("manual"):
+		if lio.global_position.distance_to(l.cabana) < 4.2 and lio.global_position.z < l.porta.z + 0.4:
+			_ir(l.porta + Vector3(0, 0, -0.9) if absf(lio.global_position.x - l.porta.x) > 0.35 and lio.global_position.z < l.porta.z - 0.6 else l.porta + Vector3(0, 0, 1.6))
+		else:
+			_seguir_curva()
+	elif lio.global_position.distance_to(l.porta) > (8.5 if lio.global_position.z > l.porta.z else 14.0):
 		_seguir_curva()
 	elif lio.global_position.z > l.porta.z + 0.7:
 		_ir(l.porta + Vector3(0, 0, 0.5))

@@ -29,6 +29,7 @@ var batalha: Batalha                     ## a luta marcada que está acontecendo
 var textos: Dictionary
 var _bonecos: Array[BonecoTreino] = []
 var _coisas := {}                       ## nome -> Interagivel
+var _marcos: Array[String] = []         ## o que já foi feito nesta etapa
 var _falando := 0
 var _avisou_limite := false
 var _vento: AudioStreamPlayer
@@ -68,15 +69,41 @@ static func etapa_salva() -> int:
 
 func _salvar(e: Etapa) -> void:
 	etapa = e
+	_grava()
+	etapa_mudou.emit(e)
+
+
+func _grava() -> void:
 	var f := FileAccess.open(Progresso.arquivo(SALVO), FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"etapa": e}))
-	etapa_mudou.emit(e)
+		f.store_string(JSON.stringify({"etapa": etapa, "marcos": _marcos}))
+
+
+## Num trecho comprido, guarda o que já foi feito: quem sai no meio volta dali.
+func marcar(nome: String) -> void:
+	if not feito(nome):
+		_marcos.append(nome)
+		_grava()
+
+
+func feito(nome: String) -> bool:
+	return nome in _marcos
+
+
+func _marcos_salvos(e: int) -> void:
+	_marcos.clear()
+	var salvo := Progresso.arquivo(SALVO)
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(salvo)) if FileAccess.file_exists(salvo) else null
+	if d is Dictionary and int(d.get("etapa", -1)) == e:
+		_marcos.assign(d.get("marcos", []))
 
 
 ## Começa na etapa dada e segue até o fim.
 func jogar(desde: int) -> void:
+	_marcos_salvos(desde)
 	for e in range(desde, Etapa.FIM):
+		if e != desde:
+			_marcos.clear()
 		_salvar(e as Etapa)
 		if e == Etapa.LAREIRA or e == Etapa.DESCANSO:
 			mundo.preparar("sonho")
@@ -674,6 +701,22 @@ func volta_ao_jogo(hora: String, onde: Vector3, olha: Vector3) -> void:
 	tela.escurecer(0.0, 1.6)
 
 
+## Passa para outro cenário com a tela escura. Quem chama já pediu mundo.preparar(nome); se ele ainda não chegou do disco, a tela mostra a espera.
+func passar_para(nome: String) -> RegiaoMapa:
+	lio.controlavel = false
+	tela.escurecer(1.0, 0.9)
+	await espera(1.0)
+	mundo.preparar(nome)
+	tela.carregando(true)
+	while not mundo.pronto(nome):
+		await get_tree().process_frame
+	var r := mundo.ir_para(nome)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	tela.carregando(false)
+	return r
+
+
 ## Retoma na estrada, no ponto dado da trilha.
 func na_jornada(hora: String, indice: int) -> void:
 	tela.escurecer(1.0, 0.0)
@@ -718,11 +761,21 @@ func marca_no_chao(p: Vector3, rumo: Vector3, tam: float, mat: Material) -> void
 
 
 ## Põe algo nos pertences e diz o que foi.
+## A pedra se desfaz na mão e o risco sobe pelo braço.
+func _runa_no_braco() -> void:
+	Sons.tocar("alma", lio.global_position + Vector3.UP, -6.0)
+	Efeitos.uma_vez(lio, Efeitos.particulas(Vector3(0.28, 1.0, 0.15), 70, 1.8, Vector2(0.016, 0.016), Color(0.62, 1.0, 0.70), Color(0.95, 0.85, 0.45, 0.0), 0.5, 0.10, 6.0, Vector3(-0.10, 0.75, 0)), 2.6)
+
+
 func guardar(item: String, n := 1) -> void:
-	Progresso.guardar(item, n)
+	var coube := Progresso.guardar(item, n)
 	Sons.tocar("aprende", Vector3.INF, -14.0, 1.3)
 	var p: Dictionary = Progresso.PERTENCES[item]
-	tela.licao(p.nome + (" × %d" % n if n > 1 else ""), "Tab abre o caderno", "")
+	var conta: String = " × %d" % coube if coube > 1 else ""
+	if p.has("junta"):
+		conta = ", %d de %d" % [(Progresso.tem(item) - 1) % int(p.junta) + 1, p.junta]
+		_runa_no_braco()
+	tela.licao(p.nome + conta, "Tab abre o caderno" if coube > 0 else "Não cabe mais", "")
 	await espera(3.4)
 	tela.fecha_licao()
 

@@ -20,6 +20,7 @@ const TECLAS := {
 	"arma_maos": [KEY_2],
 	"gesto_3": [KEY_3],
 	"erva": [KEY_R],
+	"pocao": [KEY_T],
 	"caderno": [KEY_TAB],
 	"esquivar": [KEY_SPACE],
 	"pular_cena": [KEY_ENTER],

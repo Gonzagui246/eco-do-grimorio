@@ -234,7 +234,13 @@ func _liga(b: Button, item: String) -> void:
 
 
 func _rotulo(i: String) -> String:
-	return Folha.dados(i).nome if _aba == "escritos" else "%s   %d" % [Progresso.PERTENCES[i].nome, Progresso.tem(i)]
+	if _aba == "escritos":
+		return Folha.dados(i).nome
+	var p: Dictionary = Progresso.PERTENCES[i]
+	var n := Progresso.tem(i)
+	if p.has("junta"):
+		return "%s   %d de %d" % [p.nome, (n - 1) % int(p.junta) + 1, p.junta]
+	return "%s   %d%s" % [p.nome, n, " de %d" % p.limite if p.has("limite") else ""]
 
 
 # ------------------------------------------------------------------ a árvore da arma

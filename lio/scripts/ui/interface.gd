@@ -27,6 +27,7 @@ var _dor := 0.0
 var _t_legenda: Tween
 var _t_objetivo: Tween
 var _t_preto: Tween
+var _espera: Label
 
 
 func _ready() -> void:
@@ -279,3 +280,25 @@ func _desenha_marca() -> void:
 		var losango := PackedVector2Array([p + Vector2(0, -r), p + Vector2(r, 0), p + Vector2(0, r), p + Vector2(-r, 0)])
 		var a: float = m[2] * (0.45 if m[3] else 0.95)
 		_marca.draw_colored_polygon(losango, Color(OURO if m[1] else CLARO, a))
+
+
+## Três pontos que acendem um depois do outro, no canto, enquanto o próximo cenário chega do disco.
+func carregando(sim: bool) -> void:
+	if not sim:
+		if is_instance_valid(_espera):
+			_espera.queue_free()
+		_espera = null
+		return
+	if is_instance_valid(_espera):
+		return
+	_espera = Label.new()
+	_espera.text = "•  •  •"
+	_espera.add_theme_font_size_override("font_size", 26)
+	_espera.add_theme_color_override("font_color", Color(1.0, 0.72, 0.36))
+	_espera.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 56)
+	_espera.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_espera.modulate.a = 0.0
+	add_child(_espera)
+	var t := _espera.create_tween().set_loops()
+	t.tween_property(_espera, "modulate:a", 0.9, 0.7).set_trans(Tween.TRANS_SINE).set_delay(0.25)
+	t.tween_property(_espera, "modulate:a", 0.15, 0.7).set_trans(Tween.TRANS_SINE)

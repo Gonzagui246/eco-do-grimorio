@@ -11,6 +11,7 @@ var olha := Vector3.FORWARD
 var limites := Callable()
 var chega := Callable()                 ## recebe cada monstro que entra: (criatura, número dele na onda)
 var ao_renascer := Callable()
+var _tinha := {}                        ## ervas, poções e raízes no começo da onda: quem cai recomeça com elas
 
 
 static func criar(c: Capitulo1, volta_a: Vector3, olhando: Vector3, lim := Callable()) -> Batalha:
@@ -31,6 +32,8 @@ func lutar(ondas: Array, de_onde: Array) -> void:
 	Sons.ate(cap.som_da_noite, -60.0, 1.0)
 	var i := 0
 	while i < ondas.size():
+		for n: String in ["erva", "pocao", "raiz"]:
+			_tinha[n] = Progresso.pertences.get(n, 0)
 		_poe(ondas[i], de_onde)
 		var venceu: bool = await _acabou
 		if venceu:
@@ -89,6 +92,9 @@ func _renasce() -> void:
 	vivos.clear()
 	Diretor.recomecar()
 	cap.combate.reviver()
+	for n: String in _tinha:
+		Progresso.pertences[n] = maxi(_tinha[n], Progresso.pertences.get(n, 0))
+	Progresso.mudou.emit()
 	if ao_renascer.is_valid():
 		ao_renascer.call()
 	cap.volta_ao_jogo(cap.mundo.atmosfera.hora, onde, olha)

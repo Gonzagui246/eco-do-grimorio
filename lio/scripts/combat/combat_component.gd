@@ -105,7 +105,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			Progresso.escolher((i + 1) % Progresso.poderes.size())
 		elif e.is_action_pressed("poder_anterior"):
 			Progresso.escolher(posmod(i - 1, Progresso.poderes.size()))
-	if e.is_action_pressed("erva"):
+	if e.is_action_pressed("pocao") or (e.is_action_pressed("erva") and Input.is_action_pressed("segura_magia")):
+		usar_erva("pocao")
+	elif e.is_action_pressed("erva"):
 		usar_erva()
 
 

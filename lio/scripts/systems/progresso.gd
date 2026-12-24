@@ -7,8 +7,10 @@ signal ganhou_experiencia(quanto: int)
 const VIDA_BASE := 100.0
 ## Pertences: nome, descrição e o que acontece ao usar.
 const PERTENCES := {
-	"erva": {"nome": "Mil-folhas seca", "texto": "Estanca o sangue. Mastigada, devolve parte da vida.", "cura": 45.0, "usa": true},
-	"raiz": {"nome": "Raiz de valeriana", "texto": "Acalma as mãos. Os feitiços voltam na hora.", "recarrega": 99.0, "usa": true},
+	"erva": {"nome": "Mil-folhas seca", "texto": "Estanca o sangue. Mastigada, devolve parte da vida.", "cura": 40.0, "usa": true, "limite": 5},
+	"pocao": {"nome": "Poção verde", "texto": "Vidro grosso, rolha de cera. Fecha qualquer ferida, mas só cabem duas no cinto.", "cura": 999.0, "usa": true, "limite": 2},
+	"raiz": {"nome": "Raiz de valeriana", "texto": "Acalma as mãos. Os feitiços voltam na hora.", "recarrega": 99.0, "usa": true, "limite": 5},
+	"runa_vida": {"nome": "Runa da Vida", "texto": "Uma pedra de rio que se desfez na mão. O risco subiu pelo braço e ficou. A cada três, o corpo aguenta mais.", "usa": false, "junta": 3, "vida": 25.0},
 	"cinza": {"nome": "Cinza de sombra", "texto": "O que sobra quando uma delas se desfaz. O mercador deve querer.", "usa": false},
 	"boneca": {"nome": "Boneca de pano", "texto": "Tem um capuz costurado e as mãos abertas. Alguém a deixou onde só se chega dando a volta.", "usa": false},
 	"cachimbo": {"nome": "Cachimbo do vizinho", "texto": "Estava na ruína. Ainda cheira a fumo.", "usa": false},
@@ -101,7 +103,7 @@ func entrar_na_prova(sim: bool) -> void:
 		niveis = {}
 		for f: String in Poderes.FEITICOS:
 			niveis[f] = 3
-		pertences = {"erva": 5, "raiz": 3, "cinza": 0}
+		pertences = {"erva": 5, "pocao": 2, "raiz": 3, "cinza": 0}
 		mudou.emit()
 	else:
 		prova = false
@@ -171,9 +173,16 @@ func escolher(i: int) -> void:
 		mudou.emit()
 
 
-func guardar(item: String, n := 1) -> void:
-	pertences[item] = int(pertences.get(item, 0)) + n
+## Guarda o que couber e devolve quanto coube.
+func guardar(item: String, n := 1) -> int:
+	var p: Dictionary = PERTENCES[item]
+	var tinha := tem(item)
+	var coube := clampi(n, 0, maxi(0, int(p.get("limite", 9999)) - tinha))
+	pertences[item] = tinha + coube
+	if p.has("junta"):                      # as runas pequenas: a cada tantas, a barra cresce
+		vida_extra += float(p.vida) * (int(pertences[item]) / int(p.junta) - tinha / int(p.junta))
 	salvar()
+	return coube
 
 
 func achar_escrito(nome: String) -> void:

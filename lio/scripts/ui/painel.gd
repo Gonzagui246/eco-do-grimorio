@@ -126,9 +126,13 @@ func _draw() -> void:
 			var este := Progresso.poderes[i] == Progresso.poder
 			var cp: Color = Poderes.FICHAS[Progresso.poderes[i]].cor
 			_simbolo(Progresso.poderes[i], Vector2(X + 34 + (i - (Progresso.poderes.size() - 1) * 0.5) * 24, y + 72), 7.5 if este else 5.0, Color(cp.lerp(Color.WHITE, 0.3 if este else 0.0), (1.0 if este else 0.45) * a))
-	if Progresso.tem("erva") > 0:
-		_letra(_normal, Vector2(x + larg + 18, y + 12), "R", 17, Color(Interface.OURO, a))
-		_letra(_normal, Vector2(x + larg + 34, y + 12), "erva %d" % Progresso.tem("erva"), 17, Color(Interface.CLARO, 0.85 * a))
+	var xi := x + larg + 18
+	for i: Array in [["erva", "R", "erva %d"], ["pocao", "T", "poção %d"]]:
+		if Progresso.tem(i[0]) > 0:
+			var t: String = i[2] % Progresso.tem(i[0])
+			_letra(_normal, Vector2(xi, y + 12), i[1], 17, Color(Interface.OURO, a))
+			_letra(_normal, Vector2(xi + 16, y + 12), t, 17, Color(Interface.CLARO, 0.85 * a))
+			xi += 16 + _normal.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 18
 	if _xp_t > 0.0:
 		_letra(_italico, Vector2(x, y - 16), "+%d de experiência" % _xp, 21, Color(Interface.OURO, a * minf(1.0, _xp_t)))
 	# a sequência

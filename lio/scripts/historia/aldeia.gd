@@ -465,9 +465,9 @@ func _ler(qual: String, depois: String) -> void:
 
 const NO_BAU := {
 	"barraco": {"folha": "portao_cerco", "itens": [["erva", 1]]},
-	"encosta": {"itens": [["raiz", 2]], "experiencia": 60},
-	"atalho": {"itens": [["boneca", 1], ["erva", 2]], "experiencia": 40},
-	"forja": {"itens": [["raiz", 1], ["erva", 2]], "experiencia": 120},
+	"encosta": {"itens": [["raiz", 1], ["erva", 1]], "experiencia": 60},
+	"atalho": {"itens": [["runa_vida", 1], ["boneca", 1]]},
+	"forja": {"itens": [["pocao", 1], ["raiz", 1]], "experiencia": 120},
 }
 
 

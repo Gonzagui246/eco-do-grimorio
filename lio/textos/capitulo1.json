@@ -39,6 +39,12 @@
     "parte": "Ele já fez a parte dele. Corre."
   },
   "objetivos": {
+		"margem": "Procure um jeito de atravessar",
+		"azeite": "Ache azeite para as candeias",
+		"candeias": "Acenda as três candeias da margem",
+		"ilha": "Vá até a ilha pelas pedras",
+		"de_volta": "Volte para a praia",
+		"travessia": "Atravesse a enseada",
 		"sentar": "Sente-se com ele, junto ao fogo",
 		"quem_morava": "Descubra quem morava aqui",
 		"para_casa": "Volte para casa",
@@ -83,6 +89,18 @@
 		"estrada": "Abra a estrada velha, a noroeste, com o fogo do cajado"
 	},
 	"pensamentos": {
+		"candeia_seca": ["Seca. Ainda tem pavio."],
+		"azeite": ["Azeite velho. Ainda pega."],
+		"li_candeias": ["Três. E alguém voltava toda noite para acender."],
+		"praia_acesa": ["Pararam. Não passam da luz."],
+		"pesca_acesa": ["Mais uma."],
+		"agua_baixou": ["A água está recuando.", "Tem pedra ali embaixo. Um caminho."],
+		"vau_fundo": ["Fundo demais. E alguma coisa passou embaixo."],
+		"enseada_funda": ["Não dá pé. E do outro lado a trilha continua."],
+		"pedra_nomes": ["Riscos. Um para cada um que a água levou.", "Parei de contar."],
+		"sem_onde": ["Sem água, eles não têm onde ficar."],
+		"velho_caiu": ["Descansa."],
+		"barco_inacabado": ["Um barco pela metade. Desistiram de ir embora."],
 		"conheceu": [
 			"O senhor conheceu a minha família? O que aconteceu com ela?"
 		],
