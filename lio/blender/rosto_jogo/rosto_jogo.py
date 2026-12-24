@@ -50,7 +50,7 @@ def enxerta(base,saida):
         if g('cor') is not None: at['COLOR_0']=ac(q(g('cor'),255,np.uint8),5121,'VEC4',norm=True)
         jo=np.zeros((N,4),np.uint8); pe=np.zeros((N,4),np.uint8); jo[:,0]=ho[0]; pe[:,0]=255
         if g('w') is not None: ww=g('w')/np.maximum(g('w').sum(1,keepdims=True),1e-9); r=np.floor(ww*255+.5).astype(int); r[np.arange(N),r.argmax(1)]+=255-r.sum(1); jo[:,:3]=ho; pe[:,:3]=r; jo[pe==0]=0
-        at['JOINTS_0']=ac(jo,5121,'VEC4'); at['WEIGHTS_0']=ac(pe,5121,'VEC4',norm=True); J['materials'].append(dict(name=n)); m=dict(name=n,primitives=[dict(attributes=at,indices=ac(g('i').astype(np.uint32).reshape(-1),5125,'SCALAR',34963),material=len(J['materials'])-1)])
+        at['JOINTS_0']=ac(jo,5121,'VEC4'); at['WEIGHTS_0']=ac(pe,5121,'VEC4',norm=True); J['materials'].append(dict(name=n,pbrMetallicRoughness=dict(baseColorFactor=[.10,.06,.04,1.] if n=='LioAmarra' else [1.,1.,1.,1.],metallicFactor=0.,roughnessFactor=.75))); m=dict(name=n,primitives=[dict(attributes=at,indices=ac(g('i').astype(np.uint32).reshape(-1),5125,'SCALAR',34963),material=len(J['materials'])-1)])
         ja=next((x for x in J['nodes'] if x['name']==n and 'mesh' in x),None)
         if ja: J['meshes'][ja['mesh']]=m
         else:
