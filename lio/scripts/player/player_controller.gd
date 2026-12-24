@@ -23,6 +23,7 @@ var lanca: Node3D                       ## na mão direita, no lugar do cajado: 
 var escala := 1.0                       ## tamanho do corpo; no especial ele cresce até virar o gigante
 var folego := Folego.new()              ## o ar: esquivar e disparar gastam
 var golpe_que_anda := false             ## o gesto que anda é um golpe ou um feitiço, e quem o faz diz a velocidade
+var guia := Callable()                  ## no sonho, a mão da mãe: recebe a direção pedida e devolve a que vale
 var gesto_que_anda := ""                ## este gesto leva o corpo junto, na direção de `para_onde`
 var para_onde := Vector3.FORWARD
 var cajado_costas: CajadoCostas
@@ -109,7 +110,8 @@ func comando() -> Vector3:
 	if not controlavel:
 		return _seguir_caminho()
 	var i := Input.get_vector("mover_esq", "mover_dir", "mover_frente", "mover_tras")
-	return (Basis(Vector3.UP, camera.yaw) * Vector3(i.x, 0, i.y)).limit_length(1.0)
+	var d := (Basis(Vector3.UP, camera.yaw) * Vector3(i.x, 0, i.y)).limit_length(1.0)
+	return guia.call(d) if guia.is_valid() else d
 
 
 ## Usado pelas cutscenes: anda devagar até cada ponto de `caminho`.

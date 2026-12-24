@@ -104,7 +104,7 @@ func _lista(qual: String) -> Array:
 
 func _coisas() -> void:
 	for f: Array in _lista("fogos"):
-		var n := CoisasDoFogo.FogoRuina.new(ponto(f), f[3], f[3] > 0.45, false)
+		var n := CoisasDoFogo.FogoRuina.new(ponto(f), f[3], f[3] > 0.45 and (f[5] > 0 if f.size() > 5 else nome != "sonho"), false)
 		add_child(n)
 		fogos.append(n)
 	for f: Array in _lista("raizes"):

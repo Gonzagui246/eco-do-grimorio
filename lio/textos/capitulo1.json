@@ -26,7 +26,19 @@
 			"Lio..."
 		]
 	],
-	"objetivos": {
+	"sonho_jogavel": {
+    "acorda": "Lio! LIO! Acorda!",
+    "mao": "Minha mão. Não solta a minha mão.",
+    "vem": "Lio! Vem!",
+    "aquilo": "Mãe, o que é aquilo?",
+    "nao_olha": "Não olha. Olha para mim. Só para mim.",
+    "vento": "O fogo está indo contra o vento.",
+    "medo": "Eu sei. Do fogo você não precisa ter medo.",
+    "quieto": "Quieto.",
+    "vovo": "E o vovô?",
+    "parte": "Ele já fez a parte dele. Corre."
+  },
+  "objetivos": {
 		"quem_morava": "Descubra quem morava aqui",
 		"para_casa": "Volte para casa",
 		"machado": "Pegue o machado no cepo",

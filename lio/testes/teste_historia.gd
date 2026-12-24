@@ -129,6 +129,15 @@ func _physics_process(dt: float) -> void:
 			_usar(c.acender if c.has("acender") else c.get("por_lenha"))
 		Capitulo1.Etapa.DESCANSO:
 			_usar(c.bau if not c.bau.visto else c.get("antes_de_dormir"))
+		Capitulo1.Etapa.SONHO:
+			var ida := SonhoJogavel.agora.para_ir() if SonhoJogavel.agora else Vector3.ZERO
+			if OS.has_environment("OLHA_SONHO") and SonhoJogavel.agora and Engine.get_physics_frames() % 30 == 0:
+				var q := SonhoJogavel.agora
+				print("%6.1f  s %.1f  maos %s  v %.1f  menino %s  mae %s (s %.1f)  parado %s  coisa %.1f" % [_t, q._s(), q.de_maos, lio.velocidade_plana(), lio.global_position.snapped(Vector3.ONE * 0.1), q._mae.global_position.snapped(Vector3.ONE * 0.1), q._s_mae, q._parado, q._s_coisa])
+			if ida == Vector3.ZERO:
+				_soltar()
+			else:
+				_ir(lio.global_position + ida * 3.0)
 		Capitulo1.Etapa.LUZ:
 			var velho: Interagivel = c.get("entrar")
 			if velho:

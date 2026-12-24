@@ -142,6 +142,13 @@ func ir_para(nome: String) -> RegiaoMapa:
 	return mapas[nome]
 
 
+## Tira da memória uma região que não volta mais.
+func largar(nome: String) -> void:
+	if mapas.has(nome):
+		mapas[nome].queue_free()
+		mapas.erase(nome)
+
+
 func voltar_para_casa() -> void:
 	_fica_so(arredores)
 

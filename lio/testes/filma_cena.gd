@@ -12,6 +12,7 @@ var cap: Capitulo1
 var lio: PlayerController
 var _t := 0.0
 var _fotos: Array[float] = []
+var qual_e_a_sala := OS.get_environment("SALA")
 
 
 func _ready() -> void:
@@ -109,7 +110,12 @@ func _experimenta(pedido: String) -> void:
 		get_tree().paused = true
 		RenderingServer.render_loop_enabled = true
 		var ajustes := resto.get_slice("@", 1).split(" ", false)
-		cam.global_transform = Transform3D(Basis(), v3.call(resto.get_slice(">", 0))).looking_at(v3.call(resto.get_slice(">", 1).get_slice("@", 0)))
+		var onde: Vector3 = v3.call(resto.get_slice(">", 0))
+		var mira: Vector3 = v3.call(resto.get_slice(">", 1).get_slice("@", 0))
+		if qual_e_a_sala == "velho":         # medidas da sala do senhor
+			onde = mundo.arredores.velho.to_global(onde)
+			mira = mundo.arredores.velho.to_global(mira)
+		cam.global_transform = Transform3D(Basis(), onde).looking_at(mira)
 		cam.fov = ajustes[0].to_float()
 		var foco := CameraAttributesPractical.new()
 		foco.dof_blur_amount = 0.06
