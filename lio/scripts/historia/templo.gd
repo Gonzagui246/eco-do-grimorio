@@ -312,19 +312,22 @@ func _apaga_o_fogo() -> void:
 		if _ocupado:
 			return
 		_ocupado = true
+		i.ativo = false
 		lio.animador.tocar("abafa")
 		await cap.espera(lio.animador.duracao("abafa") * 0.42)
 		vezes[0] += 1
-		_fogo = 1.0 - vezes[0] / 4.0
+		_fogo = 1.0 - vezes[0] / 3.0
 		Sons.tocar("sombra_estoura", b.global_position, -12.0, 1.5)
 		for c in _chamas:
 			if c is GPUParticles3D:
 				c.amount_ratio = maxf(0.05, _fogo)
 			elif c is OmniLight3D:
 				c.light_energy = 2.6 * _fogo
-		_ocupado = false)
+		await cap.espera(lio.animador.duracao("abafa") * 0.40)
+		_ocupado = false
+		i.ativo = vezes[0] < 3)
 	var t := 0.0
-	while vezes[0] < 4:
+	while vezes[0] < 3:
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
 		if t > APAGA and vezes[0] == 0:

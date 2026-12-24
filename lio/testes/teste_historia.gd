@@ -7,7 +7,7 @@ extends Node
 var LIMITE := OS.get_environment("LIMITE").to_float() if OS.has_environment("LIMITE") else 300.0                   ## segundos de jogo numa etapa sem terminar = travou
 ## Por onde se anda entre os móveis do senhor, nas medidas da sala, e de qual desses pontos se alcança cada coisa.
 const SALA := [Vector3(-0.05, 0, 1.2), Vector3(0.75, 0, 0.45), Vector3(1.2, 0, 0.25), Vector3(1.15, 0, -0.8), Vector3(0.0, 0, -1.05)]
-const NA_SALA := {"folha_nomes": 3, "folha_curral": 2, "folha_criaturas": 4, "relogio_carta": 4, "sair": 0}
+const NA_SALA := {"folha_nomes": 3, "folha_curral": 2, "folha_criaturas": 4, "relogio_carta": 4, "sair": 0, "vivo_relogio": 4, "vivo_mapa": 2, "sentar_senhor": 0}
 
 var mundo: Mundo
 var cap: Capitulo1
@@ -130,18 +130,21 @@ func _physics_process(dt: float) -> void:
 		Capitulo1.Etapa.DESCANSO:
 			_usar(c.bau if not c.bau.visto else c.get("antes_de_dormir"))
 		Capitulo1.Etapa.SONHO:
-			var ida := SonhoJogavel.agora.para_ir() if SonhoJogavel.agora else Vector3.ZERO
-			if OS.has_environment("OLHA_SONHO") and SonhoJogavel.agora and Engine.get_physics_frames() % 30 == 0:
-				var q := SonhoJogavel.agora
-				print("%6.1f  s %.1f  maos %s  v %.1f  menino %s  mae %s (s %.1f)  parado %s  coisa %.1f" % [_t, q._s(), q.de_maos, lio.velocidade_plana(), lio.global_position.snapped(Vector3.ONE * 0.1), q._mae.global_position.snapped(Vector3.ONE * 0.1), q._s_mae, q._parado, q._s_coisa])
+			var ida := SonhoBreu.agora.para_ir() if SonhoBreu.agora else Vector3.ZERO
+			if OS.has_environment("OLHA_SONHO") and SonhoBreu.agora and Engine.get_physics_frames() % 30 == 0:
+				var q := SonhoBreu.agora
+				print("%6.1f  s %.1f de %.1f  v %.1f  menino %s  sombra a %.1f  pego %d" % [_t, q._s(), q._fim, lio.velocidade_plana(), lio.global_position.snapped(Vector3.ONE * 0.1), q._s() - q._s_sombra, q.vezes_pego], "  %d fps" % Engine.get_frames_per_second())
+			if OS.has_environment("PEGO") and SonhoBreu.agora and SonhoBreu.agora.perseguindo and SonhoBreu.agora.vezes_pego == 0:
+				ida = Vector3.ZERO                   # para no meio da rua, para a Sombra alcançar
 			if ida == Vector3.ZERO:
 				_soltar()
 			else:
 				_ir(lio.global_position + ida * 3.0)
 		Capitulo1.Etapa.LUZ:
-			var velho: Interagivel = c.get("entrar")
-			if velho:
-				_usar(velho)
+			if c.has("sentar_senhor"):
+				_na_sala(["vivo_relogio", "vivo_mapa"].filter(func(n: String) -> bool: return not _pula and not c[n].visto) + ["sentar_senhor"])
+			elif c.has("entrar"):
+				_usar(c.entrar)
 			else:
 				_seguir_curva()
 		Capitulo1.Etapa.CASA_VAZIA:
@@ -159,7 +162,16 @@ func _physics_process(dt: float) -> void:
 			if mundo.regiao == mundo.jornada:
 				_seguir_curva()
 			else:
-				_usar(c.get("portao"))
+				var brasas: Interagivel = c.get("espalhar_brasas")
+				if brasas and brasas.ativo:
+					if lio.global_position.z < -2.0:
+						_rota("entra", [Vector3(1.2, 0, -5.2), Vector3(1.2, 0, -1.2)])
+					else:
+						_usar(brasas)
+				elif brasas and not c.has("encostar_porta"):
+					_rota("sai", [Vector3(1.0, 0, -1.4), Vector3(1.2, 0, -4.6)])
+				else:
+					_primeira(["encostar_porta", "portao"])
 		Capitulo1.Etapa.LEBRE:
 			_cacar()
 		Capitulo1.Etapa.FOGUEIRA:
@@ -267,7 +279,7 @@ func _na_cabana() -> void:
 		if lio.global_position.z > l.porta.z + 0.3 and lio.global_position.distance_to(l.porta) > 0.8:
 			_ir(l.porta + Vector3(0, 0, 0.6) if lio.global_position.distance_to(l.porta + Vector3(0, 0, 0.6)) > 0.4 and lio.global_position.z > l.porta.z + 0.7 else l.porta + Vector3(0, 0, -1.2))
 		else:
-			_primeira(["bau_cabana", "manual"])
+			_primeira(["bau_cabana", "manual"] if _pula else ["bau_cabana", "copia_carta", "manual"])
 	elif lio.global_position.distance_to(l.porta) > 6.0:
 		_seguir_curva()
 	elif lio.global_position.z > l.porta.z + 0.7:

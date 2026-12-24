@@ -56,10 +56,10 @@ func _physics_process(dt: float) -> void:
 		var rapido := 7.5 if mirando else 5.0 if _depressa else 1.9
 		_vel = lerpf(_vel, clampf(falta * rapido, -rapido * 0.8, rapido * 0.8), 1.0 - exp(-(16.0 if _depressa else 6.0) * dt))
 		_yaw = wrapf(_yaw + _vel * dt, -PI, PI)
-		_pitch = lio.camera.pitch if mirando else lerpf(_pitch, deg_to_rad((1.5 if SonhoJogavel.agora else -9.0) + 2.6 * sin(_relogio * 0.31) + 1.4 * sin(_relogio * 0.83)), 1.0 - exp(-2.5 * dt))
+		_pitch = lio.camera.pitch if mirando else lerpf(_pitch, deg_to_rad((1.5 if SonhoBreu.agora else -9.0) + 2.6 * sin(_relogio * 0.31) + 1.4 * sin(_relogio * 0.83)), 1.0 - exp(-2.5 * dt))
 	else:
 		_yaw = lio.camera.yaw
-	if SonhoJogavel.agora and SonhoJogavel.agora.guiando > 0.0:
+	if SonhoBreu.agora and SonhoBreu.agora.guiando > 0.0:
 		_yaw = lio.camera.yaw
 		_vel = 0.0
 	lio.camera.yaw = _yaw

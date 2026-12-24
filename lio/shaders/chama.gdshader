@@ -5,6 +5,7 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabl
 uniform float vela = 0.0;      // 1 = chama de vela, 0 = labareda
 uniform float forca = 3.0;
 uniform float semente = 0.0;
+uniform float macia = 0.0;     // 1 = a base se desfaz, sem a linha reta do cartão (fogo grande visto de perto)
 uniform vec3 pende = vec3(0.0);   // para onde a chama se inclina (mundo)
 
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -46,6 +47,7 @@ void fragment() {
 		float r = abs(p.x);
 		float v = f * 1.25 + 0.42 - p.y * 1.15 - r * r * 1.25 - r * 0.25;
 		a = smoothstep(0.18, 0.62, v) * smoothstep(0.0, 0.05, p.y) * smoothstep(1.0, 0.75, r) * smoothstep(1.0, 0.8, p.y);
+		a *= mix(1.0, smoothstep(0.0, 0.30, p.y + (f - 0.5) * 0.25 - r * 0.10), macia);
 		c = mix(vec3(0.95, 0.14, 0.015), vec3(1.0, 0.46, 0.08), smoothstep(0.25, 0.65, v));
 		c = mix(c, vec3(1.0, 0.80, 0.38), smoothstep(0.62, 1.0, v));
 	}

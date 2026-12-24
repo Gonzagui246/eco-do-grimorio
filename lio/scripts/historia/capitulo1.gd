@@ -79,7 +79,7 @@ func jogar(desde: int) -> void:
 	for e in range(desde, Etapa.FIM):
 		_salvar(e as Etapa)
 		if e == Etapa.LAREIRA or e == Etapa.DESCANSO:
-			mundo.preparar("sonho")
+			mundo.preparar("breu")
 		examinaveis(_coisas.keys() if e >= Etapa.MANHA and e <= Etapa.PARTIDA else [])
 		if e > Etapa.TREINO:
 			for g: String in combate.liberado:
@@ -221,44 +221,21 @@ func examinaveis(nomes: Array) -> void:
 		_coisas[n].ativo = n in nomes and n in FIXAS
 
 
-## A fuga pela aldeia se joga; no oco do carvalho se vê pelos olhos do menino. Depois o Lio acorda de uma vez.
+## O breu, a aldeia em chamas e a queda (sonho_breu.gd). Depois o Lio acorda de uma vez.
 func _sonho() -> void:
 	cena.comeca()
 	tela.escurecer(1.0, 0.0)
 	Sons.ate(_vento, -60.0, 0.1)
-	await SonhoJogavel.tocar(self)
+	await SonhoBreu.tocar(self)
 	mundo.voltar_para_casa()
-	mundo.largar("sonho")
+	mundo.largar("breu")
 	mundo.atmosfera.mudar("noite")
 	mundo.casa.forca_fogo = 0.42
 	mundo.arredores.limite_z = -INF
 	mundo.arredores.acender_velho(false)
 	mundo.arredores.acender_lampiao(true)
 	lio.camera.cam.make_current()
-	await _no_oco()
 	await _acorda()
-
-
-## A chegada ao carvalho e o oco, ao vivo: dá para olhar em volta, mas não para sair.
-func _no_oco() -> void:
-	var s := Sonho.new()
-	s.mundo = mundo
-	s.ao_vivo = true
-	s.trecho(Sonho.CHEGA, Sonho.FIM)
-	mundo.add_child(s)
-	var falas: Array = textos.sonho.duplicate()
-	tela.escurecer(0.0, 0.8)
-	cena.pulou = false
-	while not s.acabou and not cena.pulou:
-		if falas and s.instante() >= falas[0][0]:
-			var f: Array = falas.pop_front()
-			tela.legenda(f[2], f[1])
-		await get_tree().process_frame
-	tela.escurecer(1.0, 0.0)
-	s.desfaz()
-	s.queue_free()
-	mundo.atmosfera.mudar("noite")
-	lio.camera.cam.make_current()
 
 
 func _acorda() -> void:
@@ -601,6 +578,7 @@ func _a_casa_do_velho() -> void:
 	_voz("casa", "voz_2")
 	await cena.espera(4.2)
 	# por dentro: fogo alto, a mesa posta para dois e ninguém
+	a.velho.senhor.some(0.0)
 	lio.teleportar(porta + Vector3(-0.05, 0.03, -0.35), PI)
 	lio.caminho = [porta + Vector3(-0.05, 0, -1.15)]
 	cena.plano(Vector3(6.75, 1.70, -61.2), Vector3(4.4, 1.05, -58.6), Vector3(6.55, 1.60, -61.0), Vector3(4.3, 1.05, -58.9), 7.0, 58, 52)
@@ -608,10 +586,58 @@ func _a_casa_do_velho() -> void:
 	await cena.fala(textos.pensamentos.chegou[0], 0.8)
 	cena.plano(Vector3(5.85, 1.25, -59.75), Vector3(4.2, 0.62, -61.0), Vector3(5.55, 1.05, -60.0), Vector3(4.15, 0.62, -61.1), 8.0, 46, 40)
 	await cena.espera(1.6)
-	await cena.fala(textos.pensamentos.mesa_posta[0], 0.8)
-	tela.escurecer(1.0, 0.8)
-	await cena.espera(1.0)
+	await cena.fala(textos.pensamentos.mesa_posta[0], 0.2)
+	# a cadeira vazia começa a balançar; no corte, tem alguém nela
+	a.velho.senhor.some(2.4)
+	Sons.tocar("rangido", a.velho.to_global(Senhor.LUGAR), -5.0, 0.85)
+	await cena.espera(1.7)
+	await CenaConversa.recebe(self)
+	cena.termina()
+	await _a_sopa_esfria()
 	await CenaConversa.tocar(self)
+
+
+## O que se olha na casa viva, nas medidas da sala.
+const VIVAS := {
+	"vivo_senhor": [Vector3(-0.84, 1.02, -0.92), 1.35, "Olhar para ele"], "vivo_relogio": [Vector3(-1.70, 1.10, -1.66), 2.1, "Olhar o relógio"],
+	"vivo_mapa": [Vector3(1.98, 0.85, -0.05), 1.6, "Olhar o mapa"], "vivo_roca": [Vector3(1.62, 0.80, 1.38), 1.6, "Tocar a lã"],
+	"vivo_tigelas": [Vector3(-0.10, 0.62, -0.26), 1.2, "Olhar as tigelas"]}
+
+
+## Ele espera na cadeira. Dá para andar pela casa viva e olhar tudo até aceitar o lugar diante do fogo.
+func _a_sopa_esfria() -> void:
+	var sala: CasaVelho = mundo.arredores.velho
+	var fecho := volta.fecha_porta()
+	objetivo("sentar")
+	for n: String in VIVAS:
+		coisa(n, sala.to_global(VIVAS[n][0]), VIVAS[n][1], "", VIVAS[n][2])
+	var senta := coisa("sentar_senhor", sala.to_global(CenaConversa.BANQUINHO + Vector3(0, 0.45, 0)), 1.5, "", "Sentar")
+	var sentou := [false]
+	senta.usado.connect(func() -> void: sentou[0] = true, CONNECT_ONE_SHOT)
+	var t := 0.0
+	var chama := 16.0
+	var insistiu := -9.0
+	while not sentou[0]:
+		t += get_physics_process_delta_time()
+		if lio.controlavel and t - insistiu > 9.0 and _perto(Volta.PORTA, 0.95):
+			insistiu = t
+			pensar("vivo_porta")
+		elif t > chama:
+			chama = t + 28.0
+			calar()
+			sala.senhor.faz("oferece", 0.7, "quieto")
+			tela.legenda(textos.conversa.demora, 0.0, false, true)
+		await get_tree().physics_frame
+	for n: String in VIVAS.keys() + ["sentar_senhor"]:
+		_coisas[n].ativo = false
+	calar()
+	objetivo("")
+	cena.comeca()
+	lio.virar_para(sala.to_global(CenaConversa.BANQUINHO))
+	tela.escurecer(1.0, 0.7)
+	await cena.espera(0.9)
+	tela.escurecer(1.0, 0.0)
+	fecho.queue_free()
 
 
 # ------------------------------------------------------------------ retomar

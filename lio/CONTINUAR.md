@@ -1,10 +1,12 @@
-# Pausado em 24/12, 08h30: LER PRIMEIRO
+# Situação em 24/12, 10h30: LER PRIMEIRO
 
 **Ordem do Guilherme (24/12):** terminar o Lio novo no jogo e só então continuar com o cenário. O Lio novo é feito em outra conversa (`D:\Jogo Mago\Lio_Novo`, ramo `lio-novo`, nuvem `claude/project-thread-is7prx`); não mexer nele aqui.
 
-**Nesta pasta há trabalho sem commit:** o senhor em pessoa na casa dele (`assets/characters/senhor/`, `scripts/historia/senhor.gd`, `cenas/conversa.gd`, `casa_velho.gd`, `volta.gd`, textos). As etapas 4, 5, 7 a 9, 13 e 14 passaram no robô antes dos últimos ajustes; a 6 não foi rodada depois do senhor. Falta: olhar as fotos dos planos corrigidos da conversa; jogar com a mudança do `player_animator.gd` (a árvore agora avança sempre à mão, para o gesto não recomeçar quando o ritmo muda); rodar os testes; commit e push.
+**Nada pendente nesta pasta:** em 24/12 o sonho novo e o senhor em pessoa na casa dele foram salvos no ramo; a história inteira (etapas 0 a 16) passou no teste automático.
 
 **Para juntar com o `lio-novo`:** conflito previsto em `contexto/PEDIDOS.md` e `contexto/DECISOES.md` (os dois lados acrescentaram linhas), e `player_animator.gd` foi mexido dos dois lados.
+
+**Sonho novo: feito em 24/12** (`docs/LIO_SONHO_NOVO.md`, "Como ficou no jogo"); espera o ok do Guilherme. Foi salvo junto o senhor refeito, que passou nos testes mas ainda não foi conferido em foto depois dos últimos acertos (câmeras de `conversa.gd`, vapor, altura da sopa).
 
 **Depois, cenário do Capítulo 1:** abrir os lugares de luta para 25 a 28 m livres (margem do lago tem cerca de 9 m, clareira da aldeia 12 m, praça 27 m, medidos na outra conversa), porque os feitiços alcançam de 8 a 16 m. Antes do cenário, o sonho novo (`docs/LIO_SONHO_NOVO.md`), que substitui o de mãos dadas. Junto com o cenário entram os baús do Capítulo 1 (poção, experiência e a primeira Runa da Vida), os preços novos dos combos e os limites de cura: `docs/LIO_MERCADOR_BAUS_E_ARTEFATOS.md`. Os outros reinos e o mercador continuam para depois.
 
