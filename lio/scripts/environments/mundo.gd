@@ -228,6 +228,10 @@ func _inicio() -> void:
 	cena.ativa = true
 	cena.plano(Vector3(-2.2, 1.5, -14.5), Vector3(-1.4, 1.9, -3), Vector3(0.6, 1.6, -13.6), Vector3(-0.9, 1.9, -3), 60.0, 48, 48)
 	Sons.musica("quietude", -14.0, 3.0)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--etapa="):
+			_direto(a.trim_prefix("--etapa=").to_int())
+			return
 	var salvo := Capitulo1.etapa_salva()
 	var o := {"novo": "Novo jogo", "campo": "Campo de prova", "sair": "Sair"}
 	if salvo > 0:
@@ -250,6 +254,17 @@ func _inicio() -> void:
 		Progresso.novo_jogo()
 	await capitulo.jogar(salvo if e == "continuar" else 0)
 	get_tree().reload_current_scene()
+
+
+## Abre o jogo já num trecho do capítulo (--etapa=12 é o lago), sem tocar na partida de quem joga.
+func _direto(n: int) -> void:
+	capitulo.cena.ativa = false
+	em_jogo = true
+	Progresso.novo_jogo()
+	Progresso.maos = n > Capitulo1.Etapa.TEMPLO
+	Progresso.guardar("erva", 3)
+	await capitulo.jogar(clampi(n, 0, Capitulo1.Etapa.FIM - 1))
+	get_tree().quit()
 
 
 func _unhandled_input(e: InputEvent) -> void:
