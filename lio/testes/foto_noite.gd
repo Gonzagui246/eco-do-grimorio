@@ -1,5 +1,5 @@
 ## Fotografa o Lio no Campo de prova, à noite, com a luz de verdade do jogo: a câmera normal e o rosto de perto.
-## Uso: godot --path lio res://testes/FotoNoite.tscn -- --saida=<pasta>     (FOTO=jogo,frente,lado,costas escolhe; PREVIA=1 veste previa.glb; ONDE=x,z e GIRO mudam o lugar; REGIAO=jornada ou aldeia abre outro mapa)
+## Uso: godot --path lio res://testes/FotoNoite.tscn -- --saida=<pasta>     (FOTO=jogo,frente,lado,costas escolhe; PREVIA=1 veste previa.glb, ou diga qual: PREVIA=res://…glb; ONDE=x,z e GIRO mudam o lugar; REGIAO=jornada ou aldeia abre outro mapa)
 extends Node
 
 ## nome: [ângulo em volta da cabeça (0 = de frente), altura, distância, campo]
@@ -88,7 +88,8 @@ func _ready() -> void:
 
 
 func _previa(lio: Node) -> void:
-	var nova: Node = load("res://assets/characters/lio/previa.glb").instantiate()
+	var qual := OS.get_environment("PREVIA")
+	var nova: Node = load(qual if qual.begins_with("res://") else "res://assets/characters/lio/previa.glb").instantiate()
 	var junto: MeshInstance3D = lio.find_child("LioTecido", true, false)
 	for n: MeshInstance3D in nova.find_children("Lio*", "MeshInstance3D", true, false):
 		var m: MeshInstance3D = lio.find_child(n.name, true, false)

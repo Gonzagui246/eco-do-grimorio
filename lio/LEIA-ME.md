@@ -40,7 +40,7 @@ A mãe e o Lio criança são de `blender/familia.py`; os sons, de `blender/sons.
 ## Sombras leves
 
 Cada luz desenha o cenário de novo só para a sombra. `blender/sombras/sombras.py casa arredores velho jornada aldeia` (15 s) grava em `assets/environments/<lugar>/sombra.dat` uma malha simples para cada peça pesada, e `scripts/systems/sombra_leve.gd` a usa no lugar da peça. **Rode de novo sempre que o GLB do lugar mudar**; se esquecer, o jogo avisa no registro e volta a usar a peça inteira.
-`godot --headless --path . res://testes/ContaMalhas.tscn` conta, em 6 segundos, quantos triângulos vão para a tela e para cada luz; `testes/Custo.tscn` e `testes/CustoLio.tscn` medem o tempo de cada parte na placa de vídeo.
+`godot --headless --path . res://testes/ContaMalhas.tscn` conta, em 6 segundos, quantos triângulos vão para a tela e para cada luz; `testes/Quadros.tscn` mede os quadros por segundo com a câmera de jogo; `testes/Custo.tscn` e `testes/CustoLio.tscn`, o tempo de cada parte na placa de vídeo.
 
 ## Capítulo 1
 
