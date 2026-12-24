@@ -164,3 +164,4 @@
 - 24/12 13h26: "Depois quero um vídeo da game play." Status: gravação automática sendo preparada (testes/filma_jogo.gd); grava no PC dele depois da instalação.
 - 24/12 13h26: analisar o que gasta os créditos. Status: feito. Cerca de 80% é reler conversas longas; regra nova: uma conversa curta por tarefa, testes juntos, poucas fotos.
 - 24/12 16h40 (UTC): aprovou ("Faça isso") a proposta de economia: antes de construir, uma ficha de meia página do trecho para ele corrigir. Status: ficha em `docs/LIO_FICHA_CARVOARIA.md`, esperando resposta. A primeira versão da carvoaria já estava montada quando o pedido chegou; parada até o ok.
+- 24/12 15h19: "A história foi mudada. Será sobre os magos" (resposta à ficha da carvoaria). Status: ficha refeita com a história registrada no ramo `7kzhe8` (o chefe é o mago do fogo; capítulo sem poderes; a luz é o avô), esperando o ok dele.
