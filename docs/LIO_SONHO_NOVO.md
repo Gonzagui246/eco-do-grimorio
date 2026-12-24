@@ -1,0 +1,39 @@
+# Lio: o sonho novo
+
+Ideia do Guilherme em 24/12/2026. Substitui, no Capítulo 1, a corrida de mãos dadas com a mãe. Ainda não foi feito no jogo.
+
+## O que ele definiu
+
+1. Lio caminha num breu profundo, segurando uma lanterna com fogo.
+2. Conforme anda, ouve a mãe e gritaria de socorro. O fogo começa a aparecer no breu e ele entra no vilarejo.
+3. Segue em direção à mãe, perseguido por um monstro gigante de sombra roxa.
+4. Corre até ela, com a casa à vista e chamas ao redor, e pula para alcançá-la.
+5. Ao pular, cai num breu, olhando para cima e vendo tudo sumir.
+6. A mãe surge lá em cima, como quem olha para dentro de um buraco, chamando por ele.
+7. Lio acorda no susto e a história continua.
+
+Lugar: as sombras começam mais ou menos onde hoje fica a cabana do velho; ele segue até a casa dele e cai antes de chegar.
+
+## Como encaixa (proposta do Claude, a confirmar)
+
+- **O lugar da queda é o carvalho.** Ele fica no caminho entre a cabana e a casa, uns 9 m antes dela. O buraco do sonho é o oco onde a mãe o escondeu. O sonho não explica; quem explica é o senhor, na conversa, e depois o diário do avô ("Abri o oco do carvalho...").
+- **O caminho se repete ao contrário.** Lio acorda e a luz o leva da casa até a cabana, pelo mesmo chão que acabou de atravessar no sonho.
+- **Lio é o adulto, com a lanterna.** Só no fundo do buraco as mãos erguidas são de criança. (A confirmar com ele.)
+- **A lanterna ensina sem texto.** Ela só ilumina poucos passos. A voz da mãe vem de um lado, e a chama se inclina para lá.
+- **O vilarejo aparece aos pedaços.** Cada casa surge do escuro já em chamas, das mais distantes às mais próximas. São as casas do Carvalhal postas neste caminho: é sonho, o lugar não precisa ser exato.
+- **O monstro é das Sombras**, roxo, mais alto que os telhados. Apaga os fogos por onde passa. Se alcança Lio, ninguém morre: a escuridão fecha e ele volta alguns passos.
+- **O pulo:** o jogo não tem botão de pulo. Perto da mãe, a esquiva vira o salto; se o jogador só correr, Lio salta sozinho.
+- **O rosto da mãe nunca aparece** (decisão mantida). Lá em cima ela é uma silhueta contra o fogo.
+- **O chão tem só uns 52 m em linha reta.** Correndo, acaba depressa; no sonho o trecho escuro é andado e a casa parece se afastar.
+
+## O que muda no resto
+
+- Conversa com o senhor: "Ela corre comigo e me deixa numa árvore" deixa de valer. Sugestão: "Eu sonho com a minha mãe. Eu caio, e ela me chama lá de cima."
+- O vulto do sonho deixa de ser o mestre do Fogo (decisão de 23/12) e passa a ser uma Sombra roxa.
+- As falas da despedida no oco, com "Eu volto para te buscar", saem do sonho. A cena e a corrida de mãos dadas ficam guardadas; podem virar uma lembrança quando Lio chegar ao Carvalhal de verdade.
+
+## O que se aproveita
+
+A mãe, o fogo, as casas em chamas, os sons de incêndio, coração e susto, e o corpo do Bruto como base do monstro. **Falta:** lanterna na mão, o breu, o monstro roxo gigante, o salto e a queda, a mãe na boca do buraco, vozes de socorro.
+
+Tempo estimado: cerca de 2 horas de trabalho, depois do Lio novo, porque é ele quem aparece com a lanterna.

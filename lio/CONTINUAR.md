@@ -6,7 +6,7 @@
 
 **Para juntar com o `lio-novo`:** conflito previsto em `contexto/PEDIDOS.md` e `contexto/DECISOES.md` (os dois lados acrescentaram linhas), e `player_animator.gd` foi mexido dos dois lados.
 
-**Depois, cenário do Capítulo 1:** abrir os lugares de luta para 25 a 28 m livres (margem do lago tem cerca de 9 m, clareira da aldeia 12 m, praça 27 m, medidos na outra conversa), porque os feitiços alcançam de 8 a 16 m. Junto com ele entram os baús do Capítulo 1 (poção, experiência e a primeira Runa da Vida), os preços novos dos combos e os limites de cura: `docs/LIO_MERCADOR_BAUS_E_ARTEFATOS.md`. Os outros reinos e o mercador continuam para depois.
+**Depois, cenário do Capítulo 1:** abrir os lugares de luta para 25 a 28 m livres (margem do lago tem cerca de 9 m, clareira da aldeia 12 m, praça 27 m, medidos na outra conversa), porque os feitiços alcançam de 8 a 16 m. Antes do cenário, o sonho novo (`docs/LIO_SONHO_NOVO.md`), que substitui o de mãos dadas. Junto com o cenário entram os baús do Capítulo 1 (poção, experiência e a primeira Runa da Vida), os preços novos dos combos e os limites de cura: `docs/LIO_MERCADOR_BAUS_E_ARTEFATOS.md`. Os outros reinos e o mercador continuam para depois.
 
 ---
 # Trabalho da noite (22/12, 23h25 em diante)
