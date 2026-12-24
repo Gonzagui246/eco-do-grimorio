@@ -278,3 +278,9 @@
 - **Guilherme, 19h47:** "Acredito que é melhor montarmos as animações todas pelo blender. E só importamos essa animação conforme o ataque ou conjuração". Corpo, dedos, fogo, letras, fitas e pedras são animados no Blender (`lio/blender/conjuracoes/`) e saem prontos em `lio/assets/conjuracoes/`; o Godot prende a peça à mão, acende as luzes e toca na hora.
 - **Qualidade:** Baixa e Ultra saem da mesma animação (`PecaConjurada.qualidade`). A Baixa guarda a forma e usa folhas menores, menos camadas e menos brasas.
 - **Proposta do Claude, a confirmar:** a Chama nova só vale no Campo de prova, no lugar da Ruptura (G com a runa da Chama). A história continua com a Ruptura até ele dizer se a Chama entra no lugar dela. Queda, Cheia, Grito e o Mago de Luz são os mesmos feitiços com a aparência nova, então valem em todo o jogo.
+
+### Lio novo no jogo (24/12)
+- **A roupa sai direto do modelo do Blender**, peça por peça, com os mesmos pesos de osso; nada de malha refeita à mão. A trama do tecido não vai para as folhas de textura: o sombreador a repete no tamanho certo, por isso ela continua nítida de perto.
+- **Tons conferidos com número, não no olho:** foto no Godot com a mesma câmera e as mesmas luzes do Blender, comparando a luz de cada peça. Daí saíram os reflexos mais fracos no couro (0,76) e o pano sem brilho na beira.
+- **Fios mais finos que um ponto da tela** usam as amostras do MSAA (até um quarto de ponto) em vez de transparência, que o Godot ignora em material recortado.
+

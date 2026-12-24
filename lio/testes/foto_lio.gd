@@ -129,6 +129,7 @@ func _previa() -> void:
 			m.mesh = n.mesh
 			m.skin = n.skin
 			junto.get_parent().add_child(m)
+	junto.get_parent().add_child(SaiaColide.new())
 	modelo.vestir()
 
 

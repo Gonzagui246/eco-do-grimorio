@@ -33,6 +33,33 @@ def le(J,B,i):
     a=J['accessors'][i]; v=J['bufferViews'][a['bufferView']]; o=v.get('byteOffset',0)+a.get('byteOffset',0); l=LD[a['type']]; t=TP[a['componentType']]; p=v.get('byteStride',0); n=a['count']
     if p and p!=l*t().nbytes: return np.stack([np.frombuffer(B,t,l,o+k*p) for k in range(n)])
     x=np.frombuffer(bytes(B[o:o+n*l*t().nbytes]),t).reshape(n,l); return x if l>1 else x[:,0]
+def grava(J,B,saida):
+    # joga fora o que ninguém mais usa
+    us=set()
+    for m in J['meshes']:
+        for p in m['primitives']: us|=set(p['attributes'].values())|{p['indices']}
+        for p in m['primitives']:
+            for t in p.get('targets',[]): us|=set(t.values())
+    for a in J.get('animations',[]):
+        for s in a['samplers']: us|={s['input'],s['output']}
+    for s in J.get('skins',[]):
+        if 'inverseBindMatrices' in s: us.add(s['inverseBindMatrices'])
+    vi={J['accessors'][i]['bufferView'] for i in us}|{i['bufferView'] for i in J.get('images',[]) if 'bufferView' in i}; nb=bytearray(); vm={}; nv=[]
+    for k,v in enumerate(J['bufferViews']):
+        if k not in vi: continue
+        while len(nb)%4: nb.append(0)
+        o=v.get('byteOffset',0); vm[k]=len(nv); nv.append(dict(v,byteOffset=len(nb))); nb+=B[o:o+v['byteLength']]
+    am={k:i for i,k in enumerate(sorted(us))}; J['accessors']=[dict(J['accessors'][k],bufferView=vm[J['accessors'][k]['bufferView']]) for k in sorted(us)]; J['bufferViews']=nv
+    for m in J['meshes']:
+        for p in m['primitives']: p['attributes']={k:am[x] for k,x in p['attributes'].items()}; p['indices']=am[p['indices']]; p.update({'targets':[{k:am[x] for k,x in t.items()} for t in p['targets']]} if 'targets' in p else {})
+    for a in J.get('animations',[]):
+        for s in a['samplers']: s['input'],s['output']=am[s['input']],am[s['output']]
+    for s in J.get('skins',[]):
+        if 'inverseBindMatrices' in s: s['inverseBindMatrices']=am[s['inverseBindMatrices']]
+    for i in J.get('images',[]):
+        if 'bufferView' in i: i['bufferView']=vm[i['bufferView']]
+    nb+=b'\0'*(-len(nb)%4); J['buffers']=[dict(byteLength=len(nb))]; j=json.dumps(J,separators=(',',':'),ensure_ascii=False).encode(); j+=b' '*(-len(j)%4)
+    open(saida,'wb').write(struct.pack('<4sII',b'glTF',2,28+len(j)+len(nb))+struct.pack('<I4s',len(j),b'JSON')+j+struct.pack('<I4s',len(nb),b'BIN\0')+bytes(nb)); print(saida,round((28+len(j)+len(nb))/1e6,1),'MB',len(J.get('animations',[])),'animações')
 def enxerta(base,saida):
     J,B=abre(base); Z=np.load(os.path.join(AQUI,'cabeca.npz')); C={k:Z[k] for k in Z.files}; [C.update({f'{n}.{k}':x for k,x in d.items()}) for n,d in fios(os.path.join(AQUI,'fios.npz')).items()]; nomes=sorted({k.split('.')[0] for k in C}); FO=formas(C,os.path.join(AQUI,'piscar.npz'))
     pele=J['skins'][0]; juntas=[J['nodes'][k]['name'] for k in pele['joints']]; ho=[juntas.index(x) for x in('Head','Neck','UpperChest')]
@@ -63,30 +90,5 @@ def enxerta(base,saida):
             J['meshes'].append(m); J['nodes'].append(dict(name=n,mesh=len(J['meshes'])-1,skin=0)); (dono['children'] if dono else raiz).append(len(J['nodes'])-1)
         print(n,len(g('i')),'triângulos',N,'vértices')
     if 'SEM_ANIMACAO' in os.environ: J.pop('animations',None)
-    # joga fora o que ninguém mais usa
-    us=set()
-    for m in J['meshes']:
-        for p in m['primitives']: us|=set(p['attributes'].values())|{p['indices']}
-        for p in m['primitives']:
-            for t in p.get('targets',[]): us|=set(t.values())
-    for a in J.get('animations',[]):
-        for s in a['samplers']: us|={s['input'],s['output']}
-    for s in J.get('skins',[]):
-        if 'inverseBindMatrices' in s: us.add(s['inverseBindMatrices'])
-    vi={J['accessors'][i]['bufferView'] for i in us}|{i['bufferView'] for i in J.get('images',[]) if 'bufferView' in i}; nb=bytearray(); vm={}; nv=[]
-    for k,v in enumerate(J['bufferViews']):
-        if k not in vi: continue
-        while len(nb)%4: nb.append(0)
-        o=v.get('byteOffset',0); vm[k]=len(nv); nv.append(dict(v,byteOffset=len(nb))); nb+=B[o:o+v['byteLength']]
-    am={k:i for i,k in enumerate(sorted(us))}; J['accessors']=[dict(J['accessors'][k],bufferView=vm[J['accessors'][k]['bufferView']]) for k in sorted(us)]; J['bufferViews']=nv
-    for m in J['meshes']:
-        for p in m['primitives']: p['attributes']={k:am[x] for k,x in p['attributes'].items()}; p['indices']=am[p['indices']]; p.update({'targets':[{k:am[x] for k,x in t.items()} for t in p['targets']]} if 'targets' in p else {})
-    for a in J.get('animations',[]):
-        for s in a['samplers']: s['input'],s['output']=am[s['input']],am[s['output']]
-    for s in J.get('skins',[]):
-        if 'inverseBindMatrices' in s: s['inverseBindMatrices']=am[s['inverseBindMatrices']]
-    for i in J.get('images',[]):
-        if 'bufferView' in i: i['bufferView']=vm[i['bufferView']]
-    nb+=b'\0'*(-len(nb)%4); J['buffers']=[dict(byteLength=len(nb))]; j=json.dumps(J,separators=(',',':'),ensure_ascii=False).encode(); j+=b' '*(-len(j)%4)
-    open(saida,'wb').write(struct.pack('<4sII',b'glTF',2,28+len(j)+len(nb))+struct.pack('<I4s',len(j),b'JSON')+j+struct.pack('<I4s',len(nb),b'BIN\0')+bytes(nb)); print(saida,round((28+len(j)+len(nb))/1e6,1),'MB',len(J.get('animations',[])),'animações')
+    grava(J,B,saida)
 if __name__=='__main__': enxerta(*(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:])[:2])

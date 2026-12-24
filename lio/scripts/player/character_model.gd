@@ -21,6 +21,8 @@ func vestir() -> void:
 			if m.name == "LioPelo":
 				_fios = rosto
 			continue
+		if RoupaNova.vestir(m):
+			continue
 		if m.name.begins_with("LioPelo") and m.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR:
 			_fio_a_fio(m)
 			continue
