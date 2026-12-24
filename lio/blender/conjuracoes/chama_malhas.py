@@ -106,7 +106,8 @@ def grava(nome):
     """Junta as animações de todas as peças numa só, com o nome do arquivo."""
     bpy.context.scene.frame_start = 0
     fim = 0
-    for o in bpy.data.objects:
+    formas = [o.data.shape_keys for o in bpy.data.objects if o.type == 'MESH' and o.data.shape_keys]
+    for o in list(bpy.data.objects) + formas:
         ad = o.animation_data
         if ad and ad.action:
             ac, slot = ad.action, ad.action_slot

@@ -17,6 +17,6 @@ void fragment() {
 	float r = length(p);
 	float a = exp(-pow((r - 0.80 * sqrt(max(t, 0.0))) / (0.10 + 0.05 * t), 2.0)) * (1.0 - t) * smoothstep(1.0, 0.92, r);
 	vec2 d = p / max(r, 0.001) * a * 0.045 * forca;
-	ALBEDO = textureLod(tela, SCREEN_UV - d * vec2(1.0, -1.0), 0.0).rgb + cor * a * 0.03 * forca;
+	ALBEDO = textureLod(tela, clamp(SCREEN_UV - d * vec2(1.0, -1.0), 0.002, 0.998), 0.0).rgb + cor * a * 0.03 * forca;
 	ALPHA = smoothstep(0.0, 0.05, a);
 }

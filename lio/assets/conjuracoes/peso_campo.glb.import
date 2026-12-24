@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://8qsd0dpspa18"
-path="res://.godot/imported/chama_lio.glb-011b2df5ab77be6f479276b7bf8179b8.scn"
+uid="uid://byde27cfhdt77"
+path="res://.godot/imported/peso_campo.glb-57991668fadd55d1c39fde60a70c11ad.scn"
 
 [deps]
 
-source_file="res://assets/conjuracoes/chama_lio.glb"
-dest_files=["res://.godot/imported/chama_lio.glb-011b2df5ab77be6f479276b7bf8179b8.scn"]
+source_file="res://assets/conjuracoes/peso_campo.glb"
+dest_files=["res://.godot/imported/peso_campo.glb-57991668fadd55d1c39fde60a70c11ad.scn"]
 
 [params]
 

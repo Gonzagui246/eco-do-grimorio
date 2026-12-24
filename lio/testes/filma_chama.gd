@@ -57,7 +57,7 @@ func _ready() -> void:
 	else:
 		lio.animador.tocar("chama")
 		var visual: Node3D = lio.get_node("VisualRoot")
-		var c := ChamaConjurada.criar(mundo, visual, visual.find_child("Skeleton3D", true, false))
+		var c := ChamaConjurada.acender(mundo, visual, visual.find_child("Skeleton3D", true, false))
 		c.soltou.connect(func(de: Vector3, _r: Vector3) -> void: ChamaVoo.lancar(mundo, de, _bicho.global_position + Vector3.UP * 1.1, lio, _bicho))
 	if OS.has_environment("FOTOS"):
 		await _fotos()

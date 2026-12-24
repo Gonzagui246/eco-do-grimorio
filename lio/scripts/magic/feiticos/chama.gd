@@ -1,13 +1,13 @@
 ## Chama, pesado: a conjuração inteira vem do Blender (blender/conjuracoes/); daqui só sai a hora de acender e a de lançar.
 extends RefCounted
 
-const COMECO := 0.55                    ## os mesmos de lio_chama.py: a versão de luta entra com a mão já subindo
+const COMECO := 0.55                    ## os mesmos de lio_conjuras.py: a versão de luta entra com a mão já subindo
 const RITMO := 1.5
 
 
 static func juntar(m: MagicComponent, _nivel: int) -> void:
 	var visual: Node3D = m.lio.get_node("VisualRoot")
-	var c := ChamaConjurada.criar(m.lio.get_parent(), visual, visual.find_child("Skeleton3D", true, false), COMECO, RITMO)
+	var c := ChamaConjurada.acender(m.lio.get_parent(), visual, visual.find_child("Skeleton3D", true, false), COMECO, RITMO)
 	m.lio.estados.mudou.connect(c.mudou_o_estado)
 
 

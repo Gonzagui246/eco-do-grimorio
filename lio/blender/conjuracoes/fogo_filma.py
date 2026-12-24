@@ -1,6 +1,6 @@
 """Filma no Cycles o fogo simulado por fogo_simula.py, quadro a quadro, para virar folha de quadros (folha_de_quadros.py).
 
-Uso (python com bpy):  python fogo_filma.py <mao|voo|estouro> <pasta> [lado_px] [quadros separados por vírgula | parte/partes]
+Uso (python com bpy):  python fogo_filma.py <mao|voo|estouro|poeira> <pasta> [lado_px] [quadros separados por vírgula | parte/partes]
 Cada quadro sai com a informação separada por canal, para o Godot colorir como quiser:
 R = calor da chama, G = fumaça iluminada de cima, B = fumaça iluminada por dentro (pelo próprio fogo), A = opacidade.
 """
@@ -18,6 +18,7 @@ F = {
     'mao': dict(canto=(1.0, -.45), filma=(66, 145), cam=(1.0, 2.9), fumo=3.0, chama=3.6),
     'voo': dict(canto=(1.2, -.75), filma=(56, 135), cam=(1.35, 4.0), fumo=4.0, chama=2.6),
     'estouro': dict(canto=(2.5, -.9), filma=(1, 64), cam=(1.5, 4.9), fumo=2.6, chama=9.0),
+    'poeira': dict(canto=(2.5, -.04), filma=(1, 64), cam=(1.5, 4.9), fumo=5.0, chama=0.),
 }[TIPO]
 
 
@@ -63,6 +64,11 @@ cam.data.type, cam.data.ortho_scale = 'ORTHO', lado
 cam.location, cam.rotation_euler = (0, -12, zc), (math.radians(90), 0, 0)
 for o in (sol, cam):
     sc.collection.objects.link(o)
+if TIPO == 'poeira':                                       # sem fogo, a luz de dentro é a da magia, no meio e rente ao chão
+    meio = bpy.data.objects.new('Meio', bpy.data.lights.new('Meio', 'POINT'))
+    meio.data.color, meio.data.energy, meio.data.shadow_soft_size = (0, 0, 1), 170.0, .4
+    meio.location = (0, 0, .5)
+    sc.collection.objects.link(meio)
 sc.camera = cam
 r = sc.render
 r.engine = 'CYCLES'

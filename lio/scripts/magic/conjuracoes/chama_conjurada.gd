@@ -1,50 +1,34 @@
 ## A Chama, do primeiro calor na palma ao estouro. Corpo, dedos, fogo, letras e fitas vêm animados do Blender (blender/conjuracoes/);
 ## aqui se prende a peça à mão, se acendem as luzes e se manda o fogo embora quando a animação empurra.
 class_name ChamaConjurada
-extends Node3D
-
-signal soltou(de: Vector3, rumo: Vector3)
+extends MaoConjurada
 
 const COR := Color(1.0, 0.40, 0.09)
-const SOLTA := 2.06                     ## os instantes de lio_chama.py, em segundos da animação inteira
+const SOLTA := 2.06                     ## os instantes de lio_conjuras.py, em segundos da animação inteira
 const FIM := 3.8
 
-var peca := PecaConjurada.new()
 var _fogo := FogoFolha.new()
-var _luz := OmniLight3D.new()
 var _calor := OmniLight3D.new()
 var _brasas: GPUParticles3D
 var _fumo: GPUParticles3D
-var _esq: Skeleton3D
-var _visual: Node3D
-var _mao: int
-var _dedo: int
-var _ind: int
-var _min: int
-var _normal := Vector3.UP
 var _antes := Vector3.INF
 var _arrasto := Vector3.ZERO
-var _foi := false
 
 
 ## `visual` = o corpo do Lio (frente = +Z dele). `comeco` e `ritmo` são os mesmos com que o corpo toca a animação.
-static func criar(pai: Node, visual: Node3D, esqueleto: Skeleton3D, comeco := 0.0, ritmo := 1.0) -> ChamaConjurada:
+static func acender(pai: Node, visual: Node3D, esqueleto: Skeleton3D, comeco := 0.0, ritmo := 1.0) -> ChamaConjurada:
 	var c := ChamaConjurada.new()
 	c._visual = visual
 	c._esq = esqueleto
 	c.peca.cor = COR
+	c.quando = SOLTA
 	c.peca.montar("chama_mao", comeco, ritmo)
 	pai.add_child(c)
 	return c
 
 
 func _ready() -> void:
-	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	process_priority = 50                # depois do corpo: a mão já está no lugar deste quadro
-	_mao = _esq.find_bone("LeftHand")
-	_dedo = _esq.find_bone("LeftMiddleProximal")
-	_ind = _esq.find_bone("LeftIndexProximal")
-	_min = _esq.find_bone("LeftLittleProximal")
+	_prende()
 	add_child(peca)
 	_fogo.montar("mao", 0.31, COR, 2)
 	add_child(_fogo)
@@ -86,16 +70,8 @@ static func brasas(n: int, vida: float, vel: float, raio: float, puxa: Vector3, 
 	return g
 
 
-func _osso(i: int) -> Vector3:
-	return _esq.global_transform * _esq.get_bone_global_pose(i).origin
-
-
 func _segue(dt: float) -> void:
-	var palma := _osso(_mao).lerp(_osso(_dedo), 0.85)
-	var n := (_osso(_ind) - _osso(_min)).cross(_osso(_dedo) - _osso(_mao)).normalized()
-	if n.dot(_visual.global_basis.z + Vector3.UP * 1.2) < 0.0:             # a palma, não as costas da mão
-		n = -n
-	_normal = n if dt == 0.0 else _normal.slerp(n, 1.0 - exp(-16.0 * dt)).normalized()
+	var palma := _palma(dt)
 	global_position = palma + _normal * 0.165
 	global_basis = _visual.global_basis.orthonormalized()
 	if _antes != Vector3.INF and dt > 0.0:
@@ -141,9 +117,3 @@ func _empurra() -> void:
 	EfeitosGolpe.faiscas(pai, p, d, COR, 60, 11.0, 0.009, 28.0)
 	EfeitosGolpe.ar(pai, p + d * 0.4, 1.9, COR, 0.35, 1.1)
 	soltou.emit(p, d)
-
-
-## A esquiva, a queda ou um golpe levado cortam o gesto: o fogo que ainda está na mão se apaga.
-func mudou_o_estado(_de: int, para: int) -> void:
-	if peca.t < SOLTA and para != PlayerStateMachine.State.CAST:
-		queue_free()

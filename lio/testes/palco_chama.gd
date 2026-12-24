@@ -1,4 +1,5 @@
 ## Palco leve para afinar conjurações sem carregar o mundo: clareira à noite, o Lio do jogo e uma criatura parada.
+## CONJURA=chama|peso|cheia|voz|mago escolhe qual; os planos são perto, voo, impacto e, no especial, longe.
 ## FOTOS=0.9,1.4,2.02 CAMS=perto,voo PASTA=/tmp/x BAIXA=1 godot --path . --fixed-fps 30 res://testes/PalcoChama.tscn
 ## Sem FOTOS, grava o plano CAMS inteiro (use com --write-movie). ATE=segundos. DE=segundo em que a imagem começa a valer (o início do filme sai em rascunho; corte na montagem).
 extends Node3D
@@ -10,9 +11,16 @@ var _lio: Node3D
 var _toca: AnimationPlayer
 var _t := 0.0
 var _plano := "perto"
+var _qual := "chama"
+var _vis: Node3D
+var _alvo := Node3D.new()
+var _bicho: AnimationPlayer
+var _gigante: GiganteLuz
 
 
 func _ready() -> void:
+	if OS.has_environment("CONJURA"):
+		_qual = OS.get_environment("CONJURA")
 	if OS.has_environment("BAIXA"):
 		PecaConjurada.qualidade = PecaConjurada.Qualidade.BAIXA
 	_luzes()
@@ -28,17 +36,15 @@ func _ready() -> void:
 	_toca.process_mode = Node.PROCESS_MODE_ALWAYS
 	_toca.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	(_toca as AnimationMixer).active = true
-	var alvo := Node3D.new()
-	alvo.position = Vector3(0.2, 0, LONGE)
-	add_child(alvo)
+	_alvo.position = Vector3(0.2, 0, LONGE)
+	add_child(_alvo)
 	var corpo: Node3D = load("res://assets/characters/criaturas/caminhante.glb").instantiate()
 	corpo.rotation.y = PI
-	alvo.add_child(corpo)
-	var ap: AnimationPlayer = corpo.find_child("AnimationPlayer", true, false)
-	for n in ap.get_animation_list():
-		if n in ["parado"]:
-			ap.play(n)
-			break
+	_alvo.add_child(corpo)
+	_alvo.visible = _qual != "mago"
+	_bicho = corpo.find_child("AnimationPlayer", true, false)
+	_bicho.get_animation("parado").loop_mode = Animation.LOOP_LINEAR
+	_bicho.play("parado")
 	var c := StaticBody3D.new()
 	c.collision_layer = 4
 	var f := CollisionShape3D.new()
@@ -47,22 +53,25 @@ func _ready() -> void:
 	(f.shape as CapsuleShape3D).height = 1.9
 	f.position.y = 0.95
 	c.add_child(f)
-	alvo.add_child(c)
+	_alvo.add_child(c)
 	add_child(_cam)
 	_cam.make_current()
 	for i in 3:
 		await get_tree().physics_frame
 	var ch: PlayerAnimator = _lio.get_node("VisualRoot/AnimationTree")
-	if not _toca.has_animation("chama"):
+	if not _toca.has_animation(_qual):
 		ch._conjuracoes(_toca)
-	_toca.play("chama")
-	var vis: Node3D = _lio.get_node("VisualRoot")
+	_vis = _lio.get_node("VisualRoot")
+	if _qual == "mago":
+		_gigante = GiganteLuz.new()
+		_vis.add_child(_gigante)
+		_gigante.montar(_lio, EspecialLuz.TAMANHO, true)
+		_gigante.asas = 0.55
+		_gigante.visible = false
+	_toca.play(_qual)
 	var planos := OS.get_environment("CAMS").split(",") if OS.has_environment("CAMS") else PackedStringArray(["perto"])
 	_plano = planos[0]
-	var conj := ChamaConjurada.criar(self, vis, vis.find_child("Skeleton3D", true, false))
-	conj.soltou.connect(func(de: Vector3, _r: Vector3) -> void:
-		var v := ChamaVoo.lancar(self, de, alvo.global_position + Vector3.UP * 1.1, null, alvo)
-		v.bateu.connect(func(_p: Vector3, _n: Vector3) -> void: ap.play("morte", 0.08)))
+	_conjura()
 	_t = 0.0
 	if not OS.has_environment("FOTOS"):
 		var de := float(OS.get_environment("DE"))
@@ -88,6 +97,69 @@ func _ready() -> void:
 	get_tree().quit()
 
 
+func _conjura() -> void:
+	var esq: Skeleton3D = _vis.find_child("Skeleton3D", true, false)
+	if _qual == "chama":
+		var c := ChamaConjurada.acender(self, _vis, esq)
+		c.soltou.connect(func(de: Vector3, _r: Vector3) -> void:
+			var v := ChamaVoo.lancar(self, de, _alvo.global_position + Vector3.UP * 1.1, null, _alvo)
+			v.bateu.connect(func(_p: Vector3, _n: Vector3) -> void: _bicho.play("morte", 0.08)))
+		return
+	if _qual == "mago":
+		MagoSobe.criar(self, _vis).estourou.connect(_vira_mago)
+		return
+	MaoConjurada.criar(_qual, self, _vis, esq).soltou.connect(_solta)
+
+
+func _solta(de: Vector3, r: Vector3) -> void:
+	match _qual:
+		"peso":
+			var t := create_tween()
+			_bicho.play("atordoado", 0.2, 0.7)
+			t.tween_property(_alvo, "position:y", 1.55, PesoCampo.CAI).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			t.tween_property(_alvo, "position:y", 0.0, 0.11).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			PesoCampo.criar(self, Vector3(0.2, 0, LONGE)).caiu.connect(func() -> void: _bicho.play("morte", 0.08))
+		"cheia":
+			var o := CheiaOnda.criar(self, Vector3(0, 0, 1.3), r, 9.5, 5.0, 2.1)
+			o.andou.connect(func(passo: float) -> void:
+				if o.position.z > LONGE - 0.7:
+					_alvo.position += Vector3(0, passo * 0.12, passo * 0.92)
+					if _bicho.current_animation != "atordoado":
+						_bicho.play("atordoado", 0.05, 1.2))
+			o.quebrou.connect(func(_p: Vector3) -> void:
+				create_tween().tween_property(_alvo, "position:y", 0.0, 0.25)
+				_bicho.play("morte", 0.1))
+		"voz":
+			var g := VozGrito.criar(self, de + r * 0.12, 0.0, r)
+			await get_tree().create_timer(VozGrito.CHEGA * pow(LONGE / g.longe, 2.0), false).timeout
+			_bicho.play("morte", 0.06, 1.3)
+			create_tween().tween_property(_alvo, "position:z", LONGE + 2.4, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## O mesmo crescimento de EspecialLuz, sem o combate.
+func _vira_mago() -> void:
+	var aura := ShaderMaterial.new()
+	aura.shader = load("res://shaders/mago_luz.gdshader")
+	aura.set_shader_parameter("cor", GiganteLuz.COR)
+	aura.set_shader_parameter("aura", 1.0)
+	aura.set_shader_parameter("ruido", GiganteLuz._ruido())
+	var malhas := _vis.get_node("CharacterModel").find_children("*", "MeshInstance3D", true, true)
+	malhas.append_array(_lio.get_node("Equipment/Staff/Cajado").find_children("*", "MeshInstance3D", true, true))
+	for m: MeshInstance3D in malhas:
+		m.material_overlay = aura
+	_gigante.visible = true
+	_gigante.surge = 0.0
+	_gigante.abre = 0.0
+	var t := create_tween().set_parallel()
+	t.tween_property(_vis, "scale", Vector3.ONE * EspecialLuz.TAMANHO, 1.0).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(_gigante, "surge", 1.0, 0.95)
+	t.tween_property(_gigante, "abre", 1.0, 0.9).set_delay(0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_method(func(v: float) -> void: aura.set_shader_parameter("forca", v), 1.7, 2.6, 0.4)
+	t.chain().tween_callback(func() -> void:
+		for m: MeshInstance3D in malhas:
+			m.visible = false)
+
+
 func _process(dt: float) -> void:
 	_t += dt
 	if _toca:
@@ -98,19 +170,74 @@ func _process(dt: float) -> void:
 func _enquadra() -> void:
 	var p: Vector3
 	var a: Vector3
-	match _plano:
-		"perto":
+	match _qual + "_" + _plano:
+		"peso_perto":
+			var k := smoothstep(0.3, 1.9, _t)
+			var g := smoothstep(1.95, 2.3, _t)
+			p = Vector3(2.25, 0.95, 1.75).lerp(Vector3(1.95, 1.20, 1.75), k).lerp(Vector3(2.3, 0.85, 1.55), g)
+			a = Vector3(0.05, 0.92, 0.22).lerp(Vector3(0.08, 1.38, 0.18), k).lerp(Vector3(0.05, 0.72, 0.35), g)
+			_cam.fov = 48.0
+		"peso_voo":
+			var g := smoothstep(0.7, 2.6, _t)
+			p = Vector3(-1.9, 1.9, -2.6).lerp(Vector3(-3.0, 2.3, -1.2), g)
+			a = Vector3(0.2, 1.3, 4.0).lerp(Vector3(0.2, 1.45, LONGE), g)
+			_cam.fov = 58.0
+		"peso_impacto":
+			var g := smoothstep(0.8, 3.6, _t)
+			p = Vector3(-6.4, 1.5, LONGE - 4.2).lerp(Vector3(-6.0, 2.3, LONGE - 4.6), g)
+			a = Vector3(0.2, 1.55, LONGE)
+			_cam.fov = 60.0
+		"cheia_perto":
+			var k := smoothstep(0.4, 1.5, _t)
+			p = Vector3(2.35, 1.35, 1.35).lerp(Vector3(2.45, 1.25, 1.75), k)
+			a = Vector3(0.18, 1.12, 0.05).lerp(Vector3(0.10, 1.15, 0.40), k)
+			_cam.fov = 50.0
+		"cheia_voo":
+			var g := smoothstep(1.7, 2.7, _t)
+			p = Vector3(-4.2, 1.35, 1.6).lerp(Vector3(-4.8, 1.5, 6.4), g)
+			a = Vector3(0.2, 1.05, 2.4).lerp(Vector3(0.4, 1.0, LONGE + 0.8), g)
+			_cam.fov = 58.0
+		"cheia_impacto":
+			p = Vector3(-4.2, 1.0, 11.6)
+			a = Vector3(0.4, 1.0, 7.4)
+			_cam.fov = 56.0
+		"voz_perto":
+			var k := smoothstep(0.3, 1.3, _t)
+			var g := smoothstep(1.44, 1.7, _t)
+			p = Vector3(1.55, 1.50, 1.55).lerp(Vector3(1.10, 1.38, 1.30), k).lerp(Vector3(2.5, 1.45, 1.1), g)
+			a = Vector3(0.0, 1.32, 0.10).lerp(Vector3(0.0, 1.30, 0.16), k).lerp(Vector3(0.0, 1.30, 0.75), g)
+			_cam.fov = 48.0
+		"voz_voo":
+			var g := smoothstep(1.4, 2.4, _t)
+			p = Vector3(-2.3, 1.85, -1.9).lerp(Vector3(-4.6, 1.6, 2.0), g)
+			a = Vector3(0.1, 1.4, 2.4).lerp(Vector3(0.1, 1.25, 6.0), g)
+			_cam.fov = 58.0
+		"voz_impacto":
+			p = Vector3(-4.6, 1.1, 9.4)
+			a = Vector3(0.0, 1.35, 5.4)
+			_cam.fov = 60.0
+		"mago_perto":
+			var k := smoothstep(0.2, 1.5, _t)
+			p = Vector3(1.7, 1.5, 2.9).lerp(Vector3(1.25, 1.05, 2.5), k)
+			a = Vector3(0.0, 1.05, 0.0).lerp(Vector3(0.0, 1.0, 0.0), k)
+			_cam.fov = 50.0
+		"mago_longe":
+			var g := smoothstep(1.55, 3.0, _t)
+			p = Vector3(1.9, 1.3, 5.6).lerp(Vector3(2.6, 0.9, 10.5), g)
+			a = Vector3(0.0, 1.3, 0.0).lerp(Vector3(0.0, 3.5, 0.0), g)
+			_cam.fov = 54.0
+		"chama_perto":
 			var k := smoothstep(0.0, 1.6, _t)
 			var g := smoothstep(1.55, 2.2, _t)
 			p = Vector3(2.05, 1.40, 1.55).lerp(Vector3(1.62, 1.46, 1.22), k).lerp(Vector3(2.25, 1.40, 1.25), g)
 			a = Vector3(0.08, 1.25, 0.12).lerp(Vector3(0.10, 1.43, 0.26), k).lerp(Vector3(0.05, 1.28, 0.75), g)
 			_cam.fov = lerpf(44.0, 48.0, g)
-		"voo":
+		"chama_voo":
 			var g := smoothstep(1.7, 2.7, _t)
 			p = Vector3(-1.55, 1.75, -1.9).lerp(Vector3(-2.7, 1.35, 1.6), g)
 			a = Vector3(0.2, 1.35, 1.5).lerp(Vector3(0.1, 1.15, LONGE), g)
 			_cam.fov = lerpf(50.0, 46.0, g)
-		"impacto":
+		"chama_impacto":
 			p = Vector3(-4.6, 1.5, LONGE - 2.6)
 			a = Vector3(0.0, 1.35, LONGE)
 			_cam.fov = 46.0

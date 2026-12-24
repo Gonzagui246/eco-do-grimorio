@@ -1,10 +1,10 @@
-## Cartões com o fogo simulado no Blender. `qual`: mao (laço, em pé), voo (laço, cauda para trás) ou estouro (uma vez).
+## Cartões com o fogo e a poeira simulados no Blender. `qual`: mao (laço, em pé), voo (laço, cauda para trás), estouro ou poeira (uma vez).
 class_name FogoFolha
 extends Node3D
 
 const QPS := 30.0
 ## O que cada folha enquadra: largura e altura do quadro e a altura do ponto de origem acima da borda de baixo, na medida da simulação.
-const QUADRO := {"mao": [1.45, 2.9, 0.45], "voo": [2.0, 4.0, 0.65], "estouro": [4.9, 4.9, 0.95]}
+const QUADRO := {"mao": [1.45, 2.9, 0.45], "voo": [2.0, 4.0, 0.65], "estouro": [4.9, 4.9, 0.95], "poeira": [4.9, 4.9, 0.95]}
 
 static var _mats := {}
 
@@ -13,12 +13,37 @@ var quadro := 0.0
 var _cartoes: Array[MeshInstance3D] = []
 var _desvios: Array[float] = []
 var _laco := true
+var _sozinha := 0.0                     ## ritmo com que ela se toca até acabar; 0 = quem criou é que toca
+
+
+## Poeira que se levanta do chão e some sozinha. `luz` = a cor da magia que a acende por dentro.
+static func poeira(pai: Node, p: Vector3, escala: float, luz: Color, barro := Color(0.20, 0.19, 0.18), denso := 0.8, ritmo := 0.8) -> FogoFolha:
+	var f := FogoFolha.new()
+	f.montar("poeira", escala, luz)
+	f.mat.set_shader_parameter("luz_fumo", barro)
+	f.mat.set_shader_parameter("fumo", denso)
+	f.mat.set_shader_parameter("forca", 0.6)
+	f.mat.set_shader_parameter("macio", 0.4)
+	f.position = p
+	f._sozinha = ritmo
+	pai.add_child(f)
+	f._cartoes[0].set_instance_shader_parameter("espelho", -1.0 if randf() < 0.5 else 1.0)
+	return f
+
+
+func _process(dt: float) -> void:
+	if _sozinha <= 0.0:
+		return
+	tocar(dt * _sozinha)
+	mat.set_shader_parameter("forca", 0.6 * smoothstep(34.0, 2.0, quadro))
+	if acabou():
+		queue_free()
 
 
 ## `escala` = metros para cada unidade da simulação; `camadas` = cartões sobrepostos, cada um noutro momento do fogo.
 func montar(qual: String, escala: float, cor: Color, camadas := 1) -> void:
 	var ultra := PecaConjurada.ultra()
-	_laco = qual != "estouro"
+	_laco = not qual in ["estouro", "poeira"]
 	mat = ShaderMaterial.new()
 	mat.shader = preload("res://shaders/fogo_folha.gdshader")
 	var pre := PecaConjurada.PASTA + "fogo_" + qual

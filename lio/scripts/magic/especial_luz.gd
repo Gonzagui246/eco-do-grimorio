@@ -13,6 +13,8 @@ const TAMANHO := 3.4                    ## vezes o tamanho do Lio
 const DURA := 18.0                      ## segundos com a barra cheia
 const POR_ACERTO := 5.0
 const RITMO := 0.84                     ## os gestos dele são um pouco mais lentos
+const COMECO := 0.36                    ## os mesmos de lio_conjuras.py
+const PRESSA := 1.35                    ## a transformação corre mais do que nas cenas
 const ALCANCE := 2.3                    ## vezes o alcance dos golpes do Lio
 const DANO := 2.6
 const TRONCOS := 1 << 4                  ## camada só dos troncos: o gigante e a câmera dele passam por entre as árvores
@@ -25,7 +27,7 @@ var ativo: bool:                        ## quem joga está com o gigante
 var combate: CombatComponent
 var lio: PlayerController
 var _gigante: GiganteLuz
-var _aneis := AneisMagia.new()
+var _sobe: MagoSobe                     ## a luz que o cobre e estoura, vinda do Blender
 var _aura := ShaderMaterial.new()
 var _madeira_de_luz := ShaderMaterial.new()
 var _cajado: Node3D
@@ -87,9 +89,6 @@ func _montar() -> void:
 		m.material_override = _madeira_de_luz
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_malhas.append_array(_pecas(madeira, true))
-	lio.add_child(_aneis)
-	_aneis.position.y = 1.2
-	_aneis.montar(COR, 1.0, 6, 8, 5)
 	_mostra(false)
 	lio.animador.pisou.connect(_pisada)
 
@@ -153,29 +152,21 @@ func _brilha(m: ShaderMaterial) -> Callable:
 	return func(v: float) -> void: m.set_shader_parameter("forca", v)
 
 
-## O começo da conjuração: os anéis fecham sobre ele e a luz sobe pela roupa.
+## O começo da conjuração: a luz sobe do chão em andares, fecha-se nele e acende a roupa.
 func preparar() -> void:
 	fase = F.PREPARA
 	lio.cajado_costas.ja(false)
 	for m: MeshInstance3D in _malhas:
 		m.material_overlay = _aura
-	_aneis.ritmo = 5.0
-	var t := _novo_tween()
-	t.tween_method(_brilha(_aura), 0.0, 1.7, 0.55)
-	t.tween_property(_aneis, "forca", 1.2, 0.30)
-	t.tween_property(_aneis, "abre", 0.75, 0.55).from(2.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	EfeitosGolpe.selo(lio.get_parent(), lio.global_position, 2.8, COR, 1.0, 1.5)
+	_novo_tween().tween_method(_brilha(_aura), 0.0, 1.7, 0.85)
+	_sobe = MagoSobe.criar(lio.get_parent(), lio.visual, COMECO, PRESSA)
 
 
 ## O Lio cresce: o corpo sobe com a luz, que o cobre dos pés à cabeça, e a onda joga longe quem estava em volta.
 func _virar() -> void:
 	fase = F.CRESCE
 	EfeitosGolpe.sem_ar = true
-	var pai: Node3D = lio.get_parent()
 	var p := lio.global_position
-	EfeitosGolpe.onda(pai, p, 6.0, COR, 1.0, 1.0)
-	EfeitosGolpe.coluna(pai, p, 1.6, 14.0, COR, 1.1)
-	EfeitosGolpe.clarao(pai, p + Vector3.UP * 1.5, COR, 5.0, 9.0, 0.5)
 	_fere(p, 7.0, 18, {"empurra": 7.0, "ergue": 3.4})
 	Sons.tocar("luz_surge", p, 5.0, 0.8)
 	Sons.tocar("voz_grita", p, 0.0, 0.62)
@@ -196,8 +187,6 @@ func _virar() -> void:
 	t.tween_property(lio, "virou_luz", 1.0, 0.45).set_delay(0.35)
 	t.tween_method(_brilha(_aura), 1.7, 2.6, 0.4)
 	t.tween_method(_brilha(_madeira_de_luz), 0.0, 1.5, 0.7)
-	t.tween_property(_aneis, "abre", 4.2, 0.6).set_ease(Tween.EASE_OUT)
-	t.tween_property(_aneis, "forca", 0.0, 0.6)
 	t.chain().tween_callback(func() -> void:
 		fase = F.GIGANTE
 		for m: MeshInstance3D in _malhas:
@@ -277,7 +266,8 @@ func cancelar() -> void:
 	lio.virou_luz = 0.0
 	lio.estados.ritmo = 1.0
 	lio.animador.ritmo = 1.0
-	_aneis.forca = 0.0
+	if is_instance_valid(_sobe):
+		_sobe.queue_free()
 	_mostra(false)
 	for m: MeshInstance3D in _malhas:
 		m.visible = true

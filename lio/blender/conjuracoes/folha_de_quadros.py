@@ -1,6 +1,6 @@
 """Junta os quadros de fogo_filma.py em folhas para o Godot: a completa (Ultra), a leve (Baixa) e a de movimento, que emenda um quadro no outro.
 
-Uso (Python comum, com numpy, opencv-python-headless e OpenEXR):  python folha_de_quadros.py <pasta da simulação>      grava em assets/conjuracoes/
+Uso (Python comum, com numpy, opencv-python-headless e OpenEXR):  python folha_de_quadros.py <pasta da simulação> [tipos]      grava em assets/conjuracoes/
 R = calor, G = luz de cima, B = luz da própria chama na fumaça, A = opacidade. No movimento, R e G = quanto cada ponto anda até o quadro seguinte.
 """
 import glob
@@ -19,6 +19,7 @@ TIPOS = {
     'mao': dict(corta=.5, cheia=(192, 384), leve=(64, 128), laco=True, calor=1.0),
     'voo': dict(corta=.5, cheia=(192, 384), leve=(64, 128), laco=True, calor=1.0),
     'estouro': dict(corta=1., cheia=(320, 320), leve=(128, 128), laco=False, calor=.5, realce=2.2),
+    'poeira': dict(corta=1., cheia=(320, 320), leve=(128, 128), laco=False, calor=0.),
 }
 N, LEVE = 64, 36                     # quadros: 8 x 8 na completa e no movimento, 6 x 6 na leve
 PASSO = .06                          # maior deslocamento guardado, em fração do quadro
@@ -34,6 +35,8 @@ def folha(qs, lado):
 
 
 for tipo, c in TIPOS.items():
+    if len(sys.argv) > 2 and tipo not in sys.argv[2:]:
+        continue
     fs = sorted(glob.glob(os.path.join(sys.argv[1], tipo, '*.exr')))
     if len(fs) < N:
         print(tipo, 'faltam quadros:', len(fs))
@@ -61,7 +64,7 @@ for tipo, c in TIPOS.items():
     # a borda do quadro some, para nunca aparecer um corte reto
     h, w = qs[0].shape[:2]
     y, x = np.mgrid[0:h, 0:w]
-    b = np.minimum.reduce([x / (w * .07), (w - 1 - x) / (w * .07), y / (h * .07), (h - 1 - y) / (h * .07) if tipo != 'estouro' else np.ones_like(x) * 9.]).clip(0, 1)
+    b = np.minimum.reduce([x / (w * .07), (w - 1 - x) / (w * .07), y / (h * .07), (h - 1 - y) / (h * .07) if tipo not in ('estouro', 'poeira') else np.ones_like(x) * 9.]).clip(0, 1)
     if tipo == 'estouro':            # a fumaça enche o cubo da simulação no fim: um apagado redondo esconde as quinas
         d = np.hypot((x / w - .5) / .5, (y / h - .62) / .62)
         b = np.minimum(b, ((1. - d) / .38).clip(0, 1))

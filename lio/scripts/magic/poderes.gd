@@ -27,15 +27,15 @@ const FEITICOS := {
 		"texto": "O chão se abre em fila até o alvo e estoura debaixo dele.", "niveis": ["Uma fenda.", "Uma fenda mais longa, com um estouro maior.", "Três fendas e uma fogueira no fim."]},
 	"mao_pesada": {"nome": "Mão pesada", "peso": "leve", "arma": "peso", "anim": "f_cajado", "solta": 0.31, "fim": 0.64, "recarga": 5.5, "som": "peso_sobe", "arquivo": "mao_pesada",
 		"texto": "O ar desaba em cima do alvo e o prende no chão.", "niveis": ["Sobre um inimigo.", "Mais larga: pega quem está ao lado.", "Cai duas vezes e abre um buraco."]},
-	"peso": {"nome": "Queda", "peso": "pesado", "arma": "peso", "anim": "conj_peso", "solta": 0.30, "fim": 1.24, "recarga": 16.0, "som": "peso_sobe", "arquivo": "peso",
+	"peso": {"nome": "Queda", "peso": "pesado", "arma": "peso", "anim": "peso_luta", "solta": 0.24, "fim": 1.72, "recarga": 16.0, "som": "peso_sobe", "arquivo": "peso",
 		"texto": "Tudo dentro do círculo perde o peso, sobe, e depois cai de uma vez.", "niveis": ["Um círculo de quatro metros.", "Cinco metros e pedras maiores.", "Sete metros. Nem as pedras do chão ficam."]},
 	"travessia": {"nome": "Travessia", "peso": "leve", "arma": "travessia", "anim": "conj_travessia", "solta": 0.24, "fim": 0.70, "recarga": 4.5, "som": "travessia", "arquivo": "travessia",
 		"texto": "Ele atravessa quem está na frente e só depois o corte acontece. Nada o toca no caminho.", "niveis": ["Sete metros.", "Nove metros e um corte cruzado.", "Vai e volta: dois cortes."]},
-	"cheia": {"nome": "Cheia", "peso": "pesado", "arma": "travessia", "anim": "conj_chama", "solta": 0.59, "fim": 0.98, "recarga": 15.0, "som": "travessia", "arquivo": "cheia",
+	"cheia": {"nome": "Cheia", "peso": "pesado", "arma": "travessia", "anim": "cheia_luta", "solta": 0.827, "fim": 1.40, "recarga": 15.0, "som": "travessia", "arquivo": "cheia",
 		"texto": "Uma onda se levanta do nada, arrasta quem encontra e corta na saída.", "niveis": ["Uma onda da altura do peito.", "Uma onda da altura dele.", "Uma parede de água, larga como uma rua."]},
 	"sino": {"nome": "Sino", "peso": "leve", "arma": "voz", "anim": "f_cajado", "solta": 0.31, "fim": 0.64, "recarga": 5.0, "som": "voz_grita", "arquivo": "sino",
 		"texto": "Uma batida seca no ar. Corta o que eles estiverem fazendo.", "niveis": ["Um anel.", "Dois anéis, mais longe.", "Três anéis que deixam todos tontos."]},
-	"voz": {"nome": "Grito", "peso": "pesado", "arma": "voz", "anim": "conj_voz", "solta": 0.58, "fim": 1.10, "recarga": 14.0, "som": "", "arquivo": "voz",
+	"voz": {"nome": "Grito", "peso": "pesado", "arma": "voz", "anim": "voz_luta", "solta": 0.759, "fim": 1.40, "recarga": 14.0, "som": "", "arquivo": "voz",
 		"texto": "Um grito que empurra o ar em anéis e deixa todos tontos.", "niveis": ["Dez metros.", "Treze metros.", "Dezesseis metros, e a terra treme junto."]},
 }
 ## Experiência para levar cada feitiço ao nível 2 e ao 3.
@@ -43,7 +43,7 @@ const PRECO_NIVEL := {"leve": [0, 120, 320], "pesado": [0, 180, 460]}
 ## O especial e as magias do gigante. Só existem com ele gigante, menos `mago`, que pede a barra cheia.
 const GIGANTE := {
 	"mago": {"nome": "Mago de Luz", "texto": "A luz toma o corpo do Lio e ele cresce até virar o mago gigante. Os golpes varrem o pátio inteiro, F chama a chuva de luz e X solta o clarão. O aro dourado enche lutando.",
-		"cor": GiganteLuz.COR, "anim": "conj_voz", "solta": 0.58, "fim": 1.45, "recarga": 0.0, "som": "fogo_junta"},
+		"cor": GiganteLuz.COR, "anim": "mago_luta", "solta": 0.933, "fim": 1.80, "recarga": 0.0, "som": "fogo_junta"},
 	"chuva": {"nome": "Chuva de luz", "cor": GiganteLuz.COR, "anim": "conj_peso", "solta": 0.34, "fim": 1.10, "recarga": 1.6, "som": "selo"},
 	"clarao": {"nome": "Clarão", "cor": GiganteLuz.COR, "anim": "finca", "solta": 0.65, "fim": 1.18, "recarga": 0.0, "som": "assobio_forte"},
 }

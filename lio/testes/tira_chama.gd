@@ -1,4 +1,4 @@
-## Tira de quadros da Chama no Lio do jogo, para conferir o corpo e as mãos. INSTANTES=0.4,0.9 SAIDA=/tmp/t.png LADOS=60,-20 PERTO=1 godot --path . res://testes/TiraChama.tscn
+## Tira de quadros de uma conjuração no Lio do jogo, para conferir o corpo e as mãos. ANIM=chama INSTANTES=0.4,0.9 SAIDA=/tmp/t.png LADOS=60,-20 PERTO=1 godot --path . res://testes/TiraChama.tscn
 extends Node3D
 
 const T := Vector2i(300, 380)
@@ -24,11 +24,12 @@ func _ready() -> void:
 	(lio.get_node("VisualRoot/AnimationTree") as AnimationTree).active = false
 	var modelo: Node3D = lio.get_node("VisualRoot/CharacterModel")
 	var ap: AnimationPlayer = modelo.find_child("AnimationPlayer", true, false)
-	var fonte: Node = load("res://assets/conjuracoes/chama_lio.glb").instantiate()
-	var an: Animation = (fonte.find_child("AnimationPlayer", true, false) as AnimationPlayer).get_animation("chama")
+	var qual := OS.get_environment("ANIM")
+	var fonte: Node = load("res://assets/conjuracoes/conjuras_lio.glb").instantiate()
+	var an: Animation = (fonte.find_child("AnimationPlayer", true, false) as AnimationPlayer).get_animation(qual)
 	print(an.length, " ", an.track_get_path(0), " x ", ap.get_animation("guarda").track_get_path(0))
 	var b := AnimationLibrary.new()
-	b.add_animation("chama", an)
+	b.add_animation(qual, an)
 	ap.add_animation_library("c", b)
 	ap.process_mode = Node.PROCESS_MODE_ALWAYS
 	var cam := Camera3D.new()
@@ -40,7 +41,7 @@ func _ready() -> void:
 	var lados := OS.get_environment("LADOS").split_floats(",")
 	var folha := Image.create(T.x * ts.size(), T.y * lados.size(), false, Image.FORMAT_RGB8)
 	var esq: Skeleton3D = modelo.find_child("Skeleton3D", true, false)
-	ap.play("c/chama")
+	ap.play("c/" + qual)
 	ap.pause()
 	for i in ts.size():
 		ap.seek(ts[i], true)
