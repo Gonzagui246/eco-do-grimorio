@@ -1,5 +1,7 @@
 # Ficha: a carvoaria do mago do fogo (Capítulo 1, entre a cabana e a montanha)
 
+> 24/12, 16h49: PARADA. Ele quer a história inteira pronta antes do cenário. Trocar aqui "mago do fogo" por Brás e seguir https://claude.ai/artifact/Fa2ag7qE8vDvynrRjzViCH.
+
 Status: segunda versão, 24/12 15h20, refeita para a história dos magos. À espera do ok do Guilherme; nada se constrói antes. O rascunho no ramo `claude/project-thread-ntrtji` ainda conta a versão antiga (o ferreiro).
 Base: decisões de 24/12 à tarde, no ramo `claude/project-thread-7kzhe8` (`contexto/DECISOES.md`).
 
