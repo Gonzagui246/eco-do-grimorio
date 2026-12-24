@@ -71,10 +71,18 @@ def relevo(x, y, z, f, t):
     z = np.where(z < alto, z + (alto - .06 - z) * (1 - suave(.9, 2.2, d)), z)
     # as pedras da enseada pousam num lombo de cascalho
     d = longe_linha(TRAVESSA, x, y)
-    return np.where(z < -1.22, z + (-1.22 - z) * (1 - suave(1.0, 2.0, d)), z)
+    z = np.where(z < -1.22, z + (-1.22 - z) * (1 - suave(1.0, 2.0, d)), z)
+    # e nas duas pontas o barranco vira rampa, que dá para descer e subir andando
+    for a, b in RAMPAS:
+        u = b[:2] - a[:2]
+        t = np.clip(((x - a[0]) * u[0] + (y - a[1]) * u[1]) / (u @ u), 0, 1)
+        d = np.hypot(x - a[0] - u[0] * t, y - a[1] - u[1] * t)
+        z = np.minimum(z, a[2] + (b[2] - a[2]) * t + 9 * suave(1.1, 4.5, d))
+    return z
 
 
 TRAVESSA = np.array([[6.0, 59.5], [9.6, 63.0], [13.5, 66.2]])
+RAMPAS = [(np.array([12.6, 65.5, -1.22]), np.array([17.2, 68.4, .30])), (np.array([7.7, 61.2, -1.22]), np.array([4.4, 57.4, -.12]))]
 
 
 def sem_mata(x, y):

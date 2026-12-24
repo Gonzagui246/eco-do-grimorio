@@ -210,7 +210,9 @@ func _aperta(acao: String) -> void:
 ## Junta os galhos, acende, e na vigília vai e volta com lenha antes de o fogo baixar demais.
 func _na_clareira(c: Dictionary) -> void:
 	var l: Dictionary = cap.cacada._mapa.lugares
-	if c.has("por_lenha"):
+	if lio.global_position.distance_to(l.fogueira) > 24.0:      # as coisas de casa têm os mesmos nomes: só conta o que está na clareira
+		_seguir_curva()
+	elif c.has("por_lenha") and is_instance_valid(c.por_lenha) and c.por_lenha.global_position.distance_to(l.fogueira) < 6.0:
 		var falta := range(4, 10).filter(func(k: int) -> bool: return c.has("feixe_%d" % k) and c["feixe_%d" % k].ativo)
 		if c.por_lenha.ativo and (falta.is_empty() or cap.cacada._fogo.forca < 0.62):
 			_usar(c.por_lenha)
@@ -649,6 +651,8 @@ func _ir(p: Vector3) -> bool:
 	var passo := get_physics_process_delta_time()
 	_desvio -= passo
 	_marco_ha += passo
+	if OS.has_environment("DIZ") and fmod(_t, 10.0) < passo:
+		print("%6.1f s  %s > %s  desvio %.1f voltas %d vel %s cam %.2f" % [_t, a, p, _desvio, _voltas, lio.velocity, lio.camera.yaw])
 	if _marco_ha > 2.0:
 		if a.distance_to(_marco) < 0.7:
 			_voltas += 1
