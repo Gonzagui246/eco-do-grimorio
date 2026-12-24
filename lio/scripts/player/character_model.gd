@@ -16,6 +16,11 @@ func vestir() -> void:
 	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		m.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 		m.extra_cull_margin = 0.6
+		var rosto := RostoNovo.vestir(m)
+		if rosto:
+			if m.name == "LioPelo":
+				_fios = rosto
+			continue
 		if m.name.begins_with("LioPelo") and m.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR:
 			_fio_a_fio(m)
 			continue
