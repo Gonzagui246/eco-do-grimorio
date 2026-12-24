@@ -16,6 +16,18 @@ Ideia do Guilherme em 24/12/2026. Substitui, no Capítulo 1, a corrida de mãos 
 
 Lugar: as sombras começam mais ou menos onde hoje fica a cabana do velho; ele segue até a casa dele e cai antes de chegar.
 
+## Imagem de referência dele
+
+`contexto/referencias/sonho_menino_lanterna_24-12.png` (24/12). O que ela pede:
+
+- Breu quase total: só a lanterna ilumina, um círculo quente no chão de terra e pedra em volta do menino.
+- Lanterna de ferro com alça e vidro, erguida à frente pelo braço esticado; faíscas escapam para trás.
+- Menino de cabelo escuro e despenteado, túnica clara de linho com cordão no peito, cinto com bolsinha, calça marrom e botas de couro. Anda curvado, assustado.
+- Ao longe, as casas de telhado de palha quase apagadas, cercas, e o fogo começando atrás delas, com fumaça.
+- O caminho de terra liga a luz da lanterna ao fogo da aldeia: é ele que diz para onde ir.
+
+O desenho serve de guia para luz, roupa e composição; no jogo continua realista.
+
 ## Como encaixa (proposta do Claude, a confirmar)
 
 - **O lugar da queda é o carvalho.** Ele fica no caminho entre a cabana e a casa, uns 9 m antes dela. O buraco do sonho é o oco onde a mãe o escondeu. O sonho não explica; quem explica é o senhor, na conversa, e depois o diário do avô ("Abri o oco do carvalho...").
