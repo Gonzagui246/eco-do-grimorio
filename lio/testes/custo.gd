@@ -30,7 +30,7 @@ func _ready() -> void:
 	_v = r.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(_v, true)
 	r.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
-	r.scaling_3d_scale = 1.0
+	r.scaling_3d_scale = 0.2 if OS.has_environment("ENSAIO") else 1.0
 	print("CUSTO janela %s  placa %s" % [r.size, RenderingServer.get_video_adapter_name()])
 	await _mede(60)
 	var base := await _mede(90)
@@ -53,7 +53,9 @@ func _ready() -> void:
 	for dono: Node in [mundo, mundo.arredores, mundo.casa]:
 		for n in dono.get_children():
 			if n is Node3D and n.visible and not n in [mundo.arredores, mundo.casa, mundo.atmosfera]:
-				await _sem("%s/%s" % [dono.name, n.name], func(s: bool) -> void: n.visible = s)
+				var sc: Script = n.get_script()
+				var que: String = sc.resource_path.get_file() if sc else (String(n.get_child(0).name) if n.get_child_count() else n.get_class())
+				await _sem("%s/%s (%s)" % [dono.name, n.name, que], func(s: bool) -> void: n.visible = s)
 	for tipo in ["MultiMeshInstance3D", "GPUParticles3D", "Decal", "FogVolume"]:
 		var todos := mundo.find_children("*", tipo, true, false).filter(func(n: Node3D) -> bool: return n.visible)
 		await _sem("todos os %d %s" % [todos.size(), tipo], func(s: bool) -> void:
@@ -82,11 +84,13 @@ func _sem(nome: String, muda: Callable) -> void:
 	muda.call(true)
 	await _mede(8)
 	_linhas.append([nome, await _mede(30) - sem])
+	print("  sem ", nome, ": menos %.2f ms" % _linhas[-1][1])
 
 
 ## Média do tempo da placa em `n` quadros.
 func _mede(n: int) -> float:
 	var soma := 0.0
+	n = 1 if OS.has_environment("ENSAIO") else n             # ENSAIO=1: só confere se tudo liga e desliga
 	for i in n:
 		await get_tree().process_frame
 		soma += RenderingServer.viewport_get_measured_render_time_gpu(_v)
