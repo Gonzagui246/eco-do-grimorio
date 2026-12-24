@@ -184,3 +184,7 @@
 - 24/12, à noite, pergunta dele: "O que é essa magia dada as 5 aldeias e que depois o mago das trevas os corrompe". Status: respondida e escrita em `docs/LIO_HISTORIA_COMPLETA.md`, "As cinco magias"; esperando o ok dele.
 - 24/12, à noite (palavras dele): "Os poderes de cada mago ali poderiam ter algo ruim se existisse so luz e algo ruim se existisse só sombras. Por isso criados em concenso é que nenhum mago tomaria um lado por vontade própria a não ser por um dos 2 magos". Status: no roteiro (sexta versão); esperando o ok dele.
 - 24/12, à noite (palavras dele): "Os magos que vou enfrentar deve refletir isso e a vila também." Status: no roteiro (sétima versão), aldeia por aldeia; no jogo, o Carvalhal entra no Capítulo 1 depois do ok dele.
+- 24/12, 17h11: "Pode construir" (Carvalhal novo, a brasa de casa em casa, `docs/LIO_FICHA_CARVALHAL.md`). Status: feito no ramo `claude/project-thread-0nf45c`; esperando ele jogar.
+- 24/12, 17h28: "Vamso tentar finalizar o capítulo 1". Status: Carvalhal primeiro; depois templo, lago, montanha e carvoaria, um por vez, com enigmas ligados à história. Ainda não começados.
+- 24/12, 17h29, no cartão "Colocar o Lio novo na história do Capítulo 1?": escolheu "Colocar o Lio novo". Status: feito; o antigo continua guardado.
+- 24/12, 17h30: "Quero um doc interativo com toda a história do jogo. Para uma apresentação como portfólio". Status: não feito nesta conversa; com a assistente do projeto.

@@ -144,6 +144,9 @@ func _ready() -> void:
 		add_child(load("res://testes/filma_cena.gd").new())
 		return
 	add_child(menu)
+	if args.contains("--prova"):
+		_direto_a_prova(args.contains("--anda"))
+		return
 	if args.contains("--historia"):
 		add_child(load("res://testes/joga.gd" if args.contains("--joga") else "res://testes/teste_historia.gd").new())
 	else:
@@ -257,6 +260,23 @@ func _process(dt: float) -> void:
 		atmosfera.ambiente.ssao_enabled = atmosfera.visto > 0.01
 		atmosfera.ambiente.ssao_intensity = Atmosfera.CONTATO * atmosfera.visto
 		get_tree().root.mesh_lod_threshold = 1.0 if atmosfera.visto > 0.01 else 2.0
+
+
+## Sem passar pela tela inicial (--prova). Com --anda o Lio se mexe sozinho e é fotografado (testes/anda_campo.gd).
+func _direto_a_prova(anda: bool) -> void:
+	lio.controlavel = false
+	if PreparaConjuracoes.precisa():
+		var p := PreparaConjuracoes.new()
+		add_child(p)
+		await p.pronto
+	em_jogo = true
+	var c := CampoProva.new()
+	c.capitulo = capitulo
+	add_child(c)
+	if anda:
+		var t: Node = load("res://testes/rosto_campo.gd" if OS.get_cmdline_user_args().has("--rosto") else "res://testes/anda_campo.gd").new()
+		t.campo = c
+		add_child(t)
 
 
 ## Tela inicial sobre a vista da casa ao entardecer.

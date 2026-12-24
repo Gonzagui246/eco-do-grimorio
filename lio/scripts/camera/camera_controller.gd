@@ -47,6 +47,7 @@ var aperto := 0.0                          ## 0 a 1: o campo de visão fecha qua
 var mao := 0.0                             ## balanço da mira, em radianos
 var _tempo := 0.0
 var _malhas: Array[Node]
+var _sumido := 0.0
 
 
 func preparar(a: PlayerController) -> void:
@@ -178,8 +179,13 @@ func _process(dt: float) -> void:
 ## Câmera encostada no Lio: ele sai da frente de uma vez. Meio transparente, apareceria o corpo por baixo da roupa.
 func _esmaecer(d: float) -> void:
 	var t := 1.0 if d < 0.58 and cam.current else 0.0        # numa cutscene quem filma é outra câmera
-	for m: GeometryInstance3D in _malhas:
-		m.transparency = maxf(t, _alvo.virou_luz)
+	var some := maxf(t, _alvo.virou_luz)
+	if some != _sumido:
+		_sumido = some
+		var modelo := _alvo.visual.get_node_or_null("CharacterModel")
+		for m: Variant in _malhas + (modelo.find_children("Lio*", "MeshInstance3D", true, false) if modelo else []):
+			if is_instance_valid(m):                         # a F2 do Campo de prova troca peças dele
+				m.transparency = some
 	if _alvo.levando:
 		for m: GeometryInstance3D in _alvo.levando.find_children("*", "GeometryInstance3D", true, false):
 			m.transparency = t

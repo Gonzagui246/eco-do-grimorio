@@ -111,3 +111,10 @@ func _caiu() -> void:
 
 func _espera(s: float) -> void:
 	await get_tree().create_timer(s, false).timeout
+
+
+## F2 troca entre o Lio atual e o novo, para comparar os dois no mesmo lugar.
+func _unhandled_key_input(e: InputEvent) -> void:
+	if e.is_pressed() and not e.is_echo() and (e as InputEventKey).keycode == KEY_F2:
+		var modelo: Node = lio.visual.get_node("CharacterModel")
+		modelo.trocar(not modelo.novo)

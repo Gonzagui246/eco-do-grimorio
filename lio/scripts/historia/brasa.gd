@@ -226,5 +226,5 @@ func _pinta(dt: float) -> void:
 	_forca = move_toward(_forca, (0.35 + 0.65 * vida) if acesa else 0.0, dt * 1.8)
 	var treme := 0.90 + 0.06 * sin(_t * 7.3) + 0.05 * sin(_t * 15.7 + 1.0) - 0.35 * vento * absf(sin(_t * 23.0))
 	_luz.light_energy = 1.9 * _forca * treme
-	_carvao.emission_energy_multiplier = 3.4 * _forca * treme
+	_carvao.emission_energy_multiplier = 1.7 * _forca * treme
 	_faiscas.emitting = _forca > 0.3

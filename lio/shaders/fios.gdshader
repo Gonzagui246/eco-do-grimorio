@@ -10,6 +10,7 @@ uniform float engrossa = 1.0;               // no modo leve há menos fios, mais
 uniform float minimo_px = 0.95;             // de longe o fio nunca fica mais fino que isto
 uniform vec3 arrasto = vec3(0.0);           // para onde a ponta fica quando ele se mexe (mundo)
 uniform float vento = 0.0025;
+uniform float brilho = 1.0;
 
 const float LARGURA_MAX = 0.002;
 
@@ -74,5 +75,5 @@ void light() {
 	float fora = smoothstep(-0.15, 0.35, nl);
 	// contraluz: a borda do cabelo acende
 	float atras = pow(clamp(dot(-LIGHT, VIEW), 0.0, 1.0), 5.0) * (1.0 - abs(dot(n, VIEW)));
-	SPECULAR_LIGHT += luz * ((s1 * 0.085 + s2 * ALBEDO * 0.85) * fora * mix(0.3, 1.0, v_cor.b) + ALBEDO * atras * 1.4) * SPECULAR_AMOUNT;
+	SPECULAR_LIGHT += luz * ((s1 * 0.085 + s2 * ALBEDO * 0.85) * fora * mix(0.3, 1.0, v_cor.b) + ALBEDO * atras * 1.4) * SPECULAR_AMOUNT * brilho;
 }

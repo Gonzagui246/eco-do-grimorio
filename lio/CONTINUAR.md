@@ -1,3 +1,14 @@
+# COMECE POR AQUI (24/12, noite): Carvalhal novo e Lio novo
+
+Ramo `claude/project-thread-0nf45c`, árvore `D:\Jogo Mago\EcoDoGrimorio\.claude\worktrees\carvalhal`. O que está abaixo desta parte é mais antigo.
+
+- **Carvalhal, a brasa de casa em casa: feito** (`docs/LIO_FICHA_CARVALHAL.md`), esperando o Guilherme jogar por `Jogar o Carvalhal (teste).bat`. Peças: `brasa.gd`, `casas_carvalhal.gd`, `lembranca_bras.gd`, `aldeia.gd`, `Templo.restos`, `Raizes.recuar`. O robô faz da aldeia ao fim do capítulo em 13,5 min, 8,8 deles na aldeia.
+- **Lio novo na história: feito.** Liga e desliga em `USA_O_NOVO` (`scripts/player/character_model.gd`); para comparar sem mexer, `--lio-antigo` ou F2 no Campo de prova.
+- **`lio_novo.glb` não está no GitHub** (144 MB). Copiar todos os `lio_novo*` de `D:\Jogo Mago\Lio_Novo\lio\assets\characters\lio\` (só o GLB, sem as imagens, não abre), ou refazer com o `Lio_cutscene_v6b.blend` (`D:\Jogo Mago\Lio_Blender`), na ordem, com o uso escrito no topo de cada arquivo: `blender/lio_novo/jogo.py`, `saia.py`, `junta_glb.py`, `blender/rosto_jogo/rosto_jogo.py`, `blender/roupa_jogo/roupa_jogo.py`. Depois, `godot --headless --path lio --import`.
+- **Falta no Carvalhal:** som e acabamento (figuras de fumaça, casas, muro do templo).
+- **Problema conhecido:** o robô trava na carvoaria em (2743, -55), igual no ramo `ntrtji`. É do rascunho dela.
+- **Depois do retorno dele:** templo, lago, montanha e carvoaria, um por vez, com enigmas ligados à história. Não começar sem a ordem dele.
+
 # PRÓXIMO PASSO (24/12, tarde): COMEÇAR POR AQUI
 
 O Guilherme viu os vídeos do capítulo sem poderes e pediu a história mais bem contada. Texto inteiro no fim de `contexto/PEDIDOS.md`; decisões no fim de `contexto/DECISOES.md`. Só o passo 1 foi feito.

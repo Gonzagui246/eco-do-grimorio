@@ -358,3 +358,14 @@
 - 24/12, consequências (Claude, a confirmar): os cinco são vítimas, não traidores; Lio devolve o equilíbrio em vez de encher de luz; no fim ele também poderia fazer um dia sem fim, e recusa. O jogo acaba com o amanhecer e o anoitecer.
 - 24/12, aldeias e magos (Guilherme): os magos que Lio enfrenta e as aldeias devem mostrar o desequilíbrio das magias (só luz, só sombra).
 - 24/12, como fica (Claude, a confirmar): a aldeia mostra a magia só com a sombra; a batalha passa por só sombra, só luz (a luz do cajado empurra demais) e equilíbrio; vencido o mago, a aldeia muda na frente do jogador. No Carvalhal: fogo escuro que não aquece, geada e cinza como neve; Brás de ferro preto e, na segunda metade, incêndio.
+
+### Carvalhal, a brasa de casa em casa (24/12)
+- Só corpo e cajado: uma luta no caminho de cada casa, uma na praça e Brás. Por isso **saíram duas lutas que existiam**: a que vinha ao errar a ordem dos braseiros e a de depois do chefe. Errar a ordem agora só apaga os braseiros.
+- O único papel da aldeia é o desenho da menina. O registro e a carta saíram; a mesa do registro continua no cenário, vazia.
+- Se Lio cai numa luta com a brasa na mão, ela fica no chão perto dele e é só pegar de novo.
+- Fumaça das casas, lembrança de Brás e restos da fogueira no templo estão em peças simples, sem som. O acabamento vem depois.
+
+### Lio novo na história (24/12)
+- **Guilherme escolheu:** o Lio novo entra na história; o antigo fica guardado para voltar se ele não gostar.
+- A troca é num ponto só: `USA_O_NOVO` em `lio/scripts/player/character_model.gd`. `false` volta ao antigo no jogo inteiro, inclusive no caderno. O `lio.glb` não mudou: dele vêm os ossos e os gestos dos dois.
+- `lio_novo.glb` (144 MB) fica fora do git. Sem ele, o jogo segue com o Lio antigo, sem erro.

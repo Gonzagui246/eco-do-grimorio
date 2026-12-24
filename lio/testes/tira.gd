@@ -23,6 +23,8 @@ func _ready() -> void:
 	add_child(sol)
 	var bicho := OS.get_environment("BICHO")          # BICHO=forjador mostra uma criatura no lugar do Lio
 	var modelo: Node3D = load("res://assets/characters/criaturas/%s.glb" % bicho if bicho else "res://assets/characters/lio/lio.glb").instantiate()
+	if not bicho:
+		modelo.set_script(load("res://scripts/player/character_model.gd"))        # LIO=novo mostra o Lio novo
 	add_child(modelo)
 	if not bicho:
 		var b := BoneAttachment3D.new()
