@@ -109,6 +109,15 @@ def monta(op):
         if o.type in('MESH','CURVES'): o.cycles.use_motion_blur=o.name.startswith(mexe); o.cycles.use_deform_motion=o.name.startswith(mexe[3:])
     vl=S.view_layers[0]; vl.use_pass_mist=True; S.world.mist_settings.start=2.; S.world.mist_settings.depth=60.; S.world.mist_settings.falloff='LINEAR'
     return S,A
+PISCA=[(1,0),(38.2,0),(40,.9),(42.5,1),(47,.15),(52,0),(83,0),(85.4,1),(86.4,1),(90,.12),(93,0),(120,0)]       # fecha os olhos no baque e pisca uma vez no rosto de perto
+class Olhos:
+    """abre e fecha as pálpebras quadro a quadro com as posições do piscar.npz"""
+    def __init__(s,arq):
+        D=np.load(arq); s.i,s.p,s.c=D['i'],D['p'],D['cil']; s.m=bpy.data.objects['Cabeca'].data; s.l=bpy.data.objects['Cilios'].data; s.v=np.empty(len(s.m.vertices)*3,np.float32); s.m.vertices.foreach_get('co',s.v); s.v=s.v.reshape(-1,3); s.q=np.empty(len(s.l.points)*3,np.float32); s.l.attributes['position'].data.foreach_get('vector',s.q); s.q=s.q.reshape(-1,3); s.b=0.
+    def poe(s,b):
+        b=float(min(max(b,0),1))
+        if abs(b-s.b)<1e-4: return
+        s.b=b; n=len(s.p); u=b*n; k=min(int(u),n-1); t=u-k; mix=lambda base,L:(L[k-1] if k else base)*(1-t)+L[k]*t; v=s.v.copy(); v[s.i]=mix(s.v[s.i],s.p); s.m.vertices.foreach_set('co',v.ravel()); s.m.update(); s.l.attributes['position'].data.foreach_set('vector',mix(s.q,s.c).ravel()); s.l.update_tag()
 def foco(S,A,f):
     """o foco sai da tora e vai para o rosto"""
     ca=S.camera.matrix_world.translation; h=(A.matrix_world@A.pose.bones['Head'].matrix)@V((0,.06,.09)); d1=(V((0,0,.62))-ca).length; d2=(h-ca).length; w=smooth(44,72,f) if f>=33 else 1-smooth(26,33,f); return d1+(d2-d1)*max(w,.0) if f>26 else d2
@@ -130,8 +139,9 @@ if __name__=='__main__':
         p=bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type='OPTIX'; p.get_devices(); [setattr(d,'use',d.type=='OPTIX') for d in p.devices]; S.cycles.device='GPU'; S.cycles.denoising_use_gpu=True
     if op.get('borda'): S.render.use_border=S.render.use_crop_to_border=True; S.render.border_min_x,S.render.border_min_y,S.render.border_max_x,S.render.border_max_y=map(float,op['borda'].split(','))
     S.render.image_settings.file_format='PNG'; saidas(S,op['saida'],('Chave','Contra','Contra2','Lampiao','Janela','Ceu') if op.get('grupos')=='1' else ())
+    olhos=Olhos(os.path.join(AQUI,'piscar.npz')) if os.path.exists(os.path.join(AQUI,'piscar.npz')) else None
     diz('pronto',len(bpy.data.objects))
     for f in Fs:
         alvo=os.path.join(op['saida'],f'q_{f:04d}.png')
         if op.get('pula')=='1' and os.path.exists(alvo): continue
-        S.frame_set(f); bpy.data.node_groups['Saidas'].nodes['Saida'].file_name=f'{f:04d}_'; S.camera.data.dof.focus_distance=foco(S,A,f); anota(S,A,f,op['saida']); S.render.filepath=alvo; bpy.ops.render.render(write_still=True); diz('quadro',f)
+        S.frame_set(f); (olhos.poe(float(op['pisca']) if op.get('pisca') else pchip(PISCA,f)) if olhos else None); bpy.data.node_groups['Saidas'].nodes['Saida'].file_name=f'{f:04d}_'; S.camera.data.dof.focus_distance=foco(S,A,f); anota(S,A,f,op['saida']); S.render.filepath=alvo; bpy.ops.render.render(write_still=True); diz('quadro',f)
