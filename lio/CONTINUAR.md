@@ -6,7 +6,7 @@
 
 **Para juntar com o `lio-novo`:** conflito previsto em `contexto/PEDIDOS.md` e `contexto/DECISOES.md` (os dois lados acrescentaram linhas), e `player_animator.gd` foi mexido dos dois lados.
 
-**Sonho novo: feito em 24/12** (`docs/LIO_SONHO_NOVO.md`, "Como ficou no jogo"); espera o ok do Guilherme. Foi salvo junto o senhor refeito, que passou nos testes mas ainda não foi conferido em foto depois dos últimos acertos (câmeras de `conversa.gd`, vapor, altura da sopa).
+**Sonho novo: feito em 24/12** (`docs/LIO_SONHO_NOVO.md`, "Como ficou no jogo") e **aprovado pelo Guilherme**: não mudar sem ele pedir. Foi salvo junto o senhor refeito, que passou nos testes mas ainda não foi conferido em foto depois dos últimos acertos (câmeras de `conversa.gd`, vapor, altura da sopa).
 
 **Depois, cenário do Capítulo 1:** abrir os lugares de luta para 25 a 28 m livres (margem do lago tem cerca de 9 m, clareira da aldeia 12 m, praça 27 m, medidos na outra conversa), porque os feitiços alcançam de 8 a 16 m. Antes do cenário, o sonho novo (`docs/LIO_SONHO_NOVO.md`), que substitui o de mãos dadas. Junto com o cenário entram os baús do Capítulo 1 (poção, experiência e a primeira Runa da Vida), os preços novos dos combos e os limites de cura: `docs/LIO_MERCADOR_BAUS_E_ARTEFATOS.md`. Os outros reinos e o mercador continuam para depois.
 

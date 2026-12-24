@@ -282,3 +282,4 @@
 - 24/12, sonho novo, escolhas do Claude ao fazer (trocar é fácil): quem é alcançado pela Sombra não morre, a tela escurece e ele volta alguns passos; o salto sai sozinho na beira, ou antes, com a esquiva; no meio da rua a câmera mostra por dois segundos a Sombra atrás dele; as vozes (mãe e gritaria) são sintetizadas e provisórias, o som final é com o Guilherme.
 - 24/12, conversa com o senhor (Claude, por causa do sonho novo): "Eu caio, e ela me chama lá de cima." / "E nunca se perguntou por que ela deixou você lá e voltou para o fogo?" / "A aldeia cheia daquilo, e nenhuma olhou dentro do carvalho. Acha que foi sorte?"
 - 24/12, textos da conversa com o senhor (Claude): vieram como proposta da outra conversa (ramo `claude/project-thread-1rl41b`, 76889f4) e já estão no jogo; o Guilherme ainda não os aprovou.
+- 24/12, sonho novo (Guilherme): **aprovado** como está no jogo e no vídeo `lio_sonho_novo.mp4`. Vozes continuam provisórias até a etapa do som.
