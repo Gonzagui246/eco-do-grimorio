@@ -54,7 +54,7 @@ void fragment() {
 	NORMAL = n;
 	ROUGHNESS = UV2.x;
 	METALLIC = max(UV2.y, 0.0);
-	SPECULAR = UV2.y < -0.5 ? 0.16 : 0.5;
+	SPECULAR = UV2.y < -0.5 ? 0.16 : mix(0.1, 0.5, step(0.05, UV2.y));
 	AO = COLOR.a;
 	AO_LIGHT_AFFECT = dobra;
 }

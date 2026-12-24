@@ -62,7 +62,11 @@ def malhas():
             ao[m]=.08+.92*a
         elif nome=='CalcaBase': ao[m]=.5
         arv[nome]=(cKDTree(C['p'][m]),ao[m])
-    Cp=C['p'].copy(); m=C['quem']==[str(x) for x in C['nomes']].index('CalcaBase'); Cp[m]-=C['n'][m]*(encolhe(Cp[m][:,2])+.008)[:,None]        # o enchimento recua mais que a calça
+    # o enchimento (malha simples) fica por dentro da calça já encolhida; entre as pernas, onde não há calça, só recua um pouco
+    Cp=C['p'].copy(); m=np.flatnonzero(C['quem']==[str(x) for x in C['nomes']].index('CalcaBase')); q=lambda k:L[f'LioTecido.{k}']; k=np.isin(q('quem'),[i for i,x in enumerate(q('nomes')) if str(x).startswith('Calca')]); cp=S['LioTecido.p'][k]; cn=q('n')[k]
+    Cp[m]-=C['n'][m]*.006
+    for _ in range(3): d,j=cKDTree(cp).query(Cp[m]); f=((Cp[m]-cp[j])*cn[j]).sum(1); Cp[m]+=cn[j]*np.where(d<.08,np.minimum(-.010-f,0),0)[:,None]
+    diz('enchimento: por fora da calça',(((Cp[m]-cp[j])*cn[j]).sum(1)>-.003).mean().round(3))
     cor=np.round(np.c_[srgb(np.clip(C['cor'],0,1)),ao]*255).clip(0,255).astype(np.uint8); g='LioTraje'; nomes.append(g)
     for k,x in dict(p=Cp.astype(np.float32),n=i16(C['n']),t=i16(C['t']),uv=C['uv'].astype(np.float32),uv2=C['uv2'].astype(np.float32),cor=cor,J=C['J'],W=pw(C['W']),i=C['i'].astype(np.uint32)).items(): S[f'{g}.{k}']=x
     for g in('LioFiapos','LioFiaposPerto'):
