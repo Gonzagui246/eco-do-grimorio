@@ -1,6 +1,6 @@
 # Ficha: Carvalhal, a brasa de casa em casa (Capítulo 1)
 
-Status: 24/12, 17h. À espera do ok do Guilherme; nada se constrói antes.
+Status: **aprovada pelo Guilherme em 24/12, 17h11** ("Pode construir"). Passos em ordem: juntar as versões, depois a aldeia com peças simples.
 História: https://claude.ai/artifact/Fa2ag7qE8vDvynrRjzViCH. Falas: `docs/LIO_FALAS_CAPITULO_1.md` (ramo `claude/project-thread-7kzhe8`).
 
 - **Para que serve:** mostrar quem era Brás antes de Lio lutar com ele.
