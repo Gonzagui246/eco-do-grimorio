@@ -39,6 +39,8 @@
     "parte": "Ele já fez a parte dele. Corre."
   },
   "objetivos": {
+		"medas": "Faça as medas sossegarem",
+		"meda_grande": "Cuide da meda grande, na praça",
 		"margem": "Procure um jeito de atravessar",
 		"azeite": "Ache azeite para as candeias",
 		"candeias": "Acenda as três candeias da margem",
@@ -92,7 +94,24 @@
 		"entrar_forja": "Veja o que ele guardava na forja",
 		"estrada": "Abra a estrada velha, a noroeste, com o fogo do cajado"
 	},
-	"pensamentos": {
+	"pensamentos": {"sem_parar": ["Agora sem parar. Até o braço pedir."], 
+		"carvoaria": ["Carvão. Era daqui que vinha o da forja.", "Montes de terra, com fogo dentro. E ninguém vigiando."],
+		"fumaca_fecha": ["A luz passou por ali. Eu não passo.", "São três montes queimando. A fumaça vem deles."],
+		"garganta_fechada": ["Não dá para respirar aí dentro."],
+		"fumaca_baixa": ["Arde. Perto do chão é mais limpo."],
+		"vento_pano": ["Tem bocas em volta. Umas tapadas, outras não.", "E um pano no mastro, dizendo de onde o vento vem."],
+		"outra_meda": ["O pano desta aponta para outro lado."],
+		"pano_dica": ["O pano foge do vento. É do outro lado que ele entra."],
+		"meda_quieta_1": ["Uma sossegou. Já se vê a pedra lá no fundo."],
+		"meda_quieta_2": ["Falta a do meio."],
+		"meda_quieta_3": ["Passou."],
+		"meda_grande": ["Seis bocas. Mesma coisa, só maior."],
+		"vento_virou": ["O vento virou.", "E trouxe alguém."],
+		"carvoeiro_vem": ["Alguém ainda estava vigiando."],
+		"fogo_respira": ["Não apaguei nada. Só escolhi por onde ele respira."],
+		"alto_claridade": ["Aquela claridade não é do sol.", "É para lá que ia o carvão."],
+		"li_respiros": ["De onde o vento vem, tapa. De onde ele sai, deixa."],
+		"li_conta": ["Ele disse que voltava. As bocas ficaram abertas."],
 		"candeia_seca": ["Seca. Ainda tem pavio."],
 		"azeite": ["Azeite velho. Ainda pega."],
 		"li_candeias": ["Três. E alguém voltava toda noite para acender."],
@@ -551,7 +570,7 @@
 		"somente": "Somente quem conjura feitiços pode me ver e ter essas visões.",
 		"conseguiu": "Você conseguiu!"
 	},
-	"licoes": {
+	"licoes": {"ritmo": ["Sem parar", "", "Acerte dez golpes sem deixar o braço esfriar"], 
 		"golpe": [
 			"Golpe rápido",
 			"Botão esquerdo do mouse",

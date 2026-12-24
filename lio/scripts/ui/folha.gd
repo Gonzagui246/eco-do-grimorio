@@ -8,7 +8,7 @@ signal fechou
 const TEXTOS := "res://textos/escritos.json"
 const DESENHOS := "res://assets/escritos/"
 const LETRA := {"senhor": ["la-belle-aurore", 50, 0.30], "avo": ["homemade-apple", 34, 0.12],
-	"forjador": ["rock-salt", 27, 0.42], "menina": ["schoolbell", 46, 0.10]}       ## fonte, tamanho e quanto as linhas se apertam
+	"forjador": ["rock-salt", 27, 0.42], "menina": ["schoolbell", 46, 0.10], "carvoeiro": ["rock-salt", 25, 0.40]}       ## fonte, tamanho e quanto as linhas se apertam
 const TINTA := Color(0.15, 0.09, 0.05, 0.92)
 const OURO := Color(1.0, 0.72, 0.30)
 const TAMANHOS := {"folha": Vector2(900, 1240), "livro": Vector2(1600, 1080), "mapa": Vector2(1500, 1180)}

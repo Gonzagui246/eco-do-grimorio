@@ -37,6 +37,8 @@ const CENAS := [
 	["O lago: a primeira luta", Capitulo1.Etapa.LAGO, []],
 	["O lago: as três candeias", Capitulo1.Etapa.LAGO, ["praia"]],
 	["A cabana", Capitulo1.Etapa.CABANA, []],
+	["A carvoaria: as medas e a fumaça", Capitulo1.Etapa.CARVOARIA, []],
+	["A carvoaria: a meda grande", Capitulo1.Etapa.CARVOARIA, ["chegou", "oeste", "leste"]],
 	["A montanha: a subida", Capitulo1.Etapa.TEMPLO, []],
 	["O templo: as pinturas e os gestos", Capitulo1.Etapa.TEMPLO, ["patamar_1", "patamar_2"]],
 	["O templo: as quatro piras", Capitulo1.Etapa.TEMPLO, ["patamar_1", "patamar_2", "murais", "fogo"]],
@@ -53,6 +55,7 @@ const ACHADOS := [
 	[Capitulo1.Etapa.FOGUEIRA, ["folha_cacador"], []],
 	[Capitulo1.Etapa.LAGO, ["candeias"], []],
 	[Capitulo1.Etapa.CABANA, ["copia_carta", "manual"], []],
+	[Capitulo1.Etapa.CARVOARIA, ["folha_respiros", "folha_conta"], []],
 	[Capitulo1.Etapa.TEMPLO, ["folha_subida", "folha_piras"], []],
 	[Capitulo1.Etapa.ALDEIA, ["portao_cerco", "registro", "desenho_menina"], ["boneca"]],
 ]

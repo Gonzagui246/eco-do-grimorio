@@ -26,6 +26,9 @@ const FICHAS := {
 	# o mais antigo do lago: só se levanta quando a água acaba
 	"afogado_velho": {"nome": "O Primeiro Afogado", "vida": 430.0, "postura": 105.0, "fraco": "maos", "casca": 92.0, "esvai": 0.4, "dano": 1.1, "ritmo": 0.88, "tamanho": 1.20, "braco": 1.12, "corre": 0.78, "cor": Color(0.30, 0.52, 1.0),
 		"golpes": [["garra_1", 0.5], ["esmaga", 0.35], ["investe", 0.15]], "poderes": ["espinhos"], "experiencia": 90, "deixa": [["cinza", 1.0], ["erva", 1.0], ["raiz", 1.0]]},
+	# quem vigiava as medas: a terra que as cobria queimou nele
+	"carvoeiro": {"nome": "O Vigia das Medas", "vida": 470.0, "postura": 110.0, "fraco": "maos", "casca": 96.0, "esvai": 0.5, "dano": 1.1, "ritmo": 0.94, "tamanho": 1.20, "braco": 1.12, "corre": 0.86, "cor": Color(1.0, 0.46, 0.16),
+		"golpes": [["garra_1", 0.45], ["esmaga", 0.35], ["investe", 0.2]], "poderes": ["seta", "espinhos"], "experiencia": 90, "deixa": [["cinza", 1.0], ["erva", 1.0], ["raiz", 0.6]]},
 	"bruto": {"nome": "Bruto das Sombras", "corpo": "bruto", "vida": 560.0, "postura": 150.0, "fraco": "maos", "casca": 150.0, "dano": 1.45, "ritmo": 0.84, "tamanho": 1.30, "braco": 1.55, "corre": 0.82,
 		"capsula": Vector2(0.62, 2.1), "golpes": [["garra_1", 0.42], ["esmaga", 0.33], ["investe", 0.25]], "cor": Color(0.80, 0.24, 1.0),
 		"poderes": ["espinhos"], "experiencia": 160, "deixa": [["cinza", 1.0], ["erva", 1.0], ["raiz", 1.0]]},

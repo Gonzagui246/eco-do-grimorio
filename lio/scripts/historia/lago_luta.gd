@@ -324,7 +324,7 @@ func cabana(retomou: bool) -> void:
 		await _entra()
 		var o: Vector3 = _mapa.lugares.outro_lado
 		cap.volta_ao_jogo("noite", cap.no_chao(o + Vector3.UP) + Vector3(0, 0.1, 0), Vector3(1, 0, -0.6))
-	mundo.preparar("montanha")
+	mundo.preparar("carvoaria")
 	var l := _mapa.lugares
 	if not is_instance_valid(cap.luz) or cap.luz.forca < 0.2:
 		cap.acender_luz(lio.global_position + Vector3(2.5, 1.6, -3.0))
@@ -371,7 +371,7 @@ func cabana(retomou: bool) -> void:
 	await _larga_o_lago()
 
 
-## Atrás da cabana a trilha do templo recomeça, já na montanha.
+## Atrás da cabana a trilha segue para a carvoaria.
 func _larga_o_lago() -> void:
 	lio.controlavel = false
 	tela.escurecer(1.0, 0.9)

@@ -191,6 +191,8 @@ func _physics_process(dt: float) -> void:
 				_no_lago()
 		Capitulo1.Etapa.CABANA:
 			_na_cabana()
+		Capitulo1.Etapa.CARVOARIA:
+			_na_carvoaria()
 		Capitulo1.Etapa.TEMPLO:
 			_no_templo()
 		Capitulo1.Etapa.ALDEIA:
@@ -384,6 +386,82 @@ func _na_cabana() -> void:
 		_ir(l.porta + Vector3(0, 0, 0.5))
 	else:
 		_ir(l.cabana)
+
+
+## Lê o papel da choça, acerta as bocas das duas medas de fora, depois as da grande, e sai pela garganta.
+func _na_carvoaria() -> void:
+	var cv := cap.carvoaria
+	var m := cv._mapa
+	if not m or cv.medas.is_empty():
+		return
+	var l := m.lugares
+	var c := cap._coisas
+	if lio.agachado != (cv._na_vala() < 1.0 and not cv.medas.leste.quieta):
+		lio.alternar_agachado()
+	if not cap.feito("chegou"):
+		_seguir_curva()
+	elif not cap.feito("oeste"):
+		if not _pula and not c.folha_respiros.visto:
+			_no_ramo(m, "oeste", c.folha_respiros)
+		elif not m.baus.choca.aberto:
+			_no_ramo(m, "oeste", c.bau_choca)
+		else:
+			_no_ramo(m, "oeste", _boca_errada("oeste"))
+	elif not cap.feito("leste"):
+		_no_ramo(m, "leste", _boca_errada("leste"))
+	elif not cap.feito("grande"):
+		if not c.has("boca_grande_30"):
+			_ir(l.meda_grande)
+		else:
+			_no_ramo(m, "", _boca_errada("grande"))
+	elif not m.baus.alto.aberto and lio.global_position.z < -101.0:
+		_no_ramo(m, "alto", c.folha_conta if not _pula and not c.folha_conta.visto else c.bau_alto)
+	elif _braco != "" and lio.global_position.z > -101.0 or _braco == "alto":
+		_no_ramo(m, "", null)
+		if _braco == "alto" and lio.global_position.distance_to(m.caminhos.alto[0]) < 2.5:
+			_braco = ""
+	else:
+		_seguir_curva()
+
+
+func _boca_errada(n: String) -> Interagivel:
+	var m: Meda = cap.carvoaria.medas[n]
+	for b in m.bocas:
+		if b.aberta == m.contra_o_vento(b):
+			return cap._coisas.get("boca_%s_%d" % [n, b.angulo])
+	return null
+
+
+## Vai pelo ramo até o fim e usa `i`, rodeando a meda; vindo de outro ramo, volta por ele primeiro.
+func _no_ramo(m: RegiaoMapa, qual: String, i: Interagivel) -> void:
+	var a := lio.global_position
+	if _braco != qual and _braco != "":
+		var volta: PackedVector3Array = m.caminhos[_braco]
+		var k := _perto_de(volta, a)
+		if k > 2:
+			_ir(volta[k - 2])
+			return
+		_braco = ""
+	if qual != "":
+		_braco = qual
+		var ida: PackedVector3Array = m.caminhos[qual]
+		var k := _perto_de(ida, a)
+		if k < ida.size() - 5 and (not i or i.global_position.distance_to(a) > 9.0):
+			_ir(ida[k + 2])
+			return
+	if not i:
+		_ir(m.lugares.get(qual, m.lugares.praca))
+		return
+	# a meda fica no meio: roda em volta dela até o lado certo
+	for md: Meda in cap.carvoaria.medas.values():
+		var o := md.global_position
+		var eu := Vector2(a.x - o.x, a.z - o.z)
+		var la := Vector2(i.global_position.x - o.x, i.global_position.z - o.z)
+		if la.length() < md.raio + 2.0 and eu.length() < md.raio + 9.0 and absf(eu.angle_to(la)) > 0.5:
+			var v := eu.normalized().rotated(0.45 * signf(eu.angle_to(la))) * (md.raio + 1.7)
+			_ir(Vector3(o.x + v.x, 0, o.z + v.y))
+			return
+	_usar(i)
 
 
 func _no_templo() -> void:

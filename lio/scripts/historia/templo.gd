@@ -45,7 +45,7 @@ var nas_piras := false                  ## a luta em que só o fogo das mãos re
 func _entra() -> void:
 	mundo.preparar("montanha")
 	_mapa = await cap.passar_para("montanha")
-	mundo.largar("lago")
+	mundo.largar("carvoaria")
 	lio.cajado_visivel(true)
 	if _runas:
 		return

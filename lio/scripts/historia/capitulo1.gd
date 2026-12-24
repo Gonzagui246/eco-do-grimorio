@@ -1,14 +1,15 @@
 ## Capítulo 1: a lenha e a lareira (inverno.gd), o sonho com a mãe, a noite em que a luz o chama até a casa do velho,
 ## a casa vazia, o que o avô escondeu e a partida (volta.gd), com a manhã do rastro e do treino nos bonecos antes dela; depois, na estrada,
-## a caça e a fogueira (cacada.gd), o lago e a cabana (lago_luta.gd), o templo (templo.gd) e a aldeia queimada com o seu mestre (aldeia.gd).
+## a caça e a fogueira (cacada.gd), o lago e a cabana (lago_luta.gd), a carvoaria (carvoaria.gd), o templo (templo.gd) e a aldeia queimada com o seu mestre (aldeia.gd).
 ## Cada etapa é uma função que espera o jogador; o progresso fica salvo entre elas. Os textos estão em textos/capitulo1.json.
 class_name Capitulo1
 extends Node
 
 signal etapa_mudou(etapa: int)
 
-enum Etapa { LENHA, LAREIRA, DESCANSO, SONHO, LUZ, CASA_VAZIA, VOLTA, MANHA, TREINO, PARTIDA, LEBRE, FOGUEIRA, LAGO, CABANA, TEMPLO, ALDEIA, MESTRE, FIM }
-const SALVO := "capitulo1_volta.json"     ## na pasta da partida (Progresso.arquivo); o nome muda quando a ordem das etapas muda
+enum Etapa { LENHA, LAREIRA, DESCANSO, SONHO, LUZ, CASA_VAZIA, VOLTA, MANHA, TREINO, PARTIDA, LEBRE, FOGUEIRA, LAGO, CABANA, CARVOARIA, TEMPLO, ALDEIA, MESTRE, FIM }
+const SALVO := "capitulo1_carvoaria.json" ## na pasta da partida (Progresso.arquivo); o nome muda quando a ordem das etapas muda
+const SALVO_ANTES := "capitulo1_volta.json"     ## o de antes da carvoaria: a partida continua de onde estava
 const TEXTOS := "res://textos/capitulo1.json"
 const FILMES := "res://assets/filmes/"
 const FIXAS := ["lareira", "escritos", "bau", "cama_cedo", "pele", "carvalho", "boneco_pequeno", "cavalinho", "chamine", "poco"]     ## o que existe no mundo o capítulo todo
@@ -23,6 +24,7 @@ var inverno := Inverno.new()
 var volta := Volta.new()
 var cacada := Cacada.new()
 var lago_luta := LagoLuta.new()
+var carvoaria := Carvoaria.new()
 var templo := Templo.new()
 var aldeia := Aldeia.new()
 var batalha: Batalha                     ## a luta marcada que está acontecendo
@@ -45,7 +47,7 @@ func _ready() -> void:
 	cena.tela = tela
 	cena.lio = lio
 	add_child(cena)
-	for parte: Node in [inverno, volta, cacada, lago_luta, templo, aldeia]:
+	for parte: Node in [inverno, volta, cacada, lago_luta, carvoaria, templo, aldeia]:
 		parte.set("cap", self)
 		add_child(parte)
 	combate.apanhou.connect(func(_d: int) -> void: tela.ferir(combate.vida / combate.VIDA))
@@ -62,9 +64,18 @@ func _ready() -> void:
 
 
 static func etapa_salva() -> int:
-	var salvo := Progresso.arquivo(SALVO)
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(salvo)) if FileAccess.file_exists(salvo) else null
-	return clampi(int(d.get("etapa", 0)), 0, Etapa.FIM - 1) if d is Dictionary else 0
+	return clampi(int(_salvo().get("etapa", 0)), 0, Etapa.FIM - 1)
+
+
+static func _salvo() -> Dictionary:
+	for nome: String in [SALVO, SALVO_ANTES]:
+		var onde := Progresso.arquivo(nome)
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(onde)) if FileAccess.file_exists(onde) else null
+		if d is Dictionary:
+			if nome == SALVO_ANTES and int(d.get("etapa", 0)) >= Etapa.CARVOARIA:
+				d.etapa = int(d.etapa) + 1
+			return d
+	return {}
 
 
 func _salvar(e: Etapa) -> void:
@@ -92,9 +103,8 @@ func feito(nome: String) -> bool:
 
 func _marcos_salvos(e: int) -> void:
 	_marcos.clear()
-	var salvo := Progresso.arquivo(SALVO)
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(salvo)) if FileAccess.file_exists(salvo) else null
-	if d is Dictionary and int(d.get("etapa", -1)) == e:
+	var d := _salvo()
+	if int(d.get("etapa", -1)) == e:
 		_marcos.assign(d.get("marcos", []))
 
 
@@ -133,6 +143,7 @@ func jogar(desde: int) -> void:
 			Etapa.FOGUEIRA: await cacada.fogueira(desde == e)
 			Etapa.LAGO: await lago_luta.lago(desde == e)
 			Etapa.CABANA: await lago_luta.cabana(desde == e)
+			Etapa.CARVOARIA: await carvoaria.carvoaria(desde == e)
 			Etapa.TEMPLO: await templo.templo(desde == e)
 			Etapa.ALDEIA: await aldeia.aldeia(desde == e)
 			Etapa.MESTRE: await aldeia.mestre(desde == e)
@@ -439,6 +450,7 @@ func _treino(retomou: bool) -> void:
 	await _licao_de_golpe("golpe_forte", "golpe_forte", 3, "forte_ok")
 	await _licao_de_esquiva()
 	await _licao_livre()
+	await _licao_do_ritmo()
 	pensar("treino_fim")
 	_coisas.boneco_pequeno.ativo = true
 	await espera(3.0)
@@ -491,6 +503,19 @@ func _licao_livre() -> void:
 			n += 1
 			tela.contar("%s  %d/2" % [texto, n])
 	combate.esquivou.disconnect(marca)
+	await espera(0.6)
+	tela.fecha_licao()
+
+
+## Acertar sem deixar o braço esfriar: a conta volta quando ele para.
+func _licao_do_ritmo() -> void:
+	pensar("sem_parar")
+	var texto := _abre_licao("ritmo")
+	var melhor := 0
+	while melhor < 10:
+		await combate.golpeou
+		melhor = combate.acertos_seguidos
+		tela.contar("%s  %d/10" % [texto, mini(melhor, 10)])
 	await espera(0.6)
 	tela.fecha_licao()
 
