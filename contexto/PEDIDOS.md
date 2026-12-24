@@ -188,3 +188,4 @@
 - 24/12, 17h28: "Vamso tentar finalizar o capítulo 1". Status: Carvalhal primeiro; depois templo, lago, montanha e carvoaria, um por vez, com enigmas ligados à história. Ainda não começados.
 - 24/12, 17h29, no cartão "Colocar o Lio novo na história do Capítulo 1?": escolheu "Colocar o Lio novo". Status: feito; o antigo continua guardado.
 - 24/12, 17h30: "Quero um doc interativo com toda a história do jogo. Para uma apresentação como portfólio". Status: não feito nesta conversa; com a assistente do projeto.
+- 24/12, à noite: "Faça por aqui usando o pc" (finalizar o Capítulo 1; esta frente é só o templo). Status: ficha curta em `docs/LIO_FICHA_TEMPLO.md`, esperando o ok dele; nada construído.
