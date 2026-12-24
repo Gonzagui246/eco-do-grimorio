@@ -2,7 +2,7 @@
 
 **Ordem do Guilherme (24/12):** terminar o Lio novo no jogo e só então continuar com o cenário. O Lio novo é feito em outra conversa (`D:\Jogo Mago\Lio_Novo`, ramo `lio-novo`, nuvem `claude/project-thread-is7prx`); não mexer nele aqui.
 
-**Nesta pasta há trabalho sem commit:** o senhor em pessoa na casa dele (`assets/characters/senhor/`, `scripts/historia/senhor.gd`, `cenas/conversa.gd`, `casa_velho.gd`, `volta.gd`, textos). As etapas 4 a 9, 13 e 14 passaram no robô antes dos últimos ajustes. Falta: olhar as fotos dos planos corrigidos da conversa; jogar com a mudança do `player_animator.gd` (a árvore agora avança sempre à mão, para o gesto não recomeçar quando o ritmo muda); rodar os testes; commit e push.
+**Nesta pasta há trabalho sem commit:** o senhor em pessoa na casa dele (`assets/characters/senhor/`, `scripts/historia/senhor.gd`, `cenas/conversa.gd`, `casa_velho.gd`, `volta.gd`, textos). As etapas 4, 5, 7 a 9, 13 e 14 passaram no robô antes dos últimos ajustes; a 6 não foi rodada depois do senhor. Falta: olhar as fotos dos planos corrigidos da conversa; jogar com a mudança do `player_animator.gd` (a árvore agora avança sempre à mão, para o gesto não recomeçar quando o ritmo muda); rodar os testes; commit e push.
 
 **Para juntar com o `lio-novo`:** conflito previsto em `contexto/PEDIDOS.md` e `contexto/DECISOES.md` (os dois lados acrescentaram linhas), e `player_animator.gd` foi mexido dos dois lados.
 
