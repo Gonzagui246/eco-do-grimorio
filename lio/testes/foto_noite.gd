@@ -50,9 +50,13 @@ func _ready() -> void:
 	if OS.get_environment("MODO") == "fsr1":           # a imagem reduzida e ampliada, como na hora de jogar
 		v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
 		v.scaling_3d_scale = 0.62
-		v.msaa_3d = Viewport.MSAA_2X
+		v.msaa_3d = Viewport.MSAA_2X if OS.has_environment("REGIAO") else Viewport.MSAA_4X      # como em Fluidez.ao_ar_livre
 	elif OS.get_environment("MODO") == "cru":          # sem alisar: para quem não tem placa de vídeo
 		v.msaa_3d = Viewport.MSAA_DISABLED
+	if OS.has_environment("BORDAS"):                  # 2 ou 4 amostras, para comparar
+		v.msaa_3d = Viewport.MSAA_2X if OS.get_environment("BORDAS") == "2" else Viewport.MSAA_4X
+	if OS.has_environment("SEM_CONTATO"):             # sem o sombreado de contato por tela
+		mundo.atmosfera.ambiente.ssao_enabled = false
 	RoupaNova.ajustar(v)
 	RostoNovo.ajustar(v)
 	var cam := Camera3D.new()

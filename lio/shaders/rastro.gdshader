@@ -26,6 +26,9 @@ void fragment() {
 	float lim = 1.0 - (0.10 + 0.34 * idade) * smoothstep(0.30, 0.70, miudo * 0.55 + grosso * 0.45) - 0.05 * risco;
 	float beira = mix(smoothstep(0.0, 0.42, v) * (1.0 - smoothstep(lim - 0.12, lim, v)), 1.0 - pow(abs(v * 2.0 - 1.0), 1.4), COLOR.g);
 	beira *= mix(1.0, smoothstep(0.0, 0.10, idade), COLOR.g);
+	// com magia a fita passa da ponta do cajado: ali a frente dela se curva para trás e se desfaz, senão seria um corte reto no ar
+	float alem = smoothstep(0.52, 1.0, v) * magia * (1.0 - COLOR.g);
+	float nasce = smoothstep(0.0, 1.0, (idade + (miudo - 0.5) * 0.10 * alem) / (0.26 * alem + 0.001));
 	float pano = beira * 1.30 + (grosso - 0.5) * 1.5 + (miudo - 0.5) * 0.8 - idade * idade * 1.5 - (1.0 - f) * 1.5;
 	float corpo = smoothstep(0.12, 0.36, pano);
 	float calor = clamp(pano * 0.70 + (risco - 0.5) * 1.5 + v * 0.30 - 0.30 - idade * 0.55, 0.0, 1.0);
@@ -38,7 +41,8 @@ void fragment() {
 		float o = abs(fract(v * 2.6 + 0.3 * sin(idade * 7.0) + 0.16 * sin(idade * 19.0 - TIME * 9.0)) - 0.5);
 		luz += fio_cor * smoothstep(0.06, 0.0, o) * corpo * fio * 1.4;
 	}
-	float a = smoothstep(-0.18, 0.18, pano) * 0.85 * (1.0 - 0.45 * calor);
+	luz *= nasce;
+	float a = smoothstep(-0.18, 0.18, pano) * 0.85 * (1.0 - 0.45 * calor) * nasce;
 	// sem magia é o ar que se risca, quase invisível
 	float ar = (lamina * 0.55 + beira * smoothstep(0.45, 0.8, risco * 0.6 + miudo * 0.5) * 0.10 * f) * pow(1.0 - idade, 1.6);
 	ALBEDO = mix(vec3(0.55, 0.62, 0.72) * ar, (fumo * a + luz * 2.0 * forca) * forte, magia);

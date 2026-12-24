@@ -1,5 +1,6 @@
 ## Quanto cada parte do Campo de prova pesa na placa de vídeo: desliga uma de cada vez e mostra quantos milésimos o quadro perdeu.
 ## Uso: godot --path lio res://testes/Custo.tscn      (só diz a verdade na placa de verdade; janela em tela cheia, sem limite de quadros)
+## ESCALA=0.62 mede com a imagem reduzida, como na hora de jogar; PREVIA=res://…glb veste outro Lio; SO_LISTA=1 pula a comparação dos jeitos de ampliar.
 extends Node
 
 var mundo: Mundo
@@ -29,8 +30,13 @@ func _ready() -> void:
 	var r := get_tree().root
 	_v = r.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(_v, true)
-	r.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
-	r.scaling_3d_scale = 0.2 if OS.has_environment("ENSAIO") else 1.0
+	var escala := float(OS.get_environment("ESCALA")) if OS.has_environment("ESCALA") else 1.0
+	r.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if escala == 1.0 else Viewport.SCALING_3D_MODE_FSR
+	r.scaling_3d_scale = 0.2 if OS.has_environment("ENSAIO") else escala
+	if OS.has_environment("PREVIA"):
+		load("res://testes/foto_noite.gd").new()._previa(mundo.lio)
+	RoupaNova.ajustar(r)
+	RostoNovo.ajustar(r)
 	print("CUSTO janela %s  placa %s" % [r.size, RenderingServer.get_video_adapter_name()])
 	await _mede(60)
 	var base := await _mede(90)
@@ -41,7 +47,20 @@ func _ready() -> void:
 	await _sem("brilho (glow)", func(s: bool) -> void: e.glow_enabled = s)
 	await _sem("névoa de distância", func(s: bool) -> void: e.fog_enabled = s)
 	await _sem("sombra da lua", func(s: bool) -> void: mundo.atmosfera.astro.shadow_enabled = s)
-	await _sem("bordas alisadas (MSAA)", func(s: bool) -> void: r.msaa_3d = Viewport.MSAA_2X if s else Viewport.MSAA_DISABLED)
+	var bordas := r.msaa_3d
+	await _sem("bordas alisadas (MSAA %d)" % (1 << bordas), func(s: bool) -> void: r.msaa_3d = bordas if s else Viewport.MSAA_DISABLED)
+	await _sem("bordas em 2 amostras em vez de %d" % (1 << bordas), func(s: bool) -> void: r.msaa_3d = bordas if s else Viewport.MSAA_2X)
+	await _sem("sombreado de contato (SSAO)", func(s: bool) -> void: e.ssao_enabled = s)
+	await _sem("contato e bordas em 2", func(s: bool) -> void:
+		e.ssao_enabled = s
+		r.msaa_3d = bordas if s else Viewport.MSAA_2X)
+	await _sem("malhas com tolerância de 2 pontos", func(s: bool) -> void: r.mesh_lod_threshold = 1.0 if s else 2.0)
+	for nome: String in ["LioPeloPerto", "LioPelo", "LioFiapos", "Lio*"]:
+		var pecas := mundo.lio.find_children(nome, "MeshInstance3D", true, false).filter(func(n: Node3D) -> bool: return n.visible)
+		if pecas:
+			await _sem("do Lio: " + nome, func(s: bool) -> void:
+				for n: Node3D in pecas:
+					n.visible = s)
 	var luzes := mundo.find_children("*", "Light3D", true, false).filter(func(l: Light3D) -> bool: return l.is_visible_in_tree() and not l is DirectionalLight3D)
 	await _sem("%d luzes pequenas" % luzes.size(), func(s: bool) -> void:
 		for l: Light3D in luzes:
@@ -54,6 +73,8 @@ func _ready() -> void:
 		for n in dono.get_children():
 			if n is Node3D and n.visible and not n in [mundo.arredores, mundo.casa, mundo.atmosfera]:
 				var sc: Script = n.get_script()
+				if sc and sc.resource_path.ends_with("interagivel.gd"):
+					continue
 				var que: String = sc.resource_path.get_file() if sc else (String(n.get_child(0).name) if n.get_child_count() else n.get_class())
 				await _sem("%s/%s (%s)" % [dono.name, n.name, que], func(s: bool) -> void: n.visible = s)
 	for tipo in ["MultiMeshInstance3D", "GPUParticles3D", "Decal", "FogVolume"]:
@@ -65,6 +86,9 @@ func _ready() -> void:
 	for l: Array in _linhas:
 		print("CUSTO %6.2f ms  %s" % [l[1], l[0]])
 
+	if OS.has_environment("SO_LISTA"):
+		get_tree().quit()
+		return
 	# os jeitos de desenhar menor e ampliar: FSR 1 (o de hoje) contra FSR 2 (junta os quadros anteriores)
 	for modo: Array in [["FSR1", Viewport.SCALING_3D_MODE_FSR, 0.62], ["FSR1", Viewport.SCALING_3D_MODE_FSR, 0.8], ["FSR2", Viewport.SCALING_3D_MODE_FSR2, 0.5], ["FSR2", Viewport.SCALING_3D_MODE_FSR2, 0.62], ["FSR2", Viewport.SCALING_3D_MODE_FSR2, 0.77]]:
 		r.scaling_3d_mode = modo[1]

@@ -27,7 +27,7 @@ func _ready() -> void:
 		if a.begins_with("--saida="):
 			_pasta = a.trim_prefix("--saida=") + "/"
 	_fotos = OS.get_environment("FOTOS").split(",", false)
-	RenderingServer.render_loop_enabled = false
+	_desenha(false)
 	PreparaConjuracoes._feito = PecaConjurada.qualidade
 	mundo = load("res://scenes/environments/Capitulo1.tscn").instantiate()
 	add_child(mundo)
@@ -57,7 +57,6 @@ func _ready() -> void:
 	if OS.get_environment("MODO") == "fsr1":
 		v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
 		v.scaling_3d_scale = 0.62
-		v.msaa_3d = Viewport.MSAA_2X
 	elif OS.get_environment("MODO") == "fsr2":
 		v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
 		v.scaling_3d_scale = 0.62
@@ -159,6 +158,12 @@ func _magia(nome: String) -> void:
 
 # ---------- peças ----------
 
+## Fora da hora o jogo anda sem desenhar o cenário, nem quando o motor desenha por conta própria.
+func _desenha(sim: bool) -> void:
+	RenderingServer.render_loop_enabled = sim
+	get_viewport().disable_3d = not sim
+
+
 func _some(sim: bool) -> void:
 	_bicho.visible = not sim
 	_bicho.process_mode = Node.PROCESS_MODE_DISABLED if sim else Node.PROCESS_MODE_INHERIT
@@ -206,7 +211,7 @@ func _roda(antes: float, ao_comecar := Callable()) -> void:
 	if not _plano in ["jogo", "golpes"] and not _plano in MAGIAS:
 		_cam.make_current()
 	await _espera(antes - 0.35)
-	RenderingServer.render_loop_enabled = _fotos.is_empty()
+	_desenha(_fotos.is_empty())
 	await _espera(0.35)
 	_t = 0.0
 	if ao_comecar.is_valid():
@@ -215,7 +220,7 @@ func _roda(antes: float, ao_comecar := Callable()) -> void:
 		await get_tree().process_frame
 	_t = -1.0
 	_segue = Callable()
-	RenderingServer.render_loop_enabled = false
+	_desenha(false)
 
 
 func _cabeca() -> Vector3:
@@ -235,7 +240,7 @@ func _process(_dt: float) -> void:
 	for f in _fotos:
 		var p := f.split("-")
 		vale = vale or (_t > p[0].to_float() - 0.017 and _t < p[-1].to_float() + 0.017)
-	RenderingServer.render_loop_enabled = vale
+	_desenha(vale)
 	_t += 1.0 / 30.0
 
 
