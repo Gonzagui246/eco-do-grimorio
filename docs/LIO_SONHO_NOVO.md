@@ -48,7 +48,7 @@ Os desenhos servem de guia para luz, roupa e composição; no jogo continua real
 - **O vilarejo aparece aos pedaços.** Cada casa surge do escuro já em chamas, das mais distantes às mais próximas. São as casas do Carvalhal postas neste caminho: é sonho, o lugar não precisa ser exato.
 - **O monstro é das Sombras**, roxo, mais alto que os telhados. Apaga os fogos por onde passa. Se alcança Lio, ninguém morre: a escuridão fecha e ele volta alguns passos.
 - **O pulo:** o jogo não tem botão de pulo. Perto da mãe, a esquiva vira o salto; se o jogador só correr, Lio salta sozinho.
-- **O rosto da mãe:** no desenho dele aparece; a decisão anterior era nunca mostrar, porque Lio não lembra. Proposta: ela tem a roupa e o gesto do desenho, com o fogo por trás deixando o rosto na sombra.
+- **O rosto da mãe:** fica na sombra, com o fogo por trás, porque Lio não consegue lembrar dele (decidido pelo Guilherme em 24/12). A roupa e o gesto são os do desenho.
 - **O chão tem só uns 52 m em linha reta.** Correndo, acaba depressa; no sonho o trecho escuro é andado e a casa parece se afastar.
 
 ## O que muda no resto
