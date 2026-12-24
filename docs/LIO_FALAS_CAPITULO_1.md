@@ -84,6 +84,8 @@ O que a cena faz: apresenta os magos, o vilão e a dúvida sobre a mãe. A parte
 
 > ★ **Senhor:** Da luz e da sombra juntas nasceram outras magias. Deram às aldeias.
 >
+> ★ **Senhor:** Só luz, elas queimavam. Só sombra, apagavam. Juntas, serviam.
+>
 > **Senhor:** Curavam febre com a palma da mão. Acendiam o fogo sem pederneira.
 >
 > ★ **Senhor:** Ninguém mais trancava a porta. Da janela de uma aldeia se via a luz da outra.
@@ -367,7 +369,7 @@ Ele cai. O roxo sai dele como fumaça, e sobra um homem velho.
 
 1. Brás tira a brasa do próprio peito, com as duas mãos, e a estende.
 2. O tempo quase para. O fogo dá uma volta em torno de Lio e entra no cajado: corre pelas rachaduras, de baixo para cima.
-3. Chega aos braços. As veias acendem, os olhos ficam cor de brasa, a roupa se ergue, ele respira fagulhas. A luz de dentro passa de laranja para **dourado**.
+3. Chega aos braços. As veias acendem, os olhos ficam cor de brasa, a roupa se ergue, ele respira fagulhas. Por dentro o fogo fica **dourado**, por fora continua laranja: a metade da luz voltou.
 4. Tudo se recolhe de uma vez. Fica um anel de brasa no cajado, que não apaga mais.
 
 > **Brás:** Esse fogo. Ouro por dentro.
@@ -397,7 +399,7 @@ Depois vêm o aprendizado do fogo no cajado e a última leva de criaturas:
 ## 14. A forja
 
 **A carta que não foi mandada**
-> ★ Ao homem da cabana: você perguntou o que houve lá em cima. O velho chamou, e fomos os cinco. Nenhum de nós lutou. Cada um tinha aceitado um presente do outro. O meu foi um fogo que não apaga.
+> ★ Ao homem da cabana: você perguntou o que houve lá em cima. O velho chamou, e fomos os cinco. Nenhum de nós lutou. Cada um tinha aceitado um presente do outro, sem desconfiar. O meu foi um fogo que não apaga.
 >
 > ★ Quem precisar de mim acenda os braseiros, na ordem das paredes do templo. Eu respondo no martelo enquanto souber responder.
 >

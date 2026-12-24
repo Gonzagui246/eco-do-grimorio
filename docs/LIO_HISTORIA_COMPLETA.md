@@ -1,6 +1,6 @@
 # Lio: a história completa
 
-24/12/2026, quinta versão, já com as respostas do Guilherme. **Falta o ok final. Nada foi programado.**
+24/12/2026, sexta versão, já com as respostas do Guilherme. **Falta o ok final. Nada foi programado.**
 A versão de antes dessa data está em `backup/2026-12-24_roteiro/`. As falas do Capítulo 1 estão em `docs/LIO_FALAS_CAPITULO_1.md`.
 
 **Definido pelo Guilherme**
@@ -8,6 +8,7 @@ A versão de antes dessa data está em `backup/2026-12-24_roteiro/`. As falas do
 - A mãe escondeu Lio, levou o mago das trevas para longe e foi morta por ele. O avô tentou ajudá-la. Lio só descobre perto da última fase, nos escritos dela.
 - **O mago da luz e o das trevas, os dois maiores, eram amigos e fizeram um pacto. O das trevas, por ganância, quis desfazer.** (Substitui a história da filha e da enchente, que ele não aprovou. A inspiração é o clima de "Os Sete Pecados Capitais"; nomes, personagens e cenas são nossos.)
 - **Os antepassados dos dois viviam em guerra**, e no fim os dois entraram em consenso, para não acabarem sozinhos e com o mundo.
+- **Cada magia faz mal se for só luz e faz mal se for só sombra.** Foram criadas em consenso. Nenhum mago vai para um lado por vontade própria: só um dos dois, o da luz ou o das trevas, consegue empurrá-lo.
 - A luz é o avô. **Lio imagina que é a mãe, e no fim não é.**
 - Uma **relíquia do avô** faz Lio virar o mago gigante, no **Capítulo 3**.
 - O mercador não tem explicação. Está sempre lá para ajudar.
@@ -70,17 +71,21 @@ Muito antes das sete aldeias, dois povos disputavam o céu.
 
 Cada povo guardava a sua magia pura: a Luz e as Sombras. Quando Gaspar e Abel juntaram as mãos no pacto, as duas se misturaram pela primeira vez, e da mistura nasceram cinco magias novas. **Cada uma é metade luz e metade sombra.** Como nenhum dos dois povos podia ser dono delas, foram dadas às aldeias, para servir a quem tinha sofrido com a guerra.
 
-| Magia | A metade da luz | A metade da sombra | Para que servia | O que virou |
-| --- | --- | --- | --- | --- |
-| **Fogo** | aquece | consome | acender os fogões do vale | fogo que não apaga e adoece quem se aquece |
-| **Arcano** | a forma, a letra | o limite, a tranca | segurar o rio, proteger | muralha que ninguém consegue abrir |
-| **Sangue** | a vida | o descanso | curar | ninguém sara e ninguém morre |
-| **Tempestade** | o raio | a nuvem | chamar a chuva, avisar do perigo | trovão que não para, ninguém se ouve |
-| **Memória** | lembrar | esquecer | guardar a história do vale | todos presos no que é bonito |
+| Magia | Em equilíbrio | Se fosse só luz | Só sombra: o que Abel fez |
+| --- | --- | --- | --- |
+| **Fogo** | aquece e se deixa apagar | incêndio que não para até virar tudo cinza | fogo que não aquece: consome por dentro e adoece |
+| **Arcano** | protege e deixa passar | tudo aberto, nada fica guardado | tudo trancado, ninguém sai |
+| **Sangue** | dá e recebe: cura | dá sem parar, até o corpo não aguentar tanta vida | só tira de um para manter o outro: ninguém sara |
+| **Tempestade** | raio e chuva | raio sem chuva: seca e queimada | nuvem que nunca abre, trovão que ninguém cala |
+| **Memória** | lembra e deixa ir | lembra de tudo, toda dor, para sempre | esquece até quem se é |
 
-**Como Abel corrompe.** Ele manda nas Sombras, e metade de cada magia é sombra. O presente que ele deu a cada mago alimentou essa metade, até ela engolir a outra. A magia continua a mesma, só que sem a parte da luz. E quem manda na sombra manda no mago.
+**A regra do consenso.** As cinco nasceram de um acordo, e o acordo as segura no meio. O mago não consegue puxar a própria magia para um lado, nem querendo. Só quem fez o pacto consegue: Gaspar para a luz, Abel para a sombra. **Por isso os cinco não são traidores. São vítimas.**
 
-**Como Lio liberta.** Vencido o mago, a sombra perde a força e a metade da luz volta a acender. Por isso o fogo de Brás fica **dourado por dentro** na mão de Lio, como já está no jogo: é a magia inteira outra vez.
+**Como Abel corrompe.** Os presentes vieram de um dos dois fundadores, um homem em quem todos confiavam. Ninguém desconfiou. Cada presente alimentou a metade de sombra da magia, até ela engolir a outra. Quem manda na sombra passou a mandar no mago.
+
+**E Gaspar?** Podia ter feito o mesmo para o lado da luz, e assim ganhar de Abel. Não fez: seria a guerra antiga outra vez, com outro vencedor.
+
+**Como Lio liberta.** Ele não enche o mago de luz: devolve a metade que faltava. Por isso o fogo de Brás fica **dourado por dentro e laranja por fora** na mão de Lio. É o equilíbrio de volta.
 
 ## O que aconteceu, na ordem
 
@@ -92,7 +97,7 @@ Cada povo guardava a sua magia pura: a Luz e as Sombras. Quando Gaspar e Abel ju
 
 **3. O silêncio de Gaspar.** Ele viu o amigo mudar e não contou a ninguém. Achou que a amizade bastava. É a culpa dele.
 
-**4. Os cinco presentes.** Abel não atacou. Mandou um presente a cada mago, aquilo que cada um mais queria: um fogo que não apaga, uma muralha que não cai. Todos aceitaram. Em cada presente ia um pouco de sombra.
+**4. Os cinco presentes.** Abel não atacou. Mandou um presente a cada mago, aquilo que cada um mais queria: um fogo que não apaga, uma muralha que não cai. Todos aceitaram, porque confiavam nele. Em cada presente ia um pouco de sombra.
 
 **5. O pacto se parte (35 anos antes).** Abel exigiu a magia de volta. Gaspar recusou, e o cajado rachou ao meio. Gaspar levou a ponta de volta para a roda de pedra, onde a sombra não entra, e escondeu o resto em casa. Cavou o oco do carvalho para o neto e chamou os cinco ao templo: já que ele não podia lutar, lutariam eles. Inês, a filha, seria a isca.
 
@@ -215,10 +220,11 @@ Só então a lembrança daquela noite. Abel na porta. Ele olha para a cadeira, e
 
 ### O castelo: Abel
 - **Por que ele deixou Lio chegar.** Falta a Abel uma coisa só, a Luz, e do amigo ele nunca pôde tomar. Com ela, o sol não nasce mais. Mas a Luz dormia também em Lio, e acorda inteira quando ele recebe o que era dos cinco. Abel esperou o neto trazer.
+- **O perigo de Lio.** Com a Luz inteira e as cinco magias, ele também poderia empurrar tudo para um lado: um dia sem fim, sem sombra e sem Abel. Parece a vitória. É o que o povo do Dia sempre quis, e mataria o vale do mesmo jeito.
 - **A oferta.** As sombras tomam a forma da mãe. "Me dê a Luz, e ela volta." Lio hesita de verdade.
 - **A batalha.** Abel usa os poderes dos cinco. Um por um eles o abandonam, e uma janela acende em cada aldeia. No fim o mago gigante volta, e agora Lio sabe quem ele é.
-- **O fim de Abel.** Ele enfim põe a mão na Luz. Só que a Luz é Gaspar, e o pacto ainda vale: a magia que ele jurou se volta contra ele. Tudo o que tomou vai embora. Sobra um velho numa sala vazia. Lio pode matá-lo, e abaixa o cajado.
-- **A despedida.** A luz chega perto de Abel, do tamanho de uma vela, e fica ali. Os dois se apagam juntos: o último do Dia e o último da Noite. No cajado, o círculo se fecha. Lá fora, depois de muito tempo, amanhece. A última palavra dela é para Lio: "Você cresceu."
+- **O fim de Abel.** Ele enfim põe a mão na Luz. Só que a Luz é Gaspar, e o pacto ainda vale: a magia que ele jurou se volta contra ele. Tudo o que tomou vai embora. Sobra um velho numa sala vazia. Lio pode acabar com ele e com a Noite. Abaixa o cajado, como o avô fez na roda de pedra.
+- **A despedida.** A luz chega perto de Abel, do tamanho de uma vela, e fica ali. Os dois se apagam juntos: o último do Dia e o último da Noite. No cajado, o círculo se fecha. Lá fora, depois de muito tempo, amanhece. **E no fim daquele dia, anoitece**, e ninguém tem medo. A última palavra dela é para Lio: "Você cresceu."
 - **A última cena.** Em casa, Lio põe duas tigelas na mesa, o gesto de que desistiu no começo. A porta está encostada. Alguém bate: é o mercador. "Trouxe sal."
 
 ## O mercador
