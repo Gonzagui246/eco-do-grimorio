@@ -1,7 +1,8 @@
 # Põe a cabeça nova (pele, olhos, córnea e fios, tirados do modelo do Blender) num GLB do Lio que já tem esqueleto e animações.
 # Uso: python rosto_jogo.py <base.glb> <saida.glb>      Só precisa do numpy; serve o Python que vem com o Blender:
 #      blender --background --python rosto_jogo.py -- <base.glb> <saida.glb>
-# Tira do corpo os triângulos presos à cabeça antiga, troca LioOlho e LioPelo e cria LioCabeca, LioCornea, LioAmarra e LioPeloPerto.
+# Tira do corpo os triângulos presos à cabeça antiga, troca LioOlho e LioPelo e cria LioCabeca, LioCornea, LioAmarra, LioCilios e LioPeloPerto.
+# LioCabeca e LioCilios levam duas formas (piscar_meio e piscar), feitas por fontes/piscar_jogo.py.
 import sys,os,json,struct,numpy as np
 AQUI=os.path.dirname(os.path.abspath(__file__)); nor=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9); Y=lambda v:np.stack([v[...,0],v[...,2],-v[...,1]],-1).astype(np.float32)
 def fios(arq):
@@ -18,10 +19,14 @@ def fios(arq):
         q=(np.arange(N)[:,None]*A+np.arange(A-1)[None])[...,None]*2+np.array([0,1,3,0,3,2]); G['i'].append(q.reshape(-1,3)+b0); b0+=N*A*2
     PL={k:np.concatenate(x) for k,x in G.items()}
     # dois punhados: um sempre à vista (4 de cada 10 fios) e outro só para a câmera de perto
-    nf=np.zeros(len(PL['p']),np.int64); r0=(PL['uv'][:,1]<1e-6)&(PL['uv'][:,0]<.5); nf=np.cumsum(r0)-1; so=np.random.default_rng(5).random(nf[-1]+1)<.4; tipo=np.floor(PL['uv2'][:,1]*4).astype(int); so[nf[r0&(tipo>1)]]=True
-    for nome,q in(('LioPelo',so[nf]),('LioPeloPerto',~so[nf])):
+    nf=np.zeros(len(PL['p']),np.int64); r0=(PL['uv'][:,1]<1e-6)&(PL['uv'][:,0]<.5); nf=np.cumsum(r0)-1; so=np.random.default_rng(5).random(nf[-1]+1)<.4; tipo=np.floor(PL['uv2'][:,1]*4).astype(int); so[nf[r0&(tipo>1)]]=True; cil=tipo==3
+    for nome,q in(('LioPelo',so[nf]&~cil),('LioPeloPerto',~so[nf]),('LioCilios',cil)):
         j=np.cumsum(q)-1; ti=PL['i'][q[PL['i'][:,0]]]; pecas[nome]=dict({k:PL[k][q] for k in('p','n','t','uv','uv2','cor')},i=j[ti])
     return pecas
+def formas(C,arq):
+    """piscar: o quanto cada ponto da pele e dos cílios anda com o olho meio fechado e fechado"""
+    Z=np.load(arq); n=len(C['LioCabeca.p']); p=np.zeros((2,n,3),np.float32); q=p.copy(); p[:,Z['i']]=Z['p']; q[:,Z['i']]=Z['n']; c=np.repeat(Z['cil'][:,:,:,None],2,3).reshape(2,-1,3)
+    return {'LioCabeca':[dict(POSITION=p[k],NORMAL=q[k]) for k in(0,1)],'LioCilios':[dict(POSITION=c[k]) for k in(0,1)]}
 TP={5121:np.uint8,5123:np.uint16,5125:np.uint32,5126:np.float32}; LD={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}
 def abre(a): b=open(a,'rb').read(); n=struct.unpack('<I',b[12:16])[0]; return json.loads(b[20:20+n]),bytearray(b[28+n:])
 def le(J,B,i):
@@ -29,7 +34,7 @@ def le(J,B,i):
     if p and p!=l*t().nbytes: return np.stack([np.frombuffer(B,t,l,o+k*p) for k in range(n)])
     x=np.frombuffer(bytes(B[o:o+n*l*t().nbytes]),t).reshape(n,l); return x if l>1 else x[:,0]
 def enxerta(base,saida):
-    J,B=abre(base); Z=np.load(os.path.join(AQUI,'cabeca.npz')); C={k:Z[k] for k in Z.files}; [C.update({f'{n}.{k}':x for k,x in d.items()}) for n,d in fios(os.path.join(AQUI,'fios.npz')).items()]; nomes=sorted({k.split('.')[0] for k in C})
+    J,B=abre(base); Z=np.load(os.path.join(AQUI,'cabeca.npz')); C={k:Z[k] for k in Z.files}; [C.update({f'{n}.{k}':x for k,x in d.items()}) for n,d in fios(os.path.join(AQUI,'fios.npz')).items()]; nomes=sorted({k.split('.')[0] for k in C}); FO=formas(C,os.path.join(AQUI,'piscar.npz'))
     pele=J['skins'][0]; juntas=[J['nodes'][k]['name'] for k in pele['joints']]; ho=[juntas.index(x) for x in('Head','Neck','UpperChest')]
     def ac(x,ct,tp,alvo=34962,norm=False):
         while len(B)%4: B.append(0)
@@ -51,6 +56,7 @@ def enxerta(base,saida):
         jo=np.zeros((N,4),np.uint8); pe=np.zeros((N,4),np.uint8); jo[:,0]=ho[0]; pe[:,0]=255
         if g('w') is not None: ww=g('w')/np.maximum(g('w').sum(1,keepdims=True),1e-9); r=np.floor(ww*255+.5).astype(int); r[np.arange(N),r.argmax(1)]+=255-r.sum(1); jo[:,:3]=ho; pe[:,:3]=r; jo[pe==0]=0
         at['JOINTS_0']=ac(jo,5121,'VEC4'); at['WEIGHTS_0']=ac(pe,5121,'VEC4',norm=True); J['materials'].append(dict(name=n,pbrMetallicRoughness=dict(baseColorFactor=[.10,.06,.04,1.] if n=='LioAmarra' else [1.,1.,1.,1.],metallicFactor=0.,roughnessFactor=.75))); m=dict(name=n,primitives=[dict(attributes=at,indices=ac(g('i').astype(np.uint32).reshape(-1),5125,'SCALAR',34963),material=len(J['materials'])-1)])
+        if n in FO: m['primitives'][0]['targets']=[{k:ac(x,5126,'VEC3') for k,x in t.items()} for t in FO[n]]; m['weights']=[0.,0.]; m['extras']=dict(targetNames=['piscar_meio','piscar'])
         ja=next((x for x in J['nodes'] if x['name']==n and 'mesh' in x),None)
         if ja: J['meshes'][ja['mesh']]=m
         else:

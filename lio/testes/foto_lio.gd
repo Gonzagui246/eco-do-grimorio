@@ -85,6 +85,10 @@ func _ready() -> void:
 		await _espera(lio.animador.duracao(gesto.get_slice("@", 0)) * gesto.get_slice("@", 1).to_float())
 		process_mode = PROCESS_MODE_ALWAYS
 		get_tree().paused = true
+	var fecha := OS.get_environment("PISCA").split(",")        # PISCA=0,0.5,1: uma foto com os olhos do Lio novo fechados até cada ponto
+	var pisca: Piscada = lio.find_child("Piscada", true, false) if fecha[0] else null
+	if pisca:
+		pisca.set_process(false)
 	var so := OS.get_environment("FOTO")
 	for n: String in VISTAS:
 		if so and not n in so.split(","):
@@ -93,10 +97,13 @@ func _ready() -> void:
 		_cam.position = v[0]
 		_cam.look_at(v[1])
 		_cam.fov = v[2]
-		for i in 6:
-			await get_tree().process_frame
-		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(pasta + n + ".png")
+		for q in fecha:
+			if pisca:
+				pisca.mostrar(q.to_float())
+			for i in 6:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(pasta + n + ("_" + q if q else "") + ".png")
 	get_tree().quit()
 
 

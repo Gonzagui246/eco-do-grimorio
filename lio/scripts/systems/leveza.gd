@@ -32,12 +32,16 @@ static func shader(caminho: String, ao_ar_livre := false) -> Shader:
 
 
 ## Fica com uma fita a cada tantas: o cabelo do Lio é feito fio a fio, e juntar vértices partiria os fios.
-static func ralear(m: Mesh, a_cada: int) -> ArrayMesh:
+## `inteiro`: as fitas com UV2.y daqui para cima ficam todas.
+static func ralear(m: Mesh, a_cada: int, inteiro := 2.0) -> ArrayMesh:
 	var saida := ArrayMesh.new()
 	for s in m.get_surface_count():
 		var a := m.surface_get_arrays(s)
 		var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
 		var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var uv2 := PackedVector2Array()
+		if inteiro <= 1.0:
+			uv2 = a[Mesh.ARRAY_TEX_UV2]
 		var fica := PackedInt32Array()
 		var fio := 0
 		var na_raiz := false
@@ -46,7 +50,7 @@ static func ralear(m: Mesh, a_cada: int) -> ArrayMesh:
 			if raiz and not na_raiz:
 				fio += 1
 			na_raiz = raiz
-			if fio % a_cada == 0:
+			if fio % a_cada == 0 or (uv2 and uv2[ind[t]].y >= inteiro):
 				fica.append_array(ind.slice(t, t + 3))
 		a[Mesh.ARRAY_INDEX] = fica
 		saida.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)

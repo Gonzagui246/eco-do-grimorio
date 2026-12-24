@@ -10,12 +10,16 @@ static var _guardados := {}
 
 static func vestir(m: MeshInstance3D) -> ShaderMaterial:
 	var nome := String(m.name)
-	if not nome in ["LioCabeca", "LioOlho", "LioCornea", "LioPelo", "LioPeloPerto"] or not e_novo(m):
+	if not nome in ["LioCabeca", "LioOlho", "LioCornea", "LioPelo", "LioPeloPerto", "LioCilios"] or not e_novo(m):
 		return null
 	var mat: ShaderMaterial
 	match nome:
 		"LioCabeca":
 			mat = _material("pele_lio", {"cor": "rosto_cor", "relevo": "rosto_normal", "mapa": "rosto_mapa"})
+			Piscada.em(m)
+			if MateriaisCenario.leve:
+				m.lod_bias = 0.25             # troca antes pela malha mais simples
+				mat.set_shader_parameter("barba", 1.0)        # menos fios: a pele por baixo fecha a barba
 		"LioOlho":
 			mat = _material("olho_lio", {"cor": "olho_cor"})
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -29,6 +33,12 @@ static func vestir(m: MeshInstance3D) -> ShaderMaterial:
 			if nome == "LioPeloPerto":
 				m.visible = not MateriaisCenario.leve
 				m.visibility_range_end = PERTO
+			elif nome == "LioPelo" and MateriaisCenario.leve:
+				if not m.mesh.has_meta("leve"):
+					m.mesh = Leveza.ralear(m.mesh, 3, 0.5)        # as sobrancelhas ficam inteiras
+					m.mesh.set_meta("leve", true)
+				mat.set_shader_parameter("engrossa", 2.5)
+				mat.set_shader_parameter("brilho", 0.42)      # sem sombra no modo leve, a luz de trás embranquecia o cabelo
 	m.material_override = mat
 	return mat
 
@@ -46,6 +56,6 @@ static func _material(sombreador: String, texturas: Dictionary) -> ShaderMateria
 		mat.resource_name = sombreador
 		mat.shader = load("res://shaders/%s.gdshader" % sombreador)
 		for k: String in texturas:
-			mat.set_shader_parameter(k, load(PASTA + texturas[k] + ".png"))
+			mat.set_shader_parameter(k, load(PASTA + texturas[k] + ("_leve.png" if MateriaisCenario.leve else ".png")))
 		_guardados[sombreador] = mat
 	return _guardados[sombreador]
