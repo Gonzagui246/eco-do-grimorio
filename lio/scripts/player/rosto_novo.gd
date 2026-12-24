@@ -38,7 +38,7 @@ static func vestir(m: MeshInstance3D) -> ShaderMaterial:
 					m.mesh = Leveza.ralear(m.mesh, 3, 0.5)        # as sobrancelhas ficam inteiras
 					m.mesh.set_meta("leve", true)
 				mat.set_shader_parameter("engrossa", 2.5)
-				mat.set_shader_parameter("brilho", 0.42)      # sem sombra no modo leve, a luz de trás embranquecia o cabelo
+				mat.set_shader_parameter("ambiente", 1.3)     # no modo leve quase não há luz direta de costas: sem isto o cabelo vira uma mancha preta
 	m.material_override = mat
 	return mat
 

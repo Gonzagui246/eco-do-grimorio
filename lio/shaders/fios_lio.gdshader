@@ -11,12 +11,21 @@ uniform float minimo_px = 0.95;             // de longe o fio nunca fica mais fi
 uniform vec3 arrasto = vec3(0.0);           // para onde a ponta fica quando ele se mexe (mundo)
 uniform float vento = 0.0018;
 uniform float brilho = 0.66;                 // força do reflexo
+uniform float barba_atravessa = 0.3;         // a barba deita na pele: pouca luz de trás passa por ela, e com o luar as costeletas ficavam brancas
 uniform float espalha = 0.24;                // força do espalhamento entre os fios
 uniform float ambiente = 0.5;
 uniform float solto_forca = 1.5;            // quanto aparece o fio solto
 uniform float mistura = 1.0;                // quanto o fio fino demais para a tela toma a cor da mecha
 uniform float aspereza : hint_range(0.1, 1.0) = 0.40;
 uniform vec2 terminador = vec2(-0.15, 0.75); // onde a luz some na curva do cabelo: o lado de lá da cabeça fica escuro
+// De longe cada fita vale por muitos fios: em vez de um reflexo forte num fio e nada no outro, um brilho só, mais aberto e mais fraco.
+uniform vec2 longe = vec2(0.0005, 0.0016);  // tamanho de um ponto da tela, em metros, em que isso começa e em que está completo
+uniform float longe_abre = 0.35;            // quanto o reflexo se abre
+uniform float longe_reflexo = 0.4;          // quanto sobra dos reflexos (o resto se perde na sombra entre os fios)
+uniform float longe_atravessa = 0.2;        // quanto sobra da luz que atravessa o fio vinda de trás
+uniform float longe_espalha = 0.6;          // quanto sobra da luz espalhada
+uniform float longe_solto = 4.0;            // dos fios soltos fica só uma parte, e inteira: todos, engrossados até um ponto da tela, virariam um chuvisco em volta da cabeça
+uniform float longe_cilio = 0.6;            // largura que sobra nos cílios, que virariam um risco preto no olho
 
 const float LARGURA_MAX = 0.002;
 
@@ -27,6 +36,7 @@ varying vec4 v_cor;
 varying float v_tipo;
 varying float v_fino;
 varying float v_cheio;
+varying float v_longe;
 
 void vertex() {
 	float w = UV2.x * LARGURA_MAX;
@@ -42,8 +52,14 @@ void vertex() {
 	w *= engrossa * mix(1.0, 1.55, smoothstep(perto * 0.7, perto, dist));
 	vec3 lado = normalize(cross(dw, v / dist));
 	float px = dist * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
+	v_longe = smoothstep(longe.x, longe.y, px);
 	float larg = max(w, px * minimo_px * (1.0 - 0.45 * UV.y) * mix(0.45, 1.0, smoothstep(0.02, 0.07, UV2.x)));
 	v_fino = clamp(w / larg, 0.0, 1.0);
+	v_tipo = floor(UV2.y * 4.0);
+	v_cheio = fract(UV2.y * 4.0);
+	float solto_aqui = 1.0 - smoothstep(0.25, 0.75, v_cheio);
+	float sorte = fract(floor(COLOR.r * 255.0 + 0.5) * 0.61803);          // igual no fio inteiro
+	larg *= mix(1.0, v_tipo > 2.5 ? longe_cilio : step(sorte, mix(1.0, v_fino * longe_solto, solto_aqui)), v_longe);
 	cw += lado * (UV.x - 0.5) * larg * mix(0.55, 1.0, smoothstep(0.0, 0.12, UV.y));
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(cw, 1.0)).xyz;
 	v_t = (VIEW_MATRIX * vec4(dw, 0.0)).xyz;
@@ -51,8 +67,6 @@ void vertex() {
 	v_n = normalize((MODELVIEW_MATRIX * vec4(NORMAL * sqrt(max(0.0, 1.0 - b * b)) + dir * b, 0.0)).xyz);
 	v_t01 = UV.y;
 	v_cor = COLOR;
-	v_tipo = floor(UV2.y * 4.0);
-	v_cheio = fract(UV2.y * 4.0);
 }
 
 vec3 pelo(float m) {                         // a mesma rampa de cor do Blender
@@ -81,7 +95,7 @@ void fragment() {
 	if (v_tipo > 1.5 && v_tipo < 2.5) {      // sobrancelha: fios mais claros e menos fechados
 		cheio *= 0.35;
 	}
-	ALPHA = mix(clamp(v_fino * solto_forca, 0.14, 1.0), 1.0, cheio) * mix(mix(0.35, 1.0, cheio), 1.0, smoothstep(0.0, 0.14, v_t01));
+	ALPHA = mix(mix(clamp(v_fino * solto_forca, 0.14, 1.0), v_tipo > 1.5 && v_tipo < 2.5 ? 0.0 : 1.0, v_longe), 1.0, cheio) * mix(mix(0.35, 1.0, cheio), 1.0, smoothstep(0.0, 0.14, v_t01));
 	ALPHA_SCISSOR_THRESHOLD = 0.05;
 }
 
@@ -112,14 +126,16 @@ void light() {
 	float r = v_tipo < 0.5 ? aspereza * 0.85 : aspereza;
 	float b = r * r;
 	float j = (fract(v_cor.r * 37.0) - 0.5) * 0.05;
-	float s = g(b * 1.414 * max(ch, 0.05), sl + sv + 0.07 + j) * 0.25 * ch * fresnel(sqrt(clamp(0.5 + 0.5 * vl, 0.0, 1.0)));
+	float abre = longe_abre * v_longe;
+	float s = g(b * 1.414 * max(ch, 0.05) + abre, sl + sv + 0.07 + j) * 0.25 * ch * fresnel(sqrt(clamp(0.5 + 0.5 * vl, 0.0, 1.0)));
 	vec3 fibra = exp(-4.0 * pow(log(max(v_pelo, vec3(0.003))) / 5.8, vec3(2.0)));
 	float f = fresnel(cd * 0.5);
-	vec3 trt = pow(fibra, vec3(0.8 / cd)) * g(b * 2.0, sl + sv - 0.14 + j) * (1.0 - f) * (1.0 - f) * f * exp(17.0 * cp - 16.78);
-	vec3 tt = pow(fibra, vec3(0.5 / cd)) * g(b * 0.5, sl + sv - 0.035) * exp(-3.65 * cp - 3.98) * 0.6;
+	vec3 trt = pow(fibra, vec3(0.8 / cd)) * g(b * 2.0 + abre, sl + sv - 0.14 + j) * (1.0 - f) * (1.0 - f) * f * exp(17.0 * cp - 16.78);
+	vec3 tt = pow(fibra, vec3(0.5 / cd)) * g(b * 0.5 + abre, sl + sv - 0.035) * exp(-3.65 * cp - 3.98) * 0.6;
 	vec3 fn = normalize(VIEW - t * sv + n * 1.2);
 	float env = clamp((dot(fn, LIGHT) + 1.0) * 0.25, 0.0, 1.0);
 	float kaj = 1.0 - abs(sl);
 	vec3 dif = v_pelo * mix(env, kaj, 0.33) / 3.1416;
-	SPECULAR_LIGHT += ATTENUATION * LIGHT_COLOR * vis * ((vec3(s) + trt) * brilho + tt * exp_ + dif * espalha * 2.0);
+	SPECULAR_LIGHT += ATTENUATION * LIGHT_COLOR * vis * ((vec3(s) + trt) * brilho * mix(1.0, longe_reflexo, v_longe)
+			+ tt * exp_ * (v_tipo < 0.5 ? 1.0 : barba_atravessa) * mix(1.0, longe_atravessa, v_longe) + dif * espalha * 2.0 * mix(1.0, longe_espalha, v_longe));
 }
