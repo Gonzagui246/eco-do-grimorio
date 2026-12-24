@@ -26,7 +26,19 @@
 			"Lio..."
 		]
 	],
-	"sonho_jogavel": {
+	"sonho_breu": {
+    "mae": "Mãe?",
+    "longe": "Lio...","onde": "Lio! Onde você está?",
+    "socorro": "Socorro! Alguém!",
+    "criancas": "Tirem as crianças daí!",
+    "corre": "Corre, Lio! Não olha para trás!",
+    "vem": "Aqui! Vem, meu amor!",
+    "grita": "LIO!",
+    "poco_1": "Lio...",
+    "poco_2": "Lio!",
+    "poco_3": "LIO!"
+  },
+  "sonho_jogavel": {
     "acorda": "Lio! LIO! Acorda!",
     "mao": "Minha mão. Não solta a minha mão.",
     "vem": "Lio! Vem!",
@@ -79,15 +91,11 @@
 		"cabana": "Siga a luz até a cabana",
 		"vasculhar": "Procure algo que explique as letras",
 		"subir": "Suba a montanha com a luz",
-		"piras": "Acenda as quatro piras do pátio com o fogo das mãos",
-		"murais": "Olhe as pinturas do templo",
-		"concentrar": "No pátio, segure o botão direito e respire",
-		"gestos": "Faça os três gestos, na ordem que as paredes ensinam",
-		"apagar": "Abafe o fogo antes que ele cresça",
-		"descer": "Desça até a fumaça",
+		"murais": "Junte os pedaços e monte as pinturas",
+		"descer": "Siga a luz até a fumaça",
 		"portao": "Entre na aldeia",
 		"praca": "Descubra quem ainda alimenta o fogo",
-		"forja": "Abra a forja",
+		"forja": "Chame quem está dentro da forja",
 		"resina": "Ache resina para as bacias",
 		"encher_bacias": "Ponha a resina nas três bacias",
 		"forja_aberta": "A forja está aberta",
@@ -411,7 +419,8 @@
 			"O ar é limpo aqui em cima. Nunca vi tão longe."
 		],
 		"templo": [
-			"Bonecos de madeira. Iguais aos do meu quintal."
+			"Bonecos de madeira. Iguais aos do meu quintal.",
+			"E quebraram as pinturas."
 		],
 		"mural_cajado": [
 			"A mão no peito, os olhos fechados.",
@@ -423,25 +432,42 @@
 		],
 		"mural_perdido": [
 			"Aqui havia um terceiro. Quebraram de propósito.",
-			"Eu vi essa mão aberta. No livro da cabana."
+			"Um cajado partido ao meio. Como o meu."
+		],
+		"pedaco": [
+			"Eu mal toquei. Foi ela quem levantou."
+		],
+		"mural_quebrado": [
+			"Falta um pedaço da parede. Deve estar por aqui, no chão."
+		],
+		"falta_pedaco": [
+			"Ainda falta. Este pedaço é de outra parede."
+		],
+		"visao": [
+			"O pátio. Mas não é esta noite.",
+			"A minha mão subiu sozinha.",
+			"O do meio. Não sobrou nada dele.",
+			"E a luz dele, para onde foi?",
+			"Eu corto lenha. Não sou nada disso. Mas eu vou."
+		],
+		"no_cajado": [
+			"Na rachadura. Como se já conhecesse o caminho."
+		],
+		"fogo_comum": [
+			"Estas são grossas demais. Fogo de lenha não basta."
+		],
+		"martelo": [
+			"Um martelo. Alguém respondeu."
+		],
+		"fogo_na_mao": [
+			"Está em mim. Eu não pedi por isto.",
+			"E fogo nenhum tem essa cor."
+		],
+		"vieram": [
+			"Sentiram o fogo mudar de mão."
 		],
 		"mural_circulo": [
 			"Sete, e uma luz no meio."
-		],
-		"como_pode": [
-			"Como pode? Como eles fazem isso?"
-		],
-		"eu_consigo": [
-			"Eu consigo conjurar feitiços?"
-		],
-		"quase": [
-			"Esquentou. Eu senti. De novo."
-		],
-		"queimou": [
-			"Fumaça. Não era essa a ordem."
-		],
-		"apaga": [
-			"O boneco. Vai pegar no resto!"
 		],
 		"degraus": [
 			"Estas pedras foram postas por alguém. Muita gente subia aqui."
@@ -449,29 +475,8 @@
 		"li_subida": [
 			"Letra de criança. Aqui em cima, sozinha."
 		],
-		"li_piras": [
-			"A letra do senhor.",
-			"Com as mãos. Fogo de pedra não serve."
-		],
-		"chamou": [
-			"Elas viram o fogo."
-		],
-		"piras_faltam": [
-			"Vêm do canto escuro. Falta acender."
-		],
-		"piras_acesas": [
-			"Pararam na beira do pátio. Nenhuma passa."
-		],
-		"saiu_de_mim": [
-			"Isso saiu de mim.",
-			"E fogo nenhum tem essa cor."
-		],
 		"fumaca": [
 			"Fumaça. Lá embaixo não mora mais ninguém."
-		],
-		"sem_ela": [
-			"Ela não veio desta vez.",
-			"Então é comigo."
 		],
 		"aldeia_vista": [
 			"O Carvalhal. Do outro lado da montanha, a vida inteira.",
@@ -524,7 +529,7 @@
 		],
 		"li_menina": [
 			"Uma criança fazia isto. Sozinha, com velas.",
-			"E eu achei que era o primeiro."
+			"É a mesma ordem das paredes do templo."
 		],
 		"li_portao": [
 			"Uma pedra que cai, uma grade que sobe."
@@ -545,9 +550,6 @@
 		"forjador_furia": [
 			"Ele não sente mais nada."
 		],
-		"runa_chama": [
-			"Pesa igual. Mas agora ele está acordado."
-		],
 		"carta_forja": [
 			"Ele sabia no que ia virar."
 		],
@@ -565,10 +567,14 @@
 		"caminho": "Venha...",
 		"casa": "Ajude-me...",
 		"ajudar": "Eu vou lhe ajudar.",
-		"concentre": "Se concentre! Você verá o que ainda não vê.",
-		"potencia": "Todo aquele que encontra a sua potência interior consegue conjurar feitiços.",
-		"somente": "Somente quem conjura feitiços pode me ver e ter essas visões.",
-		"conseguiu": "Você conseguiu!"
+		"quem_era": "Eram sete, e guardavam o vale. O do capuz tomou o que cada um tinha.",
+		"os_outros": "Um não se deixou tomar. Foi para onde ninguém ia procurar.",
+		"o_fogo": "O fogo do primeiro ainda queima, lá embaixo. Preso em quem não o aguenta mais.",
+		"venha_comigo": "Venha comigo.",
+		"me_apago": "Perto desse fogo eu me apago.",
+		"escondida": "Vou com você, onde ele não me veja.",
+		"o_ouro": "O fogo era dele. O ouro é seu.",
+		"ha_outros": "Há outros como ele. Venha."
 	},
 	"licoes": {"ritmo": ["Sem parar", "", "Acerte dez golpes sem deixar o braço esfriar"], 
 		"golpe": [
@@ -651,10 +657,10 @@
 			["lio", "Eu sou um camponês. Nunca fiz nada além de sobreviver.", "lio"],
 			["senhor", "Então é um bobo. Guardou uma casa a vida toda e nunca perguntou o que ela guardava.", "ombro_do_lio", "falando"],
 			["senhor", "Encontre o seu sentido, Lio. Os seus teriam orgulho de ver você procurar.", "lio_olhos", "quieto"],
-			["lio", "Eu sonho com a minha mãe. Ela corre comigo e me deixa numa árvore.", "volta_1"],
-			["senhor", "E nunca se perguntou por que ela correu de volta para o fogo?", "olhos", "perto"],
+			["lio", "Eu sonho com a minha mãe. Eu caio, e ela me chama lá de cima.", "volta_1"],
+			["senhor", "E nunca se perguntou por que ela deixou você lá e voltou para o fogo?", "olhos", "perto"],
 			["lio", "Eu não falei de fogo nenhum.", "volta_2"],
-			["senhor", "A mata cheia daquilo, e nenhuma olhou dentro do oco. Acha que foi sorte?"],
+			["senhor", "A aldeia cheia daquilo, e nenhuma olhou dentro do carvalho. Acha que foi sorte?"],
 			["lio", "Sempre achei."],
 			["senhor", "Um oco daquele tamanho não nasce. Alguém o cavou, semanas antes.", "mao", "quieto"],
 			["lio", "Quem?", "lio_perto"],
@@ -708,6 +714,7 @@
 	],
 	"forjador": [
 		"Fechei o portão. Fechei... todos.",
+		"Você me chamou. Então leva. Leva isto de mim.",
 		"Esse fogo. Ouro por dentro.",
 		"Só vi um assim. Uma vez."
 	]

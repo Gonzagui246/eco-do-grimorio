@@ -1,10 +1,31 @@
-# Pausado em 24/12, 08h30: LER PRIMEIRO
+# PRÓXIMO PASSO (24/12, tarde): COMEÇAR POR AQUI
+
+O Guilherme viu os vídeos do capítulo sem poderes e pediu a história mais bem contada. Texto inteiro no fim de `contexto/PEDIDOS.md`; decisões no fim de `contexto/DECISOES.md`. Só o passo 1 foi feito.
+
+1. **Roteiro: escrito em 24/12, esperando o Guilherme aprovar.** `docs/LIO_HISTORIA_COMPLETA.md` (sétima versão: aldeias e magos mostram o desequilíbrio, magias em equilíbrio de luz e sombra, guerra antiga do Dia e da Noite, sete magos no total, relíquia no Capítulo 3, último mago abre o castelo, pacto de amizade entre luz e trevas) e `docs/LIO_FALAS_CAPITULO_1.md` (lista do que programar no fim). **Não programar os passos 2 a 5 antes do ok dele.** Onde estes dois divergirem dos passos abaixo ou de `docs/LIO_ROTEIRO_CAPITULO_1.md`, valem eles.
+2. **Templo** (`templo.gd`, `mural_partido.gd`, `montagem.gd`): mais pedaços (hoje são 7) e mais difícil; tirar os `cap.objetivo(...)` do alto; tirar os `lio.teleportar` de `_olha`, `_visao` e `Montagem._ready`; pinturas prontas, a luz o leva andando até o pátio (`luz.conduzir`), e a cena entra quando ele chega; cada `_vulto` com a sua cor; a tomada pelas sombras discreta, com menos fala explicando.
+3. **Carvalhal** (`aldeia.gd`, `textos/escritos.json`, `textos/capitulo1.json`): o chefe passa a ser o mago do fogo, tomado pelas trevas. Papéis, desenho da menina, falas e nome do chefe contam isso. Hoje ele é um ferreiro que fechou a aldeia na praga.
+   Junto: a cena de receber o poder (magia entra no cajado, transforma Lio, texto do poder), feita como peça única para os seis.
+4. **Poderes** (`poderes.gd`, `_aprende_o_fogo` em `aldeia.gd`): cajado Fogo e Tempestade; mãos Arcano e Sangue; especial mago de luz (o avô). Sem feitiço leve e pesado: a magia sai nos golpes e melhora quando ele sobe o nível do cajado e das mãos no menu (como nos God of War antigos: uma barra por arma, cada nível libera golpes, dano e magia maior; trocar a compra de combos do `caderno.gd` por isso), mais uma conjuração especial (mago de luz). Ver as últimas linhas de `contexto/DECISOES.md`.
+5. Robô (`testes/teste_historia.gd`), testes, vídeo.
+
+# Situação em 24/12, 14h: LER PRIMEIRO
+
+**Capítulo 1 sem poderes (pedido de 24/12, 11h15): feito, aguardando o Guilherme ver.** Templo com o enigma das pinturas (`templo.gd`); aldeia com o archote (`archote.gd`) e os três braseiros que chamam o Forjador; ele entrega o fogo e só então vêm as conjurações (`aldeia.gd`, `_a_cinza_dele` e `_aprende_o_fogo`). `capitulo1.gd jogar()` zera os poderes de quem retoma antes do fim. Falta decidir com ele o destino da mãe, porque a luz agora é o avô.
+
+- Vídeos enviados a ele em 24/12: `D:\Jogo Mago\videos\lio_sem_poderes_1_templo.mp4`, `_2_aldeia` e `_3_chefe` (Lio antigo). Falta o retorno dele.
+- Testes: etapas 10 a 16 no automático e 14 a 16 jogadas pelo robô, tudo certo. Etapas 0 a 9 passaram na rodada anterior e não mudaram.
+- A melhorar: em `_na_palma` (`aldeia.gd`) o cajado cruza na frente da mão quando o fogo muda de cor; na visão do templo, o mago mais perto da câmera aparece grande e de costas.
+- Depois do retorno: juntar com o Lio novo quando ele aprovar, e então cenário, baús e runa do Capítulo 1.
+- **Ele pediu "Sempre" (24/12):** quando a conversa crescer, terminar a tarefa, salvar aqui e propor chat novo.
 
 **Ordem do Guilherme (24/12):** terminar o Lio novo no jogo e só então continuar com o cenário. O Lio novo é feito em outra conversa (`D:\Jogo Mago\Lio_Novo`, ramo `lio-novo`, nuvem `claude/project-thread-is7prx`); não mexer nele aqui.
 
-**Nesta pasta há trabalho sem commit:** o senhor em pessoa na casa dele (`assets/characters/senhor/`, `scripts/historia/senhor.gd`, `cenas/conversa.gd`, `casa_velho.gd`, `volta.gd`, textos). As etapas 4, 5, 7 a 9, 13 e 14 passaram no robô antes dos últimos ajustes; a 6 não foi rodada depois do senhor. Falta: olhar as fotos dos planos corrigidos da conversa; jogar com a mudança do `player_animator.gd` (a árvore agora avança sempre à mão, para o gesto não recomeçar quando o ritmo muda); rodar os testes; commit e push.
+**Nada pendente nesta pasta:** em 24/12 o sonho novo e o senhor em pessoa na casa dele foram salvos no ramo; a história inteira (etapas 0 a 16) passou no teste automático.
 
 **Para juntar com o `lio-novo`:** conflito previsto em `contexto/PEDIDOS.md` e `contexto/DECISOES.md` (os dois lados acrescentaram linhas), e `player_animator.gd` foi mexido dos dois lados.
+
+**Sonho novo: feito em 24/12** (`docs/LIO_SONHO_NOVO.md`, "Como ficou no jogo") e **aprovado pelo Guilherme**: não mudar sem ele pedir. Foi salvo junto o senhor refeito, que passou nos testes mas ainda não foi conferido em foto depois dos últimos acertos (câmeras de `conversa.gd`, vapor, altura da sopa).
 
 **Depois, cenário do Capítulo 1:** abrir os lugares de luta para 25 a 28 m livres (margem do lago tem cerca de 9 m, clareira da aldeia 12 m, praça 27 m, medidos na outra conversa), porque os feitiços alcançam de 8 a 16 m. Antes do cenário, o sonho novo (`docs/LIO_SONHO_NOVO.md`), que substitui o de mãos dadas. Junto com o cenário entram os baús do Capítulo 1 (poção, experiência e a primeira Runa da Vida), os preços novos dos combos e os limites de cura: `docs/LIO_MERCADOR_BAUS_E_ARTEFATOS.md`. Os outros reinos e o mercador continuam para depois.
 
@@ -95,11 +116,7 @@ Cada trecho é um arquivo em `scripts/historia/`, no molde de `inverno.gd` (rece
 
 **6. Cabana.** A porta abre sozinha quando a luz entra e as velas acendem (`jornada.acender_velas(true, 2.0)`). Lio: "Outra casa vazia. E as mesmas letras da minha." Examinar mesa, estante, baú (moedas e ervas) e o **manual**: mostra o terceiro gesto, que falta no mural destruído, e a frase "Primeiro acalme o peito. Depois dê forma. Só então solte." Voz: "Eu vou lhe ajudar."
 
-**7. Templo** (`templo.gd`, hora "templo"). Subida com a luz. Os dois murais ensinam o 1º gesto (mão no peito) e o 2º (mãos em volta de um círculo); o terceiro está destruído e está no manual.
-- Voz: "Se concentre! Você verá o que ainda não vê." Segurar o botão direito: a respiração fica leve e aparecem os cinco magos dourados treinando nos bonecos.
-- "Como pode? Como eles fazem isso?" / "Todo aquele que encontra a sua potência interior, consegue conjurar feitiços." / "Eu consigo conjurar feitiços?" / "Somente quem conjura feitiços, pode me ver e ter essas visões."
-- Teclas 1, 2 e 3 fazem os gestos. Ordem errada, ou rápido demais: só fumaça e o gesto queimou. Duas falhas são da história; na terceira tentativa certa sai o feixe de fogo pelas mãos e acerta o boneco. "Você conseguiu!"
-- O boneco continua queimando e o fogo cresce: ele tem 12 s para apagar (E, quatro vezes, gesto abafa). Fim do Capítulo 1.
+**7. Templo** (`templo.gd`, `mural_partido.gd`, `montagem.gd`, hora "templo"), refeito em 24/12: sem poderes. Sete pedaços de pintura no chão (E ergue, a luz ronda o que falta); diante de cada parede abre a montagem (mouse leva, clique pega e solta, roda vira). Com as três prontas vem a visão, a luz conta e pede que ele a siga. O terceiro mago inteiro é `texturas/afresco/perdido.jpg` (`afresco.py inteiro`).
 
 **8. Sonho jogável** (por último): menino segue a mãe pela aldeia em chamas até o carvalho.
 

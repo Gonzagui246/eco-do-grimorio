@@ -1,12 +1,7 @@
-## O templo dos magos de luz: as pinturas mostram dois gestos, o livro da cabana mostra o terceiro, e quem já morreu ensina a ordem.
-## Os gestos ficam nas teclas 1, 2 e 3, fora da ordem: só as paredes dizem qual vem primeiro.
+## O templo dos magos: as pinturas estão quebradas e os pedaços, caídos pelo pátio e pela nave. Montadas as três, o lugar lembra o que viu.
+## O Lio não aprende nada aqui e sai sem poder nenhum: só vê, escuta e segue a luz.
 class_name Templo
 extends Node
-
-const GESTOS := {"arma_cajado": "palma", "arma_maos": "peito", "gesto_3": "circulo"}      ## tecla -> gesto
-const ORDEM := ["peito", "circulo", "palma"]
-const APAGA := 12.0                     ## segundos para abafar o fogo do boneco
-const MAGOS := [[Vector3(-3.4, 0, -1.6), 0.6], [Vector3(3.6, 0, -1.9), -0.5], [Vector3(-5.6, 0, 1.6), 1.1], [Vector3(5.9, 0, 1.4), -1.0], [Vector3(0.3, 0, -3.6), 0.05]]
 
 const NO_BAU := {
 	"mirante": {"itens": [["erva", 2]], "experiencia": 60},
@@ -17,23 +12,21 @@ const NA_SUBIDA := {
 	"patamar_1": {"volta": Vector3(1.6, 0, 5.0), "ondas": [["vulto", "vulto"]], "de": [Vector3(1.4, 0, -6.0), Vector3(-3.4, 0, -4.0)]},
 	"patamar_2": {"volta": Vector3(-3.4, 0, 5.4), "ondas": [["caminhante_casca", "vulto"], ["caminhante", "vulto"]], "de": [Vector3(-1.4, 0, -7.0), Vector3(3.6, 0, -4.6)]},
 }
-## A primeira luta com o fogo das mãos: enquanto houver pira apagada, o escuro daquele canto manda mais.
-const NAS_PIRAS := [["vulto", "vulto"], ["caminhante", "vulto"], ["caminhante_casca", "caminhante"], ["vulto", "caminhante", "vulto"]]
-const CLARAO := 6.5                     ## até onde uma pira que acende empurra as sombras
-
-signal _fez(certo: bool)
+const GESTO := {"mural_cajado": "fogo_peito", "mural_capuz": "fogo_circulo", "mural_perdido": "fogo_palma"}      ## o corpo dele repete o que vê
+const MAGOS := [[Vector3(-3.6, 0, -0.6), 0.9], [Vector3(3.8, 0, -0.9), -0.9], [Vector3(-5.8, 0, 1.8), 1.2], [Vector3(6.0, 0, 1.6), -1.2]]
+const DO_MEIO := Vector3(0.0, 0, -3.4)       ## onde fica o que não se deixou tomar
+const DO_CAPUZ := Vector3(3.6, 0, -5.8)
+const ROXO := Color(0.40, 0.10, 1.0)
 
 var cap: Capitulo1
 var _mapa: RegiaoMapa
 var _runas: RunasDoCaminho
-var _magos: Array[GiganteLuz] = []
-var _ensina := false
-var _pode := false
-var _feitos: Array[String] = []
-var _ocupado := false
 var _bonecos: Array[BonecoTreino] = []
-var _respira := 0.0
-var nas_piras := false                  ## a luta em que só o fogo das mãos resolve
+var mural: MuralPartido
+var achados: Array[String] = []         ## pedaços que a luz já ergueu e ainda não estão na parede
+var vistos: Array[String] = []          ## pinturas inteiras outra vez
+var seguindo := false                   ## a visão acabou e a luz o espera
+var _magos: Array[GiganteLuz] = []
 
 @onready var mundo: Mundo = cap.mundo
 @onready var lio: PlayerController = cap.lio
@@ -58,18 +51,15 @@ func _entra() -> void:
 		_bonecos.append(b)
 	for n: String in _mapa.baus:
 		cap.bau(_mapa.baus[n], NO_BAU[n])
-	for n: String in ["folha_subida", "folha_piras"]:
-		var papel := cap.coisa(n, _mapa.lugares[n], 1.7, "", "Ler")
-		papel.usado.connect(func() -> void: await cap.aldeia._ler(n, "li_" + n.trim_prefix("folha_")))
+	var papel := cap.coisa("folha_subida", _mapa.lugares.folha_subida, 1.7, "", "Ler")
+	papel.usado.connect(func() -> void: await cap.aldeia._ler("folha_subida", "li_subida"))
 
 
 func templo(_retomou: bool) -> void:
 	await _entra()
 	var l := _mapa.lugares
 	var volta: Vector3 = l.entrada
-	if cap.feito("murais"):
-		volta = l.patio + Vector3(0, 0, 6.0)
-	elif cap.feito("patamar_2"):
+	if cap.feito("patamar_2"):
 		volta = l.patamar_2
 	elif cap.feito("patamar_1"):
 		volta = l.patamar_1
@@ -79,21 +69,11 @@ func templo(_retomou: bool) -> void:
 	cap.volta_ao_jogo("templo", cap.no_chao(volta + Vector3.UP), (c[mini(i + 3, c.size() - 1)] - c[i]) * Vector3(1, 0, 1))
 	cap.acender_luz(c[mini(i + 3, c.size() - 1)] + Vector3(0, 1.6, 0))
 	_runas.luz = cap.luz
-	if not cap.feito("murais"):
-		await _sobe(l)
-		await _paredes(l)
-		cap.marcar("murais")
-	if not cap.feito("fogo"):
-		await _visoes(l)
-		await _aprende(l)
-		await _apaga_o_fogo()
-		cap.marcar("fogo")
-	Progresso.maos = true
-	Progresso.salvar()
-	cap.combate.travado = false
-	await _ensina_a_soltar()
-	await _as_piras(l)
-	await _despede(l)
+	_quebra()
+	await _sobe(l)
+	await _paredes(l)
+	await _visao(l)
+	await _segue(l)
 
 
 func _indice(onde: Vector3) -> int:
@@ -131,25 +111,95 @@ func _sobe(l: Dictionary) -> void:
 	cap.pensar("subida")
 	await cap.ate(func() -> bool: return lio.global_position.distance_to(l.patio) < 7.5)
 	cap.pensar("templo")
-	cap.luz.passear([l.patio + Vector3(0, 1.8, -3.0), l.templo + Vector3(0, 2.2, 2.0), l.altar + Vector3(0.0, 1.3, 0.4)] as Array[Vector3], 7.0)
 
 
-## Dois gestos nas paredes; o terceiro, só no livro.
+## Os pedaços no chão e as três pinturas à espera deles.
+func _quebra() -> void:
+	mural = MuralPartido.new()
+	_mapa.add_child(mural)
+	mural.montar(_mapa)
+	for n: String in MuralPartido.PECAS:
+		var chao := cap.no_chao(MuralPartido.PECAS[n].chao)
+		mural.cair(n, chao)
+		var i := cap.coisa("pedaco_" + n, chao + Vector3(0, 0.3, 0), 1.7, "abaixar", "Erguer")
+		i.usado.connect(func() -> void:
+			if not i.ativo:
+				return
+			i.ativo = false
+			await _ergue(n))
+
+
+## Ele só chega a tocar: quem levanta o pedaço é a luz.
+func _ergue(n: String) -> void:
+	var m := mural.peca(n)
+	cap.luz.falar()
+	Sons.tocar("luz_surge", m.global_position, -10.0, 1.4)
+	EfeitosGolpe.faiscas(mundo, m.global_position, Vector3.UP, LuzGuia.COR, 24, 1.4, 0.010, 70.0)
+	var t := create_tween()
+	t.tween_property(m, "position", m.position + Vector3(0, 1.15, 0), 0.9).set_trans(Tween.TRANS_SINE)
+	t.parallel().tween_property(m, "rotation", Vector3(-0.3, m.rotation.y + 0.8, 0.0), 0.9)
+	var de := m.position + Vector3(0, 1.15, 0)
+	t.tween_method(func(k: float) -> void:
+		m.global_position = de.lerp(cap.luz.global_position, k)
+		m.scale = Vector3.ONE * maxf(0.03, 1.0 - k), 0.0, 1.0, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	await t.finished
+	m.visible = false
+	achados.append(n)
+	if achados.size() + mural.no_lugar.size() == 1:
+		cap.pensar("pedaco")
+
+
 func _paredes(l: Dictionary) -> void:
 	cap.objetivo("murais")
-	var vistos := {}
-	for a: Array in [["mural_cajado", "fogo_peito"], ["mural_capuz", "fogo_circulo"], ["mural_perdido", ""]]:
-		var onde: Vector3 = l[a[0]]
-		var i := cap.coisa("ver_" + a[0], Vector3(onde.x, lio.global_position.y + 1.2, onde.z), 2.6, "", "Olhar a pintura")
+	for p: String in MuralPartido.PAINEIS:
+		var onde: Vector3 = l[p]
+		var i := cap.coisa("ver_" + p, Vector3(onde.x, cap.no_chao(Vector3(onde.x, 11.4, onde.z + 1.2)).y + 1.2, onde.z), 2.6, "", "Olhar a pintura")
 		i.usado.connect(func() -> void:
-			if vistos.has(a[0]) or cena.ativa:
+			if p in vistos or cena.ativa or Montagem.aberta or not lio.controlavel:
 				return
-			vistos[a[0]] = true
+			if achados.is_empty():
+				cap.pensar("mural_quebrado")
+				return
+			cap.calar()
+			var m := Montagem.abrir(cap, mural, p, achados)
+			await m.saiu
+			achados.assign(achados.filter(func(n: String) -> bool: return not n in mural.no_lugar))
+			if not mural.completo(p):
+				cap.pensar("falta_pedaco")
+				return
 			i.ativo = false
-			await _olha(onde, a[1], a[0]))
-	cap.coisa("mural_circulo", l.mural_circulo - Vector3(0, 0.8, 0), 2.6, "")
-	await cap.ate(func() -> bool: return vistos.size() >= 3 and not cena.ativa)
+			await _olha(onde, GESTO[p], p)
+			vistos.append(p))
+	cap.coisa("mural_circulo", l.mural_circulo - Vector3(0, 0.8, 0), 2.2, "")
+	_mostra(l)
+	await cap.ate(func() -> bool: return vistos.size() == 3 and not cena.ativa)
+	cap._coisas.mural_circulo.ativo = false
 	await cap.espera(0.6)
+
+
+## A luz não aponta: ronda o que falta, e quem reparar nela acha.
+func _mostra(l: Dictionary) -> void:
+	var antes := Vector3.INF
+	while vistos.size() < 3:
+		await cap.espera(1.0)
+		if Montagem.aberta or cena.ativa:
+			antes = Vector3.INF
+			continue
+		var melhor := Vector3.INF
+		for n: String in MuralPartido.PECAS:
+			var i: Interagivel = cap._coisas["pedaco_" + n]
+			if i.ativo and i.global_position.distance_to(lio.global_position) < melhor.distance_to(lio.global_position):
+				melhor = i.global_position + Vector3(0, 1.5, 0)
+		if melhor == Vector3.INF:
+			for p: String in MuralPartido.PAINEIS:
+				if not p in vistos and l[p].distance_to(lio.global_position) < melhor.distance_to(lio.global_position):
+					melhor = l[p] + Vector3(0, 1.0, 1.3)
+		if melhor != Vector3.INF and melhor.distance_to(antes) > 0.5:
+			antes = melhor
+			var aqui := cap.luz.global_position
+			var alto := (aqui + melhor) * 0.5
+			alto.y = maxf(aqui.y, melhor.y) + 0.5
+			cap.luz.passear([alto, melhor] as Array[Vector3], clampf(aqui.distance_to(melhor) * 0.28, 1.2, 5.0))
 
 
 ## Diante da pintura, o corpo dele repete o que vê.
@@ -164,12 +214,12 @@ func _olha(onde: Vector3, gesto: String, pensa: String) -> void:
 	acesa.light_energy = 0.0
 	acesa.light_volumetric_fog_energy = 0.2
 	mundo.add_child(acesa)
+	cap.luz.passear([onde + Vector3(2.3, 1.5, 2.2)] as Array[Vector3], 1.4)
 	acesa.global_position = onde + fora * 1.7 + Vector3(0.7, 0.7, 0)
 	create_tween().tween_property(acesa, "light_energy", 2.6, 1.8)
 	cena.plano(onde + fora * 4.3 + Vector3(0.9, 0.05, 0), onde + Vector3(0, 0.05, 0), onde + fora * 3.5 + Vector3(0.6, 0.2, 0), onde + Vector3(0, 0.22, 0), 7.0, 50, 44)
 	await cena.espera(1.1)
-	if gesto != "":
-		lio.animador.tocar(gesto)
+	lio.animador.tocar(gesto)
 	for t: String in cap.textos.pensamentos[pensa]:
 		await cena.fala(t, 0.4)
 	cena.termina()
@@ -177,318 +227,149 @@ func _olha(onde: Vector3, gesto: String, pensa: String) -> void:
 	some.tween_property(acesa, "light_energy", 0.0, 2.5)
 	some.tween_callback(acesa.queue_free)
 
-
-## Quem já esteve aqui: cinco corpos de luz que aparecem quando ele respira.
-func _visoes(l: Dictionary) -> void:
-	cap.luz.passear([l.templo + Vector3(0, 2.4, 3.0), l.patio + Vector3(0.0, 1.9, -4.2)] as Array[Vector3], 4.0)
-	await cap.espera(3.0)
-	cap._voz("concentre", "voz_2")
-	cap.objetivo("concentrar")
-	tela.licao("Respirar", "segure o botão direito, no pátio", "")
-	cap.combate.travado = true
-	_respira = 0.0
-	while _respira < 2.6:
-		await get_tree().physics_frame
-		var pode := Input.is_action_pressed("foco") and lio.controlavel and lio.global_position.distance_to(l.patio) < 9.5
-		_respira = maxf(0.0, _respira + get_physics_process_delta_time() * (1.0 if pode else -1.4))
-		lio.camera.aperto = smoothstep(0.0, 2.6, _respira)
-	tela.fecha_licao()
+## As três inteiras: o círculo da parede do fundo acende, e o pátio volta a ser o que era numa noite antiga.
+func _visao(l: Dictionary) -> void:
+	cena.comeca()
 	cap.objetivo("")
-	Sons.tocar("travessia", l.patio, -8.0, 0.8)
+	var c: Vector3 = l.mural_circulo
+	cap.luz.passear([c + Vector3(0.0, 0.6, 1.6), c + Vector3(0, 0.15, 0.35)] as Array[Vector3], 3.0)
+	lio.teleportar(cap.no_chao(c + Vector3(1.7, -1.0, 3.4)), PI + 0.45)
+	cena.plano(c + Vector3(2.6, -0.5, 5.2), c + Vector3(0.1, -0.2, 0), c + Vector3(1.4, -0.3, 4.3), c + Vector3(0, -0.05, 0), 5.2, 48, 42)
+	mural.acende(2.2, 2.6)
+	var roda := OmniLight3D.new()
+	roda.light_color = LuzGuia.COR
+	roda.omni_range = 9.0
+	roda.light_energy = 0.0
+	mundo.add_child(roda)
+	roda.global_position = c + Vector3(0, 0.1, 0.9)
+	create_tween().tween_property(roda, "light_energy", 7.0, 3.4)
+	Sons.tocar("travessia", c, -6.0, 0.7)
+	await cena.espera(3.4)
+	EfeitosGolpe.clarao(mundo, c + Vector3(0, 0, 0.5), LuzGuia.COR, 7.0, 9.0, 0.9)
+	await cena.espera(0.5)
+	tela.escurecer(1.0, 0.6)
+	await cena.espera(0.9)
+	roda.queue_free()
+	cap.luz.apagar(0.1)
+	# o pátio, naquela noite: quatro em roda, e um voltado para eles
+	for b in _bonecos:
+		b.visible = false
+	var chao := func(p: Vector3) -> Vector3: return cap.no_chao(l.patio + p + Vector3.UP * 1.5)
 	for i in MAGOS.size():
-		var g := GiganteLuz.new()
-		mundo.add_child(g)
-		g.montar(lio, 1.02)
-		g.asas = 0.0
-		g.forca = 0.62
-		g.position = cap.no_chao(l.patio + MAGOS[i][0] + Vector3.UP * 1.5)
-		g.rotation.y = MAGOS[i][1] + PI
-		g.tocar("solto_parado", 0.0)
-		_magos.append(g)
-		create_tween().tween_property(g, "surge", 1.0, 1.6).set_delay(0.35 * i)
-	_ensina = true
-	_repetem()
-	await cap.espera(2.6)
-	cena.comeca()
-	lio.camera.aperto = 0.0
-	var p := lio.global_position
-	cena.plano(l.patio + Vector3(-6.4, 1.5, 5.4), l.patio + Vector3(0.6, 1.3, -1.8), l.patio + Vector3(-4.6, 1.7, 6.0), l.patio + Vector3(0.8, 1.4, -1.8), 9.0, 52, 46)
-	await cena.fala(cap.textos.pensamentos.como_pode[0], 0.4)
-	cap.luz.falar()
-	await cena.fala(cap.textos.luz.potencia, 0.4, true)
-	cena.acompanha(lio, Vector3(0, 1.5, 0), p + Vector3(1.4, 1.5, -1.7), p + Vector3(1.0, 1.6, -1.5), 6.0, 40, 34)
-	lio.virar_para(l.patio + Vector3(0, 0, -6))
-	await cena.fala(cap.textos.pensamentos.eu_consigo[0], 0.4)
-	cap.luz.falar()
-	await cena.fala(cap.textos.luz.somente, 0.6, true)
-	cena.termina()
-
-
-## Os magos fazem os três gestos, sempre na mesma ordem, um depois do outro.
-func _repetem() -> void:
-	while _ensina and not _magos.is_empty():
-		for n: String in ["fogo_peito", "fogo_circulo", "fogo_palma"]:
-			for k in _magos.size():
-				if is_instance_valid(_magos[k]):
-					_magos[k].tocar(n, 0.3)
-			await cap.espera(lio.animador.duracao(n) + 0.1)
-		for g in _magos:
-			if is_instance_valid(g):
-				g.tocar("solto_parado", 0.5)
-		await cap.espera(2.2)
-
-
-## 1, 2 e 3 são os gestos, fora da ordem. Certo da primeira vez, sai só uma faísca; da segunda, sai tudo.
-func _aprende(l: Dictionary) -> void:
-	cap.objetivo("gestos")
-	tela.licao("Conjurar", "1  mão aberta\n2  mão no peito\n3  mãos em círculo", "")
-	var certas := 0
-	_feitos.clear()
-	_pode = true
-	while certas < 2:
-		var certo: bool = await _fez
-		if certo:
-			certas += 1
-			if certas == 1:
-				cap.pensar("quase")
-				BolaRapida.piscar(mundo, _mao())
-				Sons.tocar("fogo_junta", lio.global_position, -4.0, 1.3)
-		else:
-			_fumaca()
-			lio.animador.tocar("queimou")
-			cap.pensar("queimou")
-	_pode = false
-	tela.fecha_licao()
-	cap.objetivo("")
-	await _o_primeiro_fogo(l)
-
-
-## O meio das duas palmas, um pouco à frente delas.
-func _mao() -> Vector3:
-	var e: Skeleton3D = lio.visual.find_children("*", "Skeleton3D", true, false)[0]
-	var p := Vector3.ZERO
-	for n: String in ["LeftHand", "RightHand"]:
-		p += (e.global_transform * e.get_bone_global_pose(e.find_bone(n))).origin * 0.5
-	return p + Vector3(sin(lio.rumo), 0, cos(lio.rumo)) * 0.24
-
-
-func _fumaca() -> void:
-	var f := Caminhante.fumaca(18, 0.12)
-	Efeitos.uma_vez(mundo, f, 1.6)
-	f.global_position = _mao()
-	Sons.tocar("sombra_estoura", lio.global_position, -14.0, 1.6)
-
-
-func _unhandled_input(e: InputEvent) -> void:
-	if not _pode or _ocupado or not lio.controlavel:
-		return
-	for a: String in GESTOS:
-		if e.is_action_pressed(a):
-			gesto(GESTOS[a])
-
-
-func gesto(g: String) -> void:
-	if _ocupado or not _pode:
-		return
-	_ocupado = true
-	var nome := "fogo_" + g
-	lio.animador.tocar(nome)
-	var s := lio.animador.duracao(nome)
-	Sons.tocar("respira", lio.global_position, -8.0, 0.9 + 0.12 * _feitos.size())
-	await cap.espera(s * 0.72)
-	_feitos.append(g)
-	var n := _feitos.size()
-	_ocupado = false
-	if ORDEM[n - 1] != g:
-		_feitos.clear()
-		_fez.emit(false)
-	elif n == ORDEM.size():
-		_feitos.clear()
-		_fez.emit(true)
-
-
-## O fogo sai pelas mãos dele, com uma cor que ninguém explica.
-func _o_primeiro_fogo(l: Dictionary) -> void:
-	var b := _bonecos[1]
-	cena.comeca()
-	_ensina = false
-	var alvo := b.global_position
-	var pe := cap.no_chao(alvo + Vector3(5.0, 1.0, -0.6))
-	lio.teleportar(pe, atan2(alvo.x - pe.x, alvo.z - pe.z))
-	var f := (alvo - pe).normalized()
-	var r := f.cross(Vector3.UP)
-	cena.plano(pe + f * 1.9 + r * 0.7 + Vector3(0, 1.35, 0), pe + Vector3(0, 1.35, 0), pe + f * 1.5 + r * 0.5 + Vector3(0, 1.4, 0), pe + Vector3(0, 1.4, 0), 3.2, 40, 34)
-	lio.animador.tocar("feitico")
-	var s := lio.animador.duracao("feitico")
-	var bola := BolaFogo.new()
-	mundo.add_child(bola)
-	var clarao := OmniLight3D.new()
-	clarao.light_color = Color(1.0, 0.66, 0.24)
-	clarao.omni_range = 7.0
-	clarao.light_energy = 0.0
-	mundo.add_child(clarao)
-	Sons.tocar("fogo_junta", pe, -2.0)
-	var t := 0.0
-	var virou := false
-	while t < s * 0.70:
-		await get_tree().process_frame
-		t += get_process_delta_time()
-		var k := smoothstep(0.1, 1.0, t / (s * 0.70))
-		bola.forca = k
-		bola.abre = 0.5 + 1.5 * k
-		bola.scale = Vector3.ONE * (0.6 + 1.1 * k)
-		bola.global_position = _mao()
-		clarao.global_position = bola.global_position
-		clarao.light_energy = 4.5 * k * (0.9 + 0.1 * sin(t * 31.0))
-		if not virou and t > s * 0.44:
-			virou = true
-			cena.plano(pe - f * 2.5 - r * 1.15 + Vector3(0, 1.75, 0), alvo + Vector3(0, 1.15, 0), pe - f * 2.9 - r * 1.3 + Vector3(0, 1.95, 0), alvo + Vector3(0, 1.15, 0), 4.0, 52, 47)
-	clarao.queue_free()
-	bola.queue_free()
-	lio.camera.tremer(0.03)
-	Sons.tocar("fogo_lanca", pe, 2.0)
-	FeiticoFogo.lancar(mundo, _mao(), alvo + Vector3(0, 1.1, 0), lio, b, 1.7, 10)
-	await cena.espera(0.75)
-	_queima(b)
+		_magos.append(_vulto(chao.call(MAGOS[i][0]), MAGOS[i][1] + PI, 1.35, 0.55))
+	var meio := _vulto(chao.call(DO_MEIO), 0.0, 1.75, 0.9)
+	var aqui: Vector3 = chao.call(DO_MEIO)
+	lio.teleportar(chao.call(Vector3(-0.4, 0, 3.6)), PI)
+	for g in _magos + [meio]:
+		create_tween().tween_property(g, "surge", 1.0, 1.8)
+	Sons.musica("quietude", -9.0, 2.0)
+	cena.plano(l.patio + Vector3(-5.6, 1.35, 7.0), l.patio + Vector3(0.4, 1.4, -2.0), l.patio + Vector3(-3.6, 1.7, 7.4), l.patio + Vector3(0.4, 1.5, -2.4), 9.5, 52, 45)
+	tela.escurecer(0.0, 1.4)
+	await cena.espera(1.8)
+	await cena.fala(cap.textos.pensamentos.visao[0], 0.2)
+	# os três gestos das paredes, um depois do outro, todos juntos
+	for n: String in ["fogo_peito", "fogo_circulo", "fogo_palma"]:
+		for g in _magos + [meio]:
+			g.tocar(n, 0.3)
+		await cena.espera(lio.animador.duracao(n) + 0.05)
+	# por trás do Lio: o do meio ergue a mão, e a dele sobe junto
+	for g in _magos + [meio]:
+		g.tocar("solto_parado", 0.5)
+	cena.plano(lio.global_position + Vector3(1.15, 1.75, 1.9), aqui + Vector3(0, 1.9, 0), lio.global_position + Vector3(0.95, 1.60, 1.5), aqui + Vector3(0, 2.0, 0), 6.5, 40, 35)
+	await cena.espera(1.0)
+	meio.tocar("fogo_palma", 0.3)
+	lio.animador.tocar("fogo_palma")
+	await cena.fala(cap.textos.pensamentos.visao[1], 0.6)
+	# o do capuz chega por trás e leva um por um
+	var capuz := _vulto(chao.call(DO_CAPUZ), -0.5, 1.85, 0.0, ROXO)
+	capuz.surge = 1.0
+	create_tween().tween_property(capuz, "forca", 0.75, 1.2)
+	Sons.musica("", 0, 1.0)
+	Sons.tocar("sombra_passo", capuz.global_position, 4.0, 0.5)
+	cena.plano(l.patio + Vector3(-6.6, 1.2, 4.6), l.patio + Vector3(1.2, 1.6, -3.6), l.patio + Vector3(-5.6, 1.1, 5.0), l.patio + Vector3(1.4, 1.7, -3.8), 7.0, 50, 44)
+	await cena.espera(1.6)
+	capuz.tocar("fogo_circulo", 0.3)
 	for g in _magos:
-		create_tween().tween_property(g, "forca", 0.0, 1.6)
-	await cena.espera(1.2)
-	cap.luz.falar()
-	await cena.fala(cap.textos.luz.conseguiu, 0.2, true)
-	for g in _magos:
+		create_tween().tween_property(g, "forca", 0.0, 0.5)
+		EfeitosGolpe.faiscas(mundo, g.global_position + Vector3.UP * 1.3, (capuz.global_position - g.global_position).normalized() + Vector3.UP * 0.2, ROXO, 40, 6.0, 0.016, 22.0)
+		Sons.tocar("sombra_estoura", g.global_position, -3.0, 0.8)
+		await cena.espera(0.62)
+	# o do meio abre as asas, e a luz dele se fecha num ponto antes que a tomem
+	meio.tocar("feitico", 0.25)
+	create_tween().tween_property(meio, "abre", 1.0, 1.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	create_tween().tween_property(meio, "asas", 1.0, 0.8)
+	create_tween().tween_property(meio, "forca", 2.2, 1.6)
+	Sons.tocar("luz_surge", aqui, 4.0, 0.8)
+	cena.plano(aqui + Vector3(-2.8, 0.6, 6.4), aqui + Vector3(0.3, 2.5, 0), aqui + Vector3(-2.1, 0.7, 5.4), aqui + Vector3(0.2, 2.3, 0), 3.6, 56, 48)
+	await cena.espera(2.0)
+	EfeitosGolpe.clarao(mundo, aqui + Vector3.UP * 1.6, LuzGuia.COR, 11.0, 14.0, 1.1)
+	EfeitosGolpe.onda(mundo, aqui, 8.0, LuzGuia.COR, 1.0)
+	create_tween().tween_property(capuz, "forca", 0.0, 0.3)
+	create_tween().tween_property(meio, "scale", Vector3.ONE * 0.05, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	create_tween().tween_property(meio, "position", aqui + Vector3.UP * 1.55, 0.5)
+	await cena.espera(0.5)
+	tela.escurecer(1.0, 0.25)
+	await cena.espera(0.9)
+	for g in _magos + [meio, capuz]:
 		g.queue_free()
 	_magos.clear()
+	# o pátio de hoje, vazio; no lugar dele, na mesma altura, está ela
+	cap.luz.colocar(aqui + Vector3.UP * 1.55)
+	cap.luz.acender(0.6)
+	lio.animador.soltar()
+	for b in _bonecos:
+		b.visible = b.global_position.distance_to(l.patio) > 4.5      # os do meio da roda não ficam entre ele e a luz
+	var p := lio.global_position
+	cena.plano(p + Vector3(1.0, 1.70, 2.1), aqui + Vector3(0, 1.45, 0), p + Vector3(0.8, 1.68, 1.7), aqui + Vector3(0, 1.5, 0), 9.0, 42, 38)
+	tela.escurecer(0.0, 1.2)
+	await cena.espera(2.4)
+	var luz: Dictionary = cap.textos.luz
+	var pensa: Array = cap.textos.pensamentos.visao
+	await cena.fala(pensa[2], 0.4)
+	cap.luz.falar()
+	await cena.fala(luz.quem_era, 0.5, true)
+	cena.acompanha(lio, Vector3(0, 1.52, 0), p + Vector3(0.85, 1.55, -1.6), p + Vector3(0.62, 1.58, -1.35), 7.0, 36, 32)
+	await cena.fala(pensa[3], 0.3)
+	cap.luz.falar()
+	await cena.fala(luz.os_outros, 0.4, true)
+	cena.plano(p + Vector3(-1.2, 1.5, 1.7), aqui + Vector3(0, 1.5, 0), p + Vector3(-0.9, 1.55, 1.2), aqui + Vector3(0, 1.55, 0), 9.0, 44, 38)
+	cap.luz.falar()
+	await cena.fala(luz.o_fogo, 0.4, true)
+	cap.luz.falar()
+	await cena.fala(luz.venha_comigo, 0.5, true)
+	cena.acompanha(lio, Vector3(0, 1.55, 0), p + Vector3(-0.75, 1.6, -1.35), p + Vector3(-0.62, 1.6, -1.2), 5.0, 32, 29)
+	await cena.fala(pensa[4], 0.6)
 	cena.termina()
-	lio.camera.yaw = atan2(-f.x, -f.z)
+	lio.camera.yaw = 0.0
 
 
-var _chamas: Array[Node] = []
-var _fogo := 0.0
+## Corpo de luz de quem já esteve aqui.
+func _vulto(onde: Vector3, giro: float, escala: float, forca: float, cor := Color.TRANSPARENT) -> GiganteLuz:
+	var g := GiganteLuz.new()
+	mundo.add_child(g)
+	g.montar(lio, escala)
+	g.asas = 0.0
+	g.forca = forca
+	g.position = onde
+	g.rotation.y = giro
+	g.tocar("solto_parado", 0.0)
+	if cor.a > 0.0:
+		g._corpo.set_shader_parameter("cor", cor)
+		g._pena.set_shader_parameter("cor", cor)
+		g._luz.light_color = cor
+	return g
 
 
-func _queima(b: BonecoTreino) -> void:
-	for i in 3:
-		var c := Efeitos.chamas(26, 0.8, Vector2(0.30, 0.50), 0.9, 0.22, 0.32)
-		b.add_child(c)
-		c.position = Vector3(0, 0.5 + 0.55 * i, 0)
-		_chamas.append(c)
-	var l := OmniLight3D.new()
-	l.light_color = Color(1.0, 0.58, 0.20)
-	l.omni_range = 8.0
-	l.light_energy = 2.6
-	l.position = Vector3(0, 1.4, 0.4)
-	b.add_child(l)
-	_chamas.append(l)
-
-
-func _apaga_o_fogo() -> void:
-	var b := _bonecos[1]
-	cap.objetivo("apagar")
-	_fogo = 1.0
-	cap.pensar("apaga")
-	var i := cap.coisa("abafar", b.global_position + Vector3(0, 0.9, 0), 1.9, "", "Abafar o fogo")
-	var vezes := [0]
-	i.usado.connect(func() -> void:
-		if _ocupado:
-			return
-		_ocupado = true
-		i.ativo = false
-		lio.animador.tocar("abafa")
-		await cap.espera(lio.animador.duracao("abafa") * 0.42)
-		vezes[0] += 1
-		_fogo = 1.0 - vezes[0] / 3.0
-		Sons.tocar("sombra_estoura", b.global_position, -12.0, 1.5)
-		for c in _chamas:
-			if c is GPUParticles3D:
-				c.amount_ratio = maxf(0.05, _fogo)
-			elif c is OmniLight3D:
-				c.light_energy = 2.6 * _fogo
-		await cap.espera(lio.animador.duracao("abafa") * 0.40)
-		_ocupado = false
-		i.ativo = vezes[0] < 3)
-	var t := 0.0
-	while vezes[0] < 3:
-		await get_tree().physics_frame
-		t += get_physics_process_delta_time()
-		if t > APAGA and vezes[0] == 0:
-			t = 0.0
-			cap.pensar("apaga")
-	i.ativo = false
-	for c in _chamas:
-		if c is GPUParticles3D:
-			c.emitting = false
-		else:
-			c.queue_free()
-	_chamas.clear()
+## Ela pediu que ele a seguisse, e espera na beira do pátio.
+func _segue(l: Dictionary) -> void:
+	seguindo = true
+	cap.objetivo("luz")
+	cap.luz.passear([l.patio + Vector3(-3.0, 1.9, -1.6), l.patio + Vector3(-7.6, 1.8, 0.6)] as Array[Vector3], 5.0)
+	await cap.ate(func() -> bool: return lio.global_position.distance_to(l.patio + Vector3(-6.4, 0, 0.6)) < 2.2)
 	cap.objetivo("")
-
-
-## Ele já tem nas mãos o que não sabe explicar. Falta soltar de propósito.
-func _ensina_a_soltar() -> void:
-	await cap.espera(1.0)
-	cap.pensar("saiu_de_mim")
-	await cap.espera(6.0)
-	var t: Array = cap.textos.licoes.explosao
-	tela.licao(t[0], t[1], t[2])
-	if not lio.luta_com_as_maos():
-		lio.guardar_cajado(true)
-	var esperou := 0.0
-	while not (lio.estados.atual == PlayerStateMachine.State.CAST and cap.combate.magia._qual == "explosao") and esperou < 25.0:
-		await get_tree().physics_frame
-		esperou += get_physics_process_delta_time()
-	tela.fecha_licao()
-	await cap.espera(2.4)
-
-
-## O fogo dele chamou o que dormia na encosta. As quatro piras só pegam com as mãos; acesas todas, nada passa da beira do pátio.
-func _as_piras(l: Dictionary) -> void:
-	var piras: Array = _mapa.braseiros.values()
-	var acesas := func() -> int: return piras.filter(func(b: CoisasDoFogo.Braseiro) -> bool: return b.aceso).size()
-	for b: CoisasDoFogo.Braseiro in piras:
-		b.acendeu.connect(func(_n: String) -> void: _pira_acendeu(b, l, acesas.call()))
-	cap.luz.passear([l.patio + Vector3(0, 2.6, -7.0), l.templo + Vector3(0, 3.0, 2.0)] as Array[Vector3], 3.0)
-	Sons.tocar("rosnado", l.patio + Vector3(0, 0, 16.0), 0.0, 0.8)
-	cap.pensar("chamou")
-	await cap.espera(1.8)
-	cap.objetivo("piras")
-	nas_piras = true
-	var vez := 0
-	while acesas.call() < 4:
-		var de: Array = piras.filter(func(b: CoisasDoFogo.Braseiro) -> bool: return not b.aceso).map(func(b: CoisasDoFogo.Braseiro) -> Vector3:
-			return cap.no_chao(b.position + Vector3(signf(b.position.x - l.patio.x) * 1.2, 1.0, 0)))
-		var b := Batalha.criar(cap, cap.no_chao(l.patio + Vector3(0, 1, 4.0)), Vector3(0, 0, -1), _mapa.fora)
-		await b.lutar([NAS_PIRAS[mini(vez, NAS_PIRAS.size() - 1)]], de)
-		vez += 1
-		if acesas.call() < 4:
-			if vez == 2:
-				cap.pensar("piras_faltam")
-			await cap.espera(4.0)
-	nas_piras = false
-	cap.objetivo("")
-	Sons.tocar("luz_surge", l.patio, 0.0, 0.7)
-	EfeitosGolpe.onda(mundo, l.patio + Vector3(0, 0.1, 0), 12.0, GiganteLuz.COR, 1.0, 1.0)
-	await cap.espera(1.4)
-	cap.pensar("piras_acesas")
-	await cap.espera(4.5)
-
-
-## Cada pira que pega joga longe quem estiver por perto.
-func _pira_acendeu(b: CoisasDoFogo.Braseiro, l: Dictionary, quantas: int) -> void:
-	var p := cap.no_chao(b.position)
-	EfeitosGolpe.onda(mundo, p, CLARAO, GiganteLuz.COR, 1.0, 1.0)
-	EfeitosGolpe.coluna(mundo, b.position, 0.5, 9.0, GiganteLuz.COR, 1.2)
-	lio.camera.tremer(0.04)
-	for a: Node3D in get_tree().get_nodes_in_group("criatura"):
-		if a.global_position.distance_to(p) < CLARAO:
-			a.levar_golpe("voz", p, 45, {"empurra": 6.0, "ergue": 1.6, "postura": 2.0})
-	cap.objetivo("piras" if quantas < 4 else "")
-
-
-## Lá embaixo, atrás das árvores, alguma coisa ainda queima.
-func _despede(l: Dictionary) -> void:
 	cena.comeca()
-	cap.luz.passear([l.patio + Vector3(-6.0, 2.6, 0.5), l.patio + Vector3(-9.4, 3.4, 1.4)] as Array[Vector3], 5.0)
-	cap.luz.apagar(5.0)
+	cap.luz.passear([l.patio + Vector3(-8.6, 2.0, 1.0), l.patio + Vector3(-10.4, 1.9, 1.6)] as Array[Vector3], 6.0)
+	# lá embaixo, atrás das árvores, alguma coisa ainda queima
 	var brilho := OmniLight3D.new()
 	brilho.light_color = Color(1.0, 0.42, 0.12)
 	brilho.omni_range = 34.0
@@ -508,10 +389,3 @@ func _despede(l: Dictionary) -> void:
 	tela.titulo(cap.textos.capitulo_1[0], cap.textos.capitulo_1[1], 6.0)
 	await cena.espera(6.2)
 	cena.termina()
-
-
-## Um clarão curto na palma: quase.
-class BolaRapida:
-	static func piscar(pai: Node3D, p: Vector3) -> void:
-		EfeitosGolpe.clarao(pai, p, BolaFogo.COR, 0.5, 2.2, 0.35)
-		EfeitosGolpe.faiscas(pai, p, Vector3.UP, Color(1.0, 0.70, 0.28), 22, 2.6, 0.018, 70.0)

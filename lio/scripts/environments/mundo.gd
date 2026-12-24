@@ -56,7 +56,7 @@ const ACHADOS := [
 	[Capitulo1.Etapa.LAGO, ["candeias"], []],
 	[Capitulo1.Etapa.CABANA, ["copia_carta", "manual"], []],
 	[Capitulo1.Etapa.CARVOARIA, ["folha_respiros", "folha_conta"], []],
-	[Capitulo1.Etapa.TEMPLO, ["folha_subida", "folha_piras"], []],
+	[Capitulo1.Etapa.TEMPLO, ["folha_subida"], []],
 	[Capitulo1.Etapa.ALDEIA, ["portao_cerco", "registro", "desenho_menina"], ["boneca"]],
 ]
 var caderno: Caderno

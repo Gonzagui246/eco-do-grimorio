@@ -118,12 +118,18 @@ func comecar_em(e: int, marcos: Array) -> void:
 ## Começa na etapa dada e segue até o fim.
 func jogar(desde: int) -> void:
 	_marcos_salvos(desde)
+	# o fogo só vem do mestre, no fim do capítulo: quem retoma antes disso está sem ele, mesmo numa partida gravada quando era diferente
+	if not Progresso.prova:
+		Progresso.maos = false
+		Progresso.poderes.clear()
+		Progresso.poder = ""
+		Progresso.mudou.emit()
 	for e in range(desde, Etapa.FIM):
 		if e != desde:
 			_marcos.clear()
 		_salvar(e as Etapa)
 		if e == Etapa.LAREIRA or e == Etapa.DESCANSO:
-			mundo.preparar("sonho")
+			mundo.preparar("breu")
 		examinaveis(_coisas.keys() if e >= Etapa.MANHA and e <= Etapa.PARTIDA else [])
 		if e > Etapa.TREINO:
 			for g: String in combate.liberado:
@@ -266,44 +272,21 @@ func examinaveis(nomes: Array) -> void:
 		_coisas[n].ativo = n in nomes and n in FIXAS
 
 
-## A fuga pela aldeia se joga; no oco do carvalho se vê pelos olhos do menino. Depois o Lio acorda de uma vez.
+## O breu, a aldeia em chamas e a queda (sonho_breu.gd). Depois o Lio acorda de uma vez.
 func _sonho() -> void:
 	cena.comeca()
 	tela.escurecer(1.0, 0.0)
 	Sons.ate(_vento, -60.0, 0.1)
-	await SonhoJogavel.tocar(self)
+	await SonhoBreu.tocar(self)
 	mundo.voltar_para_casa()
-	mundo.largar("sonho")
+	mundo.largar("breu")
 	mundo.atmosfera.mudar("noite")
 	mundo.casa.forca_fogo = 0.42
 	mundo.arredores.limite_z = -INF
 	mundo.arredores.acender_velho(false)
 	mundo.arredores.acender_lampiao(true)
 	lio.camera.cam.make_current()
-	await _no_oco()
 	await _acorda()
-
-
-## A chegada ao carvalho e o oco, ao vivo: dá para olhar em volta, mas não para sair.
-func _no_oco() -> void:
-	var s := Sonho.new()
-	s.mundo = mundo
-	s.ao_vivo = true
-	s.trecho(Sonho.CHEGA, Sonho.FIM)
-	mundo.add_child(s)
-	var falas: Array = textos.sonho.duplicate()
-	tela.escurecer(0.0, 0.8)
-	cena.pulou = false
-	while not s.acabou and not cena.pulou:
-		if falas and s.instante() >= falas[0][0]:
-			var f: Array = falas.pop_front()
-			tela.legenda(f[2], f[1])
-		await get_tree().process_frame
-	tela.escurecer(1.0, 0.0)
-	s.desfaz()
-	s.queue_free()
-	mundo.atmosfera.mudar("noite")
-	lio.camera.cam.make_current()
 
 
 func _acorda() -> void:

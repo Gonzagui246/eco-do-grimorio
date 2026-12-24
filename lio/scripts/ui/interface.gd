@@ -169,12 +169,12 @@ func fecha_licao() -> void:
 	_some(_licao, 0.0, 0.6)
 
 
-func cinema(sim: bool, s := 0.8) -> void:
+func cinema(sim: bool, s := 0.8, pode_pular := true) -> void:
 	var h := get_viewport().get_visible_rect().size.y * 0.105 if sim else 0.0
 	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	t.tween_property(_faixas[0], "offset_bottom", h, s)
 	t.tween_property(_faixas[1], "offset_top", -h, s)
-	t.tween_property(_pular, "modulate:a", 0.55 if sim else 0.0, s)
+	t.tween_property(_pular, "modulate:a", 0.55 if sim and pode_pular else 0.0, s)
 	if sim:
 		_objetivo.modulate.a = 0.0
 		if _t_objetivo:

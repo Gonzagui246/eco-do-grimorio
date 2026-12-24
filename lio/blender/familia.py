@@ -1,7 +1,7 @@
 """Figuras do sonho que abre o Capítulo 1: a mãe de capa e o Lio criança.
 
 Uso:   LIO_CORPO=mae python familia.py        (ou LIO_CORPO=menino)
-Saída: ../assets/characters/sonho/<mae|menino>.glb
+Saída: ../assets/characters/sonho/<mae|menino>.glb      (com LIO_ROUPA=breu: <mae|menino>_breu.glb, o sonho da lanterna)
 O corpo vem de prepara_base.py; o esqueleto e a cinemática são os mesmos do Lio.
 O rosto da mãe fica sempre na sombra do capuz: o Lio não consegue se lembrar dele.
 """
@@ -19,6 +19,7 @@ sys.path.insert(0, AQUI)
 QUEM = os.environ.setdefault('LIO_CORPO', 'mae')
 FONTES = os.environ.get('LIO_POLYHAVEN', os.path.join(AQUI, 'casa', 'polyhaven'))
 SAIDA = os.path.join(AQUI, '..', 'assets', 'characters', 'sonho')
+BREU = os.environ.get('LIO_ROUPA') == 'breu'
 TEX = os.path.join(AQUI, 'texturas')
 
 import lio_animacao as G  # noqa: E402
@@ -227,7 +228,7 @@ def cabelo(cab, mat, comp, n, capuz=False):
 
 def veste_mae():
     la = tecido('Capa', 'hessian_230_1k', (.060, .052, .047))
-    linho = tecido('Vestido', 'hessian_230_1k', (.135, .120, .102))
+    linho = tecido('Vestido', 'hessian_230_1k', (.105, .058, .034) if BREU else (.135, .120, .102))
     couro = tecido('Couro', 'brown_leather_1k', (.075, .048, .032), .8)
     corpo = L.da_base('Alvo', 'body', None, lambda c, w: w[IT].sum() > .55)
     man = L.manequim()
@@ -252,6 +253,23 @@ def veste_mae():
     L.pesa(f, [{'Hips': .5, 'Spine': .5}] * len(f.data.vertices))
     uv_caixa(f, .3)
     out.append(f)
+    if BREU:                                                   # sem capa: avental claro e o cabelo preso
+        av = L.copia(s, 'Avental', tecido('Avental', 'hessian_230_1k', (.36, .32, .26)))
+        L.apara(av, lambda c: abs(math.degrees(math.atan2(c.x, -(c.y - A['Hips'].y)))) > 52 or c.z < .20)
+        L.infla(av, lambda p: .007)
+        out.append(av)
+        out.append(couro_cabeludo(out[0], (.022, .015, .011)))
+        pelo = fios((.30, .21, .15))
+        out.append(cabelo(out[0], pelo, .085, 1100))
+        nuca = V((0, A['Head'].y + .125, A['LeftEye'].z + .015))
+        for k in range(9):
+            a = k * .7
+            pts = [nuca + V((math.cos(a + j * .55) * .034, .012 * math.sin(k) + .010, math.sin(a + j * .55) * .040)) for j in range(8)]
+            o = L.tubo('Coque%d' % k, pts, .017, liso('Raiz', (.022, .015, .011), .9), 8, False, lambda i, g: 1 + .18 * math.sin(g * 4))
+            L.pesa(o, [{'Head': 1.}] * len(o.data.vertices))
+            uv_caixa(o, .2)
+            out.append(o)
+        return out
     # capa com capuz: abre na frente, mais fechada no pescoço
     olho, pesc = A['LeftEye'].z, A['Neck'].z
 
@@ -291,14 +309,14 @@ def fios(tom):
     im = Image.open(arq)
     r, g, b, a = im.split()
     escuro = [c.point(lambda x, k=k: int(x * k)) for c, k in zip((r, g, b), tom)]
-    novo = os.path.join(TEX, 'fios_%s.png' % QUEM)
+    novo = os.path.join(TEX, 'fios_%s%s.png' % (QUEM, '_breu' if BREU else ''))
     Image.merge('RGBA', (*escuro, a)).save(novo)
     return T.final('SonhoPelo', {'cor': novo}, True, .6)
 
 
 def veste_menino():
-    la = tecido('Tunica', 'hessian_230_1k', (.125, .098, .075))
-    escuro = tecido('Calca', 'hessian_230_1k', (.050, .048, .050))
+    la = tecido('Tunica', 'hessian_230_1k', (.300, .245, .170) if BREU else (.125, .098, .075))
+    escuro = tecido('Calca', 'hessian_230_1k', (.090, .062, .042) if BREU else (.050, .048, .050))
     lenco = tecido('Cachecol', 'hessian_230_1k', (.150, .060, .045))
     couro = tecido('Couro', 'brown_leather_1k', (.065, .043, .030), .8)
     corpo = L.da_base('Alvo', 'body', None, lambda c, w: w[IT].sum() > .55)
@@ -333,6 +351,36 @@ def veste_menino():
     L.infla(b, lambda p: .014)
     uv_caixa(b, .3)
     out.append(b)
+    if BREU:                                                   # em vez do cachecol, o cordão no peito e a bolsinha no cinto
+        arv = L.arvore(t)
+        topo = A['Neck'].z - .005
+        for k in range(4):
+            z = topo - .028 - .022 * k
+            for sg in (1, -1):
+                pts = []
+                for j in range(5):
+                    x, zz = sg * (.018 - .009 * j), z - .0055 * j
+                    h, *_ = arv.ray_cast(V((x, -.6, zz)), V((0, 1, 0)))
+                    pts.append((h or V((x, -.1, zz))) + V((0, -.003, 0)))
+                o = L.tubo('Cordao%d%d' % (k, sg), pts, .0028, couro, 6, False)
+                L.pesa(o, [{'UpperChest': 1.}] * len(o.data.vertices))
+                uv_caixa(o, .2)
+                out.append(o)
+        ab = L.arvore(s)
+        g = math.radians(48)
+        d = V((math.sin(g), -math.cos(g), 0))
+        cz = V((0, A['Hips'].y, q + .055))
+        h, *_ = ab.ray_cast(cz + d * .9, -d)
+        c0 = (h or cz + d * .15) + d * .018
+        lado = V((-d.y, d.x, 0))
+        pts = [c0 + V((0, 0, .040 - .016 * j)) for j in range(6)]
+        o = L.tubo('Bolsa', pts, [.018, .034, .043, .046, .042, .024], couro, 14, False, lambda i, a: 1 - .30 * abs(math.cos(a)))
+        L.pesa(o, [{'Hips': 1.}] * len(o.data.vertices))
+        uv_caixa(o, .2)
+        out.append(o)
+        out.append(couro_cabeludo(out[0], (.024, .017, .012)))
+        out.append(cabelo(out[0], fios((.32, .22, .16)), .105, 1100))
+        return out
     # cachecol grande demais para ele, em duas voltas e uma ponta nas costas
     pc = eixo(A['Neck'].z + .012)
     for k, (dz, r) in enumerate(((0, .070), (.030, .062))):
@@ -530,10 +578,102 @@ def livre_menino(ciclo, forca):
     return CORRIDA(dict(c, mao=direita))
 
 
+def segura_lanterna(p, f, sobe=0., frente=0.):
+    """O braço direito erguido à frente, a alça no punho; balança pouco para a chama não apagar."""
+    r = math.sin(G.PI2 * 2 * f)
+    mao_em(p, 'Right', p.p['UpperChest'] + V((-.175, -.345 - frente, .115 + sobe + .008 * r)), (.10, -.98, .15), (.05, 0, -1), (-.75, .25, -.75), (68, 84, 50), 30)
+
+
+def com_lanterna(ciclo, forca):
+    corre = forca > .5
+    c = dict(ciclo=ciclo, apoio=.42 if corre else .62, altura=.13 if corre else .05, sai=50 if corre else 30, bate=4 if corre else 10, agacha=.040 if corre else .030,
+             sobe=-.020 if corre else .007, ginga=.010, giro_q=8 if corre else 6, giro_t=5 if corre else 3, cai=3, inclina=15 if corre else 9, curva=4 if corre else 7, fecha=.05 if corre else .03,
+             braco=(0, 40) if corre else (6, 12), abre=20, cotovelo=76 if corre else 40, olha=4)
+    if corre:
+        c['pico'] = .20
+    return CORRIDA(dict(c, mao=lambda p, f: segura_lanterna(p, f, .0 if corre else .03)))
+
+
+def parado_lanterna(f):
+    """Encolhido, a lanterna erguida, procurando de onde vem a voz."""
+    s, r = math.sin(G.PI2 * f), math.sin(G.PI2 * 3 * f)
+    p = G.Pose()
+    p.quadril = V((.006 * s, .015, -.030 + .003 * r))
+    p.poe('Hips', G.rot(G.X, 5))
+    p.tronco(11 + 1.6 * r, 0, 7 * s)
+    p.cabeca(-12 - r, 26 * math.sin(G.PI2 * f + .5), 2 * s)
+    p.perna('Left', V((.010, -.075, 0)), 0, 10)
+    p.perna('Right', V((-.012, .070, 0)), 10, 16)
+    p.fk('UpperChest')
+    mao_em(p, 'Left', p.p['UpperChest'] + V((.060, -.120 - .004 * r, .010 + .006 * r)), (-.65, -.25, .65), (-.25, .95, .1), (.8, -.1, -.7), (44, 52, 34), 22)
+    segura_lanterna(p, f, .045)
+    return p.fecha()
+
+
+def salto_menino(f):
+    """Impulso na beira, o corpo inteiro esticado para a mão dela, e os braços que não acham nada."""
+    t = f * 1.5
+    sobe, fim = rampa(t, .0, .22), rampa(t, .62, 1.15)
+    p = G.Pose()
+    p.quadril = V((0, 0, -.07 * (1 - sobe) + .03 * sobe))
+    p.poe('Hips', G.rot(G.X, 12 + 26 * sobe - 46 * fim))
+    p.tronco(14 + 6 * sobe - 26 * fim, 0, -10 * sobe * (1 - fim))
+    p.cabeca(-20 - 18 * sobe - 8 * fim, 0, 0)
+    pedala = math.sin(t * 9) * fim
+    p.perna('Left', V((.0, -.26 * sobe + .22 * fim + .10 * pedala, .16 * sobe + .06 * fim)), 10 + 20 * sobe, 6)
+    p.perna('Right', V((.0, .34 * sobe - .20 * fim - .10 * pedala, .12 * sobe + .10 * fim)), 60 * sobe, 6)
+    p.fk('UpperChest')
+    o = p.p['UpperChest']
+    alto = .05 + .10 * sobe + .22 * fim
+    mao_em(p, 'Left', o + V((.09 + .06 * fim, -.20 - .20 * sobe + .10 * fim, alto)), (-.05, -.9, .35 + .6 * fim), (-.3, .1, -1), (.8, .3, -.5), (4, 6, 4), 2)
+    mao_em(p, 'Right', o + V((-.10 - .08 * fim, -.16 - .20 * sobe + .10 * fim, alto - .02)), (.05, -.9, .35 + .6 * fim), (.3, .1, -1), (-.8, .3, -.5), (4, 6, 4), 2)
+    return p.fecha()
+
+
+def alcanca_mae(f):
+    """Na porta de casa: o corpo todo para a frente, os braços abertos para ele."""
+    s, r = math.sin(G.PI2 * f), math.sin(G.PI2 * 3 * f)
+    p = G.Pose()
+    p.quadril = V((.010 * s, -.02, -.075 + .006 * r))
+    p.poe('Hips', G.rot(G.X, 9))
+    p.tronco(15 + 1.6 * r, 2 * s, -6)
+    p.cabeca(-15 - 1.4 * r, 3, 0)
+    p.perna('Left', V((.02, -.26, 0)), 0, 8)
+    p.perna('Right', V((-.03, .26, 0)), 36, 14)
+    p.fk('UpperChest')
+    o = p.p['UpperChest']
+    mao_em(p, 'Left', o + V((.16, -.50 - .02 * r, .02 + .02 * s)), (-.1, -1, .10), (-.35, .1, .9), (.7, .3, -.7), (6, 8, 6), 4)
+    mao_em(p, 'Right', o + V((-.24, -.40 + .02 * r, .00 - .02 * s)), (.15, -1, .10), (.35, .1, .9), (-.7, .3, -.7), (8, 10, 8), 4)
+    return p.fecha()
+
+
+def beira_mae(f):
+    """De joelhos na boca do buraco, dobrada para dentro, um braço esticado para baixo."""
+    s, r = math.sin(G.PI2 * f), math.sin(G.PI2 * 3 * f)
+    p = G.Pose()
+    p.quadril = V((0, .10, -.42 + .004 * r))
+    p.poe('Hips', G.rot(G.X, 34))
+    p.tronco(46 + 2 * r, 2 * s, -6 + 4 * s)
+    p.cabeca(4 - 2 * r, 8 * s, 4 * s)
+    p.perna('Left', V((.05, .24, 0)), 58, 10)
+    p.perna('Right', V((-.05, .27, 0)), 60, 10)
+    p.fk('UpperChest')
+    o = p.p['UpperChest']
+    mao_em(p, 'Left', o + V((.10 + .03 * s, -.24, -.44 + .03 * r)), (.0, -.25, -1), (-.2, -.9, .2), (.7, .5, .2), (6, 8, 6), 4)
+    mao_em(p, 'Right', V((-.30, -.36, .10)), (.3, -.9, -.3), (0, -.2, -1), (-.8, .4, .3), (10, 12, 8), 8)
+    return p.fecha()
+
+
 ACOES = {
     'mae': {'correr_mao': (corrida_mae, .74, True), 'despedida': (despedida, SEGUNDOS, False), 'correr': (fuga_mae, .72, True), 'chama': (chama_mae, 3.0, True), 'abriga': (abriga_mae, 3.2, True)},
     'menino': {'correr_mao': (corrida_menino, .37, True), 'correr': (livre_menino(1.0, 1.), .36, True), 'andar': (livre_menino(.70, .3), .60, True), 'parado': (parado_menino, 3.2, True), 'encolhe': (encolhe_menino, 3.2, True)},
 }
+
+
+if BREU:
+    ACOES['mae'] = {n: ACOES['mae'][n] for n in ('correr', 'chama')} | {'alcanca': (alcanca_mae, 2.4, True), 'beira': (beira_mae, 2.8, True)}
+    ACOES['menino'] = {n: ACOES['menino'][n] for n in ('correr', 'parado')} | {'andar_luz': (com_lanterna(.72, .3), .62, True), 'correr_luz': (com_lanterna(1.0, 1.), .36, True),
+                                                                              'parado_luz': (parado_lanterna, 3.4, True), 'salto': (salto_menino, 1.5, False)}
 
 
 def main():
@@ -585,7 +725,7 @@ def main():
     os.makedirs(SAIDA, exist_ok=True)
     if '--blend' in sys.argv:
         bpy.ops.wm.save_as_mainfile(filepath='/tmp/%s.blend' % QUEM)
-    arq = os.path.join(SAIDA, QUEM + '.glb')
+    arq = os.path.join(SAIDA, QUEM + ('_breu' if BREU else '') + '.glb')
     bpy.ops.export_scene.gltf(filepath=arq, export_format='GLB', export_yup=True, export_animations=True, export_animation_mode='ACTIONS', export_force_sampling=True,
                               export_optimize_animation_size=True, export_image_format='JPEG', export_tangents=True, export_rest_position_armature=True)
     print('%s.glb %.1f MB, %d triângulos' % (QUEM, os.path.getsize(arq) / 1e6, sum(len(o.data.loop_triangles) or len(o.data.polygons) * 2 for o in bpy.data.objects if o.type == 'MESH')))

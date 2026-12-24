@@ -10,7 +10,7 @@ const S := PlayerStateMachine.State
 const LEMBRA := 0.40
 const NO_COMBO := 0.5
 
-var liberado: bool:                     ## a magia das mãos: só depois do templo
+var liberado: bool:                     ## a magia das mãos: só depois do mestre do Fogo
 	get: return Progresso.maos
 	set(v): Progresso.maos = v
 var mira: Node3D                        ## quem vai receber

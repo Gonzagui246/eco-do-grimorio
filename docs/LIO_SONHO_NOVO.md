@@ -62,3 +62,10 @@ Os desenhos servem de guia para luz, roupa e composição; no jogo continua real
 A mãe, o fogo, as casas em chamas, os sons de incêndio, coração e susto, o corpo do Bruto como base do monstro, e o menino já jogável (corpo, câmera e velocidade) de `sonho_jogavel.gd`. **Falta:** o menino andar e correr sozinho com a lanterna na mão, o breu, o monstro roxo gigante, o salto e a queda, a mãe na boca do buraco, vozes de socorro, o abismo e os vultos fugindo.
 
 Tempo estimado: de 2h30 a 3 horas de trabalho. Com o menino, não depende mais do Lio novo; só o despertar usa o adulto.
+## Como ficou no jogo (24/12, aprovado pelo Guilherme)
+
+- Roteiro e regras: `lio/scripts/historia/sonho_breu.gd`. Mapa: `lio/blender/casa/breu.py`. Menino e mãe: `lio/blender/familia.py` com `LIO_ROUPA=breu`. Falas: `sonho_breu` em `lio/textos/capitulo1.json`. Vozes: `mae_longe`, `mae_grita`, `mae_buraco` e `gritaria` em `lio/blender/sons.py`.
+- Dura cerca de 1 minuto: breu (26 s andando), os olhos da Sombra, a corrida (17 s), o abismo, o salto, a queda e a boca do buraco.
+- Ver sozinho: `ETAPA=3 ULTIMA=3 godot --path lio -- --historia --joga`. Com `PEGO=1` ele para na rua para a Sombra alcançar.
+- Medido na GTX 1660 em 1080p: 51 a 112 quadros por segundo.
+- O sonho anterior (de mãos dadas) continua guardado: `sonho_jogavel.gd`, `sonho.gd` e o mapa `sonho`.

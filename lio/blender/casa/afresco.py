@@ -1,6 +1,6 @@
 """Murais do templo, pintados por código: dois magos de manto no reboco velho e um terceiro quase todo perdido.
 
-Uso: python afresco.py      grava <LIO_POLYHAVEN>/feitas/afresco.jpg (o Blender e o Godot usam a mesma imagem)
+Uso: python afresco.py [inteiro]      grava <LIO_POLYHAVEN>/feitas/afresco.jpg (o Blender e o Godot usam a mesma imagem)
 A imagem tem quatro faixas em pé: 0 = mago do cajado, 1 = mago encapuzado, 2 = o que caiu, 3 = friso de runas com o círculo dos magos.
 """
 import os
@@ -163,6 +163,21 @@ def mago_perdido():
     return im
 
 
+def o_que_caiu(im):
+    """O terceiro mago como era antes de quebrarem a parede: o cajado partido ao meio e uma luz que sai da mão aberta."""
+    cor = (120, 96, 60)
+    d = ImageDraw.Draw(im, "RGBA")
+    d.line([(124, 470), (112, 700), (104, 908)], fill=(72, 48, 32, 255), width=18)
+    d.polygon([(113, 476), (118, 428), (125, 452), (131, 420), (136, 474)], fill=(72, 48, 32, 255))        # a ponta quebrada
+    braco(im, (204, 360), (140, 470), (118, 566), cor, (.1, .98))
+    braco(im, (300, 360), (372, 456), (410, 548), cor, (.62, -.78))
+    chama(im, 428, 470, 1.15)
+    d = ImageDraw.Draw(im, "RGBA")
+    for a, k in zip(np.linspace(-2.6, -.4, 9), (90, 130, 104, 150, 116, 142, 98, 126, 88)):                 # a luz sobe e vai embora
+        d.line([(428 + 40 * np.cos(a), 470 + 40 * np.sin(a)), (428 + k * np.cos(a), 470 + k * np.sin(a))], fill=(*LUZ, 170), width=3)
+    return im
+
+
 def friso():
     im = fundo()
     d = ImageDraw.Draw(im, "RGBA")
@@ -213,7 +228,17 @@ def pinta():
     return Image.fromarray(np.concatenate(faixas, 1))
 
 
+def inteiro():
+    """A terceira faixa sem o rombo; os sorteios seguem a mesma ordem de `pinta`, para a parte de cima ser igual à da parede."""
+    mago_do_cajado()
+    mago_encapuzado()
+    return Image.fromarray(envelhece(o_que_caiu(mago_perdido()), 2, lambda x, y: .10 * suave(.8, 1, y) - .16))
+
+
 if __name__ == "__main__":
+    if "inteiro" in sys.argv:
+        inteiro().save(os.path.join(base.AQUI, "..", "..", "assets", "environments", "texturas", "afresco", "perdido.jpg"), quality=92)
+        sys.exit()
     d = os.path.join(base.FONTES, "feitas")
     os.makedirs(d, exist_ok=True)
     pinta().save(os.path.join(d, "afresco.jpg"), quality=90)

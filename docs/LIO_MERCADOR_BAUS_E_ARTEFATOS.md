@@ -21,7 +21,7 @@ Pedido do Guilherme em 24/12/2026. O que ele definiu está marcado; o resto é p
 | Cinza de sombra | criaturas vencidas (já existe, ainda sem uso) | reforçar um equipamento |
 | Poção de cura | baús e mercador | cura forte, no frasco verde do cinto; a erva seca continua sendo a cura pequena |
 | Runa da Vida (6 no jogo) | baús escondidos | a cada 3, a barra de vida cresce |
-| Runa do Clarão (6 no jogo) | baús escondidos, a partir do Capítulo 2 | a cada 3, a barra de especial cresce |
+| Runa do Clarão (6 no jogo) | baús escondidos, a partir do Capítulo 3 | a cada 3, a barra de especial cresce |
 | Artefato | fora do caminho | um pedaço da história |
 
 As moedas combinam com a fala do senhor: "O ouro, na gaveta. Aquilo não veio tomar nada."
@@ -70,13 +70,12 @@ Números de hoje, lidos no jogo em 24/12, e a proposta. Tudo a conferir com o ro
 | Região | Vida | Especial |
 | --- | --- | --- |
 | Carvalhal (Capítulo 1) | 1 | 0 |
-| Moinho | 1 | 1 |
-| Santa Pedra | 1, fecha a primeira parte | 1 |
-| Vau | 1 | 1, fecha a primeira parte |
-| Ribeira | 1 | 1 |
-| Alta | 1, fecha o restante | 1 |
-| Olmo | 0 | 1, fecha o restante |
-| Castelo | 0 | 0 |
+| Moinho (Capítulo 2) | 1 | 0 |
+| Vau (Capítulo 3, onde o especial desperta) | 1, fecha a primeira parte | 1 |
+| Ribeira | 1 | 2, fecha a primeira parte |
+| Alta | 1 | 1 |
+| Olmo | 1, fecha o restante | 1 |
+| Santa Pedra e castelo | 0 | 1, fecha o restante |
 
 **Quanto cada parte dá**
 
@@ -112,4 +111,4 @@ Números de hoje, lidos no jogo em 24/12, e a proposta. Tudo a conferir com o ro
 - **Mercador:** só no Capítulo 2. No primeiro, a pista é um saquinho de sal pendurado na carroça quebrada da trilha. As moedas também começam no Capítulo 2; a cinza das criaturas, que já se junta desde o começo, é o primeiro pagamento.
 - **Quando fazer:** junto com o cenário, para marcar os lugares no mapa uma vez só.
 - **Já pronto no jogo:** baús, experiência, pertences no caderno, exame de objeto na mão, cinza e `vida_extra` em `progresso.gd` (sem uso). **Falta no Capítulo 1:** poção, limites de cura, runa e contagem no caderno, preços novos dos combos, três artefatos.
-- **Em aberto:** em que região o especial desperta. A conta acima supõe o Capítulo 2.
+- **Especial:** desperta no Capítulo 3, com a relíquia do avô (Guilherme, 24/12). A tabela das runas já segue isso.

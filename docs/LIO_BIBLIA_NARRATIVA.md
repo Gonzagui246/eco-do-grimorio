@@ -177,6 +177,8 @@ A aparência inicial deve ser simples, envelhecida e danificada. Não deve parec
 
 ## 4. A LUZ
 
+> **Mudou em 24/12/2026 (Guilherme):** a luz é o avô de Lio, que se transformou nela para o mago das trevas não ter o seu poder e para Lio poder derrotá-lo. O jogador só descobre perto do fim. As frases sobre concentração e "Você conseguiu!" saíram do Capítulo 1.
+
 A luz é um dos principais mistérios da história.
 
 Ela não é uma criatura comum, nem uma pessoa viva.
@@ -611,6 +613,8 @@ Em vez de pedir ajuda, passa a dizer:
 
 ### Cena 9 — O templo abandonado
 
+> **Mudou em 24/12/2026 (Guilherme); vale isto no lugar das cenas 9 e 10 abaixo.** As pinturas dos magos estão quebradas. Lio junta os pedaços e as monta; só então vem a visão: os magos, o do capuz tomando o poder de cada um e o que não se deixou tomar. A luz conta um pouco e pede que ele a siga. Lio sai do templo sem poder nenhum. Na aldeia, o fogo de um archote abre o caminho, e os três braseiros acesos na ordem das pinturas chamam o Forjador. Vencido, ele entrega o fogo, e só aí Lio aprende as conjurações.
+
 A luz conduz Lio até um antigo templo.
 
 O local apresenta sinais de que já foi utilizado por pessoas que estudavam magia.
@@ -817,7 +821,7 @@ Com a evolução de Lio, os efeitos poderão ganhar intensidade, complexidade e 
 9. O avô de Lio só terá sua identidade revelada próximo do final.
 10. Os sobreviventes e o mercador farão parte do mundo e de sua reconstrução.
 11. O jogador deve descobrir os mistérios no mesmo ritmo que Lio.
-12. O primeiro capítulo termina com a primeira conjuração de fogo.
+12. O primeiro capítulo é sem poderes e termina com Lio tomando o fogo do chefe e aprendendo as conjurações de fogo.
 
 ## 15. IDENTIDADE DA EXPERIÊNCIA
 
@@ -863,7 +867,7 @@ Definido pelo Guilherme:
 * O que move Lio: entender o passado, o paradeiro da mãe e os magos, aprendendo tudo o que desconhecia, e enfrentando inimigos.
 * Lio desbloqueia partes que completam o cajado; são poderes que ele conjura nas batalhas. Os poderes pela mão também são desbloqueados, mas o cajado conjura coisas mais fortes.
 * As partes do cajado vêm dos magos das aldeias: símbolos como runas saem do mago derrotado, vão até o cajado e contêm o poder dele.
-* No começo Lio só tem o fogo pelas mãos; com os chefes vai aprimorando o cajado. A experiência dos monstros derrotados desbloqueia sequências de combos, mais fortes e de maior escala. Os poderes do cajado são selecionáveis, no espírito das lâminas de God of War 3.
+* No começo Lio não tem poder nenhum (24/12); o fogo vem do primeiro chefe. O único poder que é dele é a Luz. Com os chefes vai aprimorando o cajado. A experiência dos monstros derrotados desbloqueia sequências de combos, mais fortes e de maior escala. Os poderes do cajado são selecionáveis, no espírito das lâminas de God of War 3.
 * A experiência é controlada, e o jogador desbloqueia os combos no menu.
 * O avô de Lio era o mais poderoso porque dominava a Luz, a arte acima de todas, que a família esconde atrás do fogo. Por isso o mago do mal está atrás dele. (Corrigido em 22/12: antes era "mesclar poderes".)
 * Enigmas são resolvidos com o cajado e os poderes dos chefes; atrás deles, baús com moedas que o mercador aceita e recursos que aumentam a vida.

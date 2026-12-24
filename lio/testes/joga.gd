@@ -30,7 +30,7 @@ func _physics_process(dt: float) -> void:
 	_respira -= dt
 	for a in ["mover_esq", "mover_dir", "mover_frente", "mover_tras"]:
 		Input.action_release(a)
-	var livre := lio.controlavel and not cap.cena.ativa and Folha.aberta == null and Exame.aberto == null
+	var livre := lio.controlavel and not cap.cena.ativa and Folha.aberta == null and Exame.aberto == null and Montagem.aberta == null
 	if _yaw == INF or not livre and absf(angle_difference(_yaw, lio.camera.yaw)) > 0.02 or absf(angle_difference(_yaw, lio.camera.yaw)) > 0.6:
 		_yaw = lio.camera.yaw               # a história mexeu na câmera
 		_vel = 0.0
@@ -56,10 +56,10 @@ func _physics_process(dt: float) -> void:
 		var rapido := 7.5 if mirando else 5.0 if _depressa else 1.9
 		_vel = lerpf(_vel, clampf(falta * rapido, -rapido * 0.8, rapido * 0.8), 1.0 - exp(-(16.0 if _depressa else 6.0) * dt))
 		_yaw = wrapf(_yaw + _vel * dt, -PI, PI)
-		_pitch = lio.camera.pitch if mirando else lerpf(_pitch, deg_to_rad((1.5 if SonhoJogavel.agora else -9.0) + 2.6 * sin(_relogio * 0.31) + 1.4 * sin(_relogio * 0.83)), 1.0 - exp(-2.5 * dt))
+		_pitch = lio.camera.pitch if mirando else lerpf(_pitch, deg_to_rad((1.5 if SonhoBreu.agora else -9.0) + 2.6 * sin(_relogio * 0.31) + 1.4 * sin(_relogio * 0.83)), 1.0 - exp(-2.5 * dt))
 	else:
 		_yaw = lio.camera.yaw
-	if SonhoJogavel.agora and SonhoJogavel.agora.guiando > 0.0:
+	if SonhoBreu.agora and SonhoBreu.agora.guiando > 0.0:
 		_yaw = lio.camera.yaw
 		_vel = 0.0
 	lio.camera.yaw = _yaw
@@ -157,7 +157,7 @@ func _lutar() -> void:
 	if _acao > 0.0 and _ha < 0.2:
 		return
 	var da_arma: Dictionary = Poderes.da_arma(comb.arma)
-	var pronto: bool = da_arma.has("feitico") and comb.magia.recargas.get(da_arma.feitico, 0.0) <= 0.0
+	var pronto: bool = comb.magia.qual() != "" and comb.magia.recargas.get(da_arma.get("feitico", ""), 0.0) <= 0.0
 	if _plano == "" and _respira <= 0.0 and _ha > 0.5 and lio.estados.livre():
 		if pronto and (longe < 3.2 and (perto > 1 or alvo.ficha.tamanho > 1.1) if comb.arma == "maos" else longe > 2.6 and longe < 8.0):
 			_aperta("feitico")
