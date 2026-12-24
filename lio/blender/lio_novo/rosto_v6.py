@@ -1,8 +1,26 @@
-# v6: rosto sem a claridade da luz da roupa, testa detalhada, pescoço com pele e cabelo em mechas marcadas.  uso: rosto_v6.py <entrada> <saida>
+# v6: rosto sem a claridade da luz da roupa, testa detalhada, pescoço com pele e cabelo em mechas marcadas.
+# No Blender, sem instalar nada: blender -b --python rosto_v6.py -- <Lio_cutscene_v5.blend> <saida.blend>   (caminhos completos; as texturas *_v6*.png e bracos_v6.npz ficam ao lado deste arquivo)
 import bpy,sys,time,numpy as np
 from mathutils import Matrix
-from scipy.spatial import cKDTree
-RAIZ='/home/user/lio3d/'; T0=time.time(); bpy.ops.wm.open_mainfile(filepath=RAIZ+sys.argv[1]); S=bpy.context.scene; arm=bpy.data.objects['Esqueleto']; R=np.random.default_rng(61)
+if '--' in sys.argv: sys.argv=sys.argv[:1]+sys.argv[sys.argv.index('--')+1:]
+try: from scipy.spatial import cKDTree
+except ImportError:                                                    # o Python do Blender não traz o scipy
+    from mathutils.kdtree import KDTree
+    class cKDTree:
+        def __init__(s,P):
+            s.P=np.asarray(P,float); s.t=None
+            if s.P.shape[1]==3: s.t=KDTree(len(s.P)); [s.t.insert(p,i) for i,p in enumerate(s.P.tolist())]; s.t.balance()
+        def query(s,Q,k=1):
+            Q=np.asarray(Q,float)
+            if s.t is not None and k==1: f=s.t.find; r=[f(q)[1:] for q in Q.tolist()]; return np.array([x[1] for x in r]),np.array([x[0] for x in r])
+            if s.t is not None:
+                d=np.zeros((len(Q),k),'f'); i=np.zeros((len(Q),k),'i')
+                for j,q in enumerate(Q.tolist()): r=s.t.find_n(q,k); i[j]=[x[1] for x in r]; d[j]=[x[2] for x in r]
+                return d,i
+            d=np.zeros(len(Q)); i=np.zeros(len(Q),int); p2=(s.P**2).sum(1)
+            for a in range(0,len(Q),4000): q=Q[a:a+4000]; D=(q**2).sum(1)[:,None]+p2[None]-2*q@s.P.T; i[a:a+4000]=D.argmin(1); d[a:a+4000]=np.sqrt(np.maximum(D.min(1),0))
+            return d,i
+import os; RAIZ=os.path.join(os.path.dirname(os.path.abspath(__file__)),''); T0=time.time(); bpy.ops.wm.open_mainfile(filepath=os.path.abspath(sys.argv[1])); S=bpy.context.scene; arm=bpy.data.objects['Esqueleto']; R=np.random.default_rng(61)
 sm=lambda v:np.clip(v,0,1)**2*(3-2*np.clip(v,0,1)); nor=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9)
 # olhar reto: tira a inclinação do rosto para baixo
 PBn=arm.pose.bones; bpy.context.view_layer.update(); p=PBn['Head']; Mh=p.matrix.copy(); q0=Mh.to_translation(); p.matrix=Matrix.Translation(q0)@Matrix.Rotation(np.radians(-3.),4,'X')@Matrix.Translation(-q0)@Mh; bpy.context.view_layer.update(); GIRO=Matrix.Rotation(np.radians(-20.),4,'Z')
@@ -122,6 +140,14 @@ for k in o.data.materials[0].node_tree.nodes:
     if k.type=='VALTORGB':
         for e in k.color_ramp.elements: e.color={0:(.34,.32,.29,1),35:(.060,.051,.044,1),60:(.0145,.0114,.0095,1),100:(.0048,.0039,.0033,1)}[int(round(e.position*100))]
 escreve(o,L,M,'BarbaV6'); print('OK barba',round(time.time()-T0,1))
+# ---------------- faixas dos braços mais largas (sem o vão que aparecia no braço direito)
+if os.path.exists(RAIZ+'bracos_v6.npz'):
+    z=np.load(RAIZ+'bracos_v6.npz')
+    for n in z.files:
+        o=bpy.data.objects[n]; v=z[n].astype('f')
+        if len(v)==len(o.data.vertices): o.data.vertices.foreach_set('co',v.ravel()); o.data.update()
+        else: print('!! faixa com outra contagem',n)
+    print('OK faixas',len(z.files))
 # ---------------- calça: mais justa por dentro da saia, para não furar o pano quando a coxa sobe (conjuração da voz)
 for nome in('CalcaBase','CalcaLeft','CalcaRight'):
     o=bpy.data.objects[nome]; v=np.zeros(len(o.data.vertices)*3,'f'); o.data.vertices.foreach_get('co',v); W=np.array(o.matrix_world); p=v.reshape(-1,3)@W[:3,:3].T+W[:3,3]; am=arm.matrix_world; seg=[(np.array(am@b.head_local),np.array(am@b.tail_local)) for b in(arm.data.bones['LeftUpperLeg' if 'LeftUpperLeg' in arm.data.bones else 'UpperLeg.L'],arm.data.bones['RightUpperLeg' if 'RightUpperLeg' in arm.data.bones else 'UpperLeg.R'])]; cp=[]
@@ -129,4 +155,4 @@ for nome in('CalcaBase','CalcaLeft','CalcaRight'):
     ds=[np.linalg.norm(p-c,axis=1) for c in cp]; c=np.where((ds[0]<ds[1])[:,None],cp[0],cp[1]); r_=np.minimum(*ds); d=np.minimum(.030*sm((p[:,2]-.68)/.16),.42*r_); p=p+nor(c-p)*d[:,None]; Wi=np.linalg.inv(W); o.data.vertices.foreach_set('co',(p@Wi[:3,:3].T+Wi[:3,3]).astype('f').ravel()); o.data.update()
 print('OK calça')
 k=bpy.data.objects['Camera rosto']; dz=np.array([np.sin(np.radians(-6)),-np.cos(np.radians(-6)),np.tan(np.radians(3))]); dz/=np.linalg.norm(dz); k.parent=None; k.constraints.clear(); from mathutils import Vector as V; k.matrix_world=Matrix.Translation(V((-.004,-.075,1.700))+V(dz)*1.42)@V(dz).to_track_quat('Z','Y').to_matrix().to_4x4(); k.data.lens=118; k.data.dof.use_dof=False      # camera do rosto
-bpy.data.orphans_purge(do_recursive=True); bpy.ops.wm.save_as_mainfile(filepath=RAIZ+sys.argv[2],compress=sys.argv[2].startswith('Lio_')); print('OK salvo',len(bpy.data.actions),round(time.time()-T0,1))
+bpy.data.orphans_purge(do_recursive=True); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(sys.argv[2]),compress=os.path.basename(sys.argv[2]).startswith('Lio_')); print('OK salvo',len(bpy.data.actions),round(time.time()-T0,1))
