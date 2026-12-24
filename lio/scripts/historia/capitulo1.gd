@@ -98,6 +98,13 @@ func _marcos_salvos(e: int) -> void:
 		_marcos.assign(d.get("marcos", []))
 
 
+## Deixa anotado que a partida está nesta etapa, com estes marcos: quem testa uma cena entra por aqui.
+func comecar_em(e: int, marcos: Array) -> void:
+	etapa = e as Etapa
+	_marcos.assign(marcos)
+	_grava()
+
+
 ## Começa na etapa dada e segue até o fim.
 func jogar(desde: int) -> void:
 	_marcos_salvos(desde)

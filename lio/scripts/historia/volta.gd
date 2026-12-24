@@ -435,7 +435,7 @@ func partida(retomou: bool) -> void:
 		mundo.casa.forca_fogo = 0.5
 		mundo.casa.forca_velas = 1.0
 		cap.volta_ao_jogo("entardecer", Vector3(-1.2, 0.1, -8.4), Vector3(1, 0, 0.6))
-	mundo.preparar_jornada()
+	mundo.preparar("mata")
 	await _despedida()
 	cap.objetivo("partir")
 	var portao := cap.coisa("portao", mundo.arredores.lugares.portao + Vector3(0, 1.1, 0), 2.3, "", "Partir")
@@ -447,9 +447,10 @@ func partida(retomou: bool) -> void:
 	await cap.espera(1.5)
 	var f := Folha.abrir(cap, "mapa", 5.0, 0.36)
 	await cap.espera(1.0)
-	mundo.ir_para_jornada()
-	mundo.atmosfera.mudar("entardecer")
-	var j := mundo.jornada
+	while not mundo.pronto("mata"):
+		await get_tree().process_frame
+	var j := cap.cacada.entrar("entardecer")
+	await get_tree().physics_frame
 	lio.teleportar(j.lugares.entrada + Vector3(0, 0.1, 0), atan2(j.curva[6].x - j.curva[0].x, j.curva[6].z - j.curva[0].z))
 	await cap.espera(4.6)
 	f.fechar()
@@ -459,7 +460,7 @@ func partida(retomou: bool) -> void:
 	cap.objetivo("trilha_nova")
 	await cap.espera(2.0)
 	cap.pensar("longe_de_casa")
-	await cap.ate(func() -> bool: return lio.global_position.distance_to(j.lugares.campo) < 9.0)
+	await cap.ate(func() -> bool: return lio.global_position.distance_to(j.lugares.campo) < 12.0)
 	cap.pensar("campo")
 	await cap.espera(4.0)
 

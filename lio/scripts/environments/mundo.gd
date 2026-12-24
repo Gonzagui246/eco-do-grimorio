@@ -18,6 +18,31 @@ var regiao: Regiao                  ## onde o Lio está agora
 var atmosfera: Atmosfera
 var capitulo := Capitulo1.new()
 var menu := Menu.new()
+static var _volta_as_cenas := false     ## ao recarregar, abre direto a lista de cenas
+
+## Os trechos que a tela inicial oferece para testar: nome, etapa e o que já foi feito nela.
+const CENAS := [
+	["A lenha", Capitulo1.Etapa.LENHA, []],
+	["A lareira", Capitulo1.Etapa.LAREIRA, []],
+	["O sonho", Capitulo1.Etapa.SONHO, []],
+	["A luz na noite", Capitulo1.Etapa.LUZ, []],
+	["A casa vazia do senhor", Capitulo1.Etapa.CASA_VAZIA, []],
+	["O embrulho debaixo do piso", Capitulo1.Etapa.VOLTA, []],
+	["A manhã e o rastro", Capitulo1.Etapa.MANHA, []],
+	["O treino nos bonecos", Capitulo1.Etapa.TREINO, []],
+	["A partida", Capitulo1.Etapa.PARTIDA, []],
+	["A mata: a caça da lebre", Capitulo1.Etapa.LEBRE, []],
+	["A mata: a trilha e a fogueira", Capitulo1.Etapa.FOGUEIRA, []],
+	["A mata: a vigília", Capitulo1.Etapa.FOGUEIRA, ["fogo"]],
+	["O lago: a primeira luta", Capitulo1.Etapa.LAGO, []],
+	["O lago: as três candeias", Capitulo1.Etapa.LAGO, ["praia"]],
+	["A cabana", Capitulo1.Etapa.CABANA, []],
+	["O templo", Capitulo1.Etapa.TEMPLO, []],
+	["A aldeia: a chegada", Capitulo1.Etapa.ALDEIA, []],
+	["A aldeia: o portão e a praça", Capitulo1.Etapa.ALDEIA, ["clareira"]],
+	["A aldeia: a resina e as bacias", Capitulo1.Etapa.ALDEIA, ["clareira", "praca"]],
+	["O Forjador", Capitulo1.Etapa.MESTRE, []],
+]
 var caderno: Caderno
 var em_jogo := false
 
@@ -220,6 +245,7 @@ func _process(dt: float) -> void:
 
 ## Tela inicial sobre a vista da casa ao entardecer.
 func _inicio() -> void:
+	Progresso.ensaiar(false)
 	lio.controlavel = false
 	Progresso.entrar_na_prova(false)
 	atmosfera.mudar("entardecer")
@@ -230,16 +256,24 @@ func _inicio() -> void:
 	Sons.musica("quietude", -14.0, 3.0)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--etapa="):
-			_direto(a.trim_prefix("--etapa=").to_int())
+			await _direto(a.trim_prefix("--etapa=").to_int())
+			get_tree().quit()
 			return
+	if _volta_as_cenas:
+		_volta_as_cenas = false
+		_escolhe_a_cena()
+		return
 	var salvo := Capitulo1.etapa_salva()
-	var o := {"novo": "Novo jogo", "campo": "Campo de prova", "sair": "Sair"}
+	var o := {"novo": "Novo jogo", "cenas": "Testar uma cena", "campo": "Campo de prova", "sair": "Sair"}
 	if salvo > 0:
-		o = {"continuar": "Continuar", "novo": "Novo jogo", "campo": "Campo de prova", "sair": "Sair"}
+		o = {"continuar": "Continuar", "novo": "Novo jogo", "cenas": "Testar uma cena", "campo": "Campo de prova", "sair": "Sair"}
 	menu.abrir("Lio", "A Verdade Esquecida", o)
 	var e: String = await menu.escolheu
 	if e == "sair":
 		get_tree().quit()
+		return
+	if e == "cenas":
+		_escolhe_a_cena()
 		return
 	capitulo.tela.escurecer(1.0, 0.8)
 	await get_tree().create_timer(0.9).timeout
@@ -253,18 +287,41 @@ func _inicio() -> void:
 	if e == "novo":
 		Progresso.novo_jogo()
 	await capitulo.jogar(salvo if e == "continuar" else 0)
-	get_tree().reload_current_scene()
+	Progresso.reabrir()
+
+
+## A lista de trechos do capítulo, para abrir qualquer um sem jogar os de antes.
+func _escolhe_a_cena() -> void:
+	var o := {}
+	for i in CENAS.size():
+		o[str(i)] = CENAS[i][0]
+	o["voltar"] = "Voltar"
+	menu.abrir("Testar uma cena", "A sua partida salva não muda. Do trecho escolhido, a história segue em frente.", o, false, 2)
+	var e: String = await menu.escolheu
+	if e == "voltar":
+		Progresso.reabrir()
+		return
+	var c: Array = CENAS[int(e)]
+	capitulo.tela.escurecer(1.0, 0.8)
+	await get_tree().create_timer(0.9).timeout
+	await _direto(c[1], c[2])
+	_volta_as_cenas = true
+	Progresso.reabrir()
 
 
 ## Abre o jogo já num trecho do capítulo (--etapa=12 é o lago), sem tocar na partida de quem joga.
-func _direto(n: int) -> void:
+func _direto(n: int, marcos := []) -> void:
 	capitulo.cena.ativa = false
 	em_jogo = true
+	Progresso.ensaiar(true)
 	Progresso.novo_jogo()
 	Progresso.maos = n > Capitulo1.Etapa.TEMPLO
-	Progresso.guardar("erva", 3)
-	await capitulo.jogar(clampi(n, 0, Capitulo1.Etapa.FIM - 1))
-	get_tree().quit()
+	if n >= Capitulo1.Etapa.LAGO:            # o que quem jogou até ali costuma ter
+		Progresso.guardar("erva", 3)
+		Progresso.guardar("pocao", 1)
+		Progresso.ganhar(400)
+	capitulo.comecar_em(clampi(n, 0, Capitulo1.Etapa.FIM - 1), marcos)
+	await capitulo.jogar(capitulo.etapa)
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -287,12 +344,16 @@ func _abrir_caderno() -> void:
 
 func _pausa() -> void:
 	get_tree().paused = true
-	menu.abrir("Pausa", "", {"voltar": "Voltar ao jogo", "caderno": "Caderno", "menu": "Tela inicial", "sair": "Sair"}, true)
+	var opcoes := {"voltar": "Voltar ao jogo", "caderno": "Caderno", "menu": "Tela inicial", "sair": "Sair"}
+	if Progresso.ensaio:
+		opcoes = {"voltar": "Voltar ao jogo", "caderno": "Caderno", "cenas": "Testar outra cena", "menu": "Tela inicial", "sair": "Sair"}
+	menu.abrir("Pausa", "", opcoes, true)
 	var o: String = await menu.escolheu
 	get_tree().paused = false
 	if o == "caderno":
 		_abrir_caderno()
-	elif o == "menu":
-		get_tree().reload_current_scene()
+	elif o == "menu" or o == "cenas":
+		_volta_as_cenas = o == "cenas"
+		Progresso.reabrir()
 	elif o == "sair":
 		get_tree().quit()

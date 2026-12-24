@@ -29,6 +29,7 @@ var abertos: Array[String] = []         ## baús que já foram abertos: quem vol
 var escritos: Array[String] = []        ## papéis já lidos (textos/escritos.json), na ordem em que apareceram
 var vida_extra := 0.0
 var prova := false                      ## campo de prova: tudo liberado e nada é salvo
+var ensaio := false                     ## "Testar uma cena": grava na pasta dos testes, nunca na partida
 var _guardado := {}
 var _salvo := arquivo("progresso.json")
 
@@ -36,7 +37,7 @@ var _salvo := arquivo("progresso.json")
 ## Onde o jogo grava. A partida de verdade tem uma pasta só dela; testes, fotos e filmagens (tudo que abre sem janela ou com
 ## opções depois de "--") gravam em outra, para nunca mexerem no progresso de quem joga.
 func arquivo(nome: String) -> String:
-	var teste := DisplayServer.get_name() == "headless"
+	var teste := ensaio or DisplayServer.get_name() == "headless"
 	for a in OS.get_cmdline_user_args():
 		teste = teste or a != "--leve"
 	var pasta := "user://testes/" if teste else "user://partida/"
@@ -50,6 +51,29 @@ func arquivo(nome: String) -> String:
 func _traz(antigo: String, novo: String) -> void:
 	if FileAccess.file_exists(antigo) and not FileAccess.file_exists(novo):
 		DirAccess.rename_absolute(antigo, novo)
+
+
+## Entra e sai do modo de testar uma cena. Ao sair, a partida volta como estava no disco.
+func ensaiar(sim: bool) -> void:
+	if sim == ensaio:
+		return
+	ensaio = sim
+	_salvo = arquivo("progresso.json")
+	if not sim:
+		_ready()
+
+
+## Recarrega o jogo a partir da tela inicial. A cena sai da memória na hora: só tirá-la da tela deixaria a história
+## correndo mais um quadro sem mundo nenhum em volta, e a vigília da fogueira nunca pararia.
+func reabrir() -> void:
+	_reabre.call_deferred()
+
+
+func _reabre() -> void:
+	var arvore := get_tree()
+	var arquivo_da_cena := arvore.current_scene.scene_file_path
+	arvore.current_scene.free()
+	arvore.change_scene_to_file(arquivo_da_cena)
 
 
 func _ready() -> void:

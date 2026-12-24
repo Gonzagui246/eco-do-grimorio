@@ -65,7 +65,7 @@ class Mapa(detalhes.Trilha):
         s.planos, s.baixadas, s.montes, s.barro, s._relevo, s.sobe = list(planos), list(baixadas), list(montes), list(barro), relevo, sobe
         s.rios = [(linha(p, .5, 40), w) for p, w in rios]
         s.sem_mata = sem_mata or (lambda x, y: np.zeros(len(x)))
-        s.ramo, s.ocupa, s.aberto = A.ramo, [], []
+        s.ramo, s.ocupa, s.aberto, s.moldes = A.ramo, [], [], None
         A.CURVA, A.AREA = s.trilha, s.areas
         A.TRILHA = s.trilha
         A.COL.clear()
@@ -480,6 +480,12 @@ class Mapa(detalhes.Trilha):
             o.data.vertices.foreach_set("co", co.astype(np.float32).ravel())
             o.data.update()
             g[o.name] = primitivas(o, l)
+        moldes = s.moldes() if s.moldes else []           # plantas que só esta região tem: nome planta_N, na origem
+        for o in moldes:
+            n = len(o.data.vertices)
+            p = np.zeros(n * 3, np.float32)
+            o.data.vertices.foreach_get("co", p)
+            g[o.name] = primitivas(o, {"R": np.zeros(n), "G": .42 * (.45 + .55 * suave(0, .6, p.reshape(-1, 3)[:, 2])) * .48, "B": np.zeros(n)})
         pasta = os.path.join(RAIZ, s.nome)
         os.makedirs(pasta, exist_ok=True)
         copias[:, 1] += dx
@@ -488,7 +494,7 @@ class Mapa(detalhes.Trilha):
         f = lambda q: [round(float(v), 3) for v in q]
         extras = {n: [f(mv(p)) + [f(v) if isinstance(v, (tuple, list, np.ndarray)) else v if isinstance(v, str) else round(float(v), 3) for v in m] for p, m in l] for n, l in s.extras.items()}
         principal = next(iter(s.caminhos.values()))
-        grava_cena(s.nome, g, alvo, {
+        grava_cena(s.nome, g, alvo + moldes, {
             "area": [f((a + dx, -b, c + dx, -d, r)) for a, b, c, d, r in s.areas], "curva": [f(mv(c)) for c in principal[::8]],
             "caminhos": {n: [f(mv(c)) for c in l[::8]] for n, l in s.caminhos.items()},
             "copias": grupos, "troncos": [[*mv(c[:3]), round(.24 * float(c[3]), 3)] for c in troncos],

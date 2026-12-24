@@ -33,6 +33,7 @@ static func p(x: float, y: float, h := 0.0) -> Vector3:
 func _entra() -> void:
 	mundo.preparar("lago")
 	_mapa = await cap.passar_para("lago")
+	mundo.largar("mata")
 	lio.cajado_visivel(true)
 	mundo.atmosfera.mudar("noite")
 	if _travas.is_empty():
@@ -81,9 +82,7 @@ func _abre(qual: String) -> void:
 
 # ------------------------------------------------------------------ o lago
 
-func lago(retomou: bool) -> void:
-	if not retomou:
-		await _saida_da_mata()
+func lago(_retomou: bool) -> void:
 	await _entra()
 	var l := _mapa.lugares
 	if cap.feito("praia"):
@@ -107,19 +106,6 @@ func lago(retomou: bool) -> void:
 	Sons.tocar("luz_surge", l.outro_lado, -4.0)
 	cap.objetivo("travessia")
 	await cap.ate(func() -> bool: return lio.global_position.distance_to(l.outro_lado) < 6.0)
-
-
-## A trilha do acampamento ainda é a da mata; no fim dela a tela escurece e o lago abre.
-func _saida_da_mata() -> void:
-	mundo.atmosfera.mudar("noite")
-	mundo.preparar("lago")
-	if not is_instance_valid(cap.luz):
-		cap.acender_luz(lio.global_position + Vector3(-1.0, 1.6, -5.0))
-	cap.objetivo("luz")
-	mundo.jornada.luz = cap.luz
-	cap.luz.conduzir(mundo.jornada.curva)
-	await cap.ate(func() -> bool: return lio.global_position.z < -61.0)
-	mundo.jornada.luz = null
 
 
 func _trecho(de: Vector3, ate: Vector3) -> PackedVector3Array:

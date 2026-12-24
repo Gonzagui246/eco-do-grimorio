@@ -6,7 +6,7 @@ extends Regiao
 const COR_VELA := Color(1.0, 0.62, 0.32)
 const MUSGO := {"namaqualand_cliff_01": 0.45, "namaqualand_cliff_02": 0.45, "rock_face_01": 0.45, "rock_face_02": 0.45, "boulder_01": 0.55, "ardosia": 0.55, "fuligem": 0.0, "ferro": 0.0}
 ## Até onde cada peça é desenhada; o que não está aqui aparece sempre.
-const ALCANCE := {"trilha": 60.0, "escaneados": 64.0, "descida": 80.0, "menina": 80.0, "saidas": 70.0, "candeias": 80.0, "juncos": 44.0, "vau": 60.0, "cabana_dentro": 26.0, "queimadas": 95.0, "braseiros": 80.0}
+const ALCANCE := {"trilha": 60.0, "escaneados": 64.0, "descida": 80.0, "menina": 80.0, "saidas": 70.0, "candeias": 80.0, "juncos": 44.0, "vau": 60.0, "cabana_dentro": 26.0, "queimadas": 95.0, "braseiros": 80.0, "campo": 80.0, "acampamento": 70.0, "marcos": 70.0, "abrigo": 80.0}
 
 var nome := ""
 var moveis := {}                    ## peças soltas (portões, cordas, tampas): nome -> MeshInstance3D
@@ -22,6 +22,7 @@ var cinza_forca := 1.0
 var candeias := {}                  ## postes com fogo que o Lio acende: nome -> Candeia
 var lago: Lago                      ## só onde o mapa marca um
 var agua_baixa := PackedFloat32Array()      ## as alturas a que a água desce, em ordem
+var capinzal: Capinzal              ## só onde o mapa marca um campo de capim alto
 var velas: VelasDaCasa              ## as que acendem sozinhas, da porta para o fundo
 var _cinza: GPUParticles3D
 
@@ -36,6 +37,11 @@ func montar(qual: String, atmosfera: Atmosfera) -> void:
 		var n := String(m.name)
 		if n.begins_with("terreno"):
 			_chao(m, chao)
+			continue
+		if n.begins_with("planta"):         # plantas que só este mapa tem (o capim alto)
+			_materiais.vestir_malha(m.mesh)
+			moldes[n] = m.mesh
+			m.queue_free()
 			continue
 		if MateriaisCenario.leve:
 			m.mesh = Leveza.simplificar(m.mesh, 0.06)
@@ -63,6 +69,10 @@ func montar(qual: String, atmosfera: Atmosfera) -> void:
 		f.radius = t[3]
 		f.height = 5.0
 		_corpo(f, Transform3D(Basis(), Vector3(t[0], t[1] + 2.4, t[2]))).add_to_group("tronco")
+	for f: Array in _lista("campo"):
+		capinzal = Capinzal.new()
+		capinzal.preparar(ponto(f), [moldes.planta_40, moldes.planta_41, moldes.planta_42, moldes.planta_43] as Array[Mesh])
+		add_child(capinzal)
 	_copias()
 	_pinheiros_longe()
 	_nevoa(atmosfera, 40 if not MateriaisCenario.leve else 12)
@@ -85,6 +95,8 @@ func _copias() -> void:
 		var qual := "arvore_%d" % (molde - 100) if molde >= 100 else "planta_%d" % (molde - 40 if molde >= 48 else molde)
 		if not moldes.has(qual):
 			continue
+		if capinzal and molde >= 40 and molde < 44:
+			capinzal.contar(tudo.slice(de, ini), Vector2(g[1], g[2]))
 		if MateriaisCenario.leve and molde < 100:
 			n = ceili(n / (4.0 if molde < 48 else 2.5))
 		var m := _multimalha(moldes[qual], n, Vector3(g[1], 0, g[2]))

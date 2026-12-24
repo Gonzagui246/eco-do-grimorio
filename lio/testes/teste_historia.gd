@@ -167,7 +167,7 @@ func _physics_process(dt: float) -> void:
 		Capitulo1.Etapa.TREINO:
 			_treinar()
 		Capitulo1.Etapa.PARTIDA:
-			if mundo.regiao == mundo.jornada:
+			if mundo.regiao == mundo.mapas.get("mata"):
 				_seguir_curva()
 			else:
 				var brasas: Interagivel = c.get("espalhar_brasas")
@@ -183,14 +183,9 @@ func _physics_process(dt: float) -> void:
 		Capitulo1.Etapa.LEBRE:
 			_cacar()
 		Capitulo1.Etapa.FOGUEIRA:
-			if c.has("graveto_415"):
-				_primeira(["graveto_415", "graveto_419", "graveto_413", "acender_fogueira"])
-			elif lio.global_position.distance_to(mundo.jornada.lugares.acampamento) > 8.0:
-				_seguir_curva()
-			else:
-				_ir(mundo.jornada.lugares.acampamento)
+			_na_clareira(c)
 		Capitulo1.Etapa.LAGO:
-			if mundo.regiao == mundo.jornada:
+			if mundo.regiao != cap.lago_luta._mapa:
 				_seguir_curva()
 			else:
 				_no_lago()
@@ -210,6 +205,25 @@ func _aperta(acao: String) -> void:
 		e.action = acao
 		e.pressed = sim
 		Input.parse_input_event(e)
+
+
+## Junta os galhos, acende, e na vigília vai e volta com lenha antes de o fogo baixar demais.
+func _na_clareira(c: Dictionary) -> void:
+	var l: Dictionary = cap.cacada._mapa.lugares
+	if c.has("por_lenha"):
+		var falta := range(4, 10).filter(func(k: int) -> bool: return c.has("feixe_%d" % k) and c["feixe_%d" % k].ativo)
+		if c.por_lenha.ativo and (falta.is_empty() or cap.cacada._fogo.forca < 0.62):
+			_usar(c.por_lenha)
+		elif not falta.is_empty() and cap.cacada._fogo.forca > 0.35 and not c.por_lenha.ativo:
+			_usar(c["feixe_%d" % falta[0]])
+		else:
+			_ir(l.fogueira + Vector3(-1.6, 0, 0.8))
+	elif cap.feito("fogo"):
+		_seguir_curva()
+	elif c.has("graveto_0"):
+		_primeira(["graveto_0", "graveto_1", "graveto_2", "graveto_3", "acender_fogueira"])
+	else:
+		_seguir_curva()
 
 
 ## Agacha, chega perto, espera a mão firmar e arremessa.

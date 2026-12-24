@@ -72,6 +72,7 @@
 		"pegar_lebre": "Pegue a lebre",
 		"acampar": "Ache onde passar a noite",
 		"gravetos": "Junte galhos secos para o fogo",
+		"vigilia": "Não deixe o fogo morrer",
 		"fogo": "Acenda a fogueira",
 		"cabana": "Siga a luz até a cabana",
 		"vasculhar": "Procure algo que explique as letras",
@@ -326,6 +327,34 @@
 		"fogueira": [
 			"Primeira noite longe de casa.",
 			"Ninguém no mundo sabe que eu estou aqui."
+		],
+		"marco_1": [
+			"Pilha de pedras. O senhor faz assim, no quintal.",
+			"A de cima é comprida. Aponta."
+		],
+		"marco_2": [
+			"Outra. Ele andou muito por aqui."
+		],
+		"vista": [
+			"Dali se vê a chaminé de casa. Sem fumaça."
+		],
+		"li_cacador": [
+			"Ele nunca me contou que dormia aqui fora."
+		],
+		"vigilia": [
+			"Os grilos pararam."
+		],
+		"vigilia_baixa": [
+			"O fogo está baixando. Elas chegaram mais perto."
+		],
+		"vigilia_tocou": [
+			"Frio. Passou por dentro de mim."
+		],
+		"vigilia_apagou": [
+			"Não. Enquanto houver fogo, não."
+		],
+		"vigilia_passou": [
+			"Foram embora. Todas ao mesmo tempo."
 		],
 		"acordou_luz": [
 			"Você de novo."

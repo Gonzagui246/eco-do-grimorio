@@ -1,4 +1,5 @@
 {
+ "folha_cacador": {"nome": "O papel do abrigo", "tipo": "folha", "dono": "senhor", "paginas": [{"textos": [["Junte a lenha antes de escurecer. Depois custa mais.", [105, 150, 700], 52], ["Elas ficam na beira da luz. Se o fogo baixa, a beira baixa junto.", [105, 360, 700], 50], ["Não corra atrás. Não há nada lá para bater.", [105, 600, 700], 50], ["Quando a noite vira, vão embora todas de uma vez. Nunca soube quem chama.", [105, 790, 700], 48]]}]},
  "candeias": {"nome": "O bilhete das candeias", "tipo": "folha", "dono": "senhor", "paginas": [{"textos": [["Uma na areia. Uma no pesqueiro. Uma na ilha.", [105, 150, 700], 54], ["Com as três acesas o lago recua, e se vai para casa a pé enxuto.", [105, 330, 700], 50], ["Eles não atravessam a luz. Não é medo. Acho que é vergonha.", [105, 560, 700], 50], ["O azeite está na panela. Se eu esquecer outra vez, a água me lembra.", [105, 790, 700], 50]]}]},
  "nomes": {
   "nome": "Sete nomes",

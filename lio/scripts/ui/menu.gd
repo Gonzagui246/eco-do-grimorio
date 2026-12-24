@@ -47,7 +47,7 @@ func _mostra_controles() -> void:
 	add_child(_controles)
 
 
-func abrir(titulo: String, sub: String, opcoes: Dictionary, com_controles := false) -> void:
+func abrir(titulo: String, sub: String, opcoes: Dictionary, com_controles := false, colunas := 1) -> void:
 	if is_instance_valid(_controles):
 		_controles.queue_free()
 	if com_controles:
@@ -55,11 +55,19 @@ func abrir(titulo: String, sub: String, opcoes: Dictionary, com_controles := fal
 	_fundo.color.a = 0.66 if com_controles else 0.35
 	for c in _caixa.get_children():
 		c.queue_free()
-	_letra(titulo, 110, "400-normal", Interface.CLARO)
+	_letra(titulo, 110 if colunas == 1 else 72, "400-normal", Interface.CLARO)
 	_letra(sub, 36, "400-italic", Color(Interface.CLARO, 0.8))
 	var vao := Control.new()
 	vao.custom_minimum_size.y = 46
 	_caixa.add_child(vao)
+	var onde: Container = _caixa
+	if colunas > 1:                         # lista comprida: em colunas e com letra menor
+		var g := GridContainer.new()
+		g.columns = colunas
+		g.add_theme_constant_override("h_separation", 90)
+		g.add_theme_constant_override("v_separation", 4)
+		_caixa.add_child(g)
+		onde = g
 	var primeiro: Button = null
 	for o: String in opcoes:
 		var b := Button.new()
@@ -68,7 +76,7 @@ func abrir(titulo: String, sub: String, opcoes: Dictionary, com_controles := fal
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		b.add_theme_font_override("font", load(Interface.FONTE % "500-normal"))
-		b.add_theme_font_size_override("font_size", 34)
+		b.add_theme_font_size_override("font_size", 34 if colunas == 1 else 28)
 		b.add_theme_color_override("font_color", Color(Interface.CLARO, 0.72))
 		for e in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 			b.add_theme_color_override(e, Interface.OURO)
@@ -79,7 +87,7 @@ func abrir(titulo: String, sub: String, opcoes: Dictionary, com_controles := fal
 			hide()
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			escolheu.emit(o))
-		_caixa.add_child(b)
+		onde.add_child(b)
 		if not primeiro:
 			primeiro = b
 	show()
