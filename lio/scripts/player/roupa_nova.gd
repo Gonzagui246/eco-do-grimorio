@@ -3,7 +3,7 @@ class_name RoupaNova
 ## `vestir` devolve o material quando a malha é uma das peças novas, e null quando não é.
 
 const PASTA := "res://assets/characters/lio/roupa/"
-const PERTO := 2.0                    ## até esta distância da câmera aparece a penugem do pano
+const PERTO := 1.4                    ## até esta distância da câmera aparece a penugem do pano; dali em diante o fio já não cabe num ponto da tela
 
 const FOLHAS := {"LioCachecol": "cachecol", "LioTecido": "tecido", "LioCouro": "couro"}
 

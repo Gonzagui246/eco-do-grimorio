@@ -8,6 +8,8 @@ const PREENCHE := 0.20
 ## Com o rosto novo (RostoNovo) o recorte cai e a luz da frente sobe um pouco: a pele e os olhos aparecem sem clarear a noite.
 const RECORTE_NOVO := 1.6
 const PREENCHE_NOVO := 0.50
+## Visto de costas não há rosto a proteger, e a roupa escura sumia na mata. Só o preenchimento sobe: com mais recorte, o cabelo fica azulado.
+const PREENCHE_COSTAS := 1.15
 
 var lio: Node3D
 var atmosfera: Atmosfera
@@ -58,9 +60,10 @@ func _process(dt: float) -> void:
 	_atras.global_position = centro + f * 2.3 + d * 1.5 + Vector3.UP * 1.7
 	_atras.look_at(centro + Vector3.UP * 0.1)
 	var novo := _rosto_novo()
+	var costas := smoothstep(0.1, 0.8, f.dot(_cabeca.global_basis.z.normalized())) if novo else 0.0
 	_atras.light_energy = (RECORTE_NOVO if novo else RECORTE) * _forca
 	_frente.global_position = centro - f * 2.6 - d * 1.4 + Vector3.UP * 0.7
-	_frente.light_energy = (PREENCHE_NOVO if novo else PREENCHE) * _forca
+	_frente.light_energy = (lerpf(PREENCHE_NOVO, PREENCHE_COSTAS, costas) if novo else PREENCHE) * _forca
 	_frente.light_specular = 0.35 if novo else 0.0
 
 

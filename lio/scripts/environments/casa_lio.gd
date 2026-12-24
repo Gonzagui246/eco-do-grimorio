@@ -11,6 +11,7 @@ const LAREIRA := Vector3(-2.42, 0.46, -1.72)
 const DOBRADICA := Vector3(1.77, 0, -3.13)
 const ABERTURA := 54.0              ## graus em que a porta foi modelada, meio aberta para fora
 const CAMADA_VIVA := 2     ## camada visual do Lio e dos inimigos: recebe as luzes de preenchimento
+const SOMBRA_LEVE := preload("res://scripts/systems/sombra_leve.gd")
 
 var _dados: Dictionary
 var _materiais: MateriaisCenario
@@ -33,6 +34,9 @@ var _folha_porta: StaticBody3D
 var _graus := ABERTURA              ## 0 = fechada
 var _bate_vento := 0.0              ## 1 = solta, balançando
 var _rangeu := false
+var _guardada := false              ## a sombra do fogo está parada
+var _folhas: Array[Node] = []       ## o que faz a sombra das ervas penduradas
+var _pecas: Array[Node] = []
 
 
 func _ready() -> void:
@@ -68,6 +72,9 @@ func _malhas() -> void:
 		m.layers = Mundo.CAMADA_CASA
 		if m.name in ["casa_objetos", "casa_escaneados"]:
 			m.visibility_range_end = 20.0 if not MateriaisCenario.leve else 10.0
+	SOMBRA_LEVE.trocar(casa, PASTA + "sombra.dat")
+	_folhas = casa.find_children("SombraFolhas", "", true, false)
+	_pecas = casa.find_children("*", "MeshInstance3D")
 
 
 ## Aberto como na Cena 4, ou com as tábuas ainda no lugar.
@@ -113,6 +120,19 @@ func aquecer_lio(sim: bool) -> void:
 		return
 	_fogo.light_cull_mask = Mundo.CAMADA_CASA | (CAMADA_VIVA if sim else 0)
 	_preenche.visible = sim
+
+
+## Com o Lio e a câmera lá fora, a sombra do fogo é desenhada uma vez e guardada: ele para de balançar, e o Lio deixa de contar para ela.
+func de_fora(sim: bool) -> void:
+	if _guardada == sim:
+		return
+	_guardada = sim
+	_fogo.light_cull_mask = 0xFFFFFFFF & ~CAMADA_VIVA if sim else 0xFFFFFFFF
+	_fogo.position = LAREIRA
+	for f: Node3D in _folhas:            # folha balança, e o que balança manda refazer a sombra
+		f.visible = not sim
+	for m: MeshInstance3D in _pecas:     # pela porta e pela janela, de longe, basta a malha mais simples
+		m.lod_bias = 0.25 if sim else 1.0
 
 
 func avivar(forca: float, s: float) -> void:
@@ -219,7 +239,7 @@ func _process(dt: float) -> void:
 	var k := 1.0 + 0.09 * sin(_tempo * 9.0) * sin(_tempo * 5.3) + 0.05 * sin(_tempo * 23.0) + 0.06 * sin(_tempo * 2.1)
 	k *= forca_fogo
 	_fogo.light_energy = MateriaisCenario.FOGO * k
-	if not MateriaisCenario.leve:              # a sombra que dança custa redesenhar tudo a cada quadro
+	if not MateriaisCenario.leve and not _guardada:              # a sombra que dança custa redesenhar tudo a cada quadro
 		_fogo.position = LAREIRA + Vector3(0, 0.012 * sin(_tempo * 7.0), 0.015 * sin(_tempo * 5.1))
 	_preenche.light_energy = 2.2 * k
 	_frio.light_energy = (0.55 if not MateriaisCenario.leve else 1.1) * clampf(1.0 - forca_fogo * 2.5, 0.0, 1.0)

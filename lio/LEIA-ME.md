@@ -37,6 +37,11 @@ O interior da cabana do velho é `blender/casa/velho.py` (`python casa/velho.py 
 O que enfeita a trilha está em `blender/casa/detalhes.py`; os símbolos da magia, em `blender/runas.py`.
 A mãe e o Lio criança são de `blender/familia.py`; os sons, de `blender/sons.py`.
 
+## Sombras leves
+
+Cada luz desenha o cenário de novo só para a sombra. `blender/sombras/sombras.py casa arredores velho jornada aldeia` (15 s) grava em `assets/environments/<lugar>/sombra.dat` uma malha simples para cada peça pesada, e `scripts/systems/sombra_leve.gd` a usa no lugar da peça. **Rode de novo sempre que o GLB do lugar mudar**; se esquecer, o jogo avisa no registro e volta a usar a peça inteira.
+`godot --headless --path . res://testes/ContaMalhas.tscn` conta, em 6 segundos, quantos triângulos vão para a tela e para cada luz; `testes/Custo.tscn` e `testes/CustoLio.tscn` medem o tempo de cada parte na placa de vídeo.
+
 ## Capítulo 1
 
 `scenes/environments/Capitulo1.tscn` é a cena principal; `scripts/historia/capitulo1.gd` conduz as etapas (lenha, lareira, descanso, sonho, luz, casa vazia, volta, manhã, treino, partida) e `textos/capitulo1.json` guarda todas as falas, para mudar sem programar.

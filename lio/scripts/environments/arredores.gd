@@ -49,6 +49,7 @@ func montar(atmosfera: Atmosfera) -> void:
 		elif n.begins_with("boneco"):
 			bonecos.append(m)
 	bonecos.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.name < b.name)
+	_sombras(tudo)
 	_caixas()
 	_arvores()
 	_plantas()

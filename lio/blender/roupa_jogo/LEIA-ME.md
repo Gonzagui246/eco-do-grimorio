@@ -17,9 +17,11 @@
 - No jogo, `scripts/player/roupa_nova.gd` veste as peças com `roupa_lio`, `corda_lio` e `fiapo_lio`.
 
 - **Saia**: `scripts/player/saia_colide.gd` faz o pano cair, deitar na coxa e abrir com a passada. Ele não usa as animações gravadas dos ossos `Saia*`, que viravam a frente para cima. Para conferir sem abrir o jogo: `testes/PosesSaia.tscn` grava os movimentos e `fontes/mede_saia.py` diz quanto da perna fura o pano. Se a saia mudar de forma, meça de novo a tabela `PANO`.
+- **Sombra**: as peças do Lio têm 1 milhão de triângulos, e cada luz perto dele os desenhava de novo. `scripts/player/sombra_do_lio.gd` põe no lugar um corpo simples (`roupa/sombra_lio.res`, 33 mil triângulos, no máximo 2 mm fora da forma), que a tela não mostra; as peças voltam a fazer a própria sombra com a câmera a menos de 1,4 m.
 
 Como refazer, a partir de `Lio_cutscene_v6b.blend` (pasta de trabalho à parte, com o `bpy` ou o Blender 5.2, scipy, Pillow e meshoptimizer):
 
 1. `extrai.py <modelo> .` → `malha.py` (malhas leves e lugar nas folhas) → `fiapos.py` (fitas e cordas) → `tramas.py tex tramas.png`.
 2. `coze.py <modelo> . LioCachecol 4096 cor,normal`, o mesmo com `LioTecido`, e `LioCouro 4096 cor,normal,rm`; `coze_ao.py <modelo> . 2048 32`.
 3. `monta.py LioCachecol`, `monta.py LioTecido`, `monta.py LioCouro`, `monta.py malhas` e `monta.py instala <pasta das texturas>`; copie `saida/roupa.npz` para cá.
+4. `sombra.py <lio pronto.glb> sombra.npz` e `godot --headless --path lio -s res://blender/roupa_jogo/fontes/faz_sombra.gd -- <caminho>/sombra.npz` refazem o corpo da sombra, sempre que uma peça mudar de forma.

@@ -10,6 +10,8 @@ const CELULA := 8.0         ## plantas agrupadas por quadrado, para a câmera s�
 const PLANTAS_ALCANCE := [24.0, 30.0, 46.0, 30.0, 20.0, 22.0, 24.0, 22.0, 16.0, 30.0,      ## capim, samambaia, arbusto, urtiga, vinca, mato, pedrinhas, gravetos, folhas, cogumelos
 	34.0, 40.0]              ## capim alto, junco
 
+const SOMBRA_LEVE := preload("res://scripts/systems/sombra_leve.gd")
+
 static var moldes := {}             ## árvores e plantas: as malhas de arredores servem às outras regiões
 
 var bonecos: Array[Node3D] = []
@@ -42,6 +44,11 @@ func _ler(nome: String) -> Node3D:
 	var tudo: Node3D = load(_pasta + nome + ".glb").instantiate()
 	add_child(tudo)
 	return tudo
+
+
+## As peças pesadas passam a fazer sombra por uma malha simples. Chame depois de acertar as camadas e o alcance delas.
+func _sombras(tudo: Node3D) -> void:
+	SOMBRA_LEVE.trocar(tudo, _pasta + "sombra.dat")
 
 
 static func ponto(p: Array) -> Vector3:

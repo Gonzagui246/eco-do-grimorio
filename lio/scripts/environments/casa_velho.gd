@@ -7,6 +7,7 @@ const PASTA := "res://assets/environments/velho/"
 const COR_FOGO := Color(1.0, 0.60, 0.31)
 const COR_VELA := Color(1.0, 0.62, 0.32)
 const MEIA := Vector2(2.44, 2.14)
+const SOMBRA_LEVE := preload("res://scripts/systems/sombra_leve.gd")
 
 var forca := 0.0                    ## 0 = apagada, 1 = fogo e velas acesos
 var _dados: Dictionary
@@ -32,6 +33,7 @@ func _ready() -> void:
 		m.layers = Mundo.CAMADA_CASA
 		m.visibility_range_end = 26.0 if m.name == "velho_paredes" else 14.0
 		_materiais.vestir_malha(m.mesh)
+	SOMBRA_LEVE.trocar(sala, PASTA + "sombra.dat")
 	_montar_luzes()
 	_montar_chamas()
 	_colisoes()

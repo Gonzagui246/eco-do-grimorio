@@ -1,6 +1,8 @@
 ## Acabamento dos materiais que o GLB não carrega: pele, cabelo e tecido.
 extends Node3D
 
+const SOMBRA := preload("res://scripts/player/sombra_do_lio.gd")
+
 var _fios: ShaderMaterial             ## cabelo e barba fio a fio (fios.gdshader)
 var _antes := Vector3.INF
 var _vel := Vector3.ZERO
@@ -33,6 +35,7 @@ func vestir() -> void:
 				if MateriaisCenario.leve and mat.resource_name in ["LioTecido", "LioCachecol"]:        # sem sombra no corpo, o brilho virava pontos na imagem pequena
 					mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
 					mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	SOMBRA.em(self)
 
 
 func _fio_a_fio(m: MeshInstance3D) -> void:

@@ -37,6 +37,8 @@ func _ready() -> void:
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				if m is MeshInstance3D and m.mesh is ArrayMesh and not m.name.begins_with("LioPelo"):
 					m.mesh = Leveza.simplificar(m.mesh, 0.0062)
+	for m: MeshInstance3D in lio.get_node("Equipment/Staff/Cajado").find_children("*", "MeshInstance3D", true, false):
+		m.layers = CAMADA_VIVA              # só ela: a luz que não ilumina os vivos não refaz a sombra por causa do cajado
 	if MateriaisCenario.leve:
 		SombraSimples.para(lio, 0.55)
 	add_child(LuzDoLio.criar(lio, atmosfera))
@@ -187,6 +189,8 @@ func _process(dt: float) -> void:
 	if MateriaisCenario.leve:
 		casa.aquecer_lio(na_casa(lio.global_position))
 		arredores.casca.visible = cam == null or not na_casa(cam.global_position, -0.4)
+	elif cam:
+		casa.de_fora(not na_casa(lio.global_position, 1.2) and not na_casa(cam.global_position, 0.6))
 	var visto := atmosfera.visto if cam == null else 1.0 if _abrigado(cam.global_position) else 0.0
 	atmosfera.ficar_dentro(
 		move_toward(atmosfera.dentro, 1.0 if _abrigado(lio.global_position) else 0.0, dt * 0.9),

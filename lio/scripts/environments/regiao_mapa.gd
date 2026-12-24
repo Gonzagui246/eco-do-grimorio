@@ -47,6 +47,7 @@ func montar(qual: String, atmosfera: Atmosfera) -> void:
 		if ALCANCE.has(peca):
 			m.visibility_range_end = ALCANCE[peca] * (0.55 if MateriaisCenario.leve else 1.0) + m.get_aabb().size.length() * 0.5
 	bonecos.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.name < b.name)
+	_sombras(tudo)
 	for c: String in _dados.caminhos:
 		var l := PackedVector3Array()
 		for p: Array in _dados.caminhos[c]:
