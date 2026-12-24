@@ -103,6 +103,8 @@ func _ready() -> void:
 	if args.contains("--historia"):
 		add_child(load("res://testes/joga.gd" if args.contains("--joga") else "res://testes/teste_historia.gd").new())
 	else:
+		if PreparaConjuracoes.precisa():
+			add_child(PreparaConjuracoes.new())
 		_inicio()
 
 

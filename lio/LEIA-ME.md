@@ -88,6 +88,7 @@ Tudo o que se mexe vem pronto do Blender; o Godot só toca. Fontes em `blender/c
 - No jogo: `scripts/magic/conjuracoes/` (`PecaConjurada` toca o arquivo e lê os comandos; `FogoFolha` mostra o fogo; `MaoConjurada` é o que nasce na mão ou na boca; `ChamaVoo`, `ChamaEstouro`, `PesoCampo`, `CheiaOnda`, `CheiaQuebra`, `VozGrito` e `MagoSobe` são o que acontece no mundo). Quem fere e quanto continua em `scripts/magic/feiticos/` e, no especial, em `especial_luz.gd`. Shaders `fogo_folha`, `magia_linha`, `agua_magica` e `ar_som`.
 - Qualidade: `PecaConjurada.qualidade` (BAIXA ou ULTRA).
 - Conferir sem carregar o mundo: `FOTOS=1.4,2.1 CAMS=perto,voo PASTA=/tmp godot --path . --fixed-fps 30 res://testes/PalcoChama.tscn` (`CONJURA=peso|cheia|voz|mago` troca a conjuração; `BAIXA=1` mostra a leve; `MEDE=1 ATE=4` escreve o tempo por quadro). Na trilha do jogo: `PLANO=perto|voo|jogo` com `-- --chama`.
+- `PreparaConjuracoes` lê e desenha tudo uma vez durante a tela inicial, num mundo à parte, para o primeiro uso não travar. Peça nova entra na lista `PECAS` dela.
 - Conjuração nova: uma ficha em `lio_conjuras.py`, uma função em `conjuras_malhas.py`, o gesto em `GESTOS` (`player_animator.gd`) e a ficha em `poderes.gd`.
 
 ## Cutscenes em vídeo

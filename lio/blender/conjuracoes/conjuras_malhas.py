@@ -456,7 +456,7 @@ def cheia_quebra():
     dura = 1.9
     r = random.Random(12)
     nu, ns = 110, 18
-    dedo = [.78 + .55 * noise.noise(V((math.cos(PI2 * a / nu) * 2.2, math.sin(PI2 * a / nu) * 2.2, 5))) + .30 * noise.noise(V((math.cos(PI2 * a / nu) * 6, math.sin(PI2 * a / nu) * 6, 2))) for a in range(nu)]
+    dedo = [.72 + .20 * noise.noise(V((math.cos(PI2 * a / nu) * 2.2, math.sin(PI2 * a / nu) * 2.2, 5))) + .16 * noise.noise(V((math.cos(PI2 * a / nu) * 7, math.sin(PI2 * a / nu) * 7, 2))) for a in range(nu)]
     dedo.append(dedo[0])
     quadros = []
     for j in range(12):
@@ -501,7 +501,7 @@ def cheia_quebra():
     comando('fita_cauda', lambda t: 1.6 * sobe(t, .15, 1.1), dura)
     comando('luz', lambda t: 2.6 * math.exp(-t * 4), dura)
     comando('clarao', lambda t: math.exp(-t * 12), dura)
-    comando('some', lambda t: sobe(t, .75, 1.35), dura)
+    comando('some', lambda t: sobe(t, .28, 1.0), dura)
 
 
 # ================================================================ VOZ

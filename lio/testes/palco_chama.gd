@@ -1,7 +1,7 @@
 ## Palco leve para afinar conjurações sem carregar o mundo: clareira à noite, o Lio do jogo e uma criatura parada.
 ## CONJURA=chama|peso|cheia|voz|mago escolhe qual; os planos são perto, voo, impacto e, no especial, longe.
 ## FOTOS=0.9,1.4,2.02 CAMS=perto,voo PASTA=/tmp/x BAIXA=1 godot --path . --fixed-fps 30 res://testes/PalcoChama.tscn
-## MEDE=1 (sem --fixed-fps) toca o plano até ATE e escreve os milissegundos por quadro.
+## MEDE=1 (sem --fixed-fps) toca o plano até ATE e escreve os milissegundos por quadro e em que segundo caem os lentos. CRU=1 mede sem PreparaConjuracoes.
 ## Sem FOTOS, grava o plano CAMS inteiro (use com --write-movie). ATE=segundos. DE=segundo em que a imagem começa a valer (o início do filme sai em rascunho; corte na montagem).
 extends Node3D
 
@@ -65,6 +65,7 @@ func _ready() -> void:
 	_vis = _lio.get_node("VisualRoot")
 	if _qual == "mago":
 		_gigante = GiganteLuz.new()
+		_gigante.process_mode = Node.PROCESS_MODE_ALWAYS          # o Lio do palco está parado; o corpo de luz não
 		_vis.add_child(_gigante)
 		_gigante.montar(_lio, EspecialLuz.TAMANHO, true)
 		_gigante.asas = 0.55
@@ -72,11 +73,23 @@ func _ready() -> void:
 	_toca.play(_qual)
 	var planos := OS.get_environment("CAMS").split(",") if OS.has_environment("CAMS") else PackedStringArray(["perto"])
 	_plano = planos[0]
+	if OS.has_environment("MEDE"):          # o palco assenta antes: só a conjuração entra na conta
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		Engine.max_fps = 0
+		await get_tree().create_timer(2.0).timeout
+		if not OS.has_environment("CRU"):
+			var prepara := PreparaConjuracoes.new()
+			add_child(prepara)
+			await prepara.pronto
+			await get_tree().create_timer(1.0).timeout
+		_toca.play(_qual)
+		_toca.seek(0.0, true)
+	var comeco := Time.get_ticks_usec()
 	_conjura()
 	_t = 0.0
 	if not OS.has_environment("FOTOS"):
 		if OS.has_environment("MEDE"):
-			await _mede(float(OS.get_environment("ATE")))
+			await _mede(float(OS.get_environment("ATE")), comeco)
 			get_tree().quit()
 			return
 		var de := float(OS.get_environment("DE"))
@@ -102,15 +115,15 @@ func _ready() -> void:
 	get_tree().quit()
 
 
-func _mede(ate: float) -> void:
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	Engine.max_fps = 0
+func _mede(ate: float, antes: int) -> void:
 	var ms: Array[float] = []
-	var antes := Time.get_ticks_usec()
+	var lentos := PackedStringArray()
 	while _t < ate:
 		await get_tree().process_frame
 		var agora := Time.get_ticks_usec()
 		ms.append((agora - antes) / 1000.0)
+		if ms[-1] > 33.0:
+			lentos.append("%.2fs: %.0f ms" % [_t, ms[-1]])
 		antes = agora
 	var pior: float = ms.max()
 	var soma := 0.0
@@ -118,6 +131,7 @@ func _mede(ate: float) -> void:
 		soma += x
 	ms.sort()
 	print("MEDIDA %s %s %s: media %.1f ms, 99%% abaixo de %.1f ms, pior %.1f ms, %d quadros" % [_qual, _plano, "baixa" if OS.has_environment("BAIXA") else "ultra", soma / ms.size(), ms[int(ms.size() * 0.99) - 1], pior, ms.size()])
+	print("LENTOS ", ", ".join(lentos.slice(0, 12)) if lentos else "nenhum")
 
 
 func _conjura() -> void:
