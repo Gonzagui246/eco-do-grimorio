@@ -5,7 +5,7 @@ O Guilherme viu os vídeos do capítulo sem poderes e pediu a história mais bem
 1. **Roteiro primeiro, e mostrar a ele antes de programar:** refazer `docs/LIO_HISTORIA_COMPLETA.md` com a mãe, o avô, os sete magos (quatro dão poder: 2 do cajado e 2 das mãos) e o que liga uma batalha à outra. Depois, as falas do Capítulo 1 cena por cena.
 2. **Templo** (`templo.gd`, `mural_partido.gd`, `montagem.gd`): mais pedaços (hoje são 7) e mais difícil; tirar os `cap.objetivo(...)` do alto; tirar os `lio.teleportar` de `_olha`, `_visao` e `Montagem._ready`; pinturas prontas, a luz o leva andando até o pátio (`luz.conduzir`), e a cena entra quando ele chega; cada `_vulto` com a sua cor; a tomada pelas sombras discreta, com menos fala explicando.
 3. **Carvalhal** (`aldeia.gd`, `textos/escritos.json`, `textos/capitulo1.json`): o chefe passa a ser o mago do fogo, tomado pelas trevas. Papéis, desenho da menina, falas e nome do chefe contam isso. Hoje ele é um ferreiro que fechou a aldeia na praga.
-4. **Poderes** (`poderes.gd`, `_aprende_o_fogo` em `aldeia.gd`): cajado Fogo e Tempestade; mãos Arcano e Sangue; especial mago de luz (o avô). Sem feitiço leve e pesado: a magia sai nos golpes e cresce com o uso, mais uma conjuração especial. Ver as últimas linhas de `contexto/DECISOES.md`.
+4. **Poderes** (`poderes.gd`, `_aprende_o_fogo` em `aldeia.gd`): cajado Fogo e Tempestade; mãos Arcano e Sangue; especial mago de luz (o avô). Sem feitiço leve e pesado: a magia sai nos golpes e melhora quando ele sobe o nível do cajado e das mãos no menu, mais uma conjuração especial (mago de luz). Ver as últimas linhas de `contexto/DECISOES.md`.
 5. Robô (`testes/teste_historia.gd`), testes, vídeo.
 
 # Situação em 24/12, 14h: LER PRIMEIRO
