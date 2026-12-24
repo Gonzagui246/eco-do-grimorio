@@ -2,6 +2,12 @@
 
 **Capítulo 1 sem poderes (pedido de 24/12, 11h15): feito, aguardando o Guilherme ver.** Templo com o enigma das pinturas (`templo.gd`); aldeia com o archote (`archote.gd`) e os três braseiros que chamam o Forjador; ele entrega o fogo e só então vêm as conjurações (`aldeia.gd`, `_a_cinza_dele` e `_aprende_o_fogo`). `capitulo1.gd jogar()` zera os poderes de quem retoma antes do fim. Falta decidir com ele o destino da mãe, porque a luz agora é o avô.
 
+- Vídeos enviados a ele em 24/12: `D:\Jogo Mago\videos\lio_sem_poderes_1_templo.mp4`, `_2_aldeia` e `_3_chefe` (Lio antigo). Falta o retorno dele.
+- Testes: etapas 10 a 16 no automático e 14 a 16 jogadas pelo robô, tudo certo. Etapas 0 a 9 passaram na rodada anterior e não mudaram.
+- A melhorar: em `_na_palma` (`aldeia.gd`) o cajado cruza na frente da mão quando o fogo muda de cor; na visão do templo, o mago mais perto da câmera aparece grande e de costas.
+- Depois do retorno: juntar com o Lio novo quando ele aprovar, e então cenário, baús e runa do Capítulo 1.
+- **Ele pediu "Sempre" (24/12):** quando a conversa crescer, terminar a tarefa, salvar aqui e propor chat novo.
+
 **Ordem do Guilherme (24/12):** terminar o Lio novo no jogo e só então continuar com o cenário. O Lio novo é feito em outra conversa (`D:\Jogo Mago\Lio_Novo`, ramo `lio-novo`, nuvem `claude/project-thread-is7prx`); não mexer nele aqui.
 
 **Nada pendente nesta pasta:** em 24/12 o sonho novo e o senhor em pessoa na casa dele foram salvos no ramo; a história inteira (etapas 0 a 16) passou no teste automático.
