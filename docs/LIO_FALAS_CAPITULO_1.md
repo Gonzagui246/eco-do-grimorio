@@ -15,7 +15,7 @@
 
 | Antes | Agora |
 | --- | --- |
-| O vilão não existia no Capítulo 1 | O senhor conta, como história antiga, a das cinco portas que não abriram |
+| O vilão não existia no Capítulo 1 | O senhor conta, como história antiga, a dos dois amigos e do pacto |
 | Lio ia ao templo porque o mapa mandava | O avô chamou os outros magos para lá, e a mãe foi para lá gritando |
 | A luz explicava a visão | A luz mostra. Quem junta as partes é o jogador |
 | Lio ia à aldeia por causa de uma fumaça | Viu o mago de laranja, tomado, descer para lá, e a mãe passar correndo |
@@ -40,7 +40,7 @@ Aprovado. Não muda.
 Não muda.
 
 ## 4. A conversa com o senhor
-O que a cena faz: apresenta os magos, o vilão e a dúvida sobre a mãe. A parte que explicava demais deu lugar à história das cinco portas. O senhor é Tomé, o recadeiro: foi ele quem bateu, e conta como se fosse de outro.
+O que a cena faz: apresenta os magos, o vilão e a dúvida sobre a mãe. A parte que explicava demais deu lugar à história do pacto. O senhor é Tomé, o recadeiro, que estava lá naquela noite e não diz.
 
 > **Lio:** Ouvi alguém pedir socorro. O senhor está ferido?
 >
@@ -58,25 +58,29 @@ O que a cena faz: apresenta os magos, o vilão e a dúvida sobre a mãe. A parte
 
 > **Senhor:** Este vale teve sete aldeias. Da janela de uma se via a luz da outra.
 >
-> ★ **Senhor:** Cada uma tinha o seu mago. Acendiam o fogo sem pederneira. Curavam febre com a mão.
+> ★ **Senhor:** Ninguém trancava a porta. Cada aldeia tinha o seu mago.
+>
+> **Senhor:** Curavam febre com a palma da mão. Acendiam o fogo sem pederneira.
 >
 > **Lio:** Histórias de criança.
 >
 > **Senhor:** Também achei. Até ver.
 >
-> ★ **Senhor:** Uma noite o rio subiu, e a filha de um deles estava na ilha. Bateram em cinco portas.
+> ★ **Senhor:** Os dois maiores eram amigos. Um da luz, outro das sombras. Fizeram um pacto.
 >
-> ★ **Lio:** E quem abriu?
+> ★ **Lio:** Que pacto?
 >
-> ★ **Senhor:** Ninguém. Cada um tinha o seu motivo. Todos eram bons.
+> ★ **Senhor:** Repartir. Nenhum dos dois ia guardar tudo só para si.
 >
-> ★ **Lio:** E o pai?
+> ★ **Lio:** E cumpriram?
 >
-> ★ **Senhor:** Nunca mais pediu nada. Aprendeu a tomar.
+> ★ **Senhor:** Um deles.
 
 *O fogo baixa.*
 
-> ★ **Senhor:** Quando ele voltou, as aldeias caíram. O trigo ficou no celeiro. O ouro, na gaveta.
+> ★ **Senhor:** O outro quis tudo de volta. E as aldeias caíram, uma depois da outra.
+>
+> ★ **Senhor:** Andei por lá depois. O trigo ficou no celeiro. O ouro, na gaveta.
 >
 > **Senhor:** Aquilo não veio tomar nada. Veio procurar alguém.
 >
@@ -135,12 +139,14 @@ As quatro folhas ficam como estão. Muda o que Lio pensa ao ler os nomes:
 
 > **Lio:** Carvalhal. Minha mãe dizia esse nome.
 >
-> ★ **Lio:** Sete aldeias, sete magos. E um deles era o pai da menina.
+> ★ **Lio:** Sete aldeias, sete magos. E dois deles eram amigos.
 
 ## 6. O que a casa guardava
 O diário ganha uma linha, que liga a casa ao templo. Página 5:
 
-> ★ Chamei os cinco. Desta vez, todos disseram que vêm.
+> ★ Quem vem atrás de nós já comeu à minha mesa. Contra ele não posso levantar a mão. Prometi.
+>
+> ★ Chamei os cinco. Todos disseram que vêm.
 >
 > Parto antes da neve e espero por ela lá em cima.
 >
@@ -217,10 +223,10 @@ Com o pedaço errado na parede:
 ### As três pinturas
 Lio olha de onde estiver. A câmera se aproxima da parede; ele não sai do lugar.
 
-- **Esquerda, o mago do cajado aceso.** No peito, a mesma marca do diário, o círculo partido. Lio não comenta: quem reparou, reparou.
-> ★ **Lio:** Um cajado inteiro. Com uma luz na ponta.
+- **Esquerda, o mago do cajado aceso.** No peito, o círculo do diário, só que inteiro. É o dia do pacto.
+> ★ **Lio:** O círculo do diário. Aqui ele não está partido.
 - **Direita, o encapuzado.** O rosto foi arrancado.
-> ★ **Lio:** Um homem com o rosto arrancado. Alguém não quis mais olhar para ele.
+> ★ **Lio:** O mesmo círculo, nas mãos de outro. E arrancaram o rosto dele.
 - **Centro, o mesmo homem do cajado,** agora com ele partido. Prepara a relíquia do Capítulo 3: a ponta que falta.
 > **Lio:** Um cajado partido ao meio. Como o meu.
 - **Fundo, a roda dos sete.** Já está inteira na parede. Acende quando as três ficam prontas.
@@ -234,8 +240,8 @@ As pinturas acendem. A luz sai devagar pela nave e Lio a segue **andando, com o 
 2. Longe, um grito de mulher. Lio vira a cabeça antes deles.
 > ★ **Lio:** Esse grito. Eu conheço esse grito.
 3. Uma mulher de avental claro sai da mata correndo e atravessa a roda. Não se vê o rosto. O encapuzado vem atrás dela.
-4. Ele não luta. Passa por trás dos cinco, um a um. Cada cor vira roxa e a pessoa abaixa a cabeça.
-5. **O segredo:** a câmera acompanha a mulher, que foge pela beira do pátio. No fundo, sem foco, o dourado se fecha num ponto. Nenhum som, nenhuma fala.
+4. Ninguém luta. Ele passa por trás dos cinco, um a um, e só fecha a mão. Cada cor vira roxa e a pessoa abaixa a cabeça.
+5. **O segredo:** a câmera acompanha a mulher, que foge pela beira do pátio. No fundo, sem foco, o encapuzado estende a mão para o dourado, e ela para no ar a um palmo, como se batesse num vidro. O dourado se fecha num ponto. Nenhum som, nenhuma fala.
 6. Os cinco se viram e vão embora, cada um para um lado. O laranja passa ao lado de Lio e desce para o vale. A mulher correu para o mesmo lado.
 > ★ **Lio:** Mãe!
 7. O pátio vazio de hoje. A luz está parada no centro, onde estava o dourado. Ninguém comenta.
@@ -285,7 +291,7 @@ Na pilha queimada:
 > Levem os barris de resina para longe dela.
 
 **O registro de Brás**
-> ★ 1ª noite. Voltei da montanha e acendi os fogões, como todo inverno. Ninguém perguntou pelos outros quatro.
+> ★ 1ª noite. Voltei da montanha e acendi os fogões com o fogo que ganhei. Ninguém perguntou pelos outros quatro.
 >
 > ★ 2ª noite. Febre. A sombra deles demora a acompanhar os pés.
 >
@@ -375,13 +381,15 @@ Depois vêm o aprendizado do fogo no cajado e a última leva de criaturas:
 ## 14. A forja
 
 **A carta que não foi mandada**
-> ★ Ao homem da cabana: você perguntou o que houve lá em cima. O velho nos chamou, e desta vez fomos os cinco. Ele tomou um por um. Eu fui o terceiro.
+> ★ Ao homem da cabana: você perguntou o que houve lá em cima. O velho chamou, e fomos os cinco. Nenhum de nós lutou. Cada um tinha aceitado um presente do outro. O meu foi um fogo que não apaga.
 >
 > ★ Quem precisar de mim acenda os braseiros, na ordem das paredes do templo. Eu respondo no martelo enquanto souber responder.
 >
 > ★ Se eu abrir a porta e ainda estiver de pé, não fale comigo pensando que sou eu.
 
 > ★ **Lio:** O velho. Foi o meu avô quem chamou.
+>
+> ★ **Lio:** E o outro? Quem dá um presente desses?
 
 **A pintura da forja** passa de sete para cinco pessoas, entre a mão dourada e a mão roxa.
 > ★ **Lio:** Cinco pessoas. E alguma coisa sai do peito delas.
@@ -415,7 +423,7 @@ A luz sai do cajado. Lio olha para ela de outro jeito.
   - Saem: `luz.quem_era`, `os_outros`, `o_fogo`, `o_ouro` e `ha_outros`.
 - **`textos/escritos.json`:** `diario` (página 5), `manual` (página 2), `portao_cerco`, `registro`, `desenho_menina`, `carta_forja`. Conferir se cabem na folha: o registro cresceu.
 - **`conversa.gd`:** o trecho do meio mudou; rever em que fala entra cada câmera.
-- **`templo.gd`, `mural_partido.gd`, `montagem.gd`:** 15 pedaços, sem objetivo, sem `teleportar`, cinco vultos com cor, o dourado, a mulher e a saída de cada mago. As pinturas são as que já existem; falta só a marca do círculo partido na da esquerda.
+- **`templo.gd`, `mural_partido.gd`, `montagem.gd`:** 15 pedaços, sem objetivo, sem `teleportar`, cinco vultos com cor, o dourado, a mulher e a saída de cada mago. As pinturas são as que já existem; falta só o círculo no peito, inteiro na da esquerda e partido na do centro.
 - **`aldeia.gd`:** nome do chefe, falas dele, janela que acende e linha azul no mourão.
 - **Pintura da forja** (`aldeia_mural.png`): refazer com cinco pessoas.
 - **Peças novas:** linha azul com nó (casaco e mourão) e fogões na pilha queimada.

@@ -1,11 +1,12 @@
 # Lio: a história completa
 
-24/12/2026, terceira versão, já com as respostas do Guilherme. **Falta o ok final. Nada foi programado.**
+24/12/2026, quarta versão, já com as respostas do Guilherme. **Falta o ok final. Nada foi programado.**
 A versão de antes dessa data está em `backup/2026-12-24_roteiro/`. As falas do Capítulo 1 estão em `docs/LIO_FALAS_CAPITULO_1.md`.
 
 **Definido pelo Guilherme**
 - São **sete magos no total**: o avô (luz), o mago das trevas e mais cinco.
 - A mãe escondeu Lio, levou o mago das trevas para longe e foi morta por ele. O avô tentou ajudá-la. Lio só descobre perto da última fase, nos escritos dela.
+- **O mago da luz e o das trevas, os dois maiores, eram amigos e fizeram um pacto. O das trevas, por ganância, quis desfazer.** (Substitui a história da filha e da enchente, que ele não aprovou. A inspiração é o clima de "Os Sete Pecados Capitais"; nomes, personagens e cenas são nossos.)
 - A luz é o avô. **Lio imagina que é a mãe, e no fim não é.**
 - Uma **relíquia do avô** faz Lio virar o mago gigante, no **Capítulo 3**.
 - O mercador não tem explicação. Está sempre lá para ajudar.
@@ -17,11 +18,11 @@ O resto é proposta do Claude.
 
 ## A história em um minuto
 
-Um mago perdeu a filha numa enchente. Pediu ajuda aos outros, e cada um teve um bom motivo para não ir. Ele nunca mais pediu: aprendeu a tomar. Anos depois voltou para tomar o poder de todos.
+Os dois maiores magos do vale eram amigos. Um da luz, outro das sombras. Tinham poder demais para dois homens, e fizeram um pacto: repartir a magia com as aldeias, e nunca levantar a mão um contra o outro. Um deles cumpriu. O outro se arrependeu e quis tudo de volta.
 
 A mãe de Lio escondeu o filho e saiu gritando pela mata, para que o mago das trevas fosse atrás dela. Trinta e cinco anos depois, Lio segue uma luz e descobre o caminho que a mãe fez. Cinco magos foram tomados, e mesmo assim cada um a deixou passar. Lio liberta um por um, e cada um conta um pedaço.
 
-Ele acha que a luz é a mãe. É o avô.
+Ele acha que a luz é a mãe. É o avô, que por causa do pacto não pode lutar contra o amigo. Lio pode.
 
 ## Os sete
 
@@ -40,30 +41,41 @@ Sete aldeias, sete magos. A folha dos nomes, na casa do senhor, já vale como es
 ## O que liga tudo: o rastro da mãe
 
 - **A linha azul.** A mãe cosia tudo com a mesma linha. Em cada aldeia Lio acha essa linha amarrada com o mesmo nó. Ela diz para onde ir, sem texto na tela.
-- **A porta.** Na enchente, cinco portas ficaram fechadas para uma menina. Na fuga da mãe, as mesmas cinco se abriram.
+- **O círculo.** Inteiro, é a marca do pacto. Partido, é a marca que já está no diário do avô e nas folhas do senhor. Lio o vê partido o jogo todo; na última cena ele se fecha.
+- **A porta.** "Ninguém trancava a porta." A mãe deixa a dela encostada, Lio também, e é assim que o jogo acaba.
 - **As janelas.** "Da janela de uma aldeia se via a luz da outra." A cada mago libertado, uma luz volta a acender. Na última batalha Lio vê todas.
 - **Os papéis do senhor.** Ele passou por todas as aldeias procurando a mãe. Em cada uma ficou uma folha dele.
 
 ## O que aconteceu, na ordem
 
-**1. A enchente (62 anos antes).** O rio subiu com duas meninas na ilha do Vau: Alba, filha de Abel, e Inês, filha de Gaspar. A magia de Abel dava descanso a quem sofria; contra a água, não servia. Ele mandou o recadeiro pedir ajuda, e cinco portas não abriram. Gaspar foi, mas a luz dele só alcançava uma. Puxou a própria filha. Depois disse a Abel que não houve escolha. Houve. De culpa, partiu o cajado, enterrou a ponta no túmulo de Alba e foi viver longe, do outro lado da montanha.
+**1. O pacto (uns 60 anos antes).** Gaspar, do Vau, e Abel, de Santa Pedra, cresceram juntos. Eram os maiores magos do vale, luz e sombra, e toda a magia estava com os dois. Numa roda de pedra na ilha do Vau, fizeram um cajado a quatro mãos e juraram duas coisas:
+- **Repartir.** Deram um poder a cada uma das outras cinco aldeias, a gente comum: um ferreiro, uma guardiã, uma curandeira, um sineiro, uma mulher que fazia espelhos.
+- **Nunca levantar a mão um contra o outro.** Não era só palavra: a magia do pacto não deixa.
 
-**2. O que Abel virou.** Ele concluiu que ninguém deveria depender da bondade de quem tem poder: a magia tinha de ficar numa mão só. Recusaram. Foi a última vez que pediu. Virou as Sombras do avesso, até elas entrarem num mago e mandarem nele. **As criaturas são tentativas de trazer Alba de volta**: têm forma, mas não têm vida. Ele acha que só a Luz pode completá-las.
+**2. A ganância.** Por muitos anos deu certo. Mas Abel via os outros usarem o que tinha sido dele. Um dia tomou de volta o poder de um aprendiz que morria, só para não se perder, e gostou. Um não bastou. Quanto mais ele guarda, mais vazio fica, porque a sombra engole tudo e não sente gosto de nada. Para ele, não é roubo: **"Só estou pegando de volta o que era meu."**
 
-**3. O plano (35 anos antes).** Gaspar soube que ele vinha. Cavou o oco do carvalho para o neto e chamou os cinco ao templo. Desta vez todos foram. Inês seria a isca e levaria Abel até lá.
+**3. O silêncio de Gaspar.** Ele viu o amigo mudar e não contou a ninguém. Achou que a amizade bastava. É a culpa dele.
 
-**4. A noite do templo.** O plano falhou, porque o cajado de Gaspar estava partido. Abel tomou os cinco. Antes que chegasse a sua vez, Gaspar fez a última magia: **transformou-se em luz para sempre**, para que Abel nunca a tivesse. Os cinco voltaram para casa com a sombra dentro.
+**4. Os cinco presentes.** Abel não atacou. Mandou um presente a cada mago, aquilo que cada um mais queria: um fogo que não apaga, uma muralha que não cai. Todos aceitaram. Em cada presente ia um pouco de sombra.
 
-**5. A fuga de Inês.** Ela continuou fazendo barulho, aldeia por aldeia, para Abel olhar para ela e nunca para trás. A luz foi junto. No fim, sem ter para onde ir, bateu na porta dele. A luz segurou o primeiro golpe e quase se apagou. Não aguentou o segundo.
+**5. O pacto se parte (35 anos antes).** Abel exigiu a magia de volta. Gaspar recusou, e o cajado rachou ao meio. Gaspar levou a ponta de volta para a roda de pedra, onde a sombra não entra, e escondeu o resto em casa. Cavou o oco do carvalho para o neto e chamou os cinco ao templo: já que ele não podia lutar, lutariam eles. Inês, a filha, seria a isca.
 
-**6. Quem voltou.** No diário, Inês pergunta quem volta para buscar o menino. Gaspar responde: "Quem de nós sobrar." Sobrou a luz. Fraca demais, vigiou Lio a vida inteira. Agora está acabando, e por isso aparece: "Ajude-me."
+**6. A noite do templo.** Ninguém lutou. A sombra já estava dentro de cada um; Abel só precisou fechar a mão. Diante do amigo, a mão dele parou: o pacto. Mas podia esperar, ou usar a família. Então Gaspar fez a última magia: **transformou-se em luz para sempre**, para que Abel nunca a tivesse.
+
+**7. A fuga de Inês.** Ela continuou fazendo barulho, aldeia por aldeia, para Abel olhar para ela e nunca para trás. A luz foi junto. No fim, Inês foi esperar por ele na casa em que ele nasceu. Ela o conhecia desde pequena, chamava de tio, e achou que ele ainda se lembraria. A luz se pôs na frente do primeiro golpe, e o pacto o segurou. O segundo passou.
+
+**8. Quem voltou.** No diário, Inês pergunta quem volta para buscar o menino. Gaspar responde: "Quem de nós sobrar." Sobrou a luz. Fraca demais, vigiou Lio a vida inteira. Agora está acabando, e por isso aparece: "Ajude-me."
+
+**As criaturas** são o que sobra de quem ele esvazia: gente sem nada dentro, com a fome dele. Por isso passam pelo gado e pelo ouro, e procuram quem tem magia.
+
+**Por que Lio.** O avô deu a palavra e não pode ferir Abel. Lio nunca prometeu nada.
 
 ## O senhor da casa: Tomé, o recadeiro
 
-Ele levava os recados entre as sete aldeias. **Foi ele quem bateu nas cinco portas naquela noite** e voltou com cinco nãos. Anos depois, viu Inês atravessar a mata e passou o resto da vida procurando por ela, para desta vez chegar a tempo. Não chegou. Morreu na cadeira, com o relógio parado.
+Ele levava os recados entre as sete aldeias. Segurou a lamparina na noite do pacto. **E foi ele quem entregou os cinco presentes, sem saber o que levava.** Depois viu Inês atravessar a mata e passou o resto da vida procurando por ela, para consertar alguma coisa. Morreu na cadeira, com o relógio parado.
 
 - **O que Lio vê naquela noite** é uma lembrança que a luz lhe mostra, como a visão do templo. A regra é uma só: a luz não explica, ela mostra. Por isso ela entra na casa antes e some depois.
-- **O que ele acrescenta:** as folhas dele, uma por aldeia, juntam as pontas. Na primeira conversa conta a história das portas como se fosse de outro. Só no Olmo Lio lê a última: "Quem bateu fui eu."
+- **O que ele acrescenta:** as folhas dele, uma por aldeia, juntam as pontas. Na primeira conversa ele conta o pacto como história antiga. Só no Olmo Lio lê a última: "Os presentes, quem levou fui eu."
 
 ## A cena de receber um poder
 
@@ -86,17 +98,17 @@ Sempre a mesma ordem, para o jogador reconhecer. Dura de 12 a 15 segundos.
 
 ## Capítulo por capítulo
 
-Lio não mata magos: liberta quem ajudou a mãe dele. **Abel arranca o poder; Lio recebe de quem entrega.**
+Lio não mata magos: liberta quem ajudou a mãe dele. **Abel toma de volta o que deu; Lio recebe de quem entrega.** O cenário de cada aldeia é o presente que o mago aceitou, levado longe demais.
 
 ### 1. Carvalhal: Brás, Fogo
-Brás acendia todos os fogões da aldeia. Voltou do templo tomado e, sem saber, levou a sombra para cada casa. Quando entendeu que a doença era ele, queimou as casas e fechou o portão, com ele dentro.
+*O presente: um fogo que não apaga.* Brás acendia com ele todos os fogões da aldeia. Voltou do templo tomado e, sem saber, levou a sombra para cada casa. Quando entendeu que a doença era ele, queimou as casas e fechou o portão, com ele dentro.
 - **A mãe:** tirou dali a última criança. Brás virou as costas e contou até cem.
 - **A batalha:** ele luta para que nada saia da aldeia.
 - **O que ele diz:** "Contei até cem. Ela passou?"
 - **Leva adiante:** a linha azul na estrada. A mãe saiu viva.
 
 ### 2. Moinho: Sancha, Arcano
-Na enchente, Sancha fechou a represa para salvar a aldeia dela, e a água foi toda para a ilha. Hoje segura o rio com círculos de luz azul, sozinha, sem dormir. Embaixo, as rodas giram sem ninguém.
+*O presente: uma muralha que não cai.* Sancha segura o rio com círculos de luz azul, e agora não consegue mais soltar. Sozinha, sem dormir. Embaixo, as rodas giram sem ninguém.
 - **A mãe:** Sancha abriu um círculo para ela passar e ficou com a menina. **A menina está viva**, é uma mulher feita, e é a primeira pessoa com quem Lio fala em anos.
 - **A batalha:** a cada círculo que quebra, a água avança. Vencida Sancha, é Lio quem segura a represa, com as mãos.
 - **O que ela diz:** "Ele não quer matar você. Se quisesse, já teria matado."
@@ -104,23 +116,23 @@ Na enchente, Sancha fechou a represa para salvar a aldeia dela, e a água foi to
 - O **mercador** aparece aqui pela primeira vez.
 
 ### 3. Vau: a relíquia e o mago gigante
-A aldeia do avô, debaixo d'água. Não há mago para vencer: o dono dela foi embora há muito tempo.
-- **Abel aparece.** Ajoelhado diante de um túmulo pequeno, na ilha. Não ataca. "Cinco portas. Só pedi uma vez." Vai embora, e a sombra dele fica.
-- **A relíquia do avô:** a ponta que falta no cajado de Lio. Está no túmulo de Alba, onde Gaspar a deixou. Lio encaixa, e a rachadura se fecha. **É na rachadura que a luz se escondia desde o Capítulo 1.** Com o cajado inteiro, ela passa por ele e entra em Lio.
+A aldeia do avô, vazia, e no meio do rio a ilha com a roda de pedra. Não há mago para vencer.
+- **Abel aparece.** Fica do lado de fora da roda: não consegue entrar. Não ataca. Olha para o cajado de Lio. "Tive um amigo que andava com isso. Era metade meu." Vai embora, e deixa para trás uma sombra.
+- **A relíquia do avô:** a ponta que falta no cajado, no centro da roda. Lio encaixa, e a rachadura se fecha. **É na rachadura que a luz se escondia desde o Capítulo 1.** Com o cajado inteiro, ela passa por ele e entra em Lio.
 - **A batalha:** a sombra gigante do sonho dele, a mesma que o perseguiu quando menino. Desta vez Lio fica do tamanho dela: o **mago gigante de luz**, pela primeira vez.
 - **Depois:** Lio pergunta à luz: "Mãe?" Ela diminui e não responde. Ele entende que sim.
 - **Leva adiante:** sangue na margem, junto da linha azul.
 
 ### 4. Ribeira: Aldara, Sangue
-Na enchente, Aldara não saiu de perto dos feridos que já tinha. Hoje mantém todos vivos com o sangue uns dos outros. Ninguém sara e ninguém descansa.
+*O presente: que ninguém mais morresse.* Aldara mantém todos vivos com o sangue uns dos outros. Ninguém sara e ninguém descansa.
 - **A mãe:** chegou ferida e ficou três dias. Escreveu na margem de um caderno de ervas, com a letra do caderno que Lio tem em casa.
 - **A batalha:** cada doente dá força a ela. Lio precisa soltá-los.
 - **O que ela diz:** "Costurei o que pude. Eu sabia que não ia durar."
 - **Leva adiante:** a mãe subiu a serra assim mesmo.
 
 ### 5. Alta: Anselmo, Tempestade
-Na enchente, Anselmo viu a água lá do alto e não tocou o sino. Hoje uma tempestade que não para cobre o silêncio dele.
-- **A mãe:** tocou o sino. Avisou o vale e chamou Abel para cima dela, de propósito.
+*O presente: que o ouvissem no vale inteiro.* Agora troveja sem parar, e ninguém mais escuta sino nem gente.
+- **A mãe:** subiu e tocou o sino com as próprias mãos. Avisou o vale e chamou Abel para cima dela, de propósito.
 - **A batalha:** na torre, entre os raios.
 - **O que ele diz:** "Essa voz que anda com você, eu conheço. **Não é a dela.**"
 - **Leva adiante:** Lio deixa de confiar na luz. Ela se cala, e o mago gigante também: até a verdade aparecer, Lio luta sem ele.
@@ -128,16 +140,16 @@ Na enchente, Anselmo viu a água lá do alto e não tocou o sino. Hoje uma tempe
 ### 6. Olmo: Iria, Memória, a última batalha antes do castelo
 Abel escondeu o castelo na única coisa que ninguém consegue procurar: tirou da memória de todos o lugar onde ele fica. Quem olha para lá só vê neblina. Iria é a chave, e por isso ele a deixou por último.
 
-Na enchente, Iria viu Alba morrer e disse a Abel que não via nada. Hoje os espelhos dela só mostram o que não dói.
+*O presente: esquecer o que dói.* Os espelhos dela só mostram o que é bonito, e a aldeia inteira vive dentro deles.
 - **A batalha:** ela luta com as lembranças de Lio. Os magos vencidos voltam como reflexo.
-- **A verdade:** um homem com o cajado inteiro olha para duas meninas na água e puxa uma. Lio acha que carrega a arma do vilão. O homem se vira: é o rosto do retrato.
-- **O que ela diz:** "Ele escolheu a sua mãe. Chorou por isso a vida toda." E depois: "Ela foi bater na última porta. A dele."
+- **A verdade:** dois rapazes rindo numa roda de pedra, com as mãos no mesmo cajado. Um é Abel. O outro se vira: é o rosto do retrato. O cajado de Lio foi feito pelos dois.
+- **O que ela diz:** "Ele viu o amigo mudar e não contou a ninguém." E depois: "Sua mãe foi esperar o tio dela em casa. Na casa dele."
 - **O que Lio recebe:** a **Memória**. Não é golpe: é ver o que foi escondido. Ele sai do Olmo, olha para a neblina e **o castelo aparece**, pedra por pedra, com a estrada até ele. A frase do mapa do avô, do Capítulo 1, se cumpre: "A verdade aparece, se sua vontade for ela."
 - **Em todo o vale:** com a Memória, marcas escondidas nas aldeias antigas também aparecem. Quem voltar acha segredos.
 - Junto vem a última folha de Tomé.
 
 ### 7. Santa Pedra: a casa de Abel
-A estrada que a Memória abriu passa por uma casa pequena, aos pés do castelo. Não há luta. Uma cama de criança, arrumada há 62 anos. A linha azul está na maçaneta. Na mesa, uma folha. A luz volta e fica atrás do ombro dele enquanto o jogador lê:
+A estrada que a Memória abriu passa por uma casa pequena, aos pés do castelo. Não há luta. Uma mesa com três cadeiras, uma delas pequena. A linha azul está na maçaneta. Na mesa, uma folha. A luz volta e fica atrás do ombro dele enquanto o jogador lê:
 
 > Lio,
 >
@@ -149,9 +161,9 @@ A estrada que a Memória abriu passa por uma casa pequena, aos pés do castelo. 
 >
 > Seu avô está comigo. Você não o reconheceria: ficou pequeno, e brilha. Quando isto acabar, é ele quem volta para buscar você.
 >
-> Esta casa é do homem que me persegue. A cama é da filha dele. Dormi aqui uma vez, e ela me emprestou o travesseiro.
+> Esta casa é do homem que me persegue. Eu o chamava de tio. Entrei por esta porta nos ombros dele, e a cadeira pequena era a minha.
 >
-> Não tenho mais para onde levá-lo. E alguém precisa dizer a ele que sente muito.
+> Não tenho mais para onde levá-lo. Vou esperar aqui. Ainda acho que, se ele me vir nesta cadeira, vai lembrar.
 >
 > Se você está lendo, ficou velho. Que bom.
 >
@@ -163,14 +175,14 @@ A carta acaba na vírgula.
 >
 > **Luz:** Sobrei eu.
 
-Só então a lembrança daquela noite: o primeiro golpe, que a luz segurou, e o segundo.
+Só então a lembrança daquela noite. Abel na porta. Ele olha para a cadeira, e se lembra. O primeiro golpe, que o pacto segurou, e o segundo.
 
 ### O castelo: Abel
-- **Por que ele deixou Lio chegar.** A Luz dormia em Lio e só acorda inteira depois que ele recebe o que era dos cinco. Abel esperou por isso.
-- **A oferta.** "Me dê a Luz, e as duas voltam. A sua e a minha." Lio hesita de verdade.
+- **Por que ele deixou Lio chegar.** Falta a Abel uma coisa só, a Luz, e do amigo ele nunca pôde tomar. Mas ela dormia também em Lio, e acorda inteira quando ele recebe o que era dos cinco. Abel esperou o neto trazer.
+- **A oferta.** As sombras tomam a forma da mãe. "Me dê a Luz, e ela volta." Lio hesita de verdade.
 - **A batalha.** Abel usa os poderes dos cinco. Um por um eles o abandonam, e uma janela acende em cada aldeia. No fim o mago gigante volta, e agora Lio sabe quem ele é.
-- **O fim de Abel.** Lio não toma nada dele. Mostra Alba como ela era, por um instante. Abel vai com a filha.
-- **A despedida.** A luz está do tamanho de uma vela. "Você cresceu." E se apaga.
+- **O fim de Abel.** Ele enfim põe a mão na Luz. Só que a Luz é Gaspar, e o pacto ainda vale: a magia que ele jurou se volta contra ele. Tudo o que tomou vai embora. Sobra um velho numa sala vazia. Lio pode matá-lo, e abaixa o cajado.
+- **A despedida.** A luz chega perto de Abel, do tamanho de uma vela, e fica ali. Os dois se apagam juntos. No cajado, o círculo se fecha. A última palavra dela é para Lio: "Você cresceu."
 - **A última cena.** Em casa, Lio põe duas tigelas na mesa, o gesto de que desistiu no começo. A porta está encostada. Alguém bate: é o mercador. "Trouxe sal."
 
 ## O mercador
@@ -181,13 +193,13 @@ Está sempre lá e ninguém sabe como: antes de cada batalha, num canto onde cri
 
 | Capítulo | Descobre | Fica se perguntando |
 | --- | --- | --- |
-| 1 | A mãe estava viva depois daquela noite | Para onde ela foi? |
+| 1 | Houve um pacto entre dois amigos; a mãe estava viva depois daquela noite | Para onde ela foi? |
 | 2 | Ela salvou uma menina; Abel não quer Lio morto | O que ele quer? |
-| 3 | Abel era um pai; Lio vira um gigante de luz | A luz é a mãe? |
+| 3 | Metade do cajado era de Abel; Lio vira um gigante de luz | A luz é a mãe? |
 | 4 | A mãe estava ferida | Ela aguentou? |
 | 5 | A luz não é a mãe | Então quem é? |
-| 6 | O cajado era do avô, e ele escolheu quem salvar | O avô era bom? |
-| 7 | A mãe morreu ali; a luz é o avô | Como acabar com isso sem virar Abel? |
+| 6 | O amigo do mago das trevas era o avô, e ele se calou | O avô era bom? |
+| 7 | A mãe morreu ali; a luz é o avô, preso pela promessa | Lio consegue acabar com isso? |
 
 ## Guardado para depois
 
