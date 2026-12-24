@@ -1,0 +1,94 @@
+; Lio — A Verdade Esquecida. Godot 4.8, renderizador Forward+ (modo leve: jogar_lio.bat leve)
+config_version=5
+
+[application]
+
+config/name="Lio — A Verdade Esquecida"
+config/description="Capítulo 1: O Chamado"
+run/main_scene="res://scenes/environments/Capitulo1.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.02, 0.022, 0.026, 1)
+
+[autoload]
+
+Sons="*res://scripts/systems/sons.gd"
+Progresso="*res://scripts/systems/progresso.gd"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/size/mode=3
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[layer_names]
+
+3d_physics/layer_1="cenario"
+3d_physics/layer_2="jogador"
+3d_physics/layer_3="inimigos"
+3d_physics/layer_4="interacao"
+3d_physics/layer_5="troncos"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+common/physics_interpolation=true
+
+[shader_globals]
+
+luz_guia={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+ao_ar_livre={
+"type": "vec4",
+"value": Vector4(1, 1, 1, 1)
+}
+casa_fogo={
+"type": "float",
+"value": 1.0
+}
+luz_ceu={
+"type": "vec3",
+"value": Vector3(1.18, 1.97, 3.28)
+}
+luz_longe={
+"type": "vec3",
+"value": Vector3(0.1, 0.17, 0.27)
+}
+folha_abre={
+"type": "float",
+"value": 0.0
+}
+sopro_1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+sopro_2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+queimado_1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+queimado_2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+queimado_3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+
+[rendering]
+
+textures/vram_compression/import_s3tc_bptc=true
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=2
+anti_aliasing/quality/msaa_3d=2
+textures/default_filters/anisotropic_filtering_level=3
+environment/defaults/default_clear_color=Color(0.02, 0.022, 0.026, 1)

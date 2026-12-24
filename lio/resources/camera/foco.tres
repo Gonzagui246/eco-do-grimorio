@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CameraProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/camera/camera_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+distancia = 1.55
+altura = 1.60
+ombro = 0.52
+campo = 46.0
+suavizacao = 7.0

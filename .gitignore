@@ -7,3 +7,13 @@ __pycache__/
 *.tmp
 ultimo_teste.txt
 .godot/
+lio/blender/lio.blend
+lio/blender/texturas/
+lio/assets/characters/lio/*.jpg
+lio/assets/characters/lio/*.png
+lio/assets/characters/lio/*.jpg.import
+lio/assets/characters/lio/*.png.import
+lio/blender/.libs/
+lio/blender/casa/polyhaven/
+lio/finalizacao/quadros
+lio/blender/senhor.blend

@@ -1,0 +1,178 @@
+## Primeiro trecho do Capítulo 1: junta a casa do Lio, os arredores, a hora do dia e a história.
+class_name Mundo
+extends Node3D
+
+# Cada luz com sombra redesenha tudo o que alcança; as camadas dizem quem entra na sombra de qual luz.
+const CAMADA_MATA := 4     ## árvores e arbustos: sombra só da lua e da luz guia
+const CAMADA_FORA := 8     ## casa por fora e construções: sombra das luzes de fora
+const CAMADA_CASA := 16    ## interior da casa do Lio: sombra das luzes de dentro
+const CAMADA_VIVA := 2     ## camada visual do Lio e dos inimigos: recebe as luzes de preenchimento
+
+@onready var lio: PlayerController = $Player
+@onready var casa: Node3D = $Casa
+var arredores := Arredores.new()
+var atmosfera: Atmosfera
+var capitulo := Capitulo1.new()
+var menu := Menu.new()
+var caderno: Caderno
+var em_jogo := false
+
+
+func _ready() -> void:
+	if MateriaisCenario.leve:
+		add_child(Leveza.new())
+	atmosfera = Atmosfera.new(casa.direcao_da_lua())
+	add_child(atmosfera)
+	add_child(arredores)
+	arredores.montar(atmosfera)
+	arredores.lio = lio
+	atmosfera.mudar("noite")
+	_ar_da_casa()
+	for m: VisualInstance3D in lio.find_children("*", "VisualInstance3D", true, false):
+		if not m is Light3D:
+			m.layers |= CAMADA_VIVA
+			if MateriaisCenario.leve:           # sem isto a sombra da lareira seria refeita a cada passo dele
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if m is MeshInstance3D and m.mesh is ArrayMesh:
+					m.mesh = Leveza.simplificar(m.mesh, 0.03 if m.name == "LioPelo" else 0.0062)
+	if MateriaisCenario.leve:
+		SombraSimples.para(lio, 0.55)
+	lio.camera.exploracao = load("res://resources/camera/casa.tres")
+	lio.camera.encaixar()
+	var args := " ".join(OS.get_cmdline_user_args())
+	if args.contains("--campo"):
+		casa.esconderijo(false)
+		capitulo.mundo = self
+		add_child(capitulo)
+		add_child(load("res://testes/teste_campo.gd").new())
+		return
+	if args.contains("--luta"):
+		casa.esconderijo(false)
+		capitulo.mundo = self
+		add_child(capitulo)
+		add_child(load("res://testes/filma_luta.gd").new())
+		return
+	if args.contains("--mede"):
+		casa.esconderijo(false)
+		add_child(load("res://testes/mede.gd").new())
+		return
+	if args.contains("--fotos"):
+		add_child(load("res://testes/fotos_casa.gd").new())
+		return
+	if args.contains("--teste"):
+		casa.esconderijo(true)
+		add_child(load("res://testes/teste_casa.gd").new())
+		return
+	casa.esconderijo(false)
+	if args.contains("--sonho"):
+		add_child(load("res://testes/filma_sonho.gd").new())
+		return
+	capitulo.mundo = self
+	add_child(capitulo)
+	add_child(menu)
+	if args.contains("--historia"):
+		add_child(load("res://testes/teste_historia.gd").new())
+	else:
+		_inicio()
+
+
+## A névoa fica lá fora: dentro das duas casas o ar continua limpo.
+func _ar_da_casa() -> void:
+	if MateriaisCenario.leve:
+		return
+	for a: Array in [[Vector3(0, 1.6, 0), Vector3(6.6, 4.2, 6.4)], [arredores.velho.position + Vector3(0, 1.6, 0), Vector3(5.2, 4.0, 4.6)]]:
+		var v := FogVolume.new()
+		v.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
+		v.position = a[0]
+		v.size = a[1]
+		var m := FogMaterial.new()
+		m.density = -1.0
+		m.edge_fade = 0.05
+		v.material = m
+		add_child(v)
+
+
+## Entre as paredes da casa do Lio; `folga` empurra a da frente para fora.
+static func na_casa(p: Vector3, folga := 0.0) -> bool:
+	return p.z > -3.3 - folga and absf(p.x) < 3.3
+
+
+## Dentro da casa do Lio ou da casa do velho.
+func _abrigado(p: Vector3) -> bool:
+	return na_casa(p) or arredores.velho.contem(p)
+
+
+func _process(dt: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if MateriaisCenario.leve:
+		casa.aquecer_lio(na_casa(lio.global_position))
+		arredores.casca.visible = cam == null or not na_casa(cam.global_position, -0.4)
+	var visto := atmosfera.visto if cam == null else 1.0 if _abrigado(cam.global_position) else 0.0
+	atmosfera.ficar_dentro(
+		move_toward(atmosfera.dentro, 1.0 if _abrigado(lio.global_position) else 0.0, dt * 0.9),
+		move_toward(atmosfera.visto, visto, dt * 1.5))
+
+
+## Tela inicial sobre a vista da casa ao entardecer.
+func _inicio() -> void:
+	lio.controlavel = false
+	Progresso.entrar_na_prova(false)
+	atmosfera.mudar("entardecer")
+	casa.forca_fogo = 0.6
+	var cena := capitulo.cena
+	cena.ativa = true
+	cena.plano(Vector3(-2.2, 1.5, -14.5), Vector3(-1.4, 1.9, -3), Vector3(0.6, 1.6, -13.6), Vector3(-0.9, 1.9, -3), 60.0, 48, 48)
+	Sons.musica("quietude", -14.0, 3.0)
+	var salvo := Capitulo1.etapa_salva()
+	var o := {"novo": "Novo jogo", "campo": "Campo de prova", "sair": "Sair"}
+	if salvo > 0:
+		o = {"continuar": "Continuar", "novo": "Novo jogo", "campo": "Campo de prova", "sair": "Sair"}
+	menu.abrir("Lio", "A Verdade Esquecida", o)
+	var e: String = await menu.escolheu
+	if e == "sair":
+		get_tree().quit()
+		return
+	capitulo.tela.escurecer(1.0, 0.8)
+	await get_tree().create_timer(0.9).timeout
+	cena.ativa = false
+	em_jogo = true
+	if e == "campo":
+		var c := CampoProva.new()
+		c.capitulo = capitulo
+		add_child(c)
+		return
+	if e == "novo":
+		Progresso.novo_jogo()
+	await capitulo.jogar(salvo if e == "continuar" else 0)
+	get_tree().reload_current_scene()
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if em_jogo and e.is_action_pressed("soltar_mouse"):
+		_pausa()
+	elif em_jogo and e.is_action_pressed("caderno") and lio.controlavel:
+		_abrir_caderno()
+
+
+func _abrir_caderno() -> void:
+	if not caderno:
+		caderno = Caderno.new()
+		caderno.lio = lio
+		add_child(caderno)
+	get_tree().paused = true
+	caderno.abrir()
+	await caderno.fechou
+	get_tree().paused = false
+
+
+func _pausa() -> void:
+	get_tree().paused = true
+	menu.abrir("Pausa", "", {"voltar": "Voltar ao jogo", "caderno": "Caderno", "menu": "Tela inicial", "sair": "Sair"})
+	var o: String = await menu.escolheu
+	get_tree().paused = false
+	if o == "caderno":
+		_abrir_caderno()
+	elif o == "menu":
+		get_tree().reload_current_scene()
+	elif o == "sair":
+		get_tree().quit()
