@@ -62,7 +62,8 @@ func _ready() -> void:
 		v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
 		v.scaling_3d_scale = 0.62
 		v.msaa_3d = Viewport.MSAA_DISABLED
-	RoupaNova.ajustar(get_tree().root)
+	RoupaNova.ajustar(v)
+	RostoNovo.ajustar(v)
 	add_child(_cam)
 	_cam.near = 0.05
 	process_priority = 100                                # depois do Lio e da câmera do jogo

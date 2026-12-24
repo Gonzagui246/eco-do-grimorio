@@ -58,7 +58,7 @@ static func vestir(m: MeshInstance3D) -> ShaderMaterial:
 
 
 ## Quantas amostras o MSAA da tela tem é o que diz até onde um fio pode afinar. A Fluidez chama quando muda o MSAA.
-static func ajustar(janela: Window) -> void:
+static func ajustar(janela: Viewport) -> void:
 	if _guardados.has("LioFiapos"):
 		(_guardados["LioFiapos"] as ShaderMaterial).set_shader_parameter("amostras", float(1 << janela.msaa_3d))
 

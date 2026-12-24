@@ -40,7 +40,16 @@ static func vestir(m: MeshInstance3D) -> ShaderMaterial:
 				mat.set_shader_parameter("engrossa", 2.5)
 				mat.set_shader_parameter("ambiente", 1.3)     # no modo leve quase não há luz direta de costas: sem isto o cabelo vira uma mancha preta
 	m.material_override = mat
+	var arvore := Engine.get_main_loop() as SceneTree
+	if arvore:
+		ajustar(arvore.root)
 	return mat
+
+
+## Com o alisamento em 4, o fio pode ter meio ponto da tela: cabelo, barba e sobrancelha ficam mais finos, como no Blender. A Fluidez chama quando muda o MSAA.
+static func ajustar(janela: Viewport) -> void:
+	if _guardados.has("fios_lio"):
+		(_guardados["fios_lio"] as ShaderMaterial).set_shader_parameter("minimo_px", 0.5 if janela.msaa_3d >= Viewport.MSAA_4X else 0.95)
 
 
 ## As peças novas têm cor por vértice; os olhos antigos não têm. O cabelo só é novo ao lado da cabeça nova.
