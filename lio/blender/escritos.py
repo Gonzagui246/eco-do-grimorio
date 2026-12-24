@@ -262,8 +262,8 @@ def diario():
     F = num(im)
     cola(F, pena(c, m), 30, 70)
     grava(F, "diario_3")
-    # 5: o cajado partido
-    c, m = modelo("characters/lio/cajado.glb", [], (1.45, -2.05, .30), (0, 0, -.19), 420, 900, 50)
+    # 5: o embrulho, ainda fechado (o caderno não conta o que há dentro)
+    c, m = modelo("environments/achados/achados.glb", ["embrulho"], (1.66, -2.35, .30), (0, 0, -.13), 420, 900, 50)
     im, d = branca(W, H)
     runas(d, 440, 130, 730, 860, 36)
     F = num(im)

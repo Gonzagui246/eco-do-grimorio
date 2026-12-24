@@ -127,6 +127,12 @@ func _velas_da_cabana() -> void:
 	l.light_volumetric_fog_energy = 0.7
 	add_child(l)
 	_velas.append(l)
+	# a ordem em que acendem: da porta para o fundo
+	var longe := 0.01
+	for n in _velas:
+		longe = maxf(longe, n.position.distance_to(lugares.porta))
+	for n in _velas:
+		n.set_meta("ordem", n.position.distance_to(lugares.porta) / longe)
 	acender_velas(false)
 
 
@@ -140,11 +146,13 @@ func acender_velas(sim: bool, s := 0.0) -> void:
 func _poe_velas(k: float) -> void:
 	_velas_forca = k
 	for n in _velas:
-		n.visible = k > 0.01
+		var meu := smoothstep(0.0, 0.12, k - n.get_meta("ordem") * 0.88)
+		n.visible = meu > 0.01
 		if n is OmniLight3D:
-			n.light_energy = 3.2 * k
+			n.light_energy = 3.2 * k * k
+			n.visible = k > 0.05
 		else:
-			n.scale = Vector3.ONE * maxf(0.05, k)
+			n.scale = Vector3.ONE * maxf(0.05, meu)
 
 
 # ------------------------------------------------------------------ runas do caminho

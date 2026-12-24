@@ -115,23 +115,33 @@ func _papel(nome: String) -> Node3D:
 	elif nome == "carta":               # em pé, atrás do pêndulo
 		b = Basis(Vector3.RIGHT, PI / 2) * Basis(Vector3.UP, 0.12)
 	p.transform = Transform3D(b.scaled(Vector3.ONE * (0.72 if nome == "carta" else 1.0)), d[0])
+	if nome == "criaturas":
+		sala.senhor.pousa(p)
 	return p
 
 
 # ------------------------------------------------------------------ cena 9: a casa vazia
 
-func casa_vazia() -> void:
-	mundo.arredores.acender_velho(false)
-	mundo.arredores.acender_lampiao(false)
-	mundo.arredores.limite_z = -INF
-	mundo.casa.porta(3.0)
-	var fecho := StaticBody3D.new()                 # até saber quem morava ali, ele não sai
+## Uma parede no vão da porta do senhor; quem pede a tira depois.
+func fecha_porta() -> StaticBody3D:
+	var fecho := StaticBody3D.new()
 	var f := CollisionShape3D.new()
 	f.shape = BoxShape3D.new()
 	f.shape.size = Vector3(1.3, 2.4, 0.10)
 	fecho.add_child(f)
 	mundo.add_child(fecho)
 	fecho.global_position = PORTA + Vector3(0, 1.0, -0.22)
+	return fecho
+
+
+func casa_vazia() -> void:
+	mundo.arredores.acender_velho(false)
+	mundo.arredores.acender_lampiao(false)
+	mundo.arredores.limite_z = -INF
+	mundo.casa.porta(3.0)
+	sala.senhor.some(3.4)                      # a cadeira ainda balança, e a sopa dele ainda fumega
+	sala.senhor.fumega(true)
+	var fecho := fecha_porta()                 # até saber quem morava ali, ele não sai
 	var papeis := {}
 	for n: String in FOLHAS:
 		papeis[n] = _papel(n)
@@ -173,6 +183,7 @@ func casa_vazia() -> void:
 	create_tween().tween_property(self, "_apaga", 0.0, 0.7)
 	tela.escurecer(1.0, 1.6)
 	await cap.espera(1.9)
+	sala.senhor.fumega(false)
 	_apaga_vela()
 	for n: String in papeis:
 		if is_instance_valid(papeis[n]):
@@ -344,11 +355,7 @@ func _na_mesa() -> void:
 		casa.add_child(p)
 		p.transform = Transform3D(a[2], a[1])
 		na_mesa.append(p)
-	var pau: Node3D = preload("res://assets/characters/lio/cajado.glb").instantiate()
-	casa.add_child(pau)
-	pau.transform = Transform3D(Basis(Vector3.FORWARD, -0.24) * Basis(Vector3.RIGHT, -0.10), Vector3(-2.02, 1.06, -0.10))
-	na_mesa.append(pau)
-	cena.comeca()
+	cena.comeca()                                 # o cajado fica fora do quadro: nada aqui o junta ao retrato
 	tela.escurecer(1.0, 0.7)
 	await cena.espera(0.9)
 	lio.cajado_visivel(false)
@@ -389,16 +396,48 @@ func _na_mesa() -> void:
 
 # ------------------------------------------------------------------ a partida
 
+## Ele apaga o fogo, sai e vai fechar a casa; a mão para no meio.
+func _despedida() -> void:
+	var casa := mundo.casa
+	cap.objetivo("despedida")
+	cap._coisas.lareira.ativo = false
+	var fogo := cap.coisa("espalhar_brasas", Vector3(-2.35, 0.55, -1.72), 1.7, "abaixar", "Espalhar as brasas")
+	await fogo.usado
+	fogo.ativo = false
+	Sons.tocar("fervura", Vector3(-2.35, 0.4, -1.72), -10.0, 0.8)
+	var t := create_tween().set_parallel()
+	t.tween_property(casa, "forca_fogo", 0.0, 2.6)
+	t.tween_property(casa, "forca_velas", 0.0, 1.6).set_delay(1.4)
+	cap.objetivo("fechar_casa")
+	await cap.ate(func() -> bool: return lio.global_position.z < -3.7)
+	var porta := cap.coisa("encostar_porta", Vector3(1.25, 1.1, -3.25), 1.7, "", "Fechar a porta")
+	await porta.usado
+	porta.ativo = false
+	cap.objetivo("")
+	cena.comeca()
+	lio.teleportar(cap.no_chao(Vector3(1.02, 0.6, -3.92)), 0.12)
+	cena.plano(Vector3(2.30, 1.50, -4.95), Vector3(1.10, 1.22, -3.50), Vector3(2.12, 1.46, -4.72), Vector3(1.10, 1.24, -3.50), 6.5, 40, 35)
+	await cena.espera(0.4)
+	lio.animador.tocar("alcancar")
+	Sons.tocar("porta", Vector3(1.2, 1, -3), -8.0, 0.9)
+	casa.porta(15.0, 1.5)
+	await cena.espera(2.3)
+	await cena.fala(cap.textos.pensamentos.porta_encostada[0], 0.8)
+	lio.camera.yaw = 0.0
+	cena.termina()
+
+
 func partida(retomou: bool) -> void:
 	mundo.arredores.limite_z = -26.3
 	mundo.casa.porta(54.0)
 	if retomou:
 		lio.cajado_visivel(true)
-		mundo.casa.forca_fogo = 0.0
-		mundo.casa.forca_velas = 0.0
-		cap.volta_ao_jogo("entardecer", Vector3(-1.2, 0.1, -8.4), Vector3(1, 0, -0.6))
-	cap.objetivo("partir")
+		mundo.casa.forca_fogo = 0.5
+		mundo.casa.forca_velas = 1.0
+		cap.volta_ao_jogo("entardecer", Vector3(-1.2, 0.1, -8.4), Vector3(1, 0, 0.6))
 	mundo.preparar_jornada()
+	await _despedida()
+	cap.objetivo("partir")
 	var portao := cap.coisa("portao", mundo.arredores.lugares.portao + Vector3(0, 1.1, 0), 2.3, "", "Partir")
 	await portao.usado
 	portao.ativo = false

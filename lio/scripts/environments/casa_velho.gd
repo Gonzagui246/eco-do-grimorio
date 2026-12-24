@@ -10,6 +10,7 @@ const MEIA := Vector2(2.44, 2.14)
 const SOMBRA_LEVE := preload("res://scripts/systems/sombra_leve.gd")
 
 var forca := 0.0                    ## 0 = apagada, 1 = fogo e velas acesos
+var senhor: Senhor                  ## ele e a cadeira de balanço
 var _dados: Dictionary
 var _materiais: MateriaisCenario
 var _nomes: PackedStringArray
@@ -17,8 +18,10 @@ var _fogo := OmniLight3D.new()
 var _luzes: Array[OmniLight3D] = []
 var _chamas: Array[MeshInstance3D] = []
 var _brasas: GPUParticles3D
+var _poeira: GPUParticles3D
 var _tempo := 0.0
 var _ultima := -1.0
+var _sobe: Tween
 
 
 func _ready() -> void:
@@ -32,6 +35,10 @@ func _ready() -> void:
 			m.mesh = Leveza.simplificar(m.mesh, 0.05 if m.name == "velho_paredes" else 0.012)
 		m.layers = Mundo.CAMADA_CASA
 		m.visibility_range_end = 26.0 if m.name == "velho_paredes" else 14.0
+		if m.name == "velho_escaneados":
+			senhor = Senhor.sentar_em(self, m)
+			if senhor.has_meta("cadeira"):
+				_materiais.vestir_malha((senhor.get_meta("cadeira") as MeshInstance3D).mesh)
 		_materiais.vestir_malha(m.mesh)
 	SOMBRA_LEVE.trocar(sala, PASTA + "sombra.dat")
 	_montar_luzes()
@@ -52,11 +59,18 @@ func contem(p: Vector3) -> bool:
 
 
 func acender(sim: bool, s := 0.0) -> void:
-	var alvo := 1.0 if sim else 0.0
+	acender_ate(1.0 if sim else 0.0, s)
+
+
+## Sobe ou baixa o fogo até `quanto` (1 = alto).
+func acender_ate(quanto: float, s: float) -> void:
+	if _sobe:
+		_sobe.kill()
 	if s > 0.0:
-		create_tween().tween_property(self, "forca", alvo, s).set_trans(Tween.TRANS_SINE)
+		_sobe = create_tween()
+		_sobe.tween_property(self, "forca", quanto, s).set_trans(Tween.TRANS_SINE)
 	else:
-		forca = alvo
+		forca = quanto
 
 
 func _omni(p: Vector3, cor: Color, energia: float, alcance: float, atenua: float) -> OmniLight3D:
@@ -75,12 +89,12 @@ func _omni(p: Vector3, cor: Color, energia: float, alcance: float, atenua: float
 
 func _montar_luzes() -> void:
 	_fogo = _omni(_p(_dados.fogo), COR_FOGO, MateriaisCenario.FOGO, 9.0, 1.3)
-	_fogo.light_cull_mask = 0xFFFFF
+	_fogo.light_cull_mask = 0xFFFFF & ~Senhor.CAMADA
 	_fogo.light_size = 0.10
 	_fogo.shadow_enabled = true
 	_fogo.shadow_bias = 0.03
 	_fogo.shadow_blur = 1.6
-	_fogo.shadow_caster_mask = 0xFFFFF & ~(Mundo.CAMADA_MATA | Mundo.CAMADA_FORA)
+	_fogo.shadow_caster_mask = 0xFFFFF & ~(Mundo.CAMADA_MATA | Mundo.CAMADA_FORA | Senhor.CAMADA)      # a cadeira faz sombra na parede; ele, não
 	_fogo.light_volumetric_fog_energy = 1.0
 	_fogo.distance_fade_enabled = true
 	_fogo.distance_fade_begin = 22.0
@@ -126,7 +140,8 @@ func _montar_chamas() -> void:
 		_chama(p - Vector3(0, 0.006, 0), Vector2(0.026, 0.052), true, 5.0, p.z * 9.0 + p.x * 5.0)
 	_brasas = Efeitos.particulas(f - Vector3(0, 0.2, 0), 14, 2.2, Vector2(0.010, 0.010), Color(1.0, 0.55, 0.18), Color(1.0, 0.22, 0.04, 0.0), 0.75, 0.16, 5.0, Vector3(0.25, 0.5, 0))
 	add_child(_brasas)
-	add_child(Efeitos.particulas(Vector3(0.2, 1.3, 0.2), 40, 9.0, Vector2(0.005, 0.005), Color(1.0, 0.72, 0.42, 0.4), Color(1.0, 0.6, 0.3, 0.0), 0.04, 1.6, 0.8, Vector3.ZERO))
+	_poeira = Efeitos.particulas(Vector3(0.2, 1.3, 0.2), 40, 9.0, Vector2(0.005, 0.005), Color(1.0, 0.72, 0.42, 0.4), Color(1.0, 0.6, 0.3, 0.0), 0.04, 1.6, 0.8, Vector3.ZERO)
+	add_child(_poeira)
 
 
 ## A luz guardada nos vértices acompanha a força do fogo.
@@ -145,6 +160,13 @@ func _aplicar() -> void:
 		c.visible = forca > 0.02
 		(c.mesh as QuadMesh).material.set_shader_parameter("forca", c.get_meta("forca") * forca)
 	_brasas.emitting = forca > 0.3
+	for par: Array in [[_brasas, 5.0], [_poeira, 0.8]]:
+		var k: float = par[1] * forca
+		(((par[0] as GPUParticles3D).draw_pass_1 as QuadMesh).material as StandardMaterial3D).albedo_color = Color(k, k, k)
+		(par[0] as GPUParticles3D).visible = forca > 0.02
+	# vela que ninguém acende há anos: a cera escurece com a casa
+	var cera: Array = _dados.materiais.cera.cor
+	_materiais.material("cera").set_shader_parameter("tinta", Vector3(cera[0], cera[1], cera[2]) * lerpf(0.26, 1.0, forca))
 
 
 func _process(dt: float) -> void:

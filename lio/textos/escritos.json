@@ -24,25 +24,25 @@
        170,
        690
       ],
-      58
+      56
      ],
      [
-      "Estes passaram pelo curral cheio e não olharam. Foram direto para a casa da menina que acendia velas com os dedos.",
+      "Estes passaram pelo curral cheio e não olharam. Deram a volta na casa da menina que acendia velas com os dedos, e ficaram.",
       [
        115,
        170,
        690
       ],
-      58
+      56
      ],
      [
-      "Nada que nasceu neste mundo anda assim.",
+      "Nada que nasceu neste mundo sabe esperar assim.",
       [
        115,
        170,
        690
       ],
-      58
+      56
      ]
     ]
    }
@@ -57,13 +57,13 @@
     "desenho": "criaturas",
     "textos": [
      [
-      "O pequeno fareja e chama os outros. O que anda como homem recua antes de bater, e a pele dele acende. Depois do golpe, demora a se firmar.",
+      "O que anda como homem recua antes de bater, e a pele dele acende. Depois do golpe, demora a se firmar. Se vier coberto de pedra, madeira resvala: vi um partir a casca caindo do barranco.",
       [
        85,
-       688,
+       672,
        745
       ],
-      42
+      37
      ],
      [
       "Do grande só tenho o desenho da pegada. Não esperei pelo resto.",
@@ -93,7 +93,7 @@
        110,
        700
       ],
-      52
+      48
      ],
      [
       "Fiquei porque alguém precisava anotar. Os protetores partiram para o norte e nenhum voltou. A lenha acaba esta semana.",
@@ -105,7 +105,7 @@
       48
      ],
      [
-      "Na noite do Carvalhal vi uma mulher atravessar a mata, sozinha, com tudo aquilo atrás dela. Podia ter descido em silêncio até o rio. Subiu para a montanha, gritando, para que a ouvissem.",
+      "Na primeira noite vi uma mulher atravessar a mata, sozinha, com tudo aquilo atrás dela. Podia ter descido em silêncio até o rio. Subiu para a montanha, gritando, para que a ouvissem.",
       [
        105,
        110,
@@ -124,16 +124,16 @@
        130,
        700
       ],
-      52
+      50
      ],
      [
-      "Procurei por ela até a neve fechar o caminho. Nunca encontrei um corpo.",
+      "Procurei por ela lá em cima até a neve fechar o caminho. Nunca encontrei um corpo. O que aprendi ficou na cabana, com a porta encostada.",
       [
        105,
        130,
        700
       ],
-      52
+      50
      ],
      [
       "Se houver fogo nesta lareira quando você chegar, não fui eu que acendi.",
@@ -142,7 +142,7 @@
        130,
        700
       ],
-      52
+      50
      ]
     ]
    }
@@ -231,7 +231,7 @@
       40
      ],
      [
-      "O cajado fica. Está partido, mas madeira boa não esquece. Guardem longe do fogo e longe de perguntas.",
+      "O embrulho fica. Não é lenha nem brinquedo. Guardem longe do fogo e longe de perguntas.",
       [
        880,
        130,
@@ -254,7 +254,7 @@
       34
      ],
      [
-      "Se elas vierem, é você que procuram. O motivo eu não escrevo, porque este caderno pode cair em outras mãos. Deixei no lugar do mapa tudo o que você precisa saber sobre nós, e sobre você.",
+      "Se elas vierem, é você que procuram. O motivo eu não escrevo, porque este caderno pode cair em outras mãos. Vá ao lugar do mapa. Ele responde melhor do que eu.",
       [
        880,
        90,
@@ -405,7 +405,7 @@
       42
      ],
      [
-      "Mas encolhe de perto do braseiro. O forjador da aldeia de baixo riu quando contei. Disse que tudo o que é vivo tem medo dele.",
+      "Mas encolhe perto do braseiro. O forjador do Carvalhal riu quando contei. Disse que tudo o que é vivo tem medo dele.",
       [
        880,
        130,
@@ -421,6 +421,45 @@
        620
       ],
       42
+     ]
+    ]
+   }
+  ]
+ },
+ "copia_carta": {
+  "nome": "Carta copiada",
+  "tipo": "folha",
+  "dono": "senhor",
+  "paginas": [
+   {
+    "desenho": "marca",
+    "textos": [
+     [
+      "Copiei antes que a umidade a levasse. Não sei quem escreveu, nem a quem.",
+      [
+       105,
+       130,
+       700
+      ],
+      50
+     ],
+     [
+      "“Não nasceram em lugar nenhum. Alguém as chamou, e não sabemos com que palavras. Onde elas aparecem o capim cresce torto e os relógios param.”",
+      [
+       105,
+       130,
+       700
+      ],
+      50
+     ],
+     [
+      "“Se descobrir, não responda por escrito.”",
+      [
+       105,
+       130,
+       700
+      ],
+      50
      ]
     ]
    }
@@ -465,7 +504,7 @@
     "desenho": "aldeia_registro",
     "textos": [
      [
-      "Dia 1. Três na casa do moleiro. Febre. A sombra demora a voltar para os pés deles.",
+      "Dia 1. Três na casa do padeiro. Febre. A sombra demora a voltar para os pés deles.",
       [
        105,
        100,

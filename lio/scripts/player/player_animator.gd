@@ -34,10 +34,7 @@ var _lado := 1.0
 var maos_livres := 0.0                  ## 1 = sem cajado: o braço direito balança solto
 var bracada := 0.0                      ## 1 = carregando lenha nos dois braços
 var machado := 0.0                      ## 1 = parado diante do cepo, com o machado nas mãos
-var ritmo := 1.0:                       ## velocidade de todas as animações; o gigante se mexe mais devagar
-	set(v):
-		ritmo = v
-		callback_mode_process = ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS if v == 1.0 else ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+var ritmo := 1.0                        ## velocidade de todas as animações; o gigante se mexe mais devagar
 var mira := 0.0                         ## 1 = braços erguidos com a lança, prontos para arremessar
 var _parado_ha := 0.0
 var _proximo_descanso := 5.0
@@ -63,6 +60,7 @@ func preparar(c: PlayerController) -> void:
 			_trilhas.append(a.track_get_path(i))
 	anim_player = get_path_to(tocador)
 	tree_root = _montar()
+	callback_mode_process = ANIMATION_CALLBACK_MODE_PROCESS_MANUAL      # quem avança é _physics_process: trocar o modo no meio recomeçaria o gesto
 	active = true
 	for p in ["LeftFoot", "RightFoot"]:
 		_pe[p] = {"osso": _esqueleto.find_bone(p), "alto": false}
@@ -282,7 +280,7 @@ func _physics_process(dt: float) -> void:
 	set("parameters/mexe_foco/blend_amount", smoothstep(0.10, 0.7, _v))
 	set("parameters/ritmo_agachado_andar/scale", clampf(_v / PASSADA.agachado_andar, 0.5, 1.6))
 	set("parameters/mexe_agachado/blend_amount", smoothstep(0.08, 0.6, _v))
-	if ritmo != 1.0:
+	if active:
 		advance(dt * ritmo)
 	_passos()
 
