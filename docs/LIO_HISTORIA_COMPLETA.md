@@ -66,13 +66,29 @@ Muito antes das sete aldeias, dois povos disputavam o céu.
 3. **Capítulo 6, na memória de Iria:** os dois rapazes de verdade. Um deles é o avô.
 4. **No castelo:** a noite que não acaba. Na última cena, amanhece.
 
+## As cinco magias
+
+Cada povo guardava a sua magia pura: a Luz e as Sombras. Quando Gaspar e Abel juntaram as mãos no pacto, as duas se misturaram pela primeira vez, e da mistura nasceram cinco magias novas. **Cada uma é metade luz e metade sombra.** Como nenhum dos dois povos podia ser dono delas, foram dadas às aldeias, para servir a quem tinha sofrido com a guerra.
+
+| Magia | A metade da luz | A metade da sombra | Para que servia | O que virou |
+| --- | --- | --- | --- | --- |
+| **Fogo** | aquece | consome | acender os fogões do vale | fogo que não apaga e adoece quem se aquece |
+| **Arcano** | a forma, a letra | o limite, a tranca | segurar o rio, proteger | muralha que ninguém consegue abrir |
+| **Sangue** | a vida | o descanso | curar | ninguém sara e ninguém morre |
+| **Tempestade** | o raio | a nuvem | chamar a chuva, avisar do perigo | trovão que não para, ninguém se ouve |
+| **Memória** | lembrar | esquecer | guardar a história do vale | todos presos no que é bonito |
+
+**Como Abel corrompe.** Ele manda nas Sombras, e metade de cada magia é sombra. O presente que ele deu a cada mago alimentou essa metade, até ela engolir a outra. A magia continua a mesma, só que sem a parte da luz. E quem manda na sombra manda no mago.
+
+**Como Lio liberta.** Vencido o mago, a sombra perde a força e a metade da luz volta a acender. Por isso o fogo de Brás fica **dourado por dentro** na mão de Lio, como já está no jogo: é a magia inteira outra vez.
+
 ## O que aconteceu, na ordem
 
 **1. O pacto (uns 70 anos antes do jogo).** Na roda de pedra da ilha do Vau, Gaspar e Abel fizeram um cajado a quatro mãos e juraram duas coisas:
-- **Repartir.** Toda a magia tinha ficado com os dois. Cada um guardou a sua, e o resto deram às outras cinco aldeias, a gente comum: um ferreiro, uma guardiã, uma curandeira, um sineiro, uma mulher que fazia espelhos.
+- **Repartir.** Cada um guardou a sua magia. As cinco que nasceram do pacto foram para as outras cinco aldeias, a gente comum: um ferreiro, uma guardiã, uma curandeira, um sineiro, uma mulher que fazia espelhos.
 - **Nunca levantar a mão um contra o outro.** Não era só palavra: a magia do pacto não deixa.
 
-**2. A ganância.** Por muitos anos deu certo, e a amizade era de verdade. Gaspar teve filha e neto. Abel continuou sendo o último, com metade do céu e nada mais. Ele via os outros usarem o que tinha sido dele. Um dia tomou de volta o poder de um aprendiz que morria, só para não se perder, e gostou. Um não bastou. Quanto mais ele guarda, mais vazio fica, porque a sombra engole tudo e não sente gosto de nada. Para ele, não é roubo: **"Só estou pegando de volta o que era meu."** Depois das cinco magias, ele quer a outra metade do céu.
+**2. A ganância.** Por muitos anos deu certo, e a amizade era de verdade. Gaspar teve filha e neto. Abel continuou sendo o último, com metade do céu e nada mais. Ele via os outros usarem magias que eram metade dele. Um dia tomou de volta o poder de um aprendiz que morria, só para não se perder, e gostou. Um não bastou. Quanto mais ele guarda, mais vazio fica, porque a sombra engole tudo e não sente gosto de nada. Para ele, não é roubo: **"Só estou pegando de volta o que era meu."** Depois das cinco magias, ele quer a outra metade do céu.
 
 **3. O silêncio de Gaspar.** Ele viu o amigo mudar e não contou a ninguém. Achou que a amizade bastava. É a culpa dele.
 

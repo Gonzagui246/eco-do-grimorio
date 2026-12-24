@@ -82,7 +82,7 @@ O que a cena faz: apresenta os magos, o vilão e a dúvida sobre a mãe. A parte
 
 *Os dois erguem um cajado juntos. Dele saem cinco luzes, cada uma para uma aldeia.*
 
-> ★ **Senhor:** O poder que sobrava, deram às aldeias. Um mago para cada uma.
+> ★ **Senhor:** Da luz e da sombra juntas nasceram outras magias. Deram às aldeias.
 >
 > **Senhor:** Curavam febre com a palma da mão. Acendiam o fogo sem pederneira.
 >
