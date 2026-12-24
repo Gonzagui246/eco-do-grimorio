@@ -10,12 +10,13 @@ uniform float perto = 3.2;                  // daqui para longe só fica parte d
 uniform float minimo_px = 0.95;             // de longe o fio nunca fica mais fino que isto
 uniform vec3 arrasto = vec3(0.0);           // para onde a ponta fica quando ele se mexe (mundo)
 uniform float vento = 0.0018;
-uniform float brilho = 0.70;                 // força do reflexo
+uniform float brilho = 0.66;                 // força do reflexo
 uniform float espalha = 0.24;                // força do espalhamento entre os fios
 uniform float ambiente = 0.5;
 uniform float solto_forca = 1.5;            // quanto aparece o fio solto
 uniform float mistura = 1.0;                // quanto o fio fino demais para a tela toma a cor da mecha
 uniform float aspereza : hint_range(0.1, 1.0) = 0.40;
+uniform vec2 terminador = vec2(-0.15, 0.75); // onde a luz some na curva do cabelo: o lado de lá da cabeça fica escuro
 
 const float LARGURA_MAX = 0.002;
 
@@ -98,7 +99,8 @@ void light() {
 	float exp_ = v_cor.b * v_cor.b;
 	// a luz chega ao fio? os de fora veem quase tudo; os enterrados, só a luz que vem de cima deles
 	float nl = dot(n, LIGHT);
-	float vis = smoothstep(-0.45, 0.45, nl - (1.0 - 2.4 * exp_) * 0.75) * mix(0.35, 1.0, smoothstep(0.0, 0.22, exp_));
+	vec2 fim = v_tipo < 0.5 ? terminador : vec2(-0.45, 0.45);
+	float vis = smoothstep(fim.x, fim.y, nl - (1.0 - 2.4 * exp_) * 0.75) * mix(0.35, 1.0, smoothstep(0.0, 0.22, exp_));
 	float sl = clamp(dot(t, LIGHT), -1.0, 1.0);
 	float sv = clamp(dot(t, VIEW), -1.0, 1.0);
 	float cd = cos(0.5 * abs(asin(sv) - asin(sl)));

@@ -77,11 +77,13 @@ def monta(op):
     m=bpy.data.materials['Cabelo']; n=m.node_tree.nodes; L=m.node_tree.links.new; h=next(x for x in n if x.type=='BSDF_HAIR_PRINCIPLED'); out=next(x for x in n if x.type=='OUTPUT_MATERIAL'); mu=n.new('ShaderNodeVectorMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=(.86,.78,.70); L(h.inputs['Color'].links[0].from_socket,mu.inputs[0]); L(mu.outputs[0],h.inputs['Color']); h.inputs['Roughness'].default_value=.27; es=n.new('ShaderNodeBsdfDiffuse'); es.inputs[0].default_value=(.012,.010,.009,1); mx=n.new('ShaderNodeMixShader'); mx.inputs[0].default_value=float(op.get('cabelo',.30)); L(h.outputs[0],mx.inputs[1]); L(es.outputs[0],mx.inputs[2]); L(mx.outputs[0],out.inputs[0])      # menos prata sob o céu aberto
     lio=set(bpy.data.objects); diz('lio no lugar')
     with bpy.data.libraries.load(op['cen']) as (de,pa): pa.objects=list(de.objects)
+    mu=next(x for x in bpy.data.materials['casca2'].node_tree.nodes if x.type=='MIX'); next(i for i in mu.inputs if i.enabled and i.name=='B').default_value=(.030,.029,.013,1)          # o musgo das toras soltas ficava verde-água na luz fria
     col=bpy.data.collections.new('Cenario'); S.collection.children.link(col); [col.objects.link(o) for o in pa.objects]
     if op.get('repo'):                                                      # texturas do próprio jogo
         for i in bpy.data.images:
             p=i.filepath.replace('\\','/')
             if '/texturas/' in p and not i.packed_file: i.filepath=os.path.join(op['repo'],'assets','environments','texturas',*p.split('/texturas/')[1].split('/')); i.reload()
+    import bmesh; pl=bpy.data.objects['Pilha'].data; bm=bmesh.new(); bm.from_mesh(pl); fora=[v for v in bm.verts if .32<v.co.x<.84 and -.79<v.co.y<-.03]; bmesh.ops.delete(bm,geom=fora,context='VERTS'); bm.to_mesh(pl); bm.free()          # duas achas soltas que ficavam no pé dele e onde a metade cai
     antes=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(op['repo'],'assets','environments','lenha','lenha.glb')); novos=[o for o in bpy.data.objects if o not in antes]; ma=next(o for o in novos if o.name.split('.')[0]=='machado'); la=next(o for o in novos if o.name.split('.')[0]=='lampiao'); ma.parent=la.parent=None; [bpy.data.objects.remove(o) for o in novos if o not in(ma,la)]
     import cena_lenha as CL
     P=op['repo']+'/assets/environments/texturas/'; CL.material(ma.data.materials[0],P+'ph_wooden_axe',(.85,.82,.80),1.,1.)
