@@ -601,6 +601,7 @@ func _a_casa_do_velho() -> void:
 	_voz("casa", "voz_2")
 	await cena.espera(4.2)
 	# por dentro: fogo alto, a mesa posta para dois e ninguém
+	a.velho.senhor.some(0.0)
 	lio.teleportar(porta + Vector3(-0.05, 0.03, -0.35), PI)
 	lio.caminho = [porta + Vector3(-0.05, 0, -1.15)]
 	cena.plano(Vector3(6.75, 1.70, -61.2), Vector3(4.4, 1.05, -58.6), Vector3(6.55, 1.60, -61.0), Vector3(4.3, 1.05, -58.9), 7.0, 58, 52)
@@ -608,10 +609,58 @@ func _a_casa_do_velho() -> void:
 	await cena.fala(textos.pensamentos.chegou[0], 0.8)
 	cena.plano(Vector3(5.85, 1.25, -59.75), Vector3(4.2, 0.62, -61.0), Vector3(5.55, 1.05, -60.0), Vector3(4.15, 0.62, -61.1), 8.0, 46, 40)
 	await cena.espera(1.6)
-	await cena.fala(textos.pensamentos.mesa_posta[0], 0.8)
-	tela.escurecer(1.0, 0.8)
-	await cena.espera(1.0)
+	await cena.fala(textos.pensamentos.mesa_posta[0], 0.2)
+	# a cadeira vazia começa a balançar; no corte, tem alguém nela
+	a.velho.senhor.some(2.4)
+	Sons.tocar("rangido", a.velho.to_global(Senhor.LUGAR), -5.0, 0.85)
+	await cena.espera(1.7)
+	await CenaConversa.recebe(self)
+	cena.termina()
+	await _a_sopa_esfria()
 	await CenaConversa.tocar(self)
+
+
+## O que se olha na casa viva, nas medidas da sala.
+const VIVAS := {
+	"vivo_senhor": [Vector3(-0.84, 1.02, -0.92), 1.35, "Olhar para ele"], "vivo_relogio": [Vector3(-1.70, 1.10, -1.66), 2.1, "Olhar o relógio"],
+	"vivo_mapa": [Vector3(1.98, 0.85, -0.05), 1.6, "Olhar o mapa"], "vivo_roca": [Vector3(1.62, 0.80, 1.38), 1.6, "Tocar a lã"],
+	"vivo_tigelas": [Vector3(-0.10, 0.62, -0.26), 1.2, "Olhar as tigelas"]}
+
+
+## Ele espera na cadeira. Dá para andar pela casa viva e olhar tudo até aceitar o lugar diante do fogo.
+func _a_sopa_esfria() -> void:
+	var sala: CasaVelho = mundo.arredores.velho
+	var fecho := volta.fecha_porta()
+	objetivo("sentar")
+	for n: String in VIVAS:
+		coisa(n, sala.to_global(VIVAS[n][0]), VIVAS[n][1], "", VIVAS[n][2])
+	var senta := coisa("sentar_senhor", sala.to_global(CenaConversa.BANQUINHO + Vector3(0, 0.45, 0)), 1.5, "", "Sentar")
+	var sentou := [false]
+	senta.usado.connect(func() -> void: sentou[0] = true, CONNECT_ONE_SHOT)
+	var t := 0.0
+	var chama := 16.0
+	var insistiu := -9.0
+	while not sentou[0]:
+		t += get_physics_process_delta_time()
+		if lio.controlavel and t - insistiu > 9.0 and _perto(Volta.PORTA, 0.95):
+			insistiu = t
+			pensar("vivo_porta")
+		elif t > chama:
+			chama = t + 28.0
+			calar()
+			sala.senhor.faz("oferece", 0.7, "quieto")
+			tela.legenda(textos.conversa.demora, 0.0, false, true)
+		await get_tree().physics_frame
+	for n: String in VIVAS.keys() + ["sentar_senhor"]:
+		_coisas[n].ativo = false
+	calar()
+	objetivo("")
+	cena.comeca()
+	lio.virar_para(sala.to_global(CenaConversa.BANQUINHO))
+	tela.escurecer(1.0, 0.7)
+	await cena.espera(0.9)
+	tela.escurecer(1.0, 0.0)
+	fecho.queue_free()
 
 
 # ------------------------------------------------------------------ retomar

@@ -27,12 +27,13 @@ void vertex() {
 void fragment() {
 	vec2 p = vec2(UV.x * 2.0 - 1.0, 1.0 - UV.y);
 	float t = TIME + semente * 11.0;
+	float beira = smoothstep(1.0, 0.45, abs(p.x));
 	p.x += (fbm(vec2(p.y * 1.4 - t * 0.30, semente * 5.0)) - 0.5) * 1.5 * p.y;      // quanto mais alto, mais o ar leva
 	float dobra = fbm(vec2(p.x * 1.6 + semente * 3.0, p.y * 1.3 - t * 0.36));
 	float fio = fbm(vec2(p.x * 3.4 + dobra * 2.4 - semente, p.y * 1.9 - t * 0.55));
 	float a = smoothstep(0.40, 0.78, fio * 0.72 + dobra * 0.36);
 	a *= smoothstep(mix(0.50, 0.92, p.y), 0.0, abs(p.x));
-	a *= smoothstep(0.0, 0.10, p.y) * pow(max(1.0 - p.y, 0.0), 1.4);
+	a *= beira * smoothstep(0.0, 0.10, p.y) * pow(max(1.0 - p.y, 0.0), 1.4);
 	// some ao encostar em alguma coisa ou na lente
 	float z = texture(profundidade, SCREEN_UV).r;
 	vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, z, 1.0);

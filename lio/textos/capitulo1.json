@@ -39,6 +39,7 @@
     "parte": "Ele já fez a parte dele. Corre."
   },
   "objetivos": {
+		"sentar": "Sente-se com ele, junto ao fogo",
 		"quem_morava": "Descubra quem morava aqui",
 		"para_casa": "Volte para casa",
 		"machado": "Pegue o machado no cepo",
@@ -46,6 +47,8 @@
 		"o_que_mudou": "Descubra o que mudou",
 		"ver_buraco": "Veja o que estava escondido",
 		"mesa": "Leve tudo para a mesa e leia",
+		"despedida": "Apague o fogo da casa",
+		"fechar_casa": "Saia e feche a porta",
 		"partir": "Passe pelo portão quando estiver pronto para partir",
 		"trilha_nova": "Siga a trilha do mapa",
 		"rastro": "Procure sinais de perigo na ruína dos vizinhos",
@@ -91,8 +94,8 @@
 			"Ainda não. Quero saber quem morava aqui."
 		],
 		"li_nomes": [
-			"Seis riscadas. Carvalhal, não.",
-			"É a minha aldeia."
+			"Carvalhal. Minha mãe dizia esse nome.",
+			"Eu nunca soube para que lado ficava."
 		],
 		"li_curral": [
 			"Não estavam com fome. Estavam procurando."
@@ -145,6 +148,9 @@
 		],
 		"capa_grossa": [
 			"Esta capa é grossa demais."
+		],
+		"porta_encostada": [
+			"Se ela voltar antes de mim, está aberta."
 		],
 		"quem_tinha_de_ir": [
 			"Trinta e cinco invernos esperando que ela voltasse.",
@@ -245,6 +251,12 @@
 		"chegou": [
 			"Tem alguém aí?"
 		],
+		"vivo_senhor": ["Ele me olha como quem confere uma coisa que guardou faz tempo."],
+		"vivo_relogio": ["O pêndulo anda. Os ponteiros, não."],
+		"vivo_mapa": ["O vale. Sete aldeias, e o papel gasto em cima de cada uma."],
+		"vivo_roca": ["A lã está morna. Quem fiava saiu agora."],
+		"vivo_tigelas": ["A fumaça sobe reta. Nem a minha respiração mexe nela."],
+		"vivo_porta": ["Lá fora não tem mais luz nenhuma. Só aqui."],
 		"mesa_posta": [
 			"Fogo alto, a mesa posta para dois. Quem mora aqui estava esperando alguém."
 		],
@@ -321,7 +333,10 @@
 			"Cinza de muitos invernos. Saíram com o fogo aceso."
 		],
 		"li_manual": [
-			"Isto não é reza. É instrução."
+			"A letra do senhor. E isto não é reza. É instrução."
+		],
+		"li_copia": [
+			"Nem eles sabiam o que era. E eram eles que sabiam."
 		],
 		"subida": [
 			"O ar é limpo aqui em cima. Nunca vi tão longe."
@@ -371,7 +386,7 @@
 			"Então é comigo."
 		],
 		"aldeia_vista": [
-			"Uma aldeia. Do outro lado da montanha, a vida inteira.",
+			"O Carvalhal. Do outro lado da montanha, a vida inteira.",
 			"Quem ainda põe lenha no fogo de uma aldeia morta?"
 		],
 		"braseiro_caido": [
@@ -382,7 +397,7 @@
 			"Roxa como as marcas delas."
 		],
 		"raiz_resiste": [
-			"Fecha de novo no lugar do corte. O velho da cabana avisou."
+			"Fecha no lugar do corte. O senhor avisou, no livro da cabana."
 		],
 		"raiz_queimou": [
 			"Encolheram antes de pegar fogo."
@@ -450,7 +465,7 @@
 			"Uma das duas tem a cor do meu fogo."
 		],
 		"estrada_aberta": [
-			"O velho riscou um moinho no mapa. Rio acima."
+			"Há um moinho riscado no mapa. Rio acima."
 		]
 	},
 	"luz": {
@@ -510,88 +525,61 @@
 		"Rio acima, uma roda gira sem ninguém."
 	],
 	"preambulo": [
-		"Esta floresta já teve vozes.",
-		"Havia um poço. Crianças disputavam quem puxava o balde.",
-		"Depois vieram as criaturas. E o silêncio.",
-		"Faz tanto tempo que quase não lembro os nomes."
+		"Esta mata já teve vozes.",
+		"Havia um poço. A gente disputava quem puxava o balde.",
+		"Depois vieram as criaturas. Eu não vi nada. Só ouvi.",
+		"A vida inteira lembrei dos gritos. Hoje sei para onde eles iam."
 	],
 	"cena_comida": {
 		"sal": [
 			"Falta sal. Sempre falta sal."
 		]
 	},
-	"conversa": [
-		[
-			"corta"
+	"conversa": {
+		"entrada": [
+			["lio", "Ouvi alguém pedir socorro. O senhor está ferido?", "ombro_dele"],
+			["senhor", "Entre. Feche a porta, a noite é curiosa.", "mao", "falando"],
+			["lio", "O senhor precisa de ajuda?", "vulto", "quieto"],
+			["senhor", "Não sou eu quem precisa de ajuda. É você.", "", "falando"],
+			["lio", "Acho que há um engano.", "da_porta", "quieto"],
+			["senhor", "Há vários. Sente-se. A sopa esfria.", "tigela", "oferece"]
 		],
-		[
-			"lio",
-			"Ouvi alguém pedir socorro. O senhor está ferido?"
-		],
-		[
-			"senhor",
-			"Não sou eu quem precisa de ajuda. É você. Sente-se, a sopa esfria."
-		],
-		[
-			"corta"
-		],
-		[
-			"senhor",
-			"Este vale teve sete aldeias. Ninguém trancava a porta. Havia quem cuidasse disso. Protetores."
-		],
-		[
-			"lio",
-			"Histórias de criança."
-		],
-		[
-			"corta"
-		],
-		[
-			"senhor",
-			"Depois veio uma noite em que o céu mudou de cor. As sete caíram antes do amanhecer."
-		],
-		[
-			"senhor",
-			"Aquilo não veio tomar nada. Veio procurar alguém."
-		],
-		[
-			"lio",
-			"Procurar quem?"
-		],
-		[
-			"senhor",
-			"Coma. Você está magro."
-		],
-		[
-			"corta"
-		],
-		[
-			"senhor",
-			"Passou a vida guardando uma casa e nunca perguntou o que ela guardava. Encontre o seu sentido, Lio."
-		],
-		[
-			"corta"
-		],
-		[
-			"lio",
-			"Eu sonho com a minha mãe. Tem alguma coisa atrás de nós, e ela me deixa numa árvore."
-		],
-		[
-			"senhor",
-			"Um oco daquele tamanho não nasce. Alguém o cavou, semanas antes."
-		],
-		[
-			"lio",
-			"Quem?"
-		],
-		[
-			"senhor",
-			"Você passou a vida pisando na resposta."
-		],
-		[
-			"corta"
+		"demora": "A sopa esfria.",
+		"fogo": [
+			["senhor", "Este vale teve sete aldeias. Da janela de uma se via a luz da outra.", "mesa", "falando"],
+			["senhor", "Ninguém trancava a porta. Havia quem cuidasse disso. Protetores.", "rosto", "falando"],
+			["senhor", "Curavam febre com a palma da mão. Acendiam o fogo sem pederneira.", "", "gesticula"],
+			["lio", "Histórias de criança.", "lio", "quieto"],
+			["senhor", "Também achei. Até ver.", "rosto", "quieto"],
+			["senhor", "Depois veio uma noite em que o céu mudou de cor. Foi quando elas começaram a cair.", "vulto", "gesticula"],
+			["senhor", "Andei por lá depois. O trigo no celeiro. O gado, vivo. O ouro, na gaveta.", "", "falando"],
+			["senhor", "Aquilo não veio tomar nada. Veio procurar alguém.", "colher", "quieto"],
+			["lio", "Procurar quem?"],
+			["senhor", "Coma. Você está magro.", "rosto", "oferece"],
+			["senhor", "Quase não vejo você por estas bandas. Como leva a vida?", "ombro_do_lio", "falando"],
+			["lio", "Corto lenha. Caço. Durmo.", "lio", "quieto"],
+			["senhor", "Isso é o que você faz. Perguntei como vive.", "rosto", "quieto"],
+			["lio", "Não vejo sentido neste mundo. Nunca mais tive ninguém da minha família.", "lio_perto"],
+			["lio", "Eu sobrevivo até quando conseguir."],
+			["senhor", "E como achou esta casa? Ela não fica no caminho de nada.", "outro_lado", "falando"],
+			["lio", "Segui uma luz. Ela falava.", "", "quieto"],
+			["senhor", "Os protetores também viam o que os outros não viam. É assim que começa.", "inclina", "debruca"],
+			["senhor", "Você tem potencial para se tornar um grande mago.", "", "perto"],
+			["senhor", "Talvez até consiga enfrentar aquilo que destruiu este mundo."],
+			["lio", "Eu sou um camponês. Nunca fiz nada além de sobreviver.", "lio"],
+			["senhor", "Então é um bobo. Guardou uma casa a vida toda e nunca perguntou o que ela guardava.", "ombro_do_lio", "falando"],
+			["senhor", "Encontre o seu sentido, Lio. Os seus teriam orgulho de ver você procurar.", "lio_olhos", "quieto"],
+			["lio", "Eu sonho com a minha mãe. Ela corre comigo e me deixa numa árvore.", "volta_1"],
+			["senhor", "E nunca se perguntou por que ela correu de volta para o fogo?", "olhos", "perto"],
+			["lio", "Eu não falei de fogo nenhum.", "volta_2"],
+			["senhor", "A mata cheia daquilo, e nenhuma olhou dentro do oco. Acha que foi sorte?"],
+			["lio", "Sempre achei."],
+			["senhor", "Um oco daquele tamanho não nasce. Alguém o cavou, semanas antes.", "mao", "quieto"],
+			["lio", "Quem?", "lio_perto"],
+			["senhor", "Você passou a vida pisando na resposta.", "rosto"],
+			["lio", "O senhor conheceu a minha família? O que aconteceu com ela?"]
 		]
-	],
+	},
 	"campo": {
 		"objetivo": "Campo de prova: algo se mexe na mata",
 		"outro": "Desfeito. Outros vão sentir o cheiro",

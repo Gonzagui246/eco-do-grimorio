@@ -371,7 +371,7 @@ def pinta(o, bvh):
     q, m = ruga(p, cic, .0011, .00035, .5, 40)
     alto += q * TOM['cicatriz']
     mix(m * .55 * TOM['cicatriz'], (.47, .285, .215))
-    mult(fenda * .62, (.62, .46, .42))
+    mult(fenda * .62, TOM.get('fenda', (.62, .46, .42)))
     junta = mao * rampa(ruido(p, 95, 4, .65, 12), .1, .6)
     mult(junta * .4, (1.05, .78, .70))
     suj = rampa(ruido(p, 34, 5, .68, 14), .10, .62)

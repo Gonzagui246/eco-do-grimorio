@@ -1,5 +1,5 @@
 ## Toca uma cena do Capítulo 1 sozinha, sem jogar o que vem antes dela.
-## Uso: godot --path lio --fixed-fps 60 -- --cena=comida       (ou --cena=conversa)
+## Uso: godot --path lio --fixed-fps 60 -- --cena=comida       (ou --cena=recebe, a chegada, e --cena=conversa)
 ## FOTOS=1.5,6,12.5 grava uma foto nesses segundos da cena em FOTO_PASTA e sai (sem desenhar o resto: corre mais rápido).
 ## Para filmar: --write-movie pasta/q.avi --fixed-fps 60 --resolution 1920x1080.
 ## CAMERAS="2.4: -2.6,1.2,0.6 > -2.3,0.8,0.5 @40; 12: ..." congela a cena nesses segundos e fotografa cada câmera (posição > alvo @ campo), para
@@ -13,6 +13,7 @@ var lio: PlayerController
 var _t := 0.0
 var _fotos: Array[float] = []
 var qual_e_a_sala := OS.get_environment("SALA")
+var _olha := OS.get_environment("OLHA").split_floats(",", false)      ## OLHA=41,60 escreve onde estão as mãos dele nesse trecho
 
 
 func _ready() -> void:
@@ -43,9 +44,16 @@ func _ready() -> void:
 		"conversa":
 			mundo.atmosfera.mudar("noite")
 			mundo.arredores.acender_velho(true)
+			lio.cajado_visivel(false)
 			cap.tela.escurecer(1.0, 0.0)
 			cap.cena.comeca()
 			await CenaConversa.tocar(cap)
+		"recebe":
+			mundo.atmosfera.mudar("noite")
+			mundo.arredores.acender_velho(true)
+			lio.cajado_visivel(false)
+			cap.cena.comeca()
+			await CenaConversa.recebe(cap)
 		_:
 			push_error("cena desconhecida: '%s'" % qual)
 	print("%6.1f s  a cena terminou" % _t)
@@ -55,6 +63,10 @@ func _ready() -> void:
 func _physics_process(dt: float) -> void:
 	if not get_tree().paused:
 		_t += dt
+	if _olha.size() == 2 and _t >= _olha[0] and _t <= _olha[1] and Engine.get_physics_frames() % 12 == 0:
+		var e: Skeleton3D = lio.visual.find_child("Skeleton3D", true, false)
+		var osso := func(n: String) -> Vector3: return mundo.arredores.velho.to_local((e.global_transform * e.get_bone_global_pose(e.find_bone(n))).origin).snapped(Vector3.ONE * 0.01)
+		print("%6.2f  ritmo %.2f  comer %s  mao_d %s  mao_e %s  cabeca %s" % [_t, lio.animador.ritmo, lio.animador.get("parameters/comer/active"), osso.call("RightHand"), osso.call("LeftHand"), osso.call("Head")])
 
 
 ## Como o fim da cena 2 deixa a casa: fogo alto, velas acesas, três achas na lareira e a tela escura.

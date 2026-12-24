@@ -125,13 +125,23 @@ func cabana(retomou: bool) -> void:
 	# ela entra primeiro, e a casa responde
 	cap.luz.passear([l.porta + Vector3(0.0, 1.5, 1.6), l.porta + Vector3(0.05, 1.45, -0.4), l.manual + Vector3(-0.8, 0.75, 0.3)] as Array[Vector3], 4.4)
 	await cap.espera(3.2)
-	j.acender_velas(true, 2.4)
+	j.acender_velas(true, 4.2)                     # uma a uma, da porta para o fundo
 	Sons.tocar("luz_surge", l.manual, -10.0, 1.2)
 	await cap.ate(func() -> bool: return lio.global_position.distance_to(l.cabana) < 2.6)
 	cap.pensar("outra_casa")
 	cap.objetivo("vasculhar")
 	cap.coisa("estante", l.cabana + Vector3(-0.4, 1.2, -1.75), 1.5)
 	cap.coisa("lareira_fria", l.cabana + Vector3(-2.4, 0.5, -0.35), 1.5, "abaixar")
+	var copia := cap.coisa("copia_carta", l.cabana + Vector3(0.45, 1.05, -1.75), 1.5, "alcancar", "Ler o papel dobrado")
+	copia.usado.connect(func() -> void:
+		if not copia.ativo:
+			return
+		copia.ativo = false
+		lio.controlavel = false
+		cap.calar()
+		await Folha.abrir(cap, "copia_carta").fechou
+		lio.controlavel = true
+		cap.pensar("li_copia"))
 	var bau := cap.coisa("bau_cabana", l.bau, 1.5, "abaixar", "Abrir")
 	bau.usado.connect(func() -> void:
 		if bau.ativo:
