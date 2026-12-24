@@ -65,6 +65,9 @@ varying vec3 v_pelo;
 void fragment() {
 	vec3 mecha = v_cor.g * v_cor.g * 0.35 * vec3(1.07, 0.985, 0.90);
 	v_pelo = mix(pelo(v_cor.r), mecha, clamp((1.0 - v_fino) * mistura, 0.0, 0.92));
+	if (v_tipo > 1.5 && v_tipo < 2.5) {
+		v_pelo = v_pelo * vec3(2.3, 1.9, 1.6) + vec3(0.006, 0.004, 0.003);
+	}
 	float exp_ = v_cor.b * v_cor.b;
 	ALBEDO = (v_pelo + vec3(0.020)) * ambiente;
 	ROUGHNESS = 1.0;
@@ -73,7 +76,11 @@ void fragment() {
 	AO = clamp(exp_ * 1.8, 0.02, 1.0);
 	AO_LIGHT_AFFECT = 0.0;
 	// fio solto e mais fino que um ponto da tela: em vez de engrossar, fica meio transparente
-	ALPHA = mix(clamp(v_fino * solto_forca, 0.14, 1.0), 1.0, smoothstep(0.25, 0.75, v_cheio));
+	float cheio = smoothstep(0.25, 0.75, v_cheio);
+	if (v_tipo > 1.5 && v_tipo < 2.5) {      // sobrancelha: fios mais claros e menos fechados
+		cheio *= 0.35;
+	}
+	ALPHA = mix(clamp(v_fino * solto_forca, 0.14, 1.0), 1.0, cheio) * mix(mix(0.35, 1.0, cheio), 1.0, smoothstep(0.0, 0.14, v_t01));
 	ALPHA_SCISSOR_THRESHOLD = 0.05;
 }
 

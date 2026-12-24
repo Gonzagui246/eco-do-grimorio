@@ -31,10 +31,16 @@ func _ready() -> void:
 			var s := SpotLight3D.new(); s.position = y(l[0]); piv.add_child(s); s.look_at(y(l[0] + l[1])); s.light_energy = l[2] / (PI * PI); s.light_color = l[3]; s.light_size = l[4] * 0.35; s.spot_range = 9.0; s.spot_angle = 30.0; s.spot_attenuation = 2.0; s.spot_angle_attenuation = 0.2; s.shadow_enabled = l[2] > 10; s.shadow_blur = 1.5; s.light_specular = 1.0
 	else:
 		e.tonemap_exposure = 1.5; e.ambient_light_color = Color(0.5, 0.56, 0.68); e.ambient_light_energy = 0.16
-		e.adjustment_enabled = true; e.adjustment_saturation = 0.85
+		e.adjustment_enabled = true; e.adjustment_saturation = 0.85; e.background_color = Color(0.036, 0.058, 0.075)
+		# câmera de frente (0 graus): f = para longe da câmera (-z no Godot), d = à direita
+		var cc := Vector3(0, 1.25, 0); var f := Vector3(0, 0, -1); var dd := f.cross(Vector3.UP); var k0 := deg_to_rad(20.0)
+		var lua := DirectionalLight3D.new(); piv.add_child(lua); lua.look_at_from_position(Vector3(-1.2, 3.0, -1.6), Vector3.ZERO); lua.light_color = Color(0.70, 0.84, 0.96); lua.light_energy = 0.62; lua.shadow_enabled = true; lua.light_angular_distance = 1.0
+		var atr := SpotLight3D.new(); piv.add_child(atr); atr.position = cc + f * 2.3 + dd * 1.5 + Vector3.UP * 1.7; atr.look_at(cc + Vector3.UP * 0.1); atr.light_color = Color(0.60, 0.74, 1.0); atr.spot_range = 7.0; atr.spot_angle = 48.0; atr.spot_attenuation = 0.6; atr.light_specular = 0.55; atr.light_energy = float(E.call("REC")) if E.call("REC") else 2.3
+		var fr := OmniLight3D.new(); piv.add_child(fr); fr.position = cc - f * 2.6 - dd * 1.4 + Vector3.UP * 0.7; fr.light_color = Color(0.74, 0.80, 0.92); fr.omni_range = 6.5; fr.light_specular = float(E.call("PSP")) if E.call("PSP") else 0.0; fr.light_energy = float(E.call("PRE")) if E.call("PRE") else 0.20
+		var lam := OmniLight3D.new(); piv.add_child(lam); lam.position = Vector3(1.9, 1.05, 1.7); lam.light_color = Color(1.0, 0.56, 0.24); lam.light_energy = float(E.call("LAM")) if E.call("LAM") else 0.7; lam.omni_range = 7.0; lam.omni_attenuation = 1.2; lam.shadow_enabled = true; lam.light_size = 0.05
 	var cam := Camera3D.new(); add_child(cam); cam.fov = rad_to_deg(2 * atan(18.0 / 118.0)); cam.near = 0.05; cam.make_current(); print("montado ", Time.get_ticks_msec() - t0)
 	for n in (E.call("FOTO") if E.call("FOTO") else "rosto").split(","):
-		var a: float = deg_to_rad(V[n][0]); var k := Vector3(sin(a), -cos(a), tan(deg_to_rad(V[n][1]))).normalized(); cam.position = y(V[n][2] + k * V[n][3]); cam.look_at(y(V[n][2])); piv.rotation.y = deg_to_rad(V[n][0] + 20.0)
+		var a: float = deg_to_rad(V[n][0]); var k := Vector3(sin(a), -cos(a), tan(deg_to_rad(V[n][1]))).normalized(); cam.position = y(V[n][2] + k * V[n][3]); cam.look_at(y(V[n][2])); piv.rotation.y = deg_to_rad(V[n][0] + (20.0 if not noite else 0.0))
 		for i in 4: await get_tree().process_frame
 		await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(E.call("SAIDA") + n + ".png"); print(n, " ", Time.get_ticks_msec() - t0)
 	get_tree().quit()

@@ -5,12 +5,16 @@ extends Node3D
 
 const RECORTE := 2.3
 const PREENCHE := 0.20
+## Com o rosto novo (RostoNovo) o recorte cai e a luz da frente sobe um pouco: a pele e os olhos aparecem sem clarear a noite.
+const RECORTE_NOVO := 1.6
+const PREENCHE_NOVO := 0.50
 
 var lio: Node3D
 var atmosfera: Atmosfera
 var _atras := SpotLight3D.new()
 var _frente := OmniLight3D.new()
 var _forca := 0.0
+var _cabeca: Node3D
 
 
 static func criar(de: Node3D, ar: Atmosfera) -> LuzDoLio:
@@ -53,6 +57,14 @@ func _process(dt: float) -> void:
 	var d := f.cross(Vector3.UP)
 	_atras.global_position = centro + f * 2.3 + d * 1.5 + Vector3.UP * 1.7
 	_atras.look_at(centro + Vector3.UP * 0.1)
-	_atras.light_energy = RECORTE * _forca
+	var novo := _rosto_novo()
+	_atras.light_energy = (RECORTE_NOVO if novo else RECORTE) * _forca
 	_frente.global_position = centro - f * 2.6 - d * 1.4 + Vector3.UP * 0.7
-	_frente.light_energy = PREENCHE * _forca
+	_frente.light_energy = (PREENCHE_NOVO if novo else PREENCHE) * _forca
+	_frente.light_specular = 0.35 if novo else 0.0
+
+
+func _rosto_novo() -> bool:
+	if not is_instance_valid(_cabeca) and Engine.get_process_frames() % 30 == 0:      # a peça pode chegar depois (troca pelo F2)
+		_cabeca = lio.find_child("LioCabeca", true, false) as Node3D
+	return is_instance_valid(_cabeca) and _cabeca.visible
