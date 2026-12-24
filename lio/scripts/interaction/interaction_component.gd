@@ -3,7 +3,7 @@ class_name InteractionComponent
 extends Node
 
 const S := PlayerStateMachine.State
-const MOMENTO := {"alcancar": 0.45, "abaixar": 0.45, "": 0.0}        ## fração do gesto em que a mão chega
+const MOMENTO := {"alcancar": 0.45, "abaixar": 0.45, "fogo_peito": 0.7, "fogo_circulo": 0.7, "fogo_palma": 0.7, "": 0.0}        ## fração do gesto em que a mão chega
 
 var alvo: Interagivel
 

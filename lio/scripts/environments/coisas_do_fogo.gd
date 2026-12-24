@@ -98,6 +98,25 @@ class Raizes extends Node3D:
 		_luz.visible = false
 		g.queue_free()
 
+	## Diante da brasa de um fogão elas não queimam: encolhem, e entram na terra.
+	func recuar(s := 2.0) -> void:
+		if aberta:
+			return
+		aberta = true
+		remove_from_group("alvo")
+		EfeitosGolpe.poeira(get_parent(), global_position, _tam.x * 0.5, 14)
+		var t := create_tween().set_parallel()
+		t.tween_method(func(k: float) -> void: _mat.set_shader_parameter("pulsa", k), 1.0, 0.0, s)
+		t.tween_property(_malha, "position:y", _malha.position.y - _tam.y - 1.0, s).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		t.tween_property(_luz, "light_energy", 0.0, s)
+		await get_tree().create_timer(s * 0.7, false).timeout
+		for f: CollisionShape3D in _corpo.get_children():
+			f.set_deferred("disabled", true)
+		abriu.emit()
+		await get_tree().create_timer(s * 0.4, false).timeout
+		_malha.visible = false
+		_luz.visible = false
+
 	func sumir() -> void:
 		aberta = true
 		remove_from_group("alvo")

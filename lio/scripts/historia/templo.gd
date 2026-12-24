@@ -38,6 +38,7 @@ var _magos: Array[GiganteLuz] = []
 func _entra() -> void:
 	mundo.preparar("montanha")
 	_mapa = await cap.passar_para("montanha")
+	restos(_mapa)
 	mundo.largar("carvoaria")
 	lio.cajado_visivel(true)
 	if _runas:
@@ -341,6 +342,41 @@ func _visao(l: Dictionary) -> void:
 	await cena.fala(pensa[4], 0.6)
 	cena.termina()
 	lio.camera.yaw = 0.0
+
+
+## Atrás de um resto de muro, na beira do pátio: a fogueira que Brás acendeu naquela noite. Da trilha não se vê. No meta "fogo", onde ela queima.
+static func restos(mapa: RegiaoMapa) -> Node3D:
+	if mapa.has_node("RestosDaFogueira"):
+		return mapa.get_node("RestosDaFogueira")
+	var r := Node3D.new()
+	r.name = "RestosDaFogueira"
+	mapa.add_child(r)
+	r.global_position = Vector3(1988.8, mapa.lugares.patio.y, -146.6)
+	r.set_meta("fogo", r.global_position + Vector3(0, 0.08, 0))
+	var pecas := [[Vector3(0.6, 0.75, 2.1), Vector3(4.6, 1.5, 0.5), 0.0, "old_stone_wall_2k"], [Vector3(-1.2, 1.65, 2.1), Vector3(1.0, 0.5, 0.5), 0.0, "old_stone_wall_2k"],
+		[Vector3(0, 0.02, 0), Vector3(1.5, 0.05, 1.4), 0.4, "burned_ground_01_1k"]]
+	for i in 4:
+		pecas.append([Vector3(0.22 * cos(i * 1.6), 0.10, 0.22 * sin(i * 1.6)), Vector3(0.62, 0.11, 0.11), i * 0.85, "pine_bark_1k"])
+	for i in 9:
+		pecas.append([Vector3(0.68 * cos(i * 0.7), 0.08, 0.68 * sin(i * 0.7)), Vector3(0.24, 0.20, 0.20), i * 1.3, "rock_08_1k"])
+	for q: Array in pecas:
+		var m := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = q[1]
+		var s := StandardMaterial3D.new()
+		s.albedo_texture = load("res://assets/environments/texturas/%s/cor.jpg" % q[3])
+		s.albedo_color = Color(0.62, 0.60, 0.62) if q[3] != "pine_bark_1k" else Color(0.22, 0.20, 0.20)
+		s.uv1_triplanar = true
+		s.uv1_scale = Vector3.ONE * 0.8
+		s.roughness = 0.95
+		b.material = s
+		m.mesh = b
+		m.position = q[0]
+		m.rotation.y = q[2]
+		r.add_child(m)
+		if q[3] == "old_stone_wall_2k":
+			m.create_convex_collision()
+	return r
 
 
 ## Corpo de luz de quem já esteve aqui.

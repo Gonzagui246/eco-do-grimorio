@@ -43,8 +43,8 @@ const CENAS := [
 	["O templo: as pinturas e os gestos", Capitulo1.Etapa.TEMPLO, ["patamar_1", "patamar_2"]],
 	["O templo: as quatro piras", Capitulo1.Etapa.TEMPLO, ["patamar_1", "patamar_2", "murais", "fogo"]],
 	["A aldeia: a chegada", Capitulo1.Etapa.ALDEIA, []],
-	["A aldeia: o portão e a praça", Capitulo1.Etapa.ALDEIA, ["clareira"]],
-	["A aldeia: a resina e as bacias", Capitulo1.Etapa.ALDEIA, ["clareira", "praca"]],
+	["A aldeia: a praça", Capitulo1.Etapa.ALDEIA, ["clareira"]],
+	["A aldeia: as três casas", Capitulo1.Etapa.ALDEIA, ["clareira", "praca"]],
 	["O Forjador", Capitulo1.Etapa.MESTRE, []],
 ]
 ## Depois de cada etapa: o que se leu e o que se guardou, para o caderno não abrir vazio no meio do capítulo.
@@ -57,7 +57,7 @@ const ACHADOS := [
 	[Capitulo1.Etapa.CABANA, ["copia_carta", "manual"], []],
 	[Capitulo1.Etapa.CARVOARIA, ["folha_respiros", "folha_conta"], []],
 	[Capitulo1.Etapa.TEMPLO, ["folha_subida"], []],
-	[Capitulo1.Etapa.ALDEIA, ["portao_cerco", "registro", "desenho_menina"], ["boneca"]],
+	[Capitulo1.Etapa.ALDEIA, ["desenho_menina"], ["boneca"]],
 ]
 var caderno: Caderno
 var em_jogo := false

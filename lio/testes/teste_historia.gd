@@ -277,7 +277,8 @@ func _lutar() -> void:
 		return
 	var d := alvo.global_position - lio.global_position
 	d.y = 0.0
-	var quer := "maos" if alvo._casca > 0.0 else "cajado"
+	var com_brasa: bool = is_instance_valid(cap.aldeia.brasa) and cap.aldeia.brasa.na_mao
+	var quer := "maos" if alvo._casca > 0.0 or com_brasa else "cajado"
 	if cap.combate.arma != quer and _acao <= 0.0:
 		_aperta("arma_" + quer)
 		_acao = 0.6
@@ -570,42 +571,62 @@ func _magia(arma: String, acao: String, onde: Vector3) -> void:
 	print("%6.1f s  magia %s %s a %.1f m  pode %s  recarga %s" % [_t, arma, acao, v.length(), cap.combate.liberado, cap.combate.magia.recargas])
 
 
+## Por onde se entra e se sai de cada casa: da praça até a porta, em leste e norte.
+const ATE_A_CASA := {
+	"viuva": [[8.0, 79.5], [13.0, 78.5], [17.4, 76.4], [18.9, 75.9], [20.6, 74.8]],
+	"padeiro": [[-2.4, 89.4], [-8.0, 82.5], [-12.0, 84.4], [-17.6, 86.2], [-19.1, 86.9], [-20.8, 87.8]],
+	"menina": [],
+}
+var _dentro_de := ""
+
+
 func _na_aldeia() -> void:
 	var al := cap.aldeia
-	var m := al._mapa
 	var c := cap._coisas
-	if not m:
+	if al.lembranca.descendo:
+		_ir(Vector3(2002.0, 0, -128.6) if lio.global_position.z < -130.0 else Vector3(2008.0, 0, -122.9))
+		return
+	var m := al._mapa
+	if not m or mundo.regiao != m:
+		_soltar()
 		return
 	var l := m.lugares
 	var eu := lio.global_position
-	if not m.raizes.passagem.aberta:
-		var r: Vector3 = m.raizes.passagem.global_position
-		if eu.z < -31.0 and _pega_o_fogo():
-			return
-		if eu.distance_to(r) > 3.2:
-			_seguir_curva()
-		else:
-			_usar(c.queimar_passagem)
+	var b := al.brasa
+	if _dentro_de != "" and cap.feito("casa_" + _dentro_de) and b.na_mao and b.acesa:
+		if _casa_volta(_dentro_de, m):
+			_dentro_de = ""
+		return
+	if not b.na_mao and eu.z < -31.0 and al.passo != "":
+		_usar(b.no_chao)
+	elif b.na_mao and not b.acesa:
+		for f in b.fontes:
+			if f.global_position == b.fonte_perto():
+				_usar(f)
+	elif b.vento > 0.0:                        # para e espera a rajada passar
+		_soltar()
+	elif not m.raizes.passagem.aberta:
+		_seguir_curva() if eu.distance_to(m.raizes.passagem.global_position) > 3.0 else _ir(m.raizes.passagem.global_position)
 	elif c.has("bau_barraco") and c.bau_barraco.ativo and eu.z < -53.0 and eu.z > -61.5:
 		_ir(l.barraco) if eu.distance_to(c.bau_barraco.global_position) > 3.4 else _usar(c.bau_barraco)
-	elif not m.resinas.portao.acesa:
-		if _pega_o_fogo():
-			return
-		var b := Aldeia.p(6.2, 59.0, eu.y)
-		if eu.distance_to(b) > 1.9:
-			_ir(b if eu.z < -53.0 else l.clareira)
+	elif not cap.feito("praca"):
+		if eu.z > -53.0:
+			_ir(l.clareira)
 		else:
-			_usar(c.incendiar_0)
-	elif eu.z > -66.0 and not cap.feito("praca"):
-		if m.moveis.corda.visible:
-			_ir(Aldeia.p(0.0, 60.0, eu.y))
+			_ir(Aldeia.p(0.0, 60.5 if absf(eu.x - 800.0) > 0.9 and eu.z > -61.5 else 72.0, eu.y))
+	elif al.passo == "casas":
+		for n: String in ATE_A_CASA:
+			if not cap.feito("casa_" + n):
+				_dentro_de = n
+				_casa_ida(n, m, c)
+				return
+		_soltar()
+	elif al.passo == "corda":
+		if eu.z > -92.0:
+			_ir(Aldeia.p(3.0, 93.0, eu.y))
 		else:
-			_ir(Aldeia.p(0.0, 60.5 if absf(eu.x - 800.0) > 0.9 and eu.z > -61.5 else 67.5, eu.y))
-	elif not _leu.has("registro"):
-		_usar(c.registro)
-	elif _busca_resina(al, m, c):
-		return
-	else:
+			_usar(c.corda_forja)
+	elif al.passo == "praca":
 		var falta := Aldeia.ORDEM.filter(func(n: String) -> bool: return not m.braseiros[n].aceso)
 		if not _errou_bacia:
 			falta = ["palma"]
@@ -614,50 +635,35 @@ func _na_aldeia() -> void:
 		if falta.is_empty() or (al._acesos.size() > 0 and al._acesos != Aldeia.ORDEM.slice(0, al._acesos.size())):
 			_soltar()
 			return
-		if _pega_o_fogo():
-			return
-		var b: Vector3 = m.braseiros[falta[0]].global_position
-		b.y = eu.y
-		if eu.distance_to(b) > 2.6:
-			_ir(b)
-		else:
-			_usar(c["acender_" + falta[0]])
+		var o: Vector3 = m.braseiros[falta[0]].global_position
+		o.y = eu.y
+		_ir(o) if eu.distance_to(o) > 2.6 else _usar(c["acender_" + falta[0]])
+	else:
+		_soltar()
 
 
-## Os três barrilinhos, um em cada ponta, e depois as três bacias.
-func _busca_resina(al: Aldeia, m: RegiaoMapa, c: Dictionary) -> bool:
-	if Progresso.tem("resina") > 0 and cap.feito("resina_" + _indo):
-		_indo = ""
-	for n: String in Aldeia.PELA_RESINA:
-		if cap.feito("resina_" + n):
-			continue
-		if n != "menina" and _indo != n and lio.global_position.distance_to(m.lugares.praca) > 7.0 and _indo != "":
-			_trilho(m.caminhos[_indo], false, m.lugares.praca)
+func _casa_ida(n: String, m: RegiaoMapa, c: Dictionary) -> void:
+	if n == "menina" and lio.global_position.distance_to(m.lugares.desenho) > 8.0:
+		_trilho(m.caminhos.menina, true, m.lugares.praca)
+	elif n == "menina" and not _leu.has("desenho_menina"):
+		_usar(c.desenho_menina)
+	elif _rota_nome == "ida_" + n and _rota_i >= ATE_A_CASA[n].size() or n == "menina":
+		_usar(c["fogao_" + n])
+	else:
+		_rota("ida_" + n, ATE_A_CASA[n].map(func(a: Array) -> Vector3: return Aldeia.p(a[0], a[1])))
+
+
+## Verdadeiro quando já voltou à praça.
+func _casa_volta(n: String, m: RegiaoMapa) -> bool:
+	if n == "menina":
+		if lio.global_position.distance_to(m.lugares.praca) < 9.0:
 			return true
-		_indo = n
-		if n == "atalho" and not m.raizes.atalho.aberta:
-			var r: Vector3 = m.raizes.atalho.global_position
-			if lio.global_position.distance_to(r) > 5.0:
-				_ir(m.caminhos.atalho[0] if lio.global_position.distance_to(m.caminhos.atalho[0]) > 2.0 and lio.global_position.x < 806.0 else r)
-			else:
-				if not _pega_o_fogo():
-					_usar(c.queimar_atalho)
-			return true
-		var i: Interagivel = c["resina_" + n]
-		if i.ativo and lio.global_position.distance_to(i.global_position) < 9.0:
-			_usar(i)
-		else:
-			_trilho(m.caminhos[n], true, m.lugares.praca)
-		return true
-	for n: String in Aldeia.ORDEM:
-		if not cap.feito("cheia_" + n):
-			if lio.global_position.distance_to(m.lugares.praca) > 14.0 and _indo != "":
-				_trilho(m.caminhos[_indo], false, m.lugares.praca)
-			else:
-				_indo = ""
-				_usar(c["bacia_" + n])
-			return true
-	return false
+		_trilho(m.caminhos.menina, false, m.lugares.praca)
+		return false
+	var volta: Array = ATE_A_CASA[n].duplicate()
+	volta.reverse()
+	_rota("volta_" + n, volta.map(func(a: Array) -> Vector3: return Aldeia.p(a[0], a[1])))
+	return _rota_i >= volta.size()
 
 
 ## Segue um caminho da praça até a ponta, ou da ponta até a praça.
@@ -675,15 +681,6 @@ func _trilho(c: PackedVector3Array, ida: bool, praca: Vector3) -> void:
 		_ir(c[k - 2] if k > 2 else praca)
 
 
-## O archote na mão e aceso; verdadeiro enquanto ainda está cuidando disso.
-func _pega_o_fogo() -> bool:
-	var a := cap.aldeia.archote
-	if a.na_mao and a.aceso:
-		return false
-	_usar(cap._coisas.acender_archote if a.na_mao else cap._coisas.archote)
-	return true
-
-
 func _no_mestre() -> void:
 	var m := cap.aldeia._mapa
 	var c := cap._coisas
@@ -694,7 +691,7 @@ func _no_mestre() -> void:
 		if eu.z > -100.5:
 			_ir(Aldeia.p(3.0, 98.0 if eu.z > -96.5 else 102.5, eu.y))
 		else:
-			_usar(c.ver_mural_forja if _leu.has("carta_forja") else c.carta_forja)
+			_usar(c.ver_mural_forja)
 	elif c.has("ver_mural_forja"):
 		var r: CoisasDoFogo.Raizes = m.raizes.moinho
 		if not r.aberta:
