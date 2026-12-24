@@ -275,3 +275,4 @@
 - 23/12, fitas de magia: nos golpes elas só aparecem na hora do corte e são estreitas nos punhos, para não esconder o corpo.
 - 23/12, ordem de trabalho (Guilherme): primeiro o Capítulo 1 jogável do começo ao fim, com o sonho da mãe e o senhor em pessoa; depois correções e regravação só do que mudou. Os outros reinos e as cenas em vídeo do Blender ficam para depois.
 - 23/12, sonho da mãe jogável: é a mesma aldeia do mestre do Fogo, 35 anos antes, na noite em que queimou. O jogador é o menino, de mãos dadas com a mãe; o que passa na fumaça é o vulto do mestre do Fogo. O rosto dela nunca aparece: ele não consegue lembrar.
+- 24/12, ordem de trabalho (Guilherme): primeiro terminar o Lio novo no jogo, depois continuar com o cenário. Por isso a correção das sobrancelhas do Lio atual sai da fila e a regravação do vídeo espera o Lio novo.

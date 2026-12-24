@@ -139,3 +139,5 @@
 - 23/12 12h02: "Pode seguir com a gameplay. Os enigmas vejo pelo vídeo e de noite testo. Mas quero ter a gameplay completa do capítulo 1 pelo menos." Status: vídeo em partes enviado (templo com os enigmas inteiros, aldeia, mestre do Fogo, manhã e treino); o teste dele é à noite, em casa.
 - 23/12 meio-dia: no PC da empresa o jogo normal fica pesado e a versão leve "está toda granulada e pixelada". Status: melhorar a imagem do modo leve.
 - 23/12 12h: abrir o AnyDesk do PC de casa. Status: ele desistiu ("Deixe para a casa"); fechado.
+- 23/12 23h08: "Vou manter pausado por enquanto". Status: trabalho desta pasta parado; a retomada automática foi desligada.
+- 24/12 08h27: "Assim que finalizar O lio novo no jogo, vamos continuar com o cenário." Status: esperando o Lio novo, que é feito em outra conversa (pasta `D:\Jogo Mago\Lio_Novo`, ramo `lio-novo`) e ainda depende da aprovação dele. Depois, cenário do Capítulo 1, a começar pelos lugares de luta mais abertos (pedido de 23/12, 22h53).
