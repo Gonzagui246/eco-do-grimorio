@@ -32,6 +32,7 @@ static func ao_ar_livre(sim: bool, janela: Window, ambiente: Environment) -> voi
 	if MateriaisCenario.leve:
 		return
 	janela.msaa_3d = Viewport.MSAA_2X if sim else Viewport.MSAA_4X
+	RoupaNova.ajustar(janela)
 	janela.mesh_lod_threshold = 2.0 if sim else 1.0
 	ambiente.ssao_enabled = not sim
 

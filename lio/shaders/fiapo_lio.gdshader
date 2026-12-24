@@ -5,7 +5,6 @@ render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
 
 uniform float engrossa = 1.0;
 uniform float amostras = 4.0;               // MSAA da tela (1, 2, 4 ou 8): o fio pode ser mais fino que um ponto, até a largura que ainda pega uma amostra
-uniform float quantos = 1.0;                // daí para baixo, em vez de afinar, ficam menos fios
 uniform float vento = 0.0012;
 uniform vec3 tom = vec3(1.0, 0.95, 0.90);  // claridade da franja (cada fio com a sua), da costura e da penugem
 
@@ -29,12 +28,14 @@ void vertex() {
 	vec3 lado = normalize(cross(dw, v / dist));
 	float px = dist * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
 	float menor = px * (amostras > 1.5 ? 1.5 : 1.0) / amostras;
-	float larg = max(w, menor) * step(sorte, w / menor * quantos);
+	// fio mais fino que isso: metade da diferença sai em menos fios, metade em fios mais escuros (o fundo quase sempre é pano escuro)
+	float cabe = sqrt(clamp(w / menor, 0.0, 1.0));
+	float larg = max(w, menor) * step(sorte, tipo > 1.5 ? (cabe - 0.35) / 0.65 : cabe);      // a penugem some de vez
 	float ponta = tipo > 0.5 && tipo < 1.5 ? 1.0 : mix(1.0, 0.45, UV.y);
 	cw += lado * (UV.x - 0.5) * max(larg * ponta, min(larg, menor));
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(cw, 1.0)).xyz;
 	v_lado = (VIEW_MATRIX * vec4(lado, 0.0)).xyz * (UV.x - 0.5) * 1.5;
-	v_cor = mix(COLOR.rgb / 12.92, pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, COLOR.rgb)) * (tipo < 0.5 ? tom.x * mix(0.35, 1.05, fract(sorte * 7.3)) : tipo < 1.5 ? tom.y : tom.z);
+	v_cor = mix(COLOR.rgb / 12.92, pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, COLOR.rgb)) * (tipo < 0.5 ? tom.x * mix(0.35, 1.05, fract(sorte * 7.3)) * cabe : tipo < 1.5 ? tom.y * cabe : tom.z);
 }
 
 void fragment() {

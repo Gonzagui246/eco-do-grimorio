@@ -3,7 +3,7 @@ class_name RoupaNova
 ## `vestir` devolve o material quando a malha é uma das peças novas, e null quando não é.
 
 const PASTA := "res://assets/characters/lio/roupa/"
-const PERTO := 3.2                    ## até esta distância da câmera aparece a penugem do pano
+const PERTO := 2.0                    ## até esta distância da câmera aparece a penugem do pano
 
 const FOLHAS := {"LioCachecol": "cachecol", "LioTecido": "tecido", "LioCouro": "couro"}
 
@@ -40,7 +40,6 @@ static func vestir(m: MeshInstance3D) -> ShaderMaterial:
 		mat = _material(nome, "corda_lio")
 	else:
 		mat = _material("LioFiapos", "fiapo_lio")
-		mat.set_shader_parameter("amostras", _amostras())
 		m.lod_bias = 100.0                # simplificar a malha arrancaria fios inteiros
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if nome == "LioFiaposPerto":
@@ -52,7 +51,16 @@ static func vestir(m: MeshInstance3D) -> ShaderMaterial:
 				m.mesh.set_meta("leve", true)
 			mat.set_shader_parameter("engrossa", 2.0)
 	m.material_override = mat
+	var arvore := Engine.get_main_loop() as SceneTree
+	if arvore:
+		ajustar(arvore.root)
 	return mat
+
+
+## Quantas amostras o MSAA da tela tem é o que diz até onde um fio pode afinar. A Fluidez chama quando muda o MSAA.
+static func ajustar(janela: Window) -> void:
+	if _guardados.has("LioFiapos"):
+		(_guardados["LioFiapos"] as ShaderMaterial).set_shader_parameter("amostras", float(1 << janela.msaa_3d))
 
 
 ## As peças novas têm cor e segunda UV; as antigas não têm.
@@ -61,12 +69,6 @@ static func e_nova(m: MeshInstance3D) -> bool:
 		return false
 	var f: int = m.mesh.surface_get_format(0)
 	return (f & Mesh.ARRAY_FORMAT_COLOR) != 0 and (f & Mesh.ARRAY_FORMAT_TEX_UV2) != 0
-
-
-## Quantas amostras o MSAA da tela tem: é o que diz até onde um fio pode afinar.
-static func _amostras() -> float:
-	var arvore := Engine.get_main_loop() as SceneTree
-	return float(1 << arvore.root.msaa_3d) if arvore else 4.0
 
 
 static func _material(chave: String, sombreador: String) -> ShaderMaterial:

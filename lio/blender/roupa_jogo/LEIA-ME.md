@@ -9,7 +9,7 @@
 | **LioCouro** | cintos, bolsas, botas e frasco | 67 mil |
 | **LioTraje** | cordas trançadas, cordões, argolas e fivelas, sem textura: cor por ponto e fibras no sombreador | 61 mil |
 | **LioFiapos** | franjas das barras, borlas e costuras, em fitas que viram para a câmera | 131 mil |
-| **LioFiaposPerto** | penugem do pano; só aparece a menos de 3,2 m e some no modo leve | 128 mil |
+| **LioFiaposPerto** | penugem do pano; só aparece a menos de 2 m e some no modo leve | 128 mil |
 
 - As malhas saem direto das peças do Blender, com os mesmos pesos de osso, simplificadas sem mover os pontos que ficam. A calça já vem encolhida por baixo da saia.
 - `assets/characters/lio/roupa/`: três folhas de 4096 (cor e relevo) e 2048 (`mapa`: sombra dos cantos, aspereza, metal, brilho). A trama do tecido **não** está nas folhas: `tramas.png` tem os cinco tecidos do Blender (Poly Haven, CC0) e o sombreador repete a trama por cima, no tamanho certo.

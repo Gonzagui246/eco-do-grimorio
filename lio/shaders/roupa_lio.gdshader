@@ -9,6 +9,7 @@ uniform sampler2D mapa : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2DArray tramas : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float trama_cor = 1.0;             // 0 no modo leve
 uniform float trama_relevo = 1.0;
+uniform vec2 some = vec2(0.005, 0.018);      // repetições da trama por ponto da tela
 uniform float dobra = 0.75;                 // quanto a luz direta apaga no fundo das dobras
 uniform float lustro = 0.0;                 // penugem do pano, que clareia a beira
 uniform float brilho = 1.0;
@@ -31,8 +32,10 @@ void fragment() {
 	vec2 n = texture(relevo, UV).rg * 2.0 - 1.0;
 	n /= sqrt(max(1.0 - dot(n, n), 0.05));       // daqui em diante n é inclinação: as duas se somam
 	bool pano = v_camada < 4.5;
-	if (pano && trama_cor > 0.0) {
-		vec3 t = texture(tramas, vec3(UV2, v_camada)).rgb;
+	// de longe os fios do tecido não cabem na tela e virariam um quadriculado: a trama some aos poucos
+	float perto = 1.0 - smoothstep(some.x, some.y, length(fwidth(UV2)));
+	if (pano && trama_cor * perto > 0.0) {
+		vec3 t = mix(vec3(0.5, 0.5, 0.5), texture(tramas, vec3(UV2, v_camada)).rgb, perto);
 		c *= mix(1.0, mix(0.42, 1.55, t.b) / 0.985, trama_cor);
 		vec2 q = (t.rg * 2.0 - 1.0) * v_forca * trama_relevo;
 		n += vec2(v_giro.x * q.x - v_giro.y * q.y, v_giro.y * q.x + v_giro.x * q.y);
