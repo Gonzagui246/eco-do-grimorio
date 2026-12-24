@@ -31,10 +31,10 @@ TEMPO=[(1,2.2),(7,4.6),(15,11.),(24,17.6),(30,20.2),(33.5,21.2),(BATE,27.2),(BAT
 C1=M(((1,0,0,0),(0,0,1,0),(0,-1,0,0),(0,0,0,1)))                            # Blender -> eixos do osso no jogo
 def gira(pb,q):                                                          # gira o osso no espaço da armadura, em torno da própria raiz
     m=pb.matrix.copy(); p=m.translation.copy(); r=(q@m.to_quaternion()).to_matrix().to_4x4(); r.translation=p; pb.matrix=r
-def braco(A,lado,alvo,up):
-    """leva a mão até a matriz alvo (espaço da armadura), dobrando o cotovelo no plano em que ele já estava"""
+def braco(A,lado,alvo,up,polo=None):
+    """leva a mão até a matriz alvo (espaço da armadura), dobrando o cotovelo no plano em que ele já estava, ou para o lado de `polo`"""
     P=A.pose.bones; a,b,h=P[lado+'UpperArm'],P[lado+'LowerArm'],P[lado+'Hand']; s=a.head.copy(); e0=b.head.copy(); w0=h.head.copy(); l1=(e0-s).length; l2=(w0-e0).length; w=alvo.translation; d=w-s; D=min(d.length,(l1+l2)*.995); d=d.normalized(); x=(l1*l1-l2*l2+D*D)/(2*D); y=math.sqrt(max(l1*l1-x*x,1e-9))
-    n=(e0-s)-d*((e0-s).dot(d)); n=(n.normalized() if n.length>1e-4 else V((0,0,-1))); e=s+d*x+n*y
+    pl=polo if polo is not None else e0-s; n=pl-d*pl.dot(d); n=(n.normalized() if n.length>1e-4 else V((0,0,-1))); e=s+d*x+n*y
     gira(a,(e0-s).rotation_difference(e-s)); up(); e1=b.head.copy(); gira(b,(h.head-e1).rotation_difference(s+d*D-e1)); up(); m=alvo.copy(); m.translation=h.head; h.matrix=m; up()
 def atua(A,forca_topo=0.):
     """grava a ação 'lenha' e devolve as matrizes do machado, quadro a quadro, no espaço da armadura"""
@@ -57,11 +57,34 @@ def atua(A,forca_topo=0.):
             if f>=BATE+2: fixo=m.copy(); relE=fixo.inverted()@P['LeftHand'].matrix; relD=fixo.inverted()@P['RightHand'].matrix
         if fixo is not None:
             j=(f-(BATE+2)); m=fixo@M.Rotation(math.radians(.9*math.exp(-j*.42)*math.sin(j*2.3)),4,'X')
-            des=M.Translation(m.to_3x3()@V((0,0,-1)).normalized()*(.17*smooth(8,34,j)))                       # a mão direita escorrega pelo cabo
+            des=M.Translation(m.to_3x3()@V((0,0,-1)).normalized()*(.12*smooth(8,34,j)))                       # a mão direita escorrega pelo cabo
             braco(A,'Left',m@relE,up); braco(A,'Right',des@m@relD,up)
         mach.append(m.copy())
         for pb in P: saida[pb.name].append((pb.matrix_basis.to_quaternion(),pb.location.copy()))
-    return mach,saida
+    return duas_maos(A,mach,saida)
+ESP=M.Diagonal((-1,1,1,1)); POLO=V((.5,.25,-.85)); PEGA=-.235; MEIO=-.002      # espelho; para onde o cotovelo esquerdo dobra; ponto do cabo em que a mão esquerda segura; meio do cabo
+PERTO=[(1,(.06,.06,.03)),(10,(.06,.06,.02)),(16,(.02,.03,.0)),(22,(.05,.06,-.02)),(27,(.08,.10,-.05)),(31,(.08,.10,-.05)),(34,(.055,.07,-.03)),(37.5,(0,0,0)),(120,(0,0,0))]      # o machado vem um pouco para o meio do corpo, para as duas mãos alcançarem
+def duas_maos(A,mach,saida):
+    """a mão esquerda segura o cabo de verdade: a pegada é o espelho da direita, o ombro avança para alcançar e o punho gira em volta do cabo até ficar reto com o antebraço"""
+    P=A.pose.bones; up=bpy.context.view_layer.update; k=[]; novo=[]
+    def poe(i):
+        for b,L in saida.items(): P[b].rotation_quaternion,P[b].location=L[i]
+        up()
+    poe(0); rD=mach[0].inverted()@P['RightHand'].matrix; rE=ESP@rD@ESP; T=lambda v:M.Translation(V(v))
+    pega=lambda X,g:X@T((0,MEIO,PEGA))@M.Rotation(g,4,'Z')@T((0,-MEIO,0))@rE
+    for i in range(N):
+        poe(i); f=i+1; des=V([pchip([(a,b[j]) for a,b in PERTO],f) for j in range(3)]); X=T(des)@mach[i]; dir_=mach[i].inverted()@P['RightHand'].matrix; c=P['LeftShoulder'].head.copy(); s=P['LeftUpperArm'].head.copy(); g=X@V((0,MEIO,PEGA)); l=(P['LeftLowerArm'].head-s).length; mel=None
+        q=(s-c).rotation_difference(g-c); q=Q(q.axis,min(q.angle,math.radians(17*smooth(.47,.60,(g-s).length)))); s=c+q@(s-c)
+        for a in range(0,360,3):                                             # procura o giro em que o punho dobra menos
+            H=pega(X,math.radians(a)); w=H.translation; d=w-s; r=d.length; D_=min(r,l*1.99); d=d/r; n=POLO-d*POLO.dot(d); e=s+d*D_/2+n.normalized()*math.sqrt(max(l*l-D_*D_/4,1e-9)); m=(w-e).angle(H.to_3x3()@V((0,1,0))); cu=m*m+(max(r-l*1.97,0)*40)**2
+            if mel is None or cu<mel[0]: mel=(cu,math.radians(a),m,r)
+        k.append(mel); novo.append((X,dir_,q))
+    g=np.unwrap([x[1] for x in k]); x=np.arange(N); g=np.array([np.average(g,weights=np.exp(-.5*((x-i)/1.6)**2)) for i in range(N)]); pior=(0,0)
+    for i in range(N):
+        poe(i); X,dir_,q=novo[i]; gira(P['LeftShoulder'],q); up(); braco(A,'Right',X@dir_,up); H=pega(X,g[i]); braco(A,'Left',H,up,POLO); er=(P['LeftHand'].matrix.translation-H.translation).length; pior=max(pior,(er,i+1)); mach[i]=X
+        for pb in P: saida[pb.name][i]=(pb.matrix_basis.to_quaternion(),pb.location.copy())
+        if i%4==0: print('LN f%3d giro %4.0f punho dobra %3.0f° alcance %.3f ombro %2.0f°'%(i+1,math.degrees(g[i])%360,math.degrees(k[i][2]),k[i][3],math.degrees(q.angle)))
+    print('LN pior distância da mão esquerda ao cabo: %.4f m no quadro %d'%pior); return mach,saida
 def grava(A,saida,nome='lenha'):
     a=bpy.data.actions.new(nome); A.animation_data_create(); A.animation_data.action=a; sl=a.slots.new('OBJECT',A.name); A.animation_data.action_slot=sl; cb=a.layers.new('c').strips.new(type='KEYFRAME').channelbag(sl,ensure=True)
     for b,L in saida.items():
