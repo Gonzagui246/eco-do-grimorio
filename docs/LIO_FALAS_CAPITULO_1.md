@@ -293,6 +293,16 @@ Na clareira, depois da luta:
 > **Lio:** Este aqui usava aliança.
 
 ## 12. A aldeia: uma história só
+**O fogo só com a sombra.** Há chama em todo canto, e faz frio: chamas escuras de miolo roxo, geada na lenha, casas ocas viradas carvão, cinza caindo como neve. A respiração de Lio aparece. O archote dele é o único fogo laranja da aldeia, e por isso é o único que afasta a raiz roxa.
+
+Ao passar pelo portão:
+
+> ★ **Lio:** Fogo por todo lado. E eu vejo a minha respiração.
+
+Perto de uma chama escura, com a mão estendida:
+
+> ★ **Lio:** Não aquece. Só come.
+
 O cenário e os enigmas ficam os mesmos. Mudam os papéis, para que tudo conte a mesma coisa: **Brás voltou da montanha com a sombra dentro e a levou para cada fogão que acendeu.**
 
 > ★ **Lio:** Marcaram as portas. Uma marca em cada casa onde havia fogão.
@@ -347,15 +357,19 @@ A porta abre só um palmo:
 >
 > ★ **Lio:** Uma mulher passou por aqui. Eu preciso saber dela.
 
-*Os olhos dele ficam roxos. O resto da porta cai.*
+*Os olhos dele ficam roxos. O resto da porta cai. O corpo é de ferro preto, com o peito oco e uma chama escura dentro.*
 
 > **Lio:** Ainda há alguém lá dentro.
 
-Na metade da vida, com o chão se abrindo:
+**Primeira metade, só sombra:** o fogo dele não clareia nem aquece. O que ele toca vira pó.
+
+**Segunda metade, só luz:** a rachadura do cajado brilha num golpe de Lio, e o peito de Brás acende em branco. O chão se abre em fendas, a praça pega fogo e ele não consegue parar:
 
 > ★ **Brás:** Feche o portão! Isto não pode sair daqui!
 
-Ele cai. O roxo sai dele como fumaça, e sobra um homem velho.
+Ele cai. O branco e o roxo saem dele juntos, e sobra um homem velho. Em volta, os braseiros ficam laranja, a geada derrete e a cinza para de cair.
+
+> ★ **Lio:** Está quente. Agora está quente.
 
 > ★ **Brás:** Eu contei até cem. Ela passou? A mulher. A menina.
 >
@@ -444,6 +458,8 @@ A luz sai do cajado. Lio olha para ela de outro jeito.
 - **`templo.gd`, `mural_partido.gd`, `montagem.gd`:** 15 pedaços, sem objetivo, sem `teleportar`, cinco vultos com cor, o dourado, a mulher e a saída de cada mago. As pinturas são as que já existem; falta só o círculo no peito, inteiro na da esquerda e partido na do centro.
 - **`aldeia.gd`:** nome do chefe, falas dele, janela que acende e linha azul no mourão.
 - **Pintura da forja** (`aldeia_mural.png`): refazer com cinco pessoas.
+- **O fogo frio:** chama escura de miolo roxo e geada em volta (braseiros, forja, casas), respiração visível, e a troca para o fogo laranja depois da luta.
+- **O Forjador** (`forjador.gd`): duas aparências, ferro preto e peito branco. As três fendas que já existem passam para a segunda metade.
 - **Peças novas:** linha azul com nó (casaco e mourão) e fogões na pilha queimada.
 - **Cena do poder:** uma peça só, usada pelos seis poderes (cor, arma, sinal que fica e texto mudam). Aproveitar `_a_cinza_dele` e `_na_palma` (`aldeia.gd`) e `tela.titulo`; falta o fogo correr pelo cajado e pelas veias, e a segunda linha do texto.
 - **As conjurações do fogo** mudam com o sistema novo de poderes (só no cajado, dentro dos golpes). É outra etapa.

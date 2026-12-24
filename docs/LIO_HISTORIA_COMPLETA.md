@@ -1,6 +1,6 @@
 # Lio: a história completa
 
-24/12/2026, sexta versão, já com as respostas do Guilherme. **Falta o ok final. Nada foi programado.**
+24/12/2026, sétima versão, já com as respostas do Guilherme. **Falta o ok final. Nada foi programado.**
 A versão de antes dessa data está em `backup/2026-12-24_roteiro/`. As falas do Capítulo 1 estão em `docs/LIO_FALAS_CAPITULO_1.md`.
 
 **Definido pelo Guilherme**
@@ -9,6 +9,7 @@ A versão de antes dessa data está em `backup/2026-12-24_roteiro/`. As falas do
 - **O mago da luz e o das trevas, os dois maiores, eram amigos e fizeram um pacto. O das trevas, por ganância, quis desfazer.** (Substitui a história da filha e da enchente, que ele não aprovou. A inspiração é o clima de "Os Sete Pecados Capitais"; nomes, personagens e cenas são nossos.)
 - **Os antepassados dos dois viviam em guerra**, e no fim os dois entraram em consenso, para não acabarem sozinhos e com o mundo.
 - **Cada magia faz mal se for só luz e faz mal se for só sombra.** Foram criadas em consenso. Nenhum mago vai para um lado por vontade própria: só um dos dois, o da luz ou o das trevas, consegue empurrá-lo.
+- **A aldeia e o mago que Lio enfrenta mostram esse desequilíbrio.**
 - A luz é o avô. **Lio imagina que é a mãe, e no fim não é.**
 - Uma **relíquia do avô** faz Lio virar o mago gigante, no **Capítulo 3**.
 - O mercador não tem explicação. Está sempre lá para ajudar.
@@ -137,6 +138,52 @@ Sempre a mesma ordem, para o jogador reconhecer. Dura de 12 a 15 segundos.
 | **Tempestade** | Um raio cai no cajado e Lio não solta | Um risco branco de ponta a ponta | **TEMPESTADE** · O poder de Anselmo, da Alta · O cajado chama o raio |
 | **Memória** | Entra pelos olhos; as lembranças dos cinco passam por eles | Um brilho rosa no fundo do olho | **MEMÓRIA** · O poder de Iria, do Olmo · O que foi escondido aparece |
 
+## Como a aldeia e o mago mostram o desequilíbrio
+
+**A aldeia** está presa na metade da sombra. Dá para entender olhando, antes de ler qualquer papel.
+
+**A batalha** tem sempre três tempos:
+1. **Só sombra.** O mago como Abel o deixou.
+2. **Só luz.** Na metade da vida, a luz escondida no cajado de Lio empurra a magia para o outro lado, e ela passa do ponto. O mago fica pior, não melhor. É assim que o jogador aprende que a luz também faz mal.
+3. **Equilíbrio.** Lio para de bater no momento certo e o mago volta a ser gente. Só então entrega o poder, e a aldeia muda na frente do jogador.
+
+### Carvalhal, Fogo
+- **A aldeia:** há fogo em todo canto e faz frio. Chamas escuras, de miolo roxo, com geada em volta. Lio vê a própria respiração perto delas. As casas estão inteiras por fora e ocas por dentro, viradas carvão. A cinza cai como neve.
+- **Quem ficou:** corpos com um buraco em brasa escura no peito.
+- **Brás, só sombra:** ferro preto e frio, peito oco. O fogo dele não clareia. Onde pisa, a lenha vira pó sem queimar.
+- **Brás, só luz:** o peito acende em branco. O chão se abre em fendas e a praça inteira pega fogo. Ele não consegue parar, e pede para fecharem o portão.
+- **Depois:** o fogo dos braseiros fica laranja e **aquece**. A geada derrete e a cinza para de cair.
+
+### Moinho, Arcano
+- **A aldeia:** tudo trancado. Portas sem maçaneta, janelas tapadas por círculos azuis, o rio parado no ar como uma parede de vidro. Cada morador está preso no próprio círculo, a um passo do outro.
+- **Sancha, só sombra:** no centro de várias muralhas, uma dentro da outra. A arena vai fechando em volta de Lio.
+- **Sancha, só luz:** todas as muralhas caem de uma vez. Nada protege ninguém: a água vem, o chão se abre, os golpes chegam de todo lado.
+- **Depois:** as portas ganham maçaneta e o rio passa por uma comporta que abre e fecha.
+
+### Ribeira, Sangue
+- **A aldeia:** fios vermelhos vão de casa em casa e de corpo em corpo. Onde uma árvore floresce, a do lado seca. Ninguém morre, ninguém levanta.
+- **Aldara, só sombra:** cada ferida que Lio abre nela se fecha, e um doente definha. É preciso cortar os fios.
+- **Aldara, só luz:** ela dá sem parar. Tudo cresce demais, raiz, pele, flor. Até Lio é curado além da conta, e o corpo dele fica pesado e lento.
+- **Depois:** os fios se soltam. Uns acordam. Outros, enfim, descansam.
+
+### Alta, Tempestade
+- **A aldeia:** a nuvem desceu e não sai. Não se vê a dez passos, e o trovão não deixa ouvir nada. Quem mora ali amarrou pano nos ouvidos e fala com as mãos.
+- **Anselmo, só sombra:** escondido na nuvem. Aparece só no clarão.
+- **Anselmo, só luz:** a nuvem some e o céu fica branco. Raio atrás de raio, sem uma gota de chuva, e nenhum lugar para se esconder.
+- **Depois:** chove, uma chuva comum. E, pela primeira vez, silêncio.
+
+### Olmo, Memória
+- **A aldeia:** ninguém tem rosto nos retratos. Placas em branco, ruas que se repetem porque ninguém lembra onde acabam. Os moradores sorriem e perguntam o nome de Lio de novo, e de novo.
+- **Iria, só sombra:** sem rosto. A cada golpe dela, Lio esquece alguma coisa: um golpe do cajado, uma página do caderno.
+- **Iria, só luz:** ela lembra de tudo ao mesmo tempo. Os magos vencidos, os gritos, a noite do fogo, tudo volta em volta dele.
+- **Depois:** os rostos voltam aos retratos, e o castelo aparece na neblina.
+
+### Vau, onde as duas metades ainda convivem
+A ilha do pacto é o único lugar em equilíbrio: metade em luz de sol, metade em luz de lua, e o capim cresce certo. O jogador vê ali como o vale inteiro deveria ser.
+
+### O castelo de Abel
+A Noite sozinha. Nenhum fogo aquece, nenhuma porta abre, ninguém lembra. Os cinco males estão juntos, uma sala para cada um.
+
 ## Capítulo por capítulo
 
 Lio não mata magos: liberta quem ajudou a mãe dele. **Abel toma de volta o que deu; Lio recebe de quem entrega.** O cenário de cada aldeia é o presente que o mago aceitou, levado longe demais.
@@ -144,14 +191,14 @@ Lio não mata magos: liberta quem ajudou a mãe dele. **Abel toma de volta o que
 ### 1. Carvalhal: Brás, Fogo
 *O presente: um fogo que não apaga.* Brás acendia com ele todos os fogões da aldeia. Voltou do templo tomado e, sem saber, levou a sombra para cada casa. Quando entendeu que a doença era ele, queimou as casas e fechou o portão, com ele dentro.
 - **A mãe:** tirou dali a última criança. Brás virou as costas e contou até cem.
-- **A batalha:** ele luta para que nada saia da aldeia.
+- **A batalha:** ele luta para que nada saia da aldeia. Primeiro o fogo frio, depois o incêndio.
 - **O que ele diz:** "Contei até cem. Ela passou?"
 - **Leva adiante:** a linha azul na estrada. A mãe saiu viva.
 
 ### 2. Moinho: Sancha, Arcano
 *O presente: uma muralha que não cai.* Sancha segura o rio com círculos de luz azul, e agora não consegue mais soltar. Sozinha, sem dormir. Embaixo, as rodas giram sem ninguém.
 - **A mãe:** Sancha abriu um círculo para ela passar e ficou com a menina. **A menina está viva**, é uma mulher feita, e é a primeira pessoa com quem Lio fala em anos.
-- **A batalha:** a cada círculo que quebra, a água avança. Vencida Sancha, é Lio quem segura a represa, com as mãos.
+- **A batalha:** primeiro as muralhas que fecham, depois a água solta. Vencida Sancha, é Lio quem segura o rio por um instante, com as mãos.
 - **O que ela diz:** "Ele não quer matar você. Se quisesse, já teria matado."
 - **Leva adiante:** a mulher conta: "Ela disse que tinha um menino guardado. E foi para a ilha."
 - O **mercador** aparece aqui pela primeira vez.
@@ -167,14 +214,14 @@ A aldeia do avô, vazia, e no meio do rio a ilha com a roda de pedra. Não há m
 ### 4. Ribeira: Aldara, Sangue
 *O presente: que ninguém mais morresse.* Aldara mantém todos vivos com o sangue uns dos outros. Ninguém sara e ninguém descansa.
 - **A mãe:** chegou ferida e ficou três dias. Escreveu na margem de um caderno de ervas, com a letra do caderno que Lio tem em casa.
-- **A batalha:** cada doente dá força a ela. Lio precisa soltá-los.
+- **A batalha:** primeiro cortar os fios que tiram a vida dos doentes, depois sobreviver a vida demais.
 - **O que ela diz:** "Costurei o que pude. Eu sabia que não ia durar."
 - **Leva adiante:** a mãe subiu a serra assim mesmo.
 
 ### 5. Alta: Anselmo, Tempestade
 *O presente: que o ouvissem no vale inteiro.* Agora troveja sem parar, e ninguém mais escuta sino nem gente.
 - **A mãe:** subiu e tocou o sino com as próprias mãos. Avisou o vale e chamou Abel para cima dela, de propósito.
-- **A batalha:** na torre, entre os raios.
+- **A batalha:** na torre do sino. Primeiro dentro da nuvem, depois debaixo dos raios.
 - **O que ele diz:** "Essa voz que anda com você, eu conheço. **Não é a dela.**"
 - **Leva adiante:** Lio deixa de confiar na luz. Ela se cala, e o mago gigante também: até a verdade aparecer, Lio luta sem ele.
 
@@ -182,7 +229,7 @@ A aldeia do avô, vazia, e no meio do rio a ilha com a roda de pedra. Não há m
 Abel escondeu o castelo na única coisa que ninguém consegue procurar: tirou da memória de todos o lugar onde ele fica. Quem olha para lá só vê neblina. Iria é a chave, e por isso ele a deixou por último.
 
 *O presente: esquecer o que dói.* Os espelhos dela só mostram o que é bonito, e a aldeia inteira vive dentro deles.
-- **A batalha:** ela luta com as lembranças de Lio. Os magos vencidos voltam como reflexo.
+- **A batalha:** primeiro ela apaga as lembranças de Lio, depois joga todas em cima dele. Os magos vencidos voltam como reflexo.
 - **A verdade:** dois rapazes rindo numa roda de pedra, com as mãos no mesmo cajado. Um é Abel. O outro se vira: é o rosto do retrato. O cajado de Lio foi feito pelos dois.
 - **O que ela diz:** "Ele viu o amigo mudar e não contou a ninguém." E depois: "Sua mãe foi esperar o tio dela em casa. Na casa dele."
 - **O que Lio recebe:** a **Memória**. Não é golpe: é ver o que foi escondido. Ele sai do Olmo, olha para a neblina e **o castelo aparece**, pedra por pedra, com a estrada até ele. A frase do mapa do avô, do Capítulo 1, se cumpre: "A verdade aparece, se sua vontade for ela."
