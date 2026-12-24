@@ -16,7 +16,9 @@ Ideia do Guilherme em 24/12/2026. Substitui, no Capítulo 1, a corrida de mãos 
 
 Lugar: as sombras começam mais ou menos onde hoje fica a cabana do velho; ele segue até a casa dele e cai antes de chegar.
 
-## Imagem de referência dele
+## Imagens de referência dele
+
+**1. O começo**
 
 `contexto/referencias/sonho_menino_lanterna_24-12.png` (24/12). O que ela pede:
 
@@ -26,18 +28,27 @@ Lugar: as sombras começam mais ou menos onde hoje fica a cabana do velho; ele s
 - Ao longe, as casas de telhado de palha quase apagadas, cercas, e o fogo começando atrás delas, com fumaça.
 - O caminho de terra liga a luz da lanterna ao fogo da aldeia: é ele que diz para onde ir.
 
-O desenho serve de guia para luz, roupa e composição; no jogo continua realista.
+**2. A perseguição e o salto:** `contexto/referencias/sonho_perseguicao_abismo_24-12.png` (24/12). O que ela pede:
+
+- Monstro muito maior que o menino, corpo magro feito de fumaça roxa que se desfaz nas pontas, garras compridas, olhos e boca acesos em lilás. A fumaça dele corre pelo chão e passa à frente do menino.
+- O escuro é do monstro e o laranja é da aldeia: o menino corre de um para o outro.
+- Casas de pedra, madeira e palha em chamas, cercas quebradas, vultos de gente fugindo ao fundo.
+- Uma montanha ao longe, com fumaça clara no topo.
+- **O chão se abre num abismo diante da casa.** A mãe está do outro lado, na porta, de braço estendido. O menino salta e não alcança.
+- A mãe: cabelo escuro preso, vestido marrom, avental claro.
+
+Os desenhos servem de guia para luz, roupa e composição; no jogo continua realista. No segundo ele leva uma tocha; vale a lanterna, que está no texto e no primeiro desenho.
 
 ## Como encaixa (proposta do Claude, a confirmar)
 
-- **O lugar da queda é o carvalho.** Ele fica no caminho entre a cabana e a casa, uns 9 m antes dela. O buraco do sonho é o oco onde a mãe o escondeu. O sonho não explica; quem explica é o senhor, na conversa, e depois o diário do avô ("Abri o oco do carvalho...").
+- **O abismo se abre junto do carvalho**, que fica no caminho entre a cabana e a casa, uns 9 m antes dela. Enquanto ele cai, as paredes de terra viram raiz e casca: o fundo do abismo é o oco onde a mãe o escondeu. O sonho não explica; quem explica é o senhor, na conversa, e depois o diário do avô ("Abri o oco do carvalho...").
 - **O caminho se repete ao contrário.** Lio acorda e a luz o leva da casa até a cabana, pelo mesmo chão que acabou de atravessar no sonho.
 - **Lio é o menino, do começo ao fim.** A lanterna é grande para ele, a câmera fica baixa e as casas e o monstro parecem maiores. Quem acorda é o homem.
 - **A lanterna ensina sem texto.** Ela só ilumina poucos passos. A voz da mãe vem de um lado, e a chama se inclina para lá.
 - **O vilarejo aparece aos pedaços.** Cada casa surge do escuro já em chamas, das mais distantes às mais próximas. São as casas do Carvalhal postas neste caminho: é sonho, o lugar não precisa ser exato.
 - **O monstro é das Sombras**, roxo, mais alto que os telhados. Apaga os fogos por onde passa. Se alcança Lio, ninguém morre: a escuridão fecha e ele volta alguns passos.
 - **O pulo:** o jogo não tem botão de pulo. Perto da mãe, a esquiva vira o salto; se o jogador só correr, Lio salta sozinho.
-- **O rosto da mãe nunca aparece** (decisão mantida). Lá em cima ela é uma silhueta contra o fogo.
+- **O rosto da mãe:** no desenho dele aparece; a decisão anterior era nunca mostrar, porque Lio não lembra. Proposta: ela tem a roupa e o gesto do desenho, com o fogo por trás deixando o rosto na sombra.
 - **O chão tem só uns 52 m em linha reta.** Correndo, acaba depressa; no sonho o trecho escuro é andado e a casa parece se afastar.
 
 ## O que muda no resto
@@ -48,6 +59,6 @@ O desenho serve de guia para luz, roupa e composição; no jogo continua realist
 
 ## O que se aproveita
 
-A mãe, o fogo, as casas em chamas, os sons de incêndio, coração e susto, o corpo do Bruto como base do monstro, e o menino já jogável (corpo, câmera e velocidade) de `sonho_jogavel.gd`. **Falta:** o menino andar e correr sozinho com a lanterna na mão, o breu, o monstro roxo gigante, o salto e a queda, a mãe na boca do buraco, vozes de socorro.
+A mãe, o fogo, as casas em chamas, os sons de incêndio, coração e susto, o corpo do Bruto como base do monstro, e o menino já jogável (corpo, câmera e velocidade) de `sonho_jogavel.gd`. **Falta:** o menino andar e correr sozinho com a lanterna na mão, o breu, o monstro roxo gigante, o salto e a queda, a mãe na boca do buraco, vozes de socorro, o abismo e os vultos fugindo.
 
-Tempo estimado: cerca de 2 horas de trabalho. Com o menino, não depende mais do Lio novo; só o despertar usa o adulto.
+Tempo estimado: de 2h30 a 3 horas de trabalho. Com o menino, não depende mais do Lio novo; só o despertar usa o adulto.
