@@ -15,6 +15,7 @@ func _ready() -> void:
 
 ## Acerta o material de cada malha. O estúdio de fotos chama de novo depois de trocar as malhas pela prévia.
 func vestir() -> void:
+	RostoNovo.cabelo_longe(self)
 	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		m.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 		m.extra_cull_margin = 0.6

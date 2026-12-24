@@ -30,9 +30,9 @@ func _ready() -> void:
 	if OS.has_environment("PREVIA"):
 		_previa(lio)
 	if OS.has_environment("FIOS_PERTO"):              # para comparar: até onde aparecem todos os fios
-		for n in ["LioPeloPerto", "LioFiaposPerto"]:
+		for n in ["LioPelo", "LioPeloPerto"]:
 			(lio.find_child(n, true, false) as MeshInstance3D).visibility_range_end = float(OS.get_environment("FIOS_PERTO"))
-		RostoNovo._guardados["fios_lio"].set_shader_parameter("perto", float(OS.get_environment("FIOS_PERTO")))
+		(lio.find_child("LioPeloLonge", true, false) as MeshInstance3D).visibility_range_begin = float(OS.get_environment("FIOS_PERTO"))
 	var onde := CampoProva.COMECO
 	if OS.has_environment("ONDE"):                    # x,z em metros
 		onde = Vector3(float(OS.get_environment("ONDE").get_slice(",", 0)), onde.y, float(OS.get_environment("ONDE").get_slice(",", 1)))

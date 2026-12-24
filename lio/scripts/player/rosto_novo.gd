@@ -3,14 +3,15 @@ class_name RostoNovo
 ## `vestir` devolve o material quando a malha é uma das peças do rosto novo, e null quando não é.
 
 const PASTA := "res://assets/characters/lio/rosto/"
-const PERTO := 3.2                    ## até esta distância da câmera aparecem todos os fios
+const PERTO := 1.35                   ## até esta distância da câmera aparecem os 60 mil fios; daí em diante, a malha leve
+const LEVE_DE_LONGE := PASTA + "cabelo_longe.res"
 
 static var _guardados := {}
 
 
 static func vestir(m: MeshInstance3D) -> ShaderMaterial:
 	var nome := String(m.name)
-	if not nome in ["LioCabeca", "LioOlho", "LioCornea", "LioPelo", "LioPeloPerto", "LioCilios"] or not e_novo(m):
+	if not nome in ["LioCabeca", "LioOlho", "LioCornea", "LioPelo", "LioPeloPerto", "LioPeloLonge", "LioCilios"] or not e_novo(m):
 		return null
 	var mat: ShaderMaterial
 	match nome:
@@ -33,6 +34,11 @@ static func vestir(m: MeshInstance3D) -> ShaderMaterial:
 			if nome == "LioPeloPerto":
 				m.visible = not MateriaisCenario.leve
 				m.visibility_range_end = PERTO
+			elif nome == "LioPeloLonge":
+				m.visibility_range_begin = PERTO
+				m.set_instance_shader_parameter("fita", 1.0)
+			elif nome == "LioPelo" and m.get_parent().has_node("LioPeloLonge"):
+				m.visibility_range_end = PERTO
 			elif nome == "LioPelo" and MateriaisCenario.leve:
 				if not m.mesh.has_meta("leve"):
 					m.mesh = Leveza.ralear(m.mesh, 3, 0.5)        # as sobrancelhas ficam inteiras
@@ -46,6 +52,27 @@ static func vestir(m: MeshInstance3D) -> ShaderMaterial:
 	return mat
 
 
+## De longe o fio é mais fino que um ponto da tela: 13 mil fitas largas fazem a mesma imagem com um sexto dos triângulos. Chame antes de vestir as peças.
+static func cabelo_longe(corpo: Node) -> void:
+	var pelo := corpo.find_child("LioPelo", true, false) as MeshInstance3D
+	if not pelo or MateriaisCenario.leve or not ResourceLoader.exists(LEVE_DE_LONGE):
+		return
+	var m := pelo.get_parent().get_node_or_null("LioPeloLonge") as MeshInstance3D
+	if not e_novo(pelo):
+		pelo.visibility_range_end = 0.0
+		if m:
+			m.free()
+		return
+	if not m:
+		m = MeshInstance3D.new()
+		m.name = "LioPeloLonge"
+		m.mesh = load(LEVE_DE_LONGE)
+		m.layers = pelo.layers
+		pelo.get_parent().add_child(m)
+	m.skin = pelo.skin
+	m.skeleton = pelo.skeleton
+
+
 ## Com o alisamento em 4, o fio pode ter meio ponto da tela: cabelo, barba e sobrancelha ficam mais finos, como no Blender. A Fluidez chama quando muda o MSAA.
 static func ajustar(janela: Viewport) -> void:
 	if _guardados.has("fios_lio"):
@@ -56,7 +83,7 @@ static func ajustar(janela: Viewport) -> void:
 static func e_novo(m: MeshInstance3D) -> bool:
 	if not m.mesh or not m.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR:
 		return false
-	return m.name != "LioPelo" or m.get_parent().has_node("LioCabeca")
+	return not String(m.name).begins_with("LioPelo") or m.get_parent().has_node("LioCabeca")
 
 
 static func _material(sombreador: String, texturas: Dictionary) -> ShaderMaterial:

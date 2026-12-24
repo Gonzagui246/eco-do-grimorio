@@ -5,6 +5,7 @@ extends Node3D
 ## ceu/longe: luz calculada que o céu dá aos cenários e às árvores distantes; vivo: luz ambiente do Lio.
 ## leve: quanto a névoa clareia no modo leve, que não tem os feixes.
 ## fora: quanto da luz mínima (rgb) e do céu (a) sobra ao ar livre; ar: névoa que as luzes atravessam (densidade, cor e força da lua nela).
+const CONTATO := 1.6                ## força do sombreado de contato dentro de casa
 const HORAS := {
 	"entardecer": {
 		"topo": Color(0.115, 0.145, 0.175), "horizonte": Color(0.27, 0.30, 0.32), "nevoa": Color(0.165, 0.205, 0.235), "fim": 40.0, "leve": 1.5,
@@ -80,7 +81,7 @@ func _init(direcao: Vector3) -> void:
 	e.tonemap_exposure = 1.5
 	e.ssao_enabled = not MateriaisCenario.leve
 	e.ssao_radius = 0.5
-	e.ssao_intensity = 1.6
+	e.ssao_intensity = CONTATO
 	e.ssao_light_affect = 0.25
 	e.glow_enabled = true
 	e.glow_intensity = 0.55

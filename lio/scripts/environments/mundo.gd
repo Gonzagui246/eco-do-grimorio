@@ -11,6 +11,7 @@ const CAMADA_VIVA := 2     ## camada visual do Lio e dos inimigos: recebe as luz
 @onready var lio: PlayerController = $Player
 @onready var casa: Node3D = $Casa
 var arredores := Arredores.new()
+var _contato := -1.0                ## quanto do sombreado de contato está ligado
 var jornada: Jornada                ## a segunda região; só existe depois que a história a abre
 var mapas := {}                     ## as regiões seguintes (regiao_mapa.gd), pelo nome
 var regiao: Regiao                  ## onde o Lio está agora
@@ -154,6 +155,7 @@ func _fica_so(qual: Regiao) -> void:
 			r.visible = r == qual
 			r.process_mode = Node.PROCESS_MODE_INHERIT if r == qual else Node.PROCESS_MODE_DISABLED
 	Fluidez.ao_ar_livre(qual != arredores, get_tree().root, atmosfera.ambiente)
+	_contato = -1.0
 	casa.visible = qual == arredores
 	casa.process_mode = Node.PROCESS_MODE_INHERIT if qual == arredores else Node.PROCESS_MODE_DISABLED
 
@@ -195,6 +197,11 @@ func _process(dt: float) -> void:
 	atmosfera.ficar_dentro(
 		move_toward(atmosfera.dentro, 1.0 if _abrigado(lio.global_position) else 0.0, dt * 0.9),
 		move_toward(atmosfera.visto, visto, dt * 1.5))
+	if regiao == arredores and not MateriaisCenario.leve and _contato != atmosfera.visto:       # no quintal o sombreado de contato pesa e não se vê: a luz guardada na malha já traz a sombra dos cantos
+		_contato = atmosfera.visto
+		atmosfera.ambiente.ssao_enabled = atmosfera.visto > 0.01
+		atmosfera.ambiente.ssao_intensity = Atmosfera.CONTATO * atmosfera.visto
+		get_tree().root.mesh_lod_threshold = 1.0 if atmosfera.visto > 0.01 else 2.0
 
 
 ## Tela inicial sobre a vista da casa ao entardecer.

@@ -27,6 +27,8 @@ uniform float longe_espalha = 0.6;          // quanto sobra da luz espalhada
 uniform float longe_solto = 4.0;            // dos fios soltos fica só uma parte, e inteira: todos, engrossados até um ponto da tela, virariam um chuvisco em volta da cabeça
 uniform float longe_cilio = 0.6;            // largura que sobra nos cílios, que virariam um risco preto no olho
 
+instance uniform float fita = 0.0;          // 1 na malha de longe, em que cada fita já vale por uma mecha
+
 const float LARGURA_MAX = 0.002;
 
 varying vec3 v_t;
@@ -59,7 +61,7 @@ void vertex() {
 	cw += vec3(sin(TIME * 1.7 + cw.y * 9.0 + d.r * 6.0), 0.0, cos(TIME * 1.3 + cw.y * 7.0 + d.r * 5.0)) * vento * solto;
 	vec3 v = CAMERA_POSITION_WORLD - cw;
 	float dist = length(v);
-	w *= engrossa * mix(1.0, 1.55, smoothstep(perto * 0.7, perto, dist));
+	w *= engrossa * mix(1.0, 1.55, smoothstep(perto * 0.7, perto, dist) * (1.0 - fita));
 	vec3 lado = normalize(cross(dw, v / dist));
 	float px = dist * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
 	v_longe = smoothstep(longe.x, longe.y, px);
@@ -69,7 +71,7 @@ void vertex() {
 	v_cheio = fract(UV2.y * 4.0);
 	float solto_aqui = 1.0 - smoothstep(0.25, 0.75, v_cheio);
 	float sorte = fract(floor(d.r * 255.0 + 0.5) * 0.61803);          // igual no fio inteiro
-	larg *= mix(1.0, v_tipo > 2.5 ? longe_cilio : step(sorte, mix(1.0, v_fino * longe_solto, solto_aqui)), v_longe);
+	larg *= mix(1.0, v_tipo > 2.5 ? longe_cilio : step(sorte, mix(1.0, v_fino * longe_solto, solto_aqui * (1.0 - fita))), v_longe);
 	cw += lado * (UV.x - 0.5) * larg * mix(0.55, 1.0, smoothstep(0.0, 0.12, UV.y));
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(cw, 1.0)).xyz;
 	v_t = (VIEW_MATRIX * vec4(dw, 0.0)).xyz;
@@ -89,7 +91,7 @@ varying vec3 v_pelo;
 
 void fragment() {
 	vec3 mecha = v_cor.g * v_cor.g * 0.35 * vec3(1.07, 0.985, 0.90);
-	v_pelo = mix(pelo(v_cor.r), mecha, clamp((1.0 - v_fino) * mistura, 0.0, 0.92));
+	v_pelo = mix(pelo(v_cor.r), mecha, clamp(max((1.0 - v_fino) * mistura, 0.80 * fita), 0.0, 0.92));
 	if (v_tipo > 1.5 && v_tipo < 2.5) {
 		v_pelo = v_pelo * vec3(2.3, 1.9, 1.6) + vec3(0.006, 0.004, 0.003);
 	}
