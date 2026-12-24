@@ -9,6 +9,7 @@ História: https://claude.ai/artifact/Fa2ag7qE8vDvynrRjzViCH. Falas: `docs/LIO_F
 - **As três casas:** viúva (primeiro gesto), padeiro (segundo gesto), menina do oleiro (terceiro gesto e a ordem).
 - **Enigma final:** repetir os três gestos nos braseiros da praça, na ordem. O martelo responde. A corda do portão, amarrada por dentro, queima com a brasa.
 - **A lembrança:** na forja, a fumaça vira o pátio do templo. Lio desce a trilha dentro dela e vê que o muro esconde a fogueira; depois vê as mãos de Brás já em brasa. O caminho até o chefe se abre.
+- **Ajuda (decisão dele):** a luz ajuda Lio. Aqui ela está escondida na rachadura: comenta baixo, e o cajado brilha mais perto do que falta.
 - **Lutas:** uma no caminho de cada casa, uma na praça, e Brás. Só corpo e cajado.
 - **O que se aproveita do que existe:** a aldeia inteira, as três pontas (hoje com os barris de resina), os três braseiros, a corda, a pedra e o desenho da menina. **Novo:** o interior simples das três casas, as figuras de fumaça e a brasa na mão.
 - **Papel:** só o desenho da menina. O registro de Brás e a carta da forja saem; a fumaça conta o que diziam.
