@@ -2,7 +2,7 @@
 
 **Jogo atual: Lio — A Verdade Esquecida**, em `lio\` (leia `lio\LEIA-ME.md` e `docs\LIO_*.md`). O Eco do Grimório (`godot\`, `index.html`) está parado.
 
-Leia `contexto\` antes de qualquer tarefa (PROJETO, HISTORIA, DIRECAO, DECISOES, PEDIDOS).
+Leia só `contexto\RESUMO.md` antes de qualquer tarefa. Os outros arquivos de `contexto\` são consulta: procure neles apenas o trecho de que precisar. Mantenha o resumo em uma página quando algo dele mudar.
 
 - Registre cada pedido novo em `contexto\PEDIDOS.md` (data, pedido, status).
 - Registre cada decisão em `contexto\DECISOES.md`.
