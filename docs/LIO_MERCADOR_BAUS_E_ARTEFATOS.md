@@ -6,6 +6,10 @@ Pedido do Guilherme em 24/12/2026. O que ele definiu está marcado; o resto é p
 - Um mercador, de quem se compram equipamentos que ajudam nos atributos e na vida.
 - Artefatos perdidos pelo mapa, que complementam a história.
 - Baús com experiência, poções de cura ou runas que aumentam a vida ou a barra de especial.
+- O mercador entra a partir do Capítulo 2.
+- Os baús entram já no Capítulo 1.
+- As runas ficam espalhadas pelo jogo inteiro: cerca de 6 para a vida e 6 para o especial; 3 aumentam uma parte da barra, as outras 3 aumentam o restante. (Leitura do Claude da frase dele: 6 para cada barra, 12 no total.)
+- Tudo precisa estar equilibrado.
 - De 22/12: o mercador é recorrente e misterioso, aparece em lugares improváveis, traz mercadoria de outras regiões e aceita as moedas dos baús.
 
 ## Para que serve cada coisa
@@ -13,16 +17,16 @@ Pedido do Guilherme em 24/12/2026. O que ele definiu está marcado; o resto é p
 | O que se acha | Onde | Para quê |
 | --- | --- | --- |
 | Experiência | lutas e baús | aprender golpes e melhorar feitiços, no caderno (já existe) |
-| Moedas das sete aldeias | baús e gavetas das casas mortas | comprar do mercador |
+| Moedas das sete aldeias | baús e gavetas das casas mortas, a partir do Capítulo 2 | comprar do mercador |
 | Cinza de sombra | criaturas vencidas (já existe, ainda sem uso) | reforçar um equipamento |
 | Poção de cura | baús e mercador | cura forte, no frasco verde do cinto; a erva seca continua sendo a cura pequena |
-| Runa da Vida | baús difíceis | +10 de vida máxima, para sempre |
-| Runa do Clarão | baús escondidos | barra de especial maior: a transformação dura mais |
+| Runa da Vida (6 no jogo) | baús escondidos | a cada 3, a barra de vida cresce |
+| Runa do Clarão (6 no jogo) | baús escondidos, a partir do Capítulo 2 | a cada 3, a barra de especial cresce |
 | Artefato | fora do caminho | um pedaço da história |
 
 As moedas combinam com a fala do senhor: "O ouro, na gaveta. Aquilo não veio tomar nada."
 
-**Runas pequenas e runas dos mestres.** As dos mestres são os poderes do cajado. As dos baús são pedras de rio gravadas, do tamanho da palma: Lio fecha a mão, a pedra se desfaz e o risco sobe pelo braço. Só aparecem depois do templo, quando a magia dele já acordou. No Capítulo 1 o especial ainda não despertou: a primeira Runa do Clarão fica guardada, morna, e passa a valer quando ele despertar. Isto substitui a ideia de a barra crescer com escritos de concentração (22/12).
+**Runas pequenas e runas dos mestres.** As dos mestres são os poderes do cajado. As dos baús são pedras de rio gravadas, do tamanho da palma: Lio fecha a mão, a pedra se desfaz e o risco sobe pelo braço. Só aparecem depois do templo, quando a magia dele já acordou. O caderno mostra quantas faltam ("1 de 3"). Isto substitui a ideia de a barra crescer com escritos de concentração (22/12).
 
 ## O mercador
 
@@ -57,9 +61,55 @@ Seis por região, giráveis na mão, guardados no caderno. Uma frase cada; o con
 
 Conjunto completo: a página inteira da última noite no caderno e um amuleto que não está à venda.
 
+## Equilíbrio
+
+Números de hoje, lidos no jogo em 24/12, e a proposta. Tudo a conferir com o robô jogando: golpes levados, poções gastas e experiência que sobra em cada luta.
+
+**Onde ficam as runas**
+
+| Região | Vida | Especial |
+| --- | --- | --- |
+| Carvalhal (Capítulo 1) | 1 | 0 |
+| Moinho | 1 | 1 |
+| Santa Pedra | 1, fecha a primeira parte | 1 |
+| Vau | 1 | 1, fecha a primeira parte |
+| Ribeira | 1 | 1 |
+| Alta | 1, fecha o restante | 1 |
+| Olmo | 0 | 1, fecha o restante |
+| Castelo | 0 | 0 |
+
+**Quanto cada parte dá**
+
+| | Começo | Com 3 runas | Com 6 runas |
+| --- | --- | --- | --- |
+| Vida | 100 | 125 | 150 |
+| Golpes de garra do Caminhante até cair | 8 | 9 | 11 |
+| Pancadas do Bruto até cair | 3 | 3 | 4 |
+| Tempo como mago de luz | 18 s | 24 s | 30 s |
+
+- O dano das criaturas sobe cerca de 5% por região. Quem acha as runas termina um pouco à frente; quem não acha, ainda consegue passar.
+- A barra de especial maior também demora mais para encher (20 acertos hoje, 34 com as 6 runas), então ela não vira golpe de toda hora.
+- O jogo já aperta mais quem domina a luta e alivia quem sofre (`diretor.gd`); isso continua.
+
+**Dois desequilíbrios de hoje, a corrigir junto com os baús**
+- **Experiência:** o Capítulo 1 dá 1.145 (925 nas lutas, 220 nos baús) e todos os combos juntos custam 1.220. Quase tudo se compra logo no primeiro capítulo. Proposta: os dois ou três primeiros continuam baratos e o conjunto passa a custar perto de 3.600, para o capítulo render cerca de um terço deles.
+- **Cura:** caem ou se acham umas 15 ervas para 12 criaturas. Proposta: erva cura pouco, com limite de 5 no bolso; a poção enche a vida, com limite de 2, e só vem de baú e do mercador.
+
 ## No Capítulo 1
 
-- **Mercador:** uma vez, na estrada antes da aldeia, com as três primeiras peças, poções e ervas. Antes disso, só o saquinho de sal pendurado na carroça quebrada da trilha.
-- **Baús:** já existem cinco (cabana, barraco, encosta, atalho e forja). Ficam com duas Runas da Vida, uma Runa do Clarão, poções, moedas e experiência. Um ou dois novos nos lugares de luta que vão ser abertos.
+- **Baús:** já existem cinco (cabana, barraco, encosta, atalho e forja), e entra mais um no lugar de luta do lago quando ele for aberto.
+
+| Baú | O que guarda |
+| --- | --- |
+| Cabana | 1 poção, 2 ervas |
+| Lago (novo) | 60 de experiência |
+| Barraco | a folha do portão, 1 erva |
+| Encosta | 60 de experiência, 1 raiz |
+| Atalho, o mais escondido | a primeira Runa da Vida (1 de 3) e a boneca de pano |
+| Forja, antes do mestre | 120 de experiência, 1 poção |
+
+- **Artefatos:** Lio já acha os do Carvalhal; o mercador os reconhece quando aparecer, no Capítulo 2. (Proposta, ele ainda não respondeu sobre isso.)
+- **Mercador:** só no Capítulo 2. No primeiro, a pista é um saquinho de sal pendurado na carroça quebrada da trilha. As moedas também começam no Capítulo 2; a cinza das criaturas, que já se junta desde o começo, é o primeiro pagamento.
 - **Quando fazer:** junto com o cenário, para marcar os lugares no mapa uma vez só.
-- **Já pronto no jogo:** baús, experiência, pertences no caderno, exame de objeto na mão e a cinza. **Falta:** moedas, poção, runas, equipamentos e atributos, tela de troca, o mercador e três artefatos.
+- **Já pronto no jogo:** baús, experiência, pertences no caderno, exame de objeto na mão, cinza e `vida_extra` em `progresso.gd` (sem uso). **Falta no Capítulo 1:** poção, limites de cura, runa e contagem no caderno, preços novos dos combos, três artefatos.
+- **Em aberto:** em que região o especial desperta. A conta acima supõe o Capítulo 2.
