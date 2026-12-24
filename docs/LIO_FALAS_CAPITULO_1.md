@@ -341,7 +341,12 @@ Ele cai. O roxo sai dele como fumaça, e sobra um homem velho.
 
 > ★ **Brás:** Então leva. Leva isto de mim, enquanto ainda é meu.
 
-*O fogo passa para a mão de Lio e fica dourado.*
+**A cena de receber o fogo** (a primeira do jogo; a ordem está em `docs/LIO_HISTORIA_COMPLETA.md`)
+
+1. Brás tira a brasa do próprio peito, com as duas mãos, e a estende.
+2. O tempo quase para. O fogo dá uma volta em torno de Lio e entra no cajado: corre pelas rachaduras, de baixo para cima.
+3. Chega aos braços. As veias acendem, os olhos ficam cor de brasa, a roupa se ergue, ele respira fagulhas. A luz de dentro passa de laranja para **dourado**.
+4. Tudo se recolhe de uma vez. Fica um anel de brasa no cajado, que não apaga mais.
 
 > **Brás:** Esse fogo. Ouro por dentro.
 >
@@ -354,6 +359,14 @@ Ele cai. O roxo sai dele como fumaça, e sobra um homem velho.
 > **Lio:** Está em mim. Eu não pedi por isto.
 >
 > **Lio:** E fogo nenhum tem essa cor.
+
+A tela escurece nas bordas e surge o texto:
+
+> ★ **FOGO**
+>
+> ★ O poder de Brás, do Carvalhal
+>
+> ★ O cajado queima a cada golpe
 
 Depois vêm o aprendizado do fogo no cajado e a última leva de criaturas:
 
@@ -406,4 +419,5 @@ A luz sai do cajado. Lio olha para ela de outro jeito.
 - **`aldeia.gd`:** nome do chefe, falas dele, janela que acende e linha azul no mourão.
 - **Pintura da forja** (`aldeia_mural.png`): refazer com cinco pessoas.
 - **Peças novas:** linha azul com nó (casaco e mourão) e fogões na pilha queimada.
+- **Cena do poder:** uma peça só, usada pelos seis poderes (cor, arma, sinal que fica e texto mudam). Aproveitar `_a_cinza_dele` e `_na_palma` (`aldeia.gd`) e `tela.titulo`; falta o fogo correr pelo cajado e pelas veias, e a segunda linha do texto.
 - **As conjurações do fogo** mudam com o sistema novo de poderes (só no cajado, dentro dos golpes). É outra etapa.

@@ -1,6 +1,6 @@
 # Lio: a história completa
 
-24/12/2026, segunda versão, já com as respostas do Guilherme. **Falta o ok final. Nada foi programado.**
+24/12/2026, terceira versão, já com as respostas do Guilherme. **Falta o ok final. Nada foi programado.**
 A versão de antes dessa data está em `backup/2026-12-24_roteiro/`. As falas do Capítulo 1 estão em `docs/LIO_FALAS_CAPITULO_1.md`.
 
 **Definido pelo Guilherme**
@@ -10,6 +10,8 @@ A versão de antes dessa data está em `backup/2026-12-24_roteiro/`. As falas do
 - Uma **relíquia do avô** faz Lio virar o mago gigante, no **Capítulo 3**.
 - O mercador não tem explicação. Está sempre lá para ajudar.
 - Poderes: Fogo e Tempestade no cajado, Arcano e Sangue nas mãos.
+- O mago que não dá magia é o **último**, e vencê-lo **abre o caminho para o castelo**.
+- Cada poder recebido tem uma **cena**: a magia entra no cajado ou nas mãos, transforma Lio, e aparece um **texto com o poder adquirido**.
 
 O resto é proposta do Claude.
 
@@ -31,7 +33,7 @@ Ele acha que a luz é a mãe. É o avô.
 | **Sancha**, a guardiã da represa | Moinho | Arcano (mãos) | azul |
 | **Aldara**, a curandeira | Ribeira | Sangue (mãos) | vermelho-escuro |
 | **Anselmo**, o sineiro | Alta | Tempestade (cajado) | branco |
-| **Iria**, a dos espelhos | Olmo | Memória (sem arma nova) | rosa |
+| **Iria**, a dos espelhos | Olmo | Memória (abre o castelo) | rosa |
 
 Sete aldeias, sete magos. A folha dos nomes, na casa do senhor, já vale como está.
 
@@ -62,6 +64,25 @@ Ele levava os recados entre as sete aldeias. **Foi ele quem bateu nas cinco port
 
 - **O que Lio vê naquela noite** é uma lembrança que a luz lhe mostra, como a visão do templo. A regra é uma só: a luz não explica, ela mostra. Por isso ela entra na casa antes e some depois.
 - **O que ele acrescenta:** as folhas dele, uma por aldeia, juntam as pontas. Na primeira conversa conta a história das portas como se fosse de outro. Só no Olmo Lio lê a última: "Quem bateu fui eu."
+
+## A cena de receber um poder
+
+Sempre a mesma ordem, para o jogador reconhecer. Dura de 12 a 15 segundos.
+
+1. **A entrega.** O mago, já livre, tira a magia do próprio peito e a oferece. Lio não puxa nada.
+2. **A entrada.** O tempo quase para. A magia dá uma volta em torno dele e entra pela arma: no **cajado**, corre pelas rachaduras até a ponta; nas **mãos**, sobe pelos dedos e pelos braços.
+3. **A transformação.** Ela toma o corpo. Por um instante Lio é feito daquilo: as veias acendem, os olhos mudam de cor, o cabelo e a roupa se erguem. A cor do mago vira dourado por dentro. Então tudo se recolhe.
+4. **O que fica.** Um sinal para sempre, no cajado ou nos braços. No fim do jogo dá para ver nele todos que libertou.
+5. **O texto.** A tela escurece nas bordas e surge o nome do poder, com duas linhas embaixo.
+
+| Poder | Como transforma | O que fica | Texto na tela |
+| --- | --- | --- | --- |
+| **Fogo** | O cajado racha em brasa; Lio respira fagulhas | Um anel de brasa no cajado | **FOGO** · O poder de Brás, do Carvalhal · O cajado queima a cada golpe |
+| **Arcano** | Círculos azuis giram em volta dos punhos e se fecham na pele | Símbolos finos nas mãos | **ARCANO** · O poder de Sancha, do Moinho · As mãos cortam com lâminas de luz |
+| **Luz** (relíquia) | A ponta se encaixa, a rachadura se fecha, a sombra dele cresce até virar o gigante | O cajado inteiro | **MAGO DE LUZ** · De quem era este cajado? · Com o aro cheio, Lio se torna gigante |
+| **Sangue** | As veias dos braços acendem em vermelho até o pescoço | Linhas escuras nos antebraços | **SANGUE** · O poder de Aldara, da Ribeira · As mãos fazem o inimigo sangrar |
+| **Tempestade** | Um raio cai no cajado e Lio não solta | Um risco branco de ponta a ponta | **TEMPESTADE** · O poder de Anselmo, da Alta · O cajado chama o raio |
+| **Memória** | Entra pelos olhos; as lembranças dos cinco passam por eles | Um brilho rosa no fundo do olho | **MEMÓRIA** · O poder de Iria, do Olmo · O que foi escondido aparece |
 
 ## Capítulo por capítulo
 
@@ -104,15 +125,19 @@ Na enchente, Anselmo viu a água lá do alto e não tocou o sino. Hoje uma tempe
 - **O que ele diz:** "Essa voz que anda com você, eu conheço. **Não é a dela.**"
 - **Leva adiante:** Lio deixa de confiar na luz. Ela se cala, e o mago gigante também: até a verdade aparecer, Lio luta sem ele.
 
-### 6. Olmo: Iria, Memória
+### 6. Olmo: Iria, Memória, a última batalha antes do castelo
+Abel escondeu o castelo na única coisa que ninguém consegue procurar: tirou da memória de todos o lugar onde ele fica. Quem olha para lá só vê neblina. Iria é a chave, e por isso ele a deixou por último.
+
 Na enchente, Iria viu Alba morrer e disse a Abel que não via nada. Hoje os espelhos dela só mostram o que não dói.
 - **A batalha:** ela luta com as lembranças de Lio. Os magos vencidos voltam como reflexo.
 - **A verdade:** um homem com o cajado inteiro olha para duas meninas na água e puxa uma. Lio acha que carrega a arma do vilão. O homem se vira: é o rosto do retrato.
 - **O que ela diz:** "Ele escolheu a sua mãe. Chorou por isso a vida toda." E depois: "Ela foi bater na última porta. A dele."
-- **O que Lio recebe:** nenhuma arma. Recebe a verdade, e a última folha de Tomé.
+- **O que Lio recebe:** a **Memória**. Não é golpe: é ver o que foi escondido. Ele sai do Olmo, olha para a neblina e **o castelo aparece**, pedra por pedra, com a estrada até ele. A frase do mapa do avô, do Capítulo 1, se cumpre: "A verdade aparece, se sua vontade for ela."
+- **Em todo o vale:** com a Memória, marcas escondidas nas aldeias antigas também aparecem. Quem voltar acha segredos.
+- Junto vem a última folha de Tomé.
 
 ### 7. Santa Pedra: a casa de Abel
-Aos pés do castelo, uma casa pequena. Não há luta. Uma cama de criança, arrumada há 62 anos. A linha azul está na maçaneta. Na mesa, uma folha. A luz volta e fica atrás do ombro dele enquanto o jogador lê:
+A estrada que a Memória abriu passa por uma casa pequena, aos pés do castelo. Não há luta. Uma cama de criança, arrumada há 62 anos. A linha azul está na maçaneta. Na mesa, uma folha. A luz volta e fica atrás do ombro dele enquanto o jogador lê:
 
 > Lio,
 >
