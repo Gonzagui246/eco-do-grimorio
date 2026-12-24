@@ -369,3 +369,11 @@
 - **Guilherme escolheu:** o Lio novo entra na história; o antigo fica guardado para voltar se ele não gostar.
 - A troca é num ponto só: `USA_O_NOVO` em `lio/scripts/player/character_model.gd`. `false` volta ao antigo no jogo inteiro, inclusive no caderno. O `lio.glb` não mudou: dele vêm os ossos e os gestos dos dois.
 - `lio_novo.glb` (144 MB) fica fora do git. Sem ele, o jogo segue com o Lio antigo, sem erro.
+
+### Templo: as três pinturas (24/12, à noite)
+- **Guilherme aprovou** a ficha `docs/LIO_FICHA_TEMPLO.md`.
+- São 15 pedaços em volta do templo, e a viga do pátio, empurrada, vira rampa para dois deles. Dá para andar por fora do templo: oeste, fundo, leste e atrás do muro solto.
+- Sem objetivo na tela e sem teletransporte: a luz comenta, e só depois de muito tempo parado voa até um pedaço.
+- A visão dos magos mudou para o pátio, à noite, e a mãe do Lio aparece nela.
+- A viga e a pedra alta só existem no templo do presente (`templo.gd`), para não mudar a lembrança do Brás.
+- Defeito antigo corrigido em `batalha.gd`: na subida da montanha e na carvoaria, uma sombra jogada para fora do caminho voltava longe demais, caía do mundo e a luta não acabava.

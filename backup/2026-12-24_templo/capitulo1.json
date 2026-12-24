@@ -1,0 +1,1022 @@
+{
+	"sonho": [
+		[
+			9.8,
+			3.2,
+			"Aqui, meu amor. Entra."
+		],
+		[
+			17.2,
+			3.4,
+			"Não faça barulho. Nem um som."
+		],
+		[
+			21.4,
+			4.2,
+			"Aconteça o que acontecer, não saia daqui."
+		],
+		[
+			27.2,
+			2.8,
+			"Eu volto para te buscar."
+		],
+		[
+			36,
+			2,
+			"Lio..."
+		]
+	],
+	"sonho_breu": {
+		"mae": "Mãe?",
+		"longe": "Lio...",
+		"onde": "Lio! Onde você está?",
+		"socorro": "Socorro! Alguém!",
+		"criancas": "Tirem as crianças daí!",
+		"corre": "Corre, Lio! Não olha para trás!",
+		"vem": "Aqui! Vem, meu amor!",
+		"grita": "LIO!",
+		"poco_1": "Lio...",
+		"poco_2": "Lio!",
+		"poco_3": "LIO!"
+	},
+	"sonho_jogavel": {
+		"acorda": "Lio! LIO! Acorda!",
+		"mao": "Minha mão. Não solta a minha mão.",
+		"vem": "Lio! Vem!",
+		"aquilo": "Mãe, o que é aquilo?",
+		"nao_olha": "Não olha. Olha para mim. Só para mim.",
+		"vento": "O fogo está indo contra o vento.",
+		"medo": "Eu sei. Do fogo você não precisa ter medo.",
+		"quieto": "Quieto.",
+		"vovo": "E o vovô?",
+		"parte": "Ele já fez a parte dele. Corre."
+	},
+	"objetivos": {
+		"medas": "Faça as medas sossegarem",
+		"meda_grande": "Cuide da meda grande, na praça",
+		"margem": "Procure um jeito de atravessar",
+		"azeite": "Ache azeite para as candeias",
+		"candeias": "Acenda as três candeias da margem",
+		"ilha": "Vá até a ilha pelas pedras",
+		"de_volta": "Volte para a praia",
+		"travessia": "Atravesse a enseada",
+		"sentar": "Sente-se com ele, junto ao fogo",
+		"quem_morava": "Descubra quem morava aqui",
+		"para_casa": "Volte para casa",
+		"machado": "Pegue o machado no cepo",
+		"entrar_devagar": "Entre em casa",
+		"o_que_mudou": "Descubra o que mudou",
+		"ver_buraco": "Veja o que estava escondido",
+		"mesa": "Leve tudo para a mesa e leia",
+		"despedida": "Apague o fogo da casa",
+		"fechar_casa": "Saia e feche a porta",
+		"partir": "Passe pelo portão quando estiver pronto para partir",
+		"trilha_nova": "Siga a trilha do mapa",
+		"rastro": "Procure sinais de perigo na ruína dos vizinhos",
+		"voltar_treino": "Volte ao quintal e treine nos bonecos",
+		"treino": "Treine nos bonecos",
+		"luz": "Siga a luz",
+		"juntar": "Junte a lenha rachada",
+		"galpao": "Leve a lenha ao galpão, ao lado da casa",
+		"lareira": "Entre e acenda a lareira",
+		"descanso": "A noite é sua. Durma quando quiser",
+		"rastro_lebre": "Procure caça no capim alto",
+		"lanca": "Ache um galho reto",
+		"cacar": "Chegue perto da lebre sem ser visto",
+		"recolher": "Recolha a lança",
+		"pegar_lebre": "Pegue a lebre",
+		"acampar": "Ache onde passar a noite",
+		"gravetos": "Junte galhos secos para o fogo",
+		"vigilia": "Não deixe o fogo morrer",
+		"fogo": "Acenda a fogueira",
+		"cabana": "Siga a luz até a cabana",
+		"vasculhar": "Procure algo que explique as letras",
+		"subir": "Suba a montanha com a luz",
+		"murais": "Junte os pedaços e monte as pinturas",
+		"descer": "Siga a luz até a fumaça",
+		"portao": "Entre na aldeia",
+		"praca": "Descubra quem ainda alimenta o fogo",
+		"forja": "Acenda os três braseiros da praça, como eles faziam",
+		"forja_aberta": "A forja está aberta",
+		"entrar_forja": "Veja o que ele guardava na forja",
+		"estrada": "Abra a estrada velha, a noroeste, com o fogo do cajado",
+		"brasa": "Abra caminho entre as raízes",
+		"casas": "Leve a brasa aos fogões frios",
+		"corda": "Abra a grade da forja",
+		"trilha": "Desça a trilha"
+	},
+	"pensamentos": {
+		"sem_parar": [
+			"Agora sem parar. Até o braço pedir."
+		],
+		"carvoaria": [
+			"Carvão. Era daqui que vinha o da forja.",
+			"Montes de terra, com fogo dentro. E ninguém vigiando."
+		],
+		"fumaca_fecha": [
+			"A luz passou por ali. Eu não passo.",
+			"São três montes queimando. A fumaça vem deles."
+		],
+		"garganta_fechada": [
+			"Não dá para respirar aí dentro."
+		],
+		"fumaca_baixa": [
+			"Arde. Perto do chão é mais limpo."
+		],
+		"vento_pano": [
+			"Tem bocas em volta. Umas tapadas, outras não.",
+			"E um pano no mastro, dizendo de onde o vento vem."
+		],
+		"outra_meda": [
+			"O pano desta aponta para outro lado."
+		],
+		"pano_dica": [
+			"O pano foge do vento. É do outro lado que ele entra."
+		],
+		"meda_quieta_1": [
+			"Uma sossegou. Já se vê a pedra lá no fundo."
+		],
+		"meda_quieta_2": [
+			"Falta a do meio."
+		],
+		"meda_quieta_3": [
+			"Passou."
+		],
+		"meda_grande": [
+			"Seis bocas. Mesma coisa, só maior."
+		],
+		"vento_virou": [
+			"O vento virou.",
+			"E trouxe alguém."
+		],
+		"carvoeiro_vem": [
+			"Alguém ainda estava vigiando."
+		],
+		"fogo_respira": [
+			"Não apaguei nada. Só escolhi por onde ele respira."
+		],
+		"alto_claridade": [
+			"Aquela claridade não é do sol.",
+			"É para lá que ia o carvão."
+		],
+		"li_respiros": [
+			"De onde o vento vem, tapa. De onde ele sai, deixa."
+		],
+		"li_conta": [
+			"Ele disse que voltava. As bocas ficaram abertas."
+		],
+		"candeia_seca": [
+			"Seca. Ainda tem pavio."
+		],
+		"azeite": [
+			"Azeite velho. Ainda pega."
+		],
+		"li_candeias": [
+			"Três. E alguém voltava toda noite para acender."
+		],
+		"praia_acesa": [
+			"Pararam. Não passam da luz."
+		],
+		"pesca_acesa": [
+			"Mais uma."
+		],
+		"agua_baixou": [
+			"A água está recuando.",
+			"Tem pedra ali embaixo. Um caminho."
+		],
+		"vau_fundo": [
+			"Fundo demais. E alguma coisa passou embaixo."
+		],
+		"enseada_funda": [
+			"Não dá pé. E do outro lado a trilha continua."
+		],
+		"pedra_nomes": [
+			"Riscos. Um para cada um que a água levou.",
+			"Parei de contar."
+		],
+		"sem_onde": [
+			"Sem água, eles não têm onde ficar."
+		],
+		"velho_caiu": [
+			"Descansa."
+		],
+		"barco_inacabado": [
+			"Um barco pela metade. Desistiram de ir embora."
+		],
+		"conheceu": [
+			"O senhor conheceu a minha família? O que aconteceu com ela?"
+		],
+		"senhor_vazio": [
+			"Senhor?",
+			"Ninguém acende este fogo há muito tempo."
+		],
+		"ainda_nao": [
+			"Ainda não. Quero saber quem morava aqui."
+		],
+		"li_nomes": [
+			"Carvalhal. Minha mãe dizia esse nome.",
+			"Eu nunca soube para que lado ficava."
+		],
+		"li_curral": [
+			"Não estavam com fome. Estavam procurando."
+		],
+		"li_criaturas": [
+			"Recua antes de bater, e a pele acende.",
+			"Ele ficou perto o bastante para desenhar."
+		],
+		"relogio": [
+			"O relógio. Parado, e bateu agora."
+		],
+		"li_carta": [
+			"Eu ouvi esses gritos. A vida inteira achei que era ela morrendo.",
+			"E com quem eu falei esta noite?"
+		],
+		"amanhece": [
+			"O fogo dele estava morto há anos.",
+			"E eu ainda sinto o gosto da sopa."
+		],
+		"porta_aberta": [
+			"Eu fechei esta porta."
+		],
+		"quem_esta_ai": [
+			"Quem está aí?"
+		],
+		"nada_levado": [
+			"A panela, as peles, a faca. Não levaram nada.",
+			"E no chão, só o barro das minhas botas."
+		],
+		"de_baixo": [
+			"Foram empurradas. De baixo para cima.",
+			"Pisando na resposta."
+		],
+		"embrulho_perto": [
+			"Alguém embrulhou isto como se embrulha uma criança."
+		],
+		"cajado_perto": [
+			"Um pedaço de pau quebrado. Tanto cuidado por isto."
+		],
+		"retrato_perto": [
+			"Por um instante achei que era eu.",
+			"Mas eu nunca posei para ninguém."
+		],
+		"diario_perto": [
+			"O círculo partido. O mesmo das folhas dele."
+		],
+		"li_diario": [
+			"Foi ele quem cavou o oco.",
+			"E ela não me deixou. Ela levou aquilo embora."
+		],
+		"capa_grossa": [
+			"Esta capa é grossa demais."
+		],
+		"porta_encostada": [
+			"Se ela voltar antes de mim, está aberta."
+		],
+		"quem_tinha_de_ir": [
+			"Trinta e cinco invernos esperando que ela voltasse.",
+			"Ninguém me contou que era eu quem tinha de ir."
+		],
+		"longe_de_casa": [
+			"Nunca passei deste ponto. Nem quando a caça faltou."
+		],
+		"campo": [
+			"Capim alto. Onde há capim, há o que comer."
+		],
+		"acordou": [
+			"Então há rastro. Vou olhar antes de partir."
+		],
+		"lareira": [
+			"Lenha seca. Vai até de manhã."
+		],
+		"escritos": [
+			"Letras da minha família. Passei a vida olhando para elas.",
+			"Nunca entendi uma linha."
+		],
+		"bau": [
+			"Um casaco de criança. Uma colher. O que coube nos braços."
+		],
+		"cama_cedo": [
+			"Ainda há luz. Descanso depois."
+		],
+		"pele": [
+			"Mais dois dias e está curtida."
+		],
+		"carvalho": [
+			"Aqui dentro parecia maior.",
+			"Ela disse que voltava."
+		],
+		"boneco_pequeno": [
+			"Este era o meu. Eu mal alcançava os ombros dele."
+		],
+		"cavalinho": [
+			"O menino daqui me emprestava este cavalo.",
+			"Nunca pude devolver."
+		],
+		"chamine": [
+			"Só a chaminé ficou de pé. Pedra não corre."
+		],
+		"rastro": [
+			"Três dedos. Fundo na terra. Isto passou aqui hoje.",
+			"Vieram mais perto do que no inverno passado."
+		],
+		"rastro_depois": [
+			"Faz tempo que não bato em nada que bata de volta. Melhor treinar."
+		],
+		"longe": [
+			"Escurece logo. Não vou mais longe do que isto."
+		],
+		"antes_do_treino": [
+			"Ele fez três. Um do meu tamanho.",
+			"Nunca foram brinquedo."
+		],
+		"golpe_ok": [
+			"O braço lembra."
+		],
+		"forte_ok": [
+			"Com o corpo todo. Assim."
+		],
+		"esquiva_ok": [
+			"As pernas entendem antes de mim."
+		],
+		"treino_fim": [
+			"Chega. A montanha não vem até mim."
+		],
+		"cajado": [
+			"Partido ao meio. E pesa como se estivesse inteiro."
+		],
+		"antes_de_dormir": [
+			"Amanhã eu olho aquele rastro."
+		],
+		"desperta": [
+			"Essa voz..."
+		],
+		"decide": [
+			"Eu conheço essa voz. De onde?"
+		],
+		"floresta": [
+			"Nenhum grilo. Nada."
+		],
+		"tronco": [
+			"Dá para passar por baixo."
+		],
+		"poco": [
+			"Por que aqui?"
+		],
+		"rosnado": [
+			"Não olhe para trás. Continue."
+		],
+		"casa_velha": [
+			"Uma casa. Aqui? Eu conheço cada pedra desta mata."
+		],
+		"chegou": [
+			"Tem alguém aí?"
+		],
+		"vivo_senhor": [
+			"Ele me olha como quem confere uma coisa que guardou faz tempo."
+		],
+		"vivo_relogio": [
+			"O pêndulo anda. Os ponteiros, não."
+		],
+		"vivo_mapa": [
+			"O vale. Sete aldeias, e o papel gasto em cima de cada uma."
+		],
+		"vivo_roca": [
+			"A lã está morna. Quem fiava saiu agora."
+		],
+		"vivo_tigelas": [
+			"A fumaça sobe reta. Nem a minha respiração mexe nela."
+		],
+		"vivo_porta": [
+			"Lá fora não tem mais luz nenhuma. Só aqui."
+		],
+		"mesa_posta": [
+			"Fogo alto, a mesa posta para dois. Quem mora aqui estava esperando alguém."
+		],
+		"sonho_de_novo": [
+			"De novo esse sonho. E nunca lembro do rosto dela."
+		],
+		"manha": [
+			"Se elas vierem, é a mim que procuram."
+		],
+		"inverno": [
+			"Inverno cedo este ano.",
+			"Mais duas braçadas e a casa aguenta."
+		],
+		"esta_fica": [
+			"Esta fica. Esta vem comigo."
+		],
+		"casa_fria": [
+			"Mais frio aqui dentro do que lá fora."
+		],
+		"mora_alguem": [
+			"Pronto. Agora parece que mora alguém aqui."
+		],
+		"tabua": [
+			"Preciso pregar isto."
+		],
+		"rastro_lebre": [
+			"Lebre. Fresco."
+		],
+		"talha": [
+			"Reto, e verde por dentro. Serve."
+		],
+		"fugiu": [
+			"Ouviu. Mais baixo, e contra o vento."
+		],
+		"fugiu_2": [
+			"Ela não sai do campo. Tem toca por aqui."
+		],
+		"fugiu_3": [
+			"Foi para a toca. Agora, sem pressa."
+		],
+		"obrigado": [
+			"Obrigado. Hoje eu como por sua causa."
+		],
+		"acampamento": [
+			"Pedra nas costas, céu na frente. Serve."
+		],
+		"fogueira": [
+			"Primeira noite longe de casa.",
+			"Ninguém no mundo sabe que eu estou aqui."
+		],
+		"marco_1": [
+			"Pilha de pedras. O senhor faz assim, no quintal.",
+			"A de cima é comprida. Aponta."
+		],
+		"marco_2": [
+			"Outra. Ele andou muito por aqui."
+		],
+		"vista": [
+			"Dali se vê a chaminé de casa. Sem fumaça."
+		],
+		"li_cacador": [
+			"Ele nunca me contou que dormia aqui fora."
+		],
+		"vigilia": [
+			"Os grilos pararam."
+		],
+		"vigilia_baixa": [
+			"O fogo está baixando. Elas chegaram mais perto."
+		],
+		"vigilia_tocou": [
+			"Frio. Passou por dentro de mim."
+		],
+		"vigilia_apagou": [
+			"Não. Enquanto houver fogo, não."
+		],
+		"vigilia_passou": [
+			"Foram embora. Todas ao mesmo tempo."
+		],
+		"acordou_luz": [
+			"Você de novo."
+		],
+		"lago": [
+			"Água parada. Nem um sapo."
+		],
+		"calou": [
+			"Os grilos pararam."
+		],
+		"resvala": [
+			"Pedra. O cajado não morde."
+		],
+		"nao_eram_bichos": [
+			"Não eram bichos. O senhor tinha razão."
+		],
+		"outra_casa": [
+			"Outra casa vazia.",
+			"E as mesmas letras da minha."
+		],
+		"estante": [
+			"Livros inteiros dessas letras. Alguém aqui sabia ler."
+		],
+		"lareira_fria": [
+			"Cinza de muitos invernos. Saíram com o fogo aceso."
+		],
+		"li_manual": [
+			"A letra do senhor. E isto não é reza. É instrução."
+		],
+		"li_copia": [
+			"Nem eles sabiam o que era. E eram eles que sabiam."
+		],
+		"subida": [
+			"O ar é limpo aqui em cima. Nunca vi tão longe."
+		],
+		"templo": [
+			"Bonecos de madeira. Iguais aos do meu quintal.",
+			"E quebraram as pinturas."
+		],
+		"mural_cajado": [
+			"A mão no peito, os olhos fechados.",
+			"E um pau que acende."
+		],
+		"mural_capuz": [
+			"As mãos em volta de um círculo.",
+			"O rosto, alguém arrancou."
+		],
+		"mural_perdido": [
+			"Aqui havia um terceiro. Quebraram de propósito.",
+			"Um cajado partido ao meio. Como o meu."
+		],
+		"pedaco": [
+			"Eu mal toquei. Foi ela quem levantou."
+		],
+		"mural_quebrado": [
+			"Falta um pedaço da parede. Deve estar por aqui, no chão."
+		],
+		"falta_pedaco": [
+			"Ainda falta. Este pedaço é de outra parede."
+		],
+		"visao": [
+			"O pátio. Mas não é esta noite.",
+			"A minha mão subiu sozinha.",
+			"O do meio. Não sobrou nada dele.",
+			"E a luz dele, para onde foi?",
+			"Eu corto lenha. Não sou nada disso. Mas eu vou."
+		],
+		"no_cajado": [
+			"Na rachadura. Como se já conhecesse o caminho."
+		],
+		"fogo_comum": [
+			"Estas são grossas demais. Fogo de lenha não basta."
+		],
+		"martelo": [
+			"Um martelo. Alguém respondeu."
+		],
+		"fogo_na_mao": [
+			"Está em mim. Eu não pedi por isto.",
+			"E fogo nenhum tem essa cor."
+		],
+		"vieram": [
+			"Sentiram o fogo mudar de mão."
+		],
+		"mural_circulo": [
+			"Sete, e uma luz no meio."
+		],
+		"degraus": [
+			"Estas pedras foram postas por alguém. Muita gente subia aqui."
+		],
+		"li_subida": [
+			"Letra de criança. Aqui em cima, sozinha."
+		],
+		"fumaca": [
+			"Fumaça. Lá embaixo não mora mais ninguém."
+		],
+		"aldeia_vista": [
+			"O Carvalhal. Do outro lado da montanha, a vida inteira.",
+			"Quem ainda põe lenha no fogo de uma aldeia morta?"
+		],
+		"braseiro_caido": [
+			"Secaram todas viradas para fora.",
+			"Do que elas estavam fugindo?"
+		],
+		"raiz_fecha": [
+			"Roxa como as marcas delas."
+		],
+		"raiz_resiste": [
+			"Fecha no lugar do corte. O senhor avisou, no livro da cabana."
+		],
+		"raiz_queimou": [
+			"Recuaram da brasa. Têm medo dela."
+		],
+		"praca": [
+			"Marcaram as portas. Uma marca em cada casa onde havia fogão."
+		],
+		"praca_quieta": [
+			"Fogões frios por toda parte. E eu com uma brasa na mão."
+		],
+		"pilha_queimada": [
+			"Fogões. Arrancaram os fogões das casas e queimaram aqui."
+		],
+		"poco_aldeia": [
+			"Taparam por dentro. Tinham medo da água também."
+		],
+		"porta_forja": [
+			"Uma grade, e a corda passa para dentro."
+		],
+		"bacia_seca": [
+			"Seca. O fogo não tem onde morar.",
+			"Aqui se queimava resina. Deve ter sobrado."
+		],
+		"bacias_apagam": [
+			"Apagaram todas de uma vez. Não é assim."
+		],
+		"li_menina": [
+			"Três gestos. A ordem em que ele acendia o fogo."
+		],
+		"grade_atalho": [
+			"Trancada do lado de lá."
+		],
+		"atalho": [
+			"Agora dá para subir por aqui."
+		],
+		"forjador_vem": [
+			"Ainda há alguém lá dentro."
+		],
+		"ferro_quente": [
+			"O cajado resvala. É ferro vivo.",
+			"As mãos. As mãos racham."
+		],
+		"forjador_furia": [
+			"Feche o portão! Isto não pode sair daqui!"
+		],
+		"carta_forja": [
+			"Ele sabia no que ia virar."
+		],
+		"mural_forja": [
+			"Sete pessoas. E alguma coisa sai do peito delas.",
+			"Uma mão puxa por cima. A outra, por baixo.",
+			"Uma das duas tem a cor do meu fogo."
+		],
+		"estrada_aberta": [
+			"Há um moinho riscado no mapa. Rio acima."
+		],
+		"brasa": [
+			"Ainda está viva."
+		],
+		"brasa_apagou": [
+			"Apagou. Preciso de outro fogo."
+		],
+		"fogao_frio": [
+			"Frio. Falta uma brasa."
+		],
+		"corda_sem_brasa": [
+			"Um nó por dentro. Com fogo, cede."
+		],
+		"corda_forja": [
+			"Quem deu esse nó ficou do lado de lá."
+		],
+		"noite_viuva": [
+			"Duas tigelas. Ela morava só.",
+			"Ele acendeu e foi embora. Não viu."
+		],
+		"noite_padeiro": [
+			"Quarenta pães. Depois dez.",
+			"Depois um."
+		],
+		"noite_menina": [
+			"A mão dele. Ele viu, e não acendeu.",
+			"Ela desenhou os três gestos.",
+			"Alguém a levou daqui."
+		],
+		"lembranca": [
+			"Ele esperava alguém.",
+			"Veio direto. Sem procurar.",
+			"Daqui não se vê fogueira nenhuma.",
+			"As mãos dele já queimavam. Antes da fogueira.",
+			"Ele levou isto para casa. E não sabia."
+		],
+		"bras_porta": [
+			"Uma mulher passou por aqui. Eu preciso saber dela."
+		],
+		"passou": [
+			"Está quente. Agora está quente.",
+			"Passou."
+		],
+		"fio_azul": [
+			"Passou.",
+			"Ela passou."
+		]
+	},
+	"luz": {
+		"desperta": "Ajude-me...",
+		"caminho": "Venha...",
+		"casa": "Ajude-me...",
+		"ajudar": "Eu vou lhe ajudar.",
+		"quem_era": "Eram sete, e guardavam o vale. O do capuz tomou o que cada um tinha.",
+		"os_outros": "Um não se deixou tomar. Foi para onde ninguém ia procurar.",
+		"o_fogo": "O fogo do primeiro ainda queima, lá embaixo. Preso em quem não o aguenta mais.",
+		"venha_comigo": "Venha comigo.",
+		"me_apago": "Perto desse fogo eu me apago.",
+		"escondida": "Vou com você, onde ele não me veja.",
+		"o_ouro": "O fogo era dele. O ouro é seu.",
+		"ha_outros": "Há outros como ele. Venha.",
+		"ajuda_brasa": "A brasa. Ela ainda sabe acender.",
+		"ajuda_fogo": "Há fogo perto. Leve a brasa até ele.",
+		"ajuda_raizes": "Elas têm medo do que você leva.",
+		"ajuda_casa": "As casas marcadas. Comece por elas.",
+		"ajuda_praca": "Do jeito que a menina desenhou.",
+		"ajuda_corda": "A corda. Por dentro."
+	},
+	"licoes": {
+		"ritmo": [
+			"Sem parar",
+			"",
+			"Acerte dez golpes sem deixar o braço esfriar"
+		],
+		"golpe": [
+			"Golpe rápido",
+			"Botão esquerdo do mouse",
+			"Encadeie três golpes no boneco"
+		],
+		"golpe_forte": [
+			"Golpe forte",
+			"Q ou botão do meio do mouse",
+			"Acerte três golpes fortes"
+		],
+		"esquivar": [
+			"Esquiva",
+			"Espaço, com uma direção",
+			"Esquive três vezes"
+		],
+		"livre": [
+			"Combine tudo",
+			"",
+			"Golpeie, esquive e golpeie de novo"
+		],
+		"explosao": [
+			"Feitiço das mãos",
+			"2 guarda o cajado, F solta",
+			"O fogo sai em volta do corpo. Entre dois golpes, emenda no combo"
+		],
+		"ruptura": [
+			"Feitiço do cajado",
+			"1 puxa o cajado, F solta",
+			"O chão se abre até o inimigo. Entre dois golpes, emenda no combo"
+		]
+	},
+	"fim": [
+		"Continua",
+		"Rio acima, uma roda gira sem ninguém."
+	],
+	"preambulo": [
+		"Esta mata já teve vozes.",
+		"Havia um poço. A gente disputava quem puxava o balde.",
+		"Depois vieram as criaturas. Eu não vi nada. Só ouvi.",
+		"A vida inteira lembrei dos gritos. Hoje sei para onde eles iam."
+	],
+	"cena_comida": {
+		"sal": [
+			"Falta sal. Sempre falta sal."
+		]
+	},
+	"conversa": {
+		"entrada": [
+			[
+				"lio",
+				"Ouvi alguém pedir socorro. O senhor está ferido?",
+				"ombro_dele"
+			],
+			[
+				"senhor",
+				"Entre. Feche a porta, a noite é curiosa.",
+				"mao",
+				"falando"
+			],
+			[
+				"lio",
+				"O senhor precisa de ajuda?",
+				"vulto",
+				"quieto"
+			],
+			[
+				"senhor",
+				"Não sou eu quem precisa de ajuda. É você.",
+				"",
+				"falando"
+			],
+			[
+				"lio",
+				"Acho que há um engano.",
+				"da_porta",
+				"quieto"
+			],
+			[
+				"senhor",
+				"Há vários. Sente-se. A sopa esfria.",
+				"tigela",
+				"oferece"
+			]
+		],
+		"demora": "A sopa esfria.",
+		"fogo": [
+			[
+				"senhor",
+				"Este vale teve sete aldeias. Da janela de uma se via a luz da outra.",
+				"mesa",
+				"falando"
+			],
+			[
+				"senhor",
+				"Ninguém trancava a porta. Havia quem cuidasse disso. Protetores.",
+				"rosto",
+				"falando"
+			],
+			[
+				"senhor",
+				"Curavam febre com a palma da mão. Acendiam o fogo sem pederneira.",
+				"",
+				"gesticula"
+			],
+			[
+				"lio",
+				"Histórias de criança.",
+				"lio",
+				"quieto"
+			],
+			[
+				"senhor",
+				"Também achei. Até ver.",
+				"rosto",
+				"quieto"
+			],
+			[
+				"senhor",
+				"Depois veio uma noite em que o céu mudou de cor. Foi quando elas começaram a cair.",
+				"vulto",
+				"gesticula"
+			],
+			[
+				"senhor",
+				"Andei por lá depois. O trigo no celeiro. O gado, vivo. O ouro, na gaveta.",
+				"",
+				"falando"
+			],
+			[
+				"senhor",
+				"Aquilo não veio tomar nada. Veio procurar alguém.",
+				"colher",
+				"quieto"
+			],
+			[
+				"lio",
+				"Procurar quem?"
+			],
+			[
+				"senhor",
+				"Coma. Você está magro.",
+				"rosto",
+				"oferece"
+			],
+			[
+				"senhor",
+				"Quase não vejo você por estas bandas. Como leva a vida?",
+				"ombro_do_lio",
+				"falando"
+			],
+			[
+				"lio",
+				"Corto lenha. Caço. Durmo.",
+				"lio",
+				"quieto"
+			],
+			[
+				"senhor",
+				"Isso é o que você faz. Perguntei como vive.",
+				"rosto",
+				"quieto"
+			],
+			[
+				"lio",
+				"Não vejo sentido neste mundo. Nunca mais tive ninguém da minha família.",
+				"lio_perto"
+			],
+			[
+				"lio",
+				"Eu sobrevivo até quando conseguir."
+			],
+			[
+				"senhor",
+				"E como achou esta casa? Ela não fica no caminho de nada.",
+				"outro_lado",
+				"falando"
+			],
+			[
+				"lio",
+				"Segui uma luz. Ela falava.",
+				"",
+				"quieto"
+			],
+			[
+				"senhor",
+				"Os protetores também viam o que os outros não viam. É assim que começa.",
+				"inclina",
+				"debruca"
+			],
+			[
+				"senhor",
+				"Você tem potencial para se tornar um grande mago.",
+				"",
+				"perto"
+			],
+			[
+				"senhor",
+				"Talvez até consiga enfrentar aquilo que destruiu este mundo."
+			],
+			[
+				"lio",
+				"Eu sou um camponês. Nunca fiz nada além de sobreviver.",
+				"lio"
+			],
+			[
+				"senhor",
+				"Então é um bobo. Guardou uma casa a vida toda e nunca perguntou o que ela guardava.",
+				"ombro_do_lio",
+				"falando"
+			],
+			[
+				"senhor",
+				"Encontre o seu sentido, Lio. Os seus teriam orgulho de ver você procurar.",
+				"lio_olhos",
+				"quieto"
+			],
+			[
+				"lio",
+				"Eu sonho com a minha mãe. Eu caio, e ela me chama lá de cima.",
+				"volta_1"
+			],
+			[
+				"senhor",
+				"E nunca se perguntou por que ela deixou você lá e voltou para o fogo?",
+				"olhos",
+				"perto"
+			],
+			[
+				"lio",
+				"Eu não falei de fogo nenhum.",
+				"volta_2"
+			],
+			[
+				"senhor",
+				"A aldeia cheia daquilo, e nenhuma olhou dentro do carvalho. Acha que foi sorte?"
+			],
+			[
+				"lio",
+				"Sempre achei."
+			],
+			[
+				"senhor",
+				"Um oco daquele tamanho não nasce. Alguém o cavou, semanas antes.",
+				"mao",
+				"quieto"
+			],
+			[
+				"lio",
+				"Quem?",
+				"lio_perto"
+			],
+			[
+				"senhor",
+				"Você passou a vida pisando na resposta.",
+				"rosto"
+			],
+			[
+				"lio",
+				"O senhor conheceu a minha família? O que aconteceu com ela?"
+			]
+		]
+	},
+	"campo": {
+		"objetivo": "Campo de prova: algo se mexe na mata",
+		"outro": "Desfeito. Outros vão sentir o cheiro",
+		"movimento": "Rodada 1: ande, corra e esquive. O monstro só vem depois",
+		"passo": [
+			"Andar e correr",
+			"Ctrl anda devagar, Shift dispara",
+			"Disparar gasta fôlego: a linha clara acima da vida"
+		],
+		"esquiva": [
+			"Esquiva",
+			"Espaço com A, D ou S",
+			"Passo curto: três seguidos e o ar acaba"
+		],
+		"rola": [
+			"Rolamento",
+			"Espaço com W",
+			"Vai mais longe e cansa mais"
+		],
+		"golpes": [
+			"Combos",
+			"Botão esquerdo é leve, Q é forte: misture",
+			"Tab abre o caderno: segure E para subir o cajado, as mãos e o Mago de Luz"
+		],
+		"poderes": [
+			"Poderes do cajado",
+			"F solta o Feitiço da runa acesa. A roda do mouse troca a runa",
+			"Cada um tem o seu descanso; acertar golpes apressa"
+		],
+		"mago": [
+			"Mago de Luz",
+			"X, com o aro dourado cheio",
+			"Ele cresce e você luta como o gigante"
+		],
+		"fogo": [
+			"Duas armas",
+			"1 cajado, 2 mãos: a troca já bate",
+			"As mãos quebram a guarda; o cajado castiga quem ficou aberto"
+		]
+	},
+	"capitulo_1": [
+		"Capítulo 1",
+		"O fogo que não tem cor de fogo"
+	],
+	"forjador": [
+		"Eu contei até cem. Ela passou? A mulher. A menina.",
+		"Então leva. Leva isto de mim, enquanto ainda é meu.",
+		"Esse fogo. Ouro por dentro.",
+		"Só vi um assim. Uma vez.",
+		"Os outros quatro ainda estão de pé. Não deixe eles assim."
+	],
+	"forjador_porta": [
+		"Vá embora. Não chegue perto do fogo."
+	]
+}

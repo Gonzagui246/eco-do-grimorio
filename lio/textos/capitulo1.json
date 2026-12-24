@@ -92,7 +92,6 @@
 		"cabana": "Siga a luz até a cabana",
 		"vasculhar": "Procure algo que explique as letras",
 		"subir": "Suba a montanha com a luz",
-		"murais": "Junte os pedaços e monte as pinturas",
 		"descer": "Siga a luz até a fumaça",
 		"portao": "Entre na aldeia",
 		"praca": "Descubra quem ainda alimenta o fogo",
@@ -503,18 +502,15 @@
 		],
 		"templo": [
 			"Bonecos de madeira. Iguais aos do meu quintal.",
-			"E quebraram as pinturas."
+			"Era aqui. Ele esperou por ela aqui."
 		],
 		"mural_cajado": [
-			"A mão no peito, os olhos fechados.",
-			"E um pau que acende."
+			"O círculo do diário. Aqui ele não está partido."
 		],
 		"mural_capuz": [
-			"As mãos em volta de um círculo.",
-			"O rosto, alguém arrancou."
+			"O mesmo círculo, nas mãos de outro. E arrancaram o rosto dele."
 		],
 		"mural_perdido": [
-			"Aqui havia um terceiro. Quebraram de propósito.",
 			"Um cajado partido ao meio. Como o meu."
 		],
 		"pedaco": [
@@ -527,11 +523,8 @@
 			"Ainda falta. Este pedaço é de outra parede."
 		],
 		"visao": [
-			"O pátio. Mas não é esta noite.",
-			"A minha mão subiu sozinha.",
-			"O do meio. Não sobrou nada dele.",
-			"E a luz dele, para onde foi?",
-			"Eu corto lenha. Não sou nada disso. Mas eu vou."
+			"Esse grito. Eu conheço esse grito.",
+			"Mãe!"
 		],
 		"no_cajado": [
 			"Na rachadura. Como se já conhecesse o caminho."
@@ -550,7 +543,7 @@
 			"Sentiram o fogo mudar de mão."
 		],
 		"mural_circulo": [
-			"Sete, e uma luz no meio."
+			"Sete em volta de uma luz. Os magos do senhor."
 		],
 		"degraus": [
 			"Estas pedras foram postas por alguém. Muita gente subia aqui."
@@ -559,6 +552,7 @@
 			"Letra de criança. Aqui em cima, sozinha."
 		],
 		"fumaca": [
+			"Ela desceu por ali. E aquele de laranja também.",
 			"Fumaça. Lá embaixo não mora mais ninguém."
 		],
 		"aldeia_vista": [
@@ -682,10 +676,15 @@
 		"caminho": "Venha...",
 		"casa": "Ajude-me...",
 		"ajudar": "Eu vou lhe ajudar.",
-		"quem_era": "Eram sete, e guardavam o vale. O do capuz tomou o que cada um tinha.",
-		"os_outros": "Um não se deixou tomar. Foi para onde ninguém ia procurar.",
-		"o_fogo": "O fogo do primeiro ainda queima, lá embaixo. Preso em quem não o aguenta mais.",
-		"venha_comigo": "Venha comigo.",
+		"venha": "Venha.",
+		"ajuda_patio": "O chão guardou o que a parede perdeu.",
+		"ajuda_nave": "Lá dentro também caiu.",
+		"ajuda_virado": "Nem toda pedra é pedra.",
+		"ajuda_fora": "Dê a volta por fora.",
+		"ajuda_beira": "Perto da beira. Devagar.",
+		"ajuda_alto": "Lá em cima. Falta por onde subir.",
+		"ajuda_paredes": "Cada um tem a sua parede.",
+		"ajuda_roda": "Venha ver.",
 		"me_apago": "Perto desse fogo eu me apago.",
 		"escondida": "Vou com você, onde ele não me veja.",
 		"o_ouro": "O fogo era dele. O ouro é seu.",

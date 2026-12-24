@@ -490,24 +490,60 @@ func _no_templo() -> void:
 		if not _errou and not t.achados.is_empty() and eu.z > -168.0:
 			_usar(c.ver_mural_cajado if MuralPartido.PECAS[t.achados[0]].painel == "mural_capuz" else c.ver_mural_capuz)            # de propósito: monta com pedaço de outra parede, vê que não cola e sai
 			return
-		var fora: Interagivel = null
-		var dentro: Interagivel = null
+		var perto := {}                    # o pedaço mais próximo de cada canto do templo
 		for n: String in MuralPartido.PECAS:
 			var i: Interagivel = c["pedaco_" + n]
-			if not i.ativo:
-				continue
-			if i.global_position.z < -168.5:
-				if not dentro or i.global_position.distance_to(eu) < dentro.global_position.distance_to(eu):
-					dentro = i
-			elif not fora or i.global_position.distance_to(eu) < fora.global_position.distance_to(eu):
-				fora = i
-		if fora:
-			_usar(fora)
-		elif dentro or not "mural_perdido" in t.vistos:
+			var q := i.global_position
+			var canto := "alto" if MuralPartido.PECAS[n].get("alto", false) else ("volta" if q.x > 2008.5 and q.z < -163.4 or q.z < -177.0 else ("dentro" if q.z < -168.5 else "patio"))
+			if i.ativo and (not perto.has(canto) or q.distance_to(eu) < perto[canto].global_position.distance_to(eu)):
+				perto[canto] = i
+		var no_alto: bool = eu.y > l.patio.y + 1.3 and eu.z > -159.0
+		if perto.has("patio"):
+			_usar(perto.patio)
+		elif perto.has("alto"):
+			if not t.viga_caida:
+				_usar(c.viga)
+			elif no_alto:
+				_usar(perto.alto)
+			else:
+				_rota("sobe", [Vector3(2006.6, 0, -154.6), Vector3(2007.95, 0, -155.7), Vector3(2008.8, 0, -156.0), Vector3(2012.0, 0, -156.0)])
+		elif no_alto:
+			_rota("desce", [Vector3(2011.9, 0, -156.0), Vector3(2008.0, 0, -155.8), Vector3(2006.4, 0, -154.6)])
+		elif perto.has("volta"):
+			var q: Vector3 = perto.volta.global_position
+			if q.z > -166.0:
+				if eu.z > -160.9 and eu.x < 2011.0:
+					_rota("atras_do_muro", [Vector3(2006.4, 0, -160.2), Vector3(2011.9, 0, -160.4), Vector3(2012.2, 0, -162.6)])
+				else:
+					_usar(perto.volta)
+			elif eu.z > -163.4 and eu.x > 2010.5:
+				_rota("sai_de_tras", [Vector3(2012.0, 0, -160.4), Vector3(2006.4, 0, -160.2)])
+			elif eu.z > -177.6 and eu.x < 2008.5:
+				_rota("pelo_oeste", [Vector3(1993.0, 0, -161.4), Vector3(1991.3, 0, -165.0), Vector3(1991.0, 0, -177.8), Vector3(1992.4, 0, -179.0)])
+			elif q.z > -176.0 and eu.z < -177.6:
+				_rota("fundo", [Vector3(2008.4, 0, -178.8), Vector3(2009.9, 0, -177.0)])
+			else:
+				_usar(perto.volta)
+		elif eu.x > 2008.5 and eu.z < -170.0:
+			_rota("volta_do_leste", [Vector3(2009.9, 0, -177.0), Vector3(2008.4, 0, -178.8)])
+		elif eu.z < -177.6 or (eu.z < -163.8 and eu.x < 1991.8):
+			_rota("volta_do_oeste", [Vector3(1992.4, 0, -179.0), Vector3(1991.0, 0, -177.8), Vector3(1991.3, 0, -165.0), Vector3(1993.0, 0, -161.4)])
+		elif perto.has("dentro") or not "mural_perdido" in t.vistos:
 			if eu.z > -170.0:
 				_rota("entrar", [Vector3(2002.8, 0, -164.6), Vector3(2004.7, 0, -166.9), Vector3(2005.85, 0, -167.6), Vector3(2005.85, 0, -170.6)])
 			else:
-				_usar(dentro if dentro else c.ver_mural_perdido)
+				_usar(perto.get("dentro", c.ver_mural_perdido))
+		elif t.vistos.size() == 3:
+			# a roda acesa, no fundo da nave; depois a luz sai e ele vai atrás
+			if t.saindo:
+				if eu.z < -167.0:
+					_sai_da_nave()
+				else:
+					_ir(l.patio)
+			elif eu.z > -170.0:
+				_rota("volta_a_nave", [Vector3(2002.8, 0, -164.6), Vector3(2004.7, 0, -166.9), Vector3(2005.85, 0, -167.6), Vector3(2005.85, 0, -170.6)])
+			else:
+				_ir(Vector3(1998.4, 0, -174.2))
 		elif eu.z < -167.2 and not "mural_capuz" in t.vistos:
 			_sai_da_nave()
 		else:

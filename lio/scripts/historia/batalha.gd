@@ -77,7 +77,8 @@ func _physics_process(_dt: float) -> void:
 		return
 	for c in vivos:
 		if is_instance_valid(c) and c.estado != Caminhante.E.MORTO and c.acordada and limites.call(c.global_position.x, c.global_position.z) > 1.5:
-			c.global_position = cap.no_chao(onde + olha * 6.0 + Vector3.UP * 0.5) + Vector3.UP * 0.1
+			c.global_position = cap.no_chao(onde + olha.normalized() * 4.0 + Vector3.UP * 0.5) + Vector3.UP * 0.1
+			c.velocity = Vector3.ZERO
 
 
 func _morreu() -> void:

@@ -114,7 +114,7 @@ static func _ruido() -> NoiseTexture2D:
 func _biblioteca(lio: PlayerController, mago: Node, esq: Skeleton3D) -> AnimationLibrary:
 	var dele: AnimationPlayer = lio.visual.find_child("AnimationPlayer", true, false)
 	var l := AnimationLibrary.new()
-	for n in ["solto_parado", "fogo_peito", "fogo_circulo", "fogo_palma", "feitico"]:
+	for n in ["solto_parado", "solto_andar", "fogo_peito", "fogo_circulo", "fogo_palma", "feitico"]:
 		var a: Animation = dele.get_animation(n).duplicate(true)
 		for i in range(a.get_track_count() - 1, -1, -1):
 			var osso := a.track_get_path(i).get_concatenated_subnames()

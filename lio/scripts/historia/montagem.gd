@@ -19,6 +19,7 @@ var na_mao := ""
 var giros := {}
 var onde := {}                          ## pedaço solto -> lugar em que flutua
 var _canto: Vector3
+var _vagas: Array[Vector2] = []         ## colunas dos dois lados da pintura, as de perto primeiro
 var _cam := Camera3D.new()
 var _ponto := MeshInstance3D.new()
 var _t := 0.0
@@ -31,11 +32,13 @@ static func abrir(c: Capitulo1, m: MuralPartido, qual: String, achados: Array) -
 	o.mural = m
 	o.painel = qual
 	o._canto = MuralPartido.PAINEIS[qual].canto
-	var vagas := [Vector2(-0.62, 1.75), Vector2(2.12, 1.75), Vector2(-0.62, 0.80), Vector2(2.12, 0.80), Vector2(-0.66, 2.62), Vector2(2.16, 2.62), Vector2(0.75, -0.12)]
+	for longe in 3:
+		for y: float in [1.5, 0.55, 2.45]:
+			o._vagas.append_array([Vector2(-0.55 - 0.85 * longe, y), Vector2(2.05 + 0.85 * longe, y)])
 	var i := 0
 	for n: String in achados:
-		o.onde[n] = vagas[i]
-		o.giros[n] = [2.1, -1.4, 2.8, -2.4, 1.2, -0.9, 1.8][i]
+		o.onde[n] = o._vagas[i]
+		o.giros[n] = [2.1, -1.4, 2.8, -2.4, 1.2, -0.9, 1.8][i % 7]
 		i += 1
 	c.mundo.add_child(o)
 	return o
@@ -46,14 +49,19 @@ func _ready() -> void:
 	var lio := cap.lio
 	lio.controlavel = false
 	lio.caminho.clear()
-	var pe := cap.no_chao(_canto + Vector3(-1.55, 0.6, 1.5))
-	lio.teleportar(pe, atan2(_canto.x + 0.75 - pe.x, _canto.z - pe.z))
-	_cam.fov = 50.0
+	lio.virar_para(_canto + Vector3(0.75, 0, 0))
+	# é o olhar dele que chega perto da pintura: ele não sai de onde está, e o corpo não tapa os pedaços
+	var dele := lio.camera.cam
+	_cam.fov = dele.fov
 	_cam.near = 0.05
 	add_child(_cam)
-	_cam.global_position = _canto + Vector3(1.0, 1.45, LONGE)
-	_cam.look_at(_canto + Vector3(1.0, 1.42, 0))
+	_cam.global_transform = dele.global_transform
 	_cam.make_current()
+	var perto := Transform3D(Basis(), _canto + Vector3(0.75, 1.45, LONGE)).looking_at(_canto + Vector3(0.75, 1.42, 0))
+	var vai := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	vai.tween_property(_cam, "global_transform", perto, 0.9)
+	vai.tween_property(_cam, "fov", 50.0 if onde.size() <= 6 else 56.0 if onde.size() <= 12 else 64.0, 0.9)
+	vai.tween_callback(lio.visual.hide).set_delay(0.35)
 	cap.tela.cinema(true, 0.5, false)
 	cap.luz.passear([_canto + Vector3(0.75, 4.1, 1.7)] as Array[Vector3], 1.6)
 	var q := QuadMesh.new()
@@ -97,7 +105,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func mover(d: Vector2) -> void:
-	mao = (mao + d).clamp(Vector2(-1.1, -0.25), Vector2(2.6, 3.1))
+	mao = (mao + d).clamp(Vector2(-2.6, -0.25), Vector2(4.1, 3.1))
 
 
 ## O pedaço debaixo da mão.
@@ -125,7 +133,13 @@ func pegar_ou_soltar() -> void:
 		_encaixa(n)
 	elif mao.x > 0.1 and mao.x < 1.4:                # contra a parede, no lugar errado: não cola e escorrega para o lado
 		Sons.tocar("rebate", _canto, -16.0, 0.6)
-		onde[n] = Vector2(-0.62 if mao.x < 0.75 else 2.12, clampf(mao.y, 0.2, 2.7))
+		onde[n] = _vaga_livre(n)
+
+
+func _vaga_livre(n: String) -> Vector2:
+	var livres := _vagas.filter(func(v: Vector2) -> bool: return onde.keys().all(func(o: String) -> bool: return o == n or v.distance_to(onde[o]) > 0.6))
+	livres.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(mao) < b.distance_to(mao))
+	return livres[0] if livres else Vector2(-0.55, 1.5)
 
 
 func girar(n: int) -> void:
@@ -153,6 +167,7 @@ func _acaba() -> void:
 	for n: String in onde:
 		mural.peca(n).visible = false
 	aberta = null
+	cap.lio.visual.show()
 	cap.tela.fecha_licao()
 	cap.tela.cinema(false)
 	cap.lio.controlavel = true

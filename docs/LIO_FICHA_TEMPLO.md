@@ -1,6 +1,6 @@
 # Ficha: Templo, as três pinturas (Capítulo 1)
 
-Status: **esperando o ok do Guilherme.** Nada foi construído.
+Status: **aprovada pelo Guilherme em 24/12 e construída.** Falta ele jogar (`Jogar o templo (teste).bat`).
 História: https://claude.ai/artifact/Fa2ag7qE8vDvynrRjzViCH ("Os enigmas são a história"). Falas: `docs/LIO_FALAS_CAPITULO_1.md`, parte 10.
 
 - **Para que serve:** mostrar que dois homens faziam a mesma magia, e que alguém arrancou o rosto de um deles.

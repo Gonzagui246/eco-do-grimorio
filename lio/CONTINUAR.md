@@ -7,7 +7,8 @@ Ramo `claude/project-thread-0nf45c`, árvore `D:\Jogo Mago\EcoDoGrimorio\.claude
 - **`lio_novo.glb` não está no GitHub** (144 MB). Copiar todos os `lio_novo*` de `D:\Jogo Mago\Lio_Novo\lio\assets\characters\lio\` (só o GLB, sem as imagens, não abre), ou refazer com o `Lio_cutscene_v6b.blend` (`D:\Jogo Mago\Lio_Blender`), na ordem, com o uso escrito no topo de cada arquivo: `blender/lio_novo/jogo.py`, `saia.py`, `junta_glb.py`, `blender/rosto_jogo/rosto_jogo.py`, `blender/roupa_jogo/roupa_jogo.py`. Depois, `godot --headless --path lio --import`.
 - **Falta no Carvalhal:** som e acabamento (figuras de fumaça, casas, muro do templo).
 - **Problema conhecido:** o robô trava na carvoaria em (2743, -55), igual no ramo `ntrtji`. É do rascunho dela.
-- **Depois do retorno dele:** templo, lago, montanha e carvoaria, um por vez, com enigmas ligados à história. Não começar sem a ordem dele.
+- **Templo, as três pinturas: feito** (24/12, à noite; `docs/LIO_FICHA_TEMPLO.md`), esperando o Guilherme jogar por `Jogar o templo (teste).bat`. Peças: `templo.gd` (viga, ajuda da luz, roda, caminhada e visão no pátio), `mural_partido.gd` (15 pedaços), `montagem.gd`, `afresco_circulo.py`. Onde se anda em volta do templo: `area` em `montanha.json` e `AREAS` em `montanha.py`.
+- **Depois do retorno dele:** lago, montanha e carvoaria, um por vez, com enigmas ligados à história. Não começar sem a ordem dele.
 
 # PRÓXIMO PASSO (24/12, tarde): COMEÇAR POR AQUI
 
