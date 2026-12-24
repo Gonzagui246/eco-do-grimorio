@@ -780,6 +780,29 @@ func guardar(item: String, n := 1) -> void:
 	tela.fecha_licao()
 
 
+## Um baú do cenário. O que há dentro sai uma vez só na partida; `antes` é o papel que se lê primeiro, se houver.
+func bau(b: RegiaoMapa.Bau, dentro: Dictionary, antes := Callable()) -> void:
+	var id := "%s/%s" % [mundo.regiao.name, b.nome]
+	if id in Progresso.abertos:
+		b.abrir(0.0)
+		return
+	var i := coisa("bau_" + b.nome, b.global_position, 1.6, "abaixar", "Abrir")
+	i.usado.connect(func() -> void:
+		if b.aberto:
+			return
+		i.ativo = false
+		b.abrir()
+		Progresso.abertos.append(id)
+		await espera(0.9)
+		if antes.is_valid():
+			await antes.call()
+		for it: Array in dentro.get("itens", []):
+			await guardar(it[0], it[1])
+		Progresso.salvar()
+		if dentro.has("experiencia"):
+			Progresso.ganhar(dentro.experiencia))
+
+
 func _process(_dt: float) -> void:
 	if mundo.em_jogo or etapa > Etapa.TREINO:
 		tela.sangue(1.0 - combate.vida / combate.VIDA)

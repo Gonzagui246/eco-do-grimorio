@@ -94,6 +94,7 @@ func _renasce() -> void:
 	cap.combate.reviver()
 	for n: String in _tinha:
 		Progresso.pertences[n] = maxi(_tinha[n], Progresso.pertences.get(n, 0))
+	Progresso.pertences["erva"] = maxi(2, Progresso.pertences.get("erva", 0))      # quem chegou sem nada não fica preso na luta
 	Progresso.mudou.emit()
 	if ao_renascer.is_valid():
 		ao_renascer.call()

@@ -39,7 +39,7 @@ func _entra() -> void:
 		_travas.vau = _trava(p(12.6, 53.4), p(16, 53.4), 4.5)
 		_travas.enseada = _trava(p(8.0, 61.4), p(13.5, 66.2), 7.0)
 		for n: String in _mapa.baus:
-			_bau(n)
+			cap.bau(_mapa.baus[n], NO_BAU[n])
 		var barco := cap.coisa("barco_inacabado", _mapa.lugares.barcos + Vector3(1.1, 0.9, 0.2), 1.6, "")
 		barco.ativo = true
 	for n: String in _mapa.candeias:
@@ -329,21 +329,6 @@ func _ultima(l: Dictionary) -> void:
 	await cap.espera(1.2)
 	cap.pensar("velho_caiu")
 	await cap.espera(2.4)
-
-
-func _bau(n: String) -> void:
-	var b: RegiaoMapa.Bau = _mapa.baus[n]
-	var i := cap.coisa("bau_" + n, b.global_position, 1.6, "abaixar", "Abrir")
-	i.usado.connect(func() -> void:
-		if b.aberto:
-			return
-		i.ativo = false
-		b.abrir()
-		await cap.espera(0.9)
-		for it: Array in NO_BAU[n].itens:
-			await cap.guardar(it[0], it[1])
-		if NO_BAU[n].has("experiencia"):
-			Progresso.ganhar(NO_BAU[n].experiencia))
 
 
 # ------------------------------------------------------------------ a cabana

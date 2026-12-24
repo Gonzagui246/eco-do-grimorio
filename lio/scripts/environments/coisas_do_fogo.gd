@@ -112,9 +112,12 @@ class Raizes extends Node3D:
 ## Bacia de ferro sobre um pedestal com um gesto entalhado. Acende com fogo; quem manda apagar é a história.
 class Braseiro extends Node3D:
 	signal acendeu(nome: String)
+	signal falhou                               ## sem resina: o fogo lambe a bacia e morre
 
 	var nome := ""
 	var aceso := false
+	var seca := false
+	var _tentou := false
 	var _fogo := Fogueira.new()
 	var _risco := StandardMaterial3D.new()
 
@@ -145,9 +148,18 @@ class Braseiro extends Node3D:
 		CoisasDoFogo.marcar(self)
 
 	func levar_golpe(_golpe: String, _de: Vector3, _dano: int, como := {}) -> void:
-		if not aceso and CoisasDoFogo.queima(como):
-			acender()
-			acendeu.emit(nome)
+		if aceso or _tentou or not CoisasDoFogo.queima(como):
+			return
+		if seca:
+			_tentou = true
+			_fogo.acender(0.2)
+			await get_tree().create_timer(1.1, false).timeout
+			_fogo.apagar(0.5)
+			_tentou = false
+			falhou.emit()
+			return
+		acender()
+		acendeu.emit(nome)
 
 	func acender(s := 0.8) -> void:
 		aceso = true

@@ -13,6 +13,7 @@ const PERTENCES := {
 	"runa_vida": {"nome": "Runa da Vida", "texto": "Uma pedra de rio que se desfez na mão. O risco subiu pelo braço e ficou. A cada três, o corpo aguenta mais.", "usa": false, "junta": 3, "vida": 25.0},
 	"cinza": {"nome": "Cinza de sombra", "texto": "O que sobra quando uma delas se desfaz. O mercador deve querer.", "usa": false},
 	"boneca": {"nome": "Boneca de pano", "texto": "Tem um capuz costurado e as mãos abertas. Alguém a deixou onde só se chega dando a volta.", "usa": false},
+	"resina": {"nome": "Resina de pinheiro", "texto": "Grossa, quase preta. Segura o fogo onde a lenha não segura.", "usa": false, "limite": 3},
 	"cachimbo": {"nome": "Cachimbo do vizinho", "texto": "Estava na ruína. Ainda cheira a fumo.", "usa": false},
 }
 
@@ -24,6 +25,7 @@ var maos := false                       ## a magia das mãos já acordou (no tem
 var niveis := {}                        ## feitiço -> nível, de 1 a 3
 var especial := false                   ## já pode virar o mago gigante de luz
 var pertences := {}
+var abertos: Array[String] = []         ## baús que já foram abertos: quem volta não os acha cheios de novo
 var escritos: Array[String] = []        ## papéis já lidos (textos/escritos.json), na ordem em que apareceram
 var vida_extra := 0.0
 var prova := false                      ## campo de prova: tudo liberado e nada é salvo
@@ -65,12 +67,13 @@ func _ler(d: Dictionary) -> void:
 	especial = d.get("especial", false)
 	pertences = d.get("pertences", {})
 	escritos.assign(d.get("escritos", []))
+	abertos.assign(d.get("abertos", []))
 	vida_extra = d.get("vida_extra", 0.0)
 	mudou.emit()
 
 
 func _dados() -> Dictionary:
-	return {"experiencia": experiencia, "golpes": golpes, "poderes": poderes, "poder": poder, "maos": maos, "niveis": niveis, "especial": especial, "pertences": pertences, "escritos": escritos, "vida_extra": vida_extra}
+	return {"experiencia": experiencia, "golpes": golpes, "poderes": poderes, "poder": poder, "maos": maos, "niveis": niveis, "especial": especial, "pertences": pertences, "escritos": escritos, "abertos": abertos, "vida_extra": vida_extra}
 
 
 func salvar() -> void:

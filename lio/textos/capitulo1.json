@@ -84,6 +84,8 @@
 		"portao": "Entre na aldeia",
 		"praca": "Descubra quem ainda alimenta o fogo",
 		"forja": "Abra a forja",
+		"resina": "Ache resina para as bacias",
+		"encher_bacias": "Ponha a resina nas três bacias",
 		"forja_aberta": "A forja está aberta",
 		"entrar_forja": "Veja o que ele guardava na forja",
 		"estrada": "Abra a estrada velha, a noroeste, com o fogo do cajado"
@@ -441,6 +443,10 @@
 		],
 		"porta_forja": [
 			"Ferro. Quente, e a porta não tem fechadura."
+		],
+		"bacia_seca": [
+			"Seca. O fogo não tem onde morar.",
+			"Aqui se queimava resina. Deve ter sobrado."
 		],
 		"bacias_apagam": [
 			"Apagaram todas de uma vez. Não é assim."

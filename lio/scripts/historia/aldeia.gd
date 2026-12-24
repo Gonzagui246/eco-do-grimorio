@@ -4,8 +4,14 @@ class_name Aldeia
 extends Node
 
 const DX := 800.0
-const NA_CLAREIRA := [["caminhante", "caminhante"]]
+const NA_CLAREIRA := [["caminhante", "caminhante"], ["caminhante_casca", "vulto", "caminhante"]]
 const NA_PRACA := [["caminhante", "caminhante_casca"], ["vulto", "caminhante_casca", "caminhante"], ["bruto"]]
+## Quem ronda cada barrilinho de resina, e por onde vem.
+const PELA_RESINA := {
+	"menina": {"ondas": [["vulto", "vulto"], ["caminhante", "vulto"]], "de": [[-31.0, 72.6], [-25.4, 77.4]], "meio": [-28.2, 74.2], "volta": [-23.6, 76.4]},
+	"atalho": {"ondas": [["caminhante_casca", "caminhante"], ["caminhante_casca", "vulto"]], "de": [[31.6, 76.6], [30.4, 81.0]], "meio": [29.2, 79.4], "volta": [24.8, 83.0]},
+	"moinho": {"ondas": [["caminhante", "vulto", "caminhante"], ["caminhante_velho"]], "de": [[-25.6, 107.0], [-21.4, 106.6], [-26.6, 103.6]], "meio": [-23.2, 104.0], "volta": [-19.0, 100.6]},
+}
 const ERRO := [["vulto", "vulto"]]
 const ORDEM := ["peito", "circulo", "palma"]
 const RAIO_PRACA := 13.4
@@ -50,9 +56,21 @@ func aldeia(retomou: bool) -> void:
 	tela.escurecer(1.0, 0.0)
 	_entra("cinzas_alto")
 	var l := _mapa.lugares
+	Sons.ate(cap.som_da_noite, -26.0, 4.0)
+	if cap.feito("praca"):
+		_abre_o_portao()
+		cap.volta_ao_jogo("cinzas", cap.no_chao(p(0.0, 69.5, 1.4)) + Vector3(0, 0.1, 0), Vector3(0, 0, -1))
+		await _bacias(l)
+		return
+	if cap.feito("clareira"):
+		_mapa.raizes.passagem.sumir()
+		cap.volta_ao_jogo("cinzas", cap.no_chao(p(-0.6, 52.6, 2.6)) + Vector3(0, 0.1, 0), Vector3(0, 0, -1))
+		await _portao(l)
+		await _praca(l)
+		await _bacias(l)
+		return
 	cap.volta_ao_jogo("cinzas_alto", l.entrada + Vector3(0, 0.15, 0), Vector3(0.35, 0, -1))
 	cap.objetivo("descer")
-	Sons.ate(cap.som_da_noite, -26.0, 4.0)
 	if not retomou:
 		await cap.espera(1.6)
 		cap.pensar("sem_ela")
@@ -96,9 +114,10 @@ func _raizes_da_passagem(l: Dictionary) -> void:
 
 
 func _clareira(l: Dictionary) -> void:
-	await cap.ate(func() -> bool: return lio.global_position.distance_to(l.clareira) < 5.2)
+	await cap.ate(func() -> bool: return lio.global_position.distance_to(l.clareira) < 5.6)
 	var b := Batalha.criar(cap, cap.no_chao(p(-0.6, 52.6, 2.6)), Vector3(0, 0, -1), _mapa.fora)
-	await b.lutar(NA_CLAREIRA, [p(-4.2, 58.0, 1.0), p(4.4, 55.8, 1.4)])
+	await b.lutar(NA_CLAREIRA, [p(-7.0, 57.4, 1.0), p(9.6, 56.0, 1.4), p(4.0, 59.4, 1.0)])
+	cap.marcar("clareira")
 	cap.pensar("eram_daqui")
 
 
@@ -155,23 +174,82 @@ func _praca(l: Dictionary) -> void:
 	cap.pensar("praca")
 	var b := Batalha.criar(cap, cap.no_chao(p(0.0, 69.5, 1.4)), Vector3(0, 0, -1), _na_praca)
 	await b.lutar(NA_PRACA, [p(-6.0, 90.0, 1.0), p(8.0, 88.0, 1.0), p(0.5, 92.0, 1.0)])
+	cap.marcar("praca")
 	await cap.espera(1.4)
 	cap.pensar("praca_quieta")
 
 
-## Terceiro enigma: três bacias, um gesto em cada uma. A ordem é a do templo, e a menina a desenhou.
+## Terceiro enigma: três bacias, um gesto em cada uma. Estão secas: a resina ficou nas três pontas da aldeia, e numa delas
+## a menina desenhou a ordem, que é a do templo.
 func _bacias(l: Dictionary) -> void:
-	cap.objetivo("forja")
 	var porta := cap.coisa("porta_forja", l.forja_porta + Vector3(0, 1.2, -1.4), 2.2, "", "Empurrar")
 	for n: String in _mapa.braseiros:
 		var b: CoisasDoFogo.Braseiro = _mapa.braseiros[n]
 		if b.aceso:                           # pegou fogo na luta, antes de o enigma começar: o vento leva
 			b.apagar()
+		b.seca = not cap.feito("cheia_" + n)
 		if not b.acendeu.is_connected(_acendeu):
 			b.acendeu.connect(_acendeu)
+			b.falhou.connect(func() -> void: cap.pensar("bacia_seca"))
+		if b.seca:
+			_bacia_seca(n, b)
+	for n: String in PELA_RESINA:
+		if not cap.feito("resina_" + n):
+			_resina(n, l["resina_" + n])
+	_conta_a_resina()
 	await cap.ate(func() -> bool: return _acesos.size() == 3 and _acesos == ORDEM)
 	porta.ativo = false
 	await cap.espera(1.2)
+
+
+func _conta_a_resina() -> void:
+	var achou := PELA_RESINA.keys().filter(func(n: String) -> bool: return cap.feito("resina_" + n)).size()
+	for n: String in ORDEM:
+		if cap._coisas.has("bacia_" + n):
+			cap._coisas["bacia_" + n].acao = "Pôr resina" if Progresso.tem("resina") > 0 else "Examinar"
+	var cheias := ORDEM.filter(func(n: String) -> bool: return cap.feito("cheia_" + n)).size()
+	if cheias == 3:
+		cap.objetivo("forja")
+	elif achou == 3:
+		cap.objetivo("encher_bacias")
+	else:
+		tela.objetivo("%s (%d de 3)" % [cap.textos.objetivos.resina, achou])
+
+
+func _bacia_seca(n: String, b: CoisasDoFogo.Braseiro) -> void:
+	var i := cap.coisa("bacia_" + n, b.global_position, 1.9, "alcancar", "Examinar")
+	i.usado.connect(func() -> void:
+		if not i.ativo:
+			return
+		if Progresso.tem("resina") == 0:
+			cap.pensar("bacia_seca")
+			return
+		i.ativo = false
+		Progresso.gastar("resina")
+		b.seca = false
+		Sons.tocar("fervura", b.global_position, -8.0, 0.7)
+		cap.marcar("cheia_" + n)
+		_conta_a_resina())
+
+
+## Um barrilinho de resina e quem ficou rondando ele.
+func _resina(n: String, onde: Vector3) -> void:
+	var quem: Dictionary = PELA_RESINA[n]
+	var ponto := func(a: Array) -> Vector3: return p(a[0], a[1], cap.no_chao(p(a[0], a[1], 6.0)).y)
+	var i := cap.coisa("resina_" + n, onde, 1.7, "abaixar", "Pegar a resina")
+	i.ativo = false
+	var meio: Vector3 = ponto.call(quem.meio)
+	await cap.ate(func() -> bool: return cap.batalha == null and Vector2(lio.global_position.x - meio.x, lio.global_position.z - meio.z).length() < 5.0)
+	var b := Batalha.criar(cap, ponto.call(quem.volta), (meio - ponto.call(quem.volta)).normalized(), _mapa.fora)
+	await b.lutar(quem.ondas, quem.de.map(ponto))
+	i.ativo = true
+	i.usado.connect(func() -> void:
+		if not i.ativo:
+			return
+		i.ativo = false
+		cap.marcar("resina_" + n)
+		cap.guardar("resina")
+		_conta_a_resina())
 
 
 func _acendeu(nome: String) -> void:
@@ -190,6 +268,8 @@ func _acendeu(nome: String) -> void:
 	if not _errou:
 		_errou = true
 		await cap.espera(1.2)
+		if cap.batalha:
+			return
 		var b := Batalha.criar(cap, cap.no_chao(p(0.0, 70.0, 1.4)), Vector3(0, 0, -1), _na_praca)
 		await b.lutar(ERRO, [p(-8.0, 84.0, 1.0), p(8.0, 82.0, 1.0)])
 
@@ -214,13 +294,17 @@ func mestre(retomou: bool) -> void:
 
 ## Quem retoma aqui já abriu tudo o que ficou para trás.
 func _como_estava() -> void:
+	_abre_o_portao()
+	for n: String in ORDEM:
+		_mapa.braseiros[n].acender(0.05)
+
+
+func _abre_o_portao() -> void:
 	_mapa.raizes.passagem.sumir()
 	_mapa.resinas.portao.gasta()
 	_mapa.moveis.corda.visible = false
 	_mapa.moveis.portao.position.y += 2.75
 	_mapa.moveis.contrapeso.position.y = 0.9
-	for n: String in ORDEM:
-		_mapa.braseiros[n].acender(0.05)
 
 
 func _portas(abre: float, s: float) -> void:
@@ -448,7 +532,8 @@ func _coisas() -> void:
 		create_tween().tween_property(m, "rotation:y", deg_to_rad(-104.0), 1.6).set_trans(Tween.TRANS_SINE)
 		cap.pensar("atalho"))
 	for n: String in _mapa.baus:
-		_bau(n)
+		var d: Dictionary = NO_BAU.get(n, {})
+		cap.bau(_mapa.baus[n], d, (func() -> void: await _ler(d.folha, "li_portao")) if d.has("folha") else Callable())
 
 
 func _ler(qual: String, depois: String) -> void:
@@ -469,24 +554,6 @@ const NO_BAU := {
 	"atalho": {"itens": [["runa_vida", 1], ["boneca", 1]]},
 	"forja": {"itens": [["pocao", 1], ["raiz", 1]], "experiencia": 120},
 }
-
-
-func _bau(n: String) -> void:
-	var b: RegiaoMapa.Bau = _mapa.baus[n]
-	var i := cap.coisa("bau_" + n, b.global_position, 1.6, "abaixar", "Abrir")
-	i.usado.connect(func() -> void:
-		if b.aberto:
-			return
-		i.ativo = false
-		b.abrir()
-		await cap.espera(0.9)
-		var d: Dictionary = NO_BAU.get(n, {})
-		if d.has("folha"):
-			await _ler(d.folha, "li_portao")
-		for it: Array in d.get("itens", []):
-			await cap.guardar(it[0], it[1])
-		if d.has("experiencia"):
-			Progresso.ganhar(d.experiencia))
 
 
 ## A pintura na parede do fundo da forja e os papéis que se veem antes de ler.

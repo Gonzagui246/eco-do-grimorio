@@ -37,6 +37,7 @@ var _cada := OS.get_environment("FOTO_CADA").to_float()
 var _proxima := OS.get_environment("FOTO_DE").to_float()
 
 
+var _indo := ""                         ## atrás de qual resina da aldeia ele está
 var _braco := ""                        ## o caminho do lago em que ele está
 
 
@@ -449,13 +450,15 @@ func _na_aldeia() -> void:
 			_ir(b if eu.z < -53.0 else l.clareira)
 		else:
 			_magia("maos", "feitico_pesado", b)
-	elif eu.z > -66.0:
+	elif eu.z > -66.0 and not cap.feito("praca"):
 		if m.moveis.corda.visible:
 			_ir(Aldeia.p(0.0, 60.0, eu.y))
 		else:
 			_ir(Aldeia.p(0.0, 60.5 if absf(eu.x - 800.0) > 0.9 and eu.z > -61.5 else 67.5, eu.y))
 	elif not _leu.has("registro"):
 		_usar(c.registro)
+	elif _busca_resina(al, m, c):
+		return
 	else:
 		var falta := Aldeia.ORDEM.filter(func(n: String) -> bool: return not m.braseiros[n].aceso)
 		if not _errou_bacia:
@@ -471,6 +474,56 @@ func _na_aldeia() -> void:
 			_ir(b)
 		else:
 			_magia("maos", "feitico_pesado", b)
+
+
+## Os três barrilinhos, um em cada ponta, e depois as três bacias.
+func _busca_resina(al: Aldeia, m: RegiaoMapa, c: Dictionary) -> bool:
+	if Progresso.tem("resina") > 0 and cap.feito("resina_" + _indo):
+		_indo = ""
+	for n: String in Aldeia.PELA_RESINA:
+		if cap.feito("resina_" + n):
+			continue
+		if n != "menina" and _indo != n and lio.global_position.distance_to(m.lugares.praca) > 7.0 and _indo != "":
+			_trilho(m.caminhos[_indo], false, m.lugares.praca)
+			return true
+		_indo = n
+		if n == "atalho" and not m.raizes.atalho.aberta:
+			var r: Vector3 = m.raizes.atalho.global_position
+			if lio.global_position.distance_to(r) > 5.0:
+				_ir(m.caminhos.atalho[0] if lio.global_position.distance_to(m.caminhos.atalho[0]) > 2.0 and lio.global_position.x < 806.0 else r)
+			else:
+				_magia("maos", "feitico_pesado", r)
+			return true
+		var i: Interagivel = c["resina_" + n]
+		if i.ativo and lio.global_position.distance_to(i.global_position) < 9.0:
+			_usar(i)
+		else:
+			_trilho(m.caminhos[n], true, m.lugares.praca)
+		return true
+	for n: String in Aldeia.ORDEM:
+		if not cap.feito("cheia_" + n):
+			if lio.global_position.distance_to(m.lugares.praca) > 14.0 and _indo != "":
+				_trilho(m.caminhos[_indo], false, m.lugares.praca)
+			else:
+				_indo = ""
+				_usar(c["bacia_" + n])
+			return true
+	return false
+
+
+## Segue um caminho da praça até a ponta, ou da ponta até a praça.
+func _trilho(c: PackedVector3Array, ida: bool, praca: Vector3) -> void:
+	var a := lio.global_position
+	var k := _perto_de(c, a)
+	if a.distance_to(c[k]) > 3.5:
+		if a.x > c[0].x + 3.0 and c[0].x < 800.0 and c[0].z < praca.z - 6.0 and a.z > -87.5:      # a pilha queimada fica no meio
+			_ir(Aldeia.p(-2.4, 89.4, a.y))
+		else:
+			_ir(c[k] if not ida or k > 2 else c[0])
+	elif ida:
+		_ir(c[mini(k + 2, c.size() - 1)])
+	else:
+		_ir(c[k - 2] if k > 2 else praca)
 
 
 func _no_mestre() -> void:
