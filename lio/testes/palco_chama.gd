@@ -1,6 +1,7 @@
 ## Palco leve para afinar conjurações sem carregar o mundo: clareira à noite, o Lio do jogo e uma criatura parada.
 ## CONJURA=chama|peso|cheia|voz|mago escolhe qual; os planos são perto, voo, impacto e, no especial, longe.
 ## FOTOS=0.9,1.4,2.02 CAMS=perto,voo PASTA=/tmp/x BAIXA=1 godot --path . --fixed-fps 30 res://testes/PalcoChama.tscn
+## MEDE=1 (sem --fixed-fps) toca o plano até ATE e escreve os milissegundos por quadro.
 ## Sem FOTOS, grava o plano CAMS inteiro (use com --write-movie). ATE=segundos. DE=segundo em que a imagem começa a valer (o início do filme sai em rascunho; corte na montagem).
 extends Node3D
 
@@ -74,6 +75,10 @@ func _ready() -> void:
 	_conjura()
 	_t = 0.0
 	if not OS.has_environment("FOTOS"):
+		if OS.has_environment("MEDE"):
+			await _mede(float(OS.get_environment("ATE")))
+			get_tree().quit()
+			return
 		var de := float(OS.get_environment("DE"))
 		while _t < float(OS.get_environment("ATE")):
 			get_viewport().scaling_3d_scale = 1.0 if _t >= de - 0.2 else 0.1          # o que vem antes do corte sai em rascunho
@@ -95,6 +100,24 @@ func _ready() -> void:
 			get_viewport().get_texture().get_image().save_jpg("%s/%s_%s.jpg" % [OS.get_environment("PASTA"), p, x], 0.92)
 		Engine.time_scale = 1.0
 	get_tree().quit()
+
+
+func _mede(ate: float) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	var ms: Array[float] = []
+	var antes := Time.get_ticks_usec()
+	while _t < ate:
+		await get_tree().process_frame
+		var agora := Time.get_ticks_usec()
+		ms.append((agora - antes) / 1000.0)
+		antes = agora
+	var pior: float = ms.max()
+	var soma := 0.0
+	for x in ms:
+		soma += x
+	ms.sort()
+	print("MEDIDA %s %s %s: media %.1f ms, 99%% abaixo de %.1f ms, pior %.1f ms, %d quadros" % [_qual, _plano, "baixa" if OS.has_environment("BAIXA") else "ultra", soma / ms.size(), ms[int(ms.size() * 0.99) - 1], pior, ms.size()])
 
 
 func _conjura() -> void:
