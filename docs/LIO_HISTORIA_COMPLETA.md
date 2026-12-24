@@ -1,12 +1,13 @@
 # Lio: a história completa
 
-24/12/2026, quarta versão, já com as respostas do Guilherme. **Falta o ok final. Nada foi programado.**
+24/12/2026, quinta versão, já com as respostas do Guilherme. **Falta o ok final. Nada foi programado.**
 A versão de antes dessa data está em `backup/2026-12-24_roteiro/`. As falas do Capítulo 1 estão em `docs/LIO_FALAS_CAPITULO_1.md`.
 
 **Definido pelo Guilherme**
 - São **sete magos no total**: o avô (luz), o mago das trevas e mais cinco.
 - A mãe escondeu Lio, levou o mago das trevas para longe e foi morta por ele. O avô tentou ajudá-la. Lio só descobre perto da última fase, nos escritos dela.
 - **O mago da luz e o das trevas, os dois maiores, eram amigos e fizeram um pacto. O das trevas, por ganância, quis desfazer.** (Substitui a história da filha e da enchente, que ele não aprovou. A inspiração é o clima de "Os Sete Pecados Capitais"; nomes, personagens e cenas são nossos.)
+- **Os antepassados dos dois viviam em guerra**, e no fim os dois entraram em consenso, para não acabarem sozinhos e com o mundo.
 - A luz é o avô. **Lio imagina que é a mãe, e no fim não é.**
 - Uma **relíquia do avô** faz Lio virar o mago gigante, no **Capítulo 3**.
 - O mercador não tem explicação. Está sempre lá para ajudar.
@@ -18,7 +19,7 @@ O resto é proposta do Claude.
 
 ## A história em um minuto
 
-Os dois maiores magos do vale eram amigos. Um da luz, outro das sombras. Tinham poder demais para dois homens, e fizeram um pacto: repartir a magia com as aldeias, e nunca levantar a mão um contra o outro. Um deles cumpriu. O outro se arrependeu e quis tudo de volta.
+O povo do Dia e o povo da Noite brigaram até sobrar um de cada lado. Os dois, em vez de se matarem, fizeram um pacto: repartir a magia com as aldeias, e nunca levantar a mão um contra o outro. Viraram amigos. Um deles cumpriu. O outro se arrependeu e quis tudo de volta.
 
 A mãe de Lio escondeu o filho e saiu gritando pela mata, para que o mago das trevas fosse atrás dela. Trinta e cinco anos depois, Lio segue uma luz e descobre o caminho que a mãe fez. Cinco magos foram tomados, e mesmo assim cada um a deixou passar. Lio liberta um por um, e cada um conta um pedaço.
 
@@ -46,13 +47,32 @@ Sete aldeias, sete magos. A folha dos nomes, na casa do senhor, já vale como es
 - **As janelas.** "Da janela de uma aldeia se via a luz da outra." A cada mago libertado, uma luz volta a acender. Na última batalha Lio vê todas.
 - **Os papéis do senhor.** Ele passou por todas as aldeias procurando a mãe. Em cada uma ficou uma folha dele.
 
+## A guerra antiga: o Dia e a Noite
+
+Muito antes das sete aldeias, dois povos disputavam o céu.
+
+- **O povo do Dia** queria que o sol nunca descesse. Guardava a Luz.
+- **O povo da Noite** queria que o sol nunca nascesse. Guardava as Sombras.
+- **Nenhum era o bom.** Quando o Dia vencia, a terra secava e os rios sumiam. Quando a Noite vencia, tudo congelava. Quem morava no vale trancava a porta para os dois.
+- **Na guerra, ficavam gigantes.** O mago gigante de luz é a forma antiga do povo do Dia. A sombra gigante do sonho de Lio é a forma antiga do povo da Noite.
+- **No fim sobraram dois rapazes:** Gaspar, o último do Dia, e Abel, o último da Noite. Foram à ilha do Vau para acabar com aquilo. Frente a frente, entenderam: quem vencesse ficaria sozinho, num mundo morto. **Os dois abaixaram a mão.**
+- **Desde então o dia acaba, e a noite também.** Metade para cada um. O amanhecer e o entardecer são o pacto deles.
+
+**O que isso explica no que já existe:** as letras que Lio nunca entendeu são a escrita do povo do Dia. Os relógios param onde as criaturas aparecem porque a Noite está avançando sobre a metade que não é dela. No castelo de Abel nunca amanhece.
+
+**Como o jogo conta, aos poucos**
+1. **Capítulo 1, na conversa com o senhor: um teatro de sombras.** O fogo da lareira projeta as figuras na parede enquanto ele fala. Luz e sombra contando a história da luz e da sombra. Parece lenda.
+2. **Capítulo 3, na roda de pedra do Vau:** a guerra está gravada nas pedras, e Lio luta ali como gigante. A batalha antiga se repete no mesmo lugar.
+3. **Capítulo 6, na memória de Iria:** os dois rapazes de verdade. Um deles é o avô.
+4. **No castelo:** a noite que não acaba. Na última cena, amanhece.
+
 ## O que aconteceu, na ordem
 
-**1. O pacto (uns 60 anos antes).** Gaspar, do Vau, e Abel, de Santa Pedra, cresceram juntos. Eram os maiores magos do vale, luz e sombra, e toda a magia estava com os dois. Numa roda de pedra na ilha do Vau, fizeram um cajado a quatro mãos e juraram duas coisas:
-- **Repartir.** Deram um poder a cada uma das outras cinco aldeias, a gente comum: um ferreiro, uma guardiã, uma curandeira, um sineiro, uma mulher que fazia espelhos.
+**1. O pacto (uns 70 anos antes do jogo).** Na roda de pedra da ilha do Vau, Gaspar e Abel fizeram um cajado a quatro mãos e juraram duas coisas:
+- **Repartir.** Toda a magia tinha ficado com os dois. Cada um guardou a sua, e o resto deram às outras cinco aldeias, a gente comum: um ferreiro, uma guardiã, uma curandeira, um sineiro, uma mulher que fazia espelhos.
 - **Nunca levantar a mão um contra o outro.** Não era só palavra: a magia do pacto não deixa.
 
-**2. A ganância.** Por muitos anos deu certo. Mas Abel via os outros usarem o que tinha sido dele. Um dia tomou de volta o poder de um aprendiz que morria, só para não se perder, e gostou. Um não bastou. Quanto mais ele guarda, mais vazio fica, porque a sombra engole tudo e não sente gosto de nada. Para ele, não é roubo: **"Só estou pegando de volta o que era meu."**
+**2. A ganância.** Por muitos anos deu certo, e a amizade era de verdade. Gaspar teve filha e neto. Abel continuou sendo o último, com metade do céu e nada mais. Ele via os outros usarem o que tinha sido dele. Um dia tomou de volta o poder de um aprendiz que morria, só para não se perder, e gostou. Um não bastou. Quanto mais ele guarda, mais vazio fica, porque a sombra engole tudo e não sente gosto de nada. Para ele, não é roubo: **"Só estou pegando de volta o que era meu."** Depois das cinco magias, ele quer a outra metade do céu.
 
 **3. O silêncio de Gaspar.** Ele viu o amigo mudar e não contou a ninguém. Achou que a amizade bastava. É a culpa dele.
 
@@ -178,11 +198,11 @@ A carta acaba na vírgula.
 Só então a lembrança daquela noite. Abel na porta. Ele olha para a cadeira, e se lembra. O primeiro golpe, que o pacto segurou, e o segundo.
 
 ### O castelo: Abel
-- **Por que ele deixou Lio chegar.** Falta a Abel uma coisa só, a Luz, e do amigo ele nunca pôde tomar. Mas ela dormia também em Lio, e acorda inteira quando ele recebe o que era dos cinco. Abel esperou o neto trazer.
+- **Por que ele deixou Lio chegar.** Falta a Abel uma coisa só, a Luz, e do amigo ele nunca pôde tomar. Com ela, o sol não nasce mais. Mas a Luz dormia também em Lio, e acorda inteira quando ele recebe o que era dos cinco. Abel esperou o neto trazer.
 - **A oferta.** As sombras tomam a forma da mãe. "Me dê a Luz, e ela volta." Lio hesita de verdade.
 - **A batalha.** Abel usa os poderes dos cinco. Um por um eles o abandonam, e uma janela acende em cada aldeia. No fim o mago gigante volta, e agora Lio sabe quem ele é.
 - **O fim de Abel.** Ele enfim põe a mão na Luz. Só que a Luz é Gaspar, e o pacto ainda vale: a magia que ele jurou se volta contra ele. Tudo o que tomou vai embora. Sobra um velho numa sala vazia. Lio pode matá-lo, e abaixa o cajado.
-- **A despedida.** A luz chega perto de Abel, do tamanho de uma vela, e fica ali. Os dois se apagam juntos. No cajado, o círculo se fecha. A última palavra dela é para Lio: "Você cresceu."
+- **A despedida.** A luz chega perto de Abel, do tamanho de uma vela, e fica ali. Os dois se apagam juntos: o último do Dia e o último da Noite. No cajado, o círculo se fecha. Lá fora, depois de muito tempo, amanhece. A última palavra dela é para Lio: "Você cresceu."
 - **A última cena.** Em casa, Lio põe duas tigelas na mesa, o gesto de que desistiu no começo. A porta está encostada. Alguém bate: é o mercador. "Trouxe sal."
 
 ## O mercador
@@ -193,7 +213,7 @@ Está sempre lá e ninguém sabe como: antes de cada batalha, num canto onde cri
 
 | Capítulo | Descobre | Fica se perguntando |
 | --- | --- | --- |
-| 1 | Houve um pacto entre dois amigos; a mãe estava viva depois daquela noite | Para onde ela foi? |
+| 1 | A lenda do Dia e da Noite e o pacto entre dois amigos; a mãe estava viva depois daquela noite | Para onde ela foi? |
 | 2 | Ela salvou uma menina; Abel não quer Lio morto | O que ele quer? |
 | 3 | Metade do cajado era de Abel; Lio vira um gigante de luz | A luz é a mãe? |
 | 4 | A mãe estava ferida | Ela aguentou? |

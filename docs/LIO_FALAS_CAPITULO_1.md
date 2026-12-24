@@ -40,7 +40,7 @@ Aprovado. Não muda.
 Não muda.
 
 ## 4. A conversa com o senhor
-O que a cena faz: apresenta os magos, o vilão e a dúvida sobre a mãe. A parte que explicava demais deu lugar à história do pacto. O senhor é Tomé, o recadeiro, que estava lá naquela noite e não diz.
+O que a cena faz: apresenta os magos, o vilão e a dúvida sobre a mãe. A parte que explicava demais deu lugar à lenda do Dia e da Noite e ao pacto. O senhor é Tomé, o recadeiro, que estava lá naquela noite e não diz.
 
 > **Lio:** Ouvi alguém pedir socorro. O senhor está ferido?
 >
@@ -56,27 +56,43 @@ O que a cena faz: apresenta os magos, o vilão e a dúvida sobre a mãe. A parte
 
 *Lio senta.*
 
-> **Senhor:** Este vale teve sete aldeias. Da janela de uma se via a luz da outra.
->
-> ★ **Senhor:** Ninguém trancava a porta. Cada aldeia tinha o seu mago.
->
-> **Senhor:** Curavam febre com a palma da mão. Acendiam o fogo sem pederneira.
+> ★ **Senhor:** Olhe o fogo. Já ouviu falar do povo do Dia e do povo da Noite?
 >
 > **Lio:** Histórias de criança.
 >
 > **Senhor:** Também achei. Até ver.
+
+**O teatro de sombras (cerca de 45 segundos).** O fogo sobe. Na parede, atrás do senhor, as sombras dos objetos viram duas multidões. A câmera deixa os dois e entra na parede. As figuras do Dia são recortes de luz; as da Noite, recortes escuros.
+
+> ★ **Senhor:** Uns queriam que o sol nunca descesse. Os outros, que nunca nascesse.
+
+*Gigantes se empurram. O sol sobe e a terra racha; desce, e tudo congela.*
+
+> ★ **Senhor:** Quando o Dia vencia, a terra secava. Quando a Noite vencia, congelava.
 >
-> ★ **Senhor:** Os dois maiores eram amigos. Um da luz, outro das sombras. Fizeram um pacto.
+> ★ **Senhor:** Brigaram até sobrar um de cada lado. Dois rapazes, frente a frente.
+
+*Só duas figuras pequenas, numa roda de pedra. As duas de mão erguida.*
+
+> ★ **Lio:** E quem venceu?
 >
-> ★ **Lio:** Que pacto?
+> ★ **Senhor:** Nenhum. Quem vencesse ficava sozinho, num mundo morto. Abaixaram a mão.
 >
-> ★ **Senhor:** Repartir. Nenhum dos dois ia guardar tudo só para si.
+> ★ **Senhor:** Metade para cada um. Desde então o dia acaba, e a noite também.
+
+*Os dois erguem um cajado juntos. Dele saem cinco luzes, cada uma para uma aldeia.*
+
+> ★ **Senhor:** O poder que sobrava, deram às aldeias. Um mago para cada uma.
+>
+> **Senhor:** Curavam febre com a palma da mão. Acendiam o fogo sem pederneira.
+>
+> ★ **Senhor:** Ninguém mais trancava a porta. Da janela de uma aldeia se via a luz da outra.
 >
 > ★ **Lio:** E cumpriram?
 >
 > ★ **Senhor:** Um deles.
 
-*O fogo baixa.*
+*Na parede, a figura escura cresce até cobrir tudo. O fogo baixa de uma vez, e a sala volta.*
 
 > ★ **Senhor:** O outro quis tudo de volta. E as aldeias caíram, uma depois da outra.
 >
@@ -139,7 +155,7 @@ As quatro folhas ficam como estão. Muda o que Lio pensa ao ler os nomes:
 
 > **Lio:** Carvalhal. Minha mãe dizia esse nome.
 >
-> ★ **Lio:** Sete aldeias, sete magos. E dois deles eram amigos.
+> ★ **Lio:** Sete aldeias. Então não era história de criança.
 
 ## 6. O que a casa guardava
 O diário ganha uma linha, que liga a casa ao templo. Página 5:
@@ -422,7 +438,7 @@ A luz sai do cajado. Lio olha para ela de outro jeito.
   - Outras: `conversa`, `forjador`, `luz`.
   - Saem: `luz.quem_era`, `os_outros`, `o_fogo`, `o_ouro` e `ha_outros`.
 - **`textos/escritos.json`:** `diario` (página 5), `manual` (página 2), `portao_cerco`, `registro`, `desenho_menina`, `carta_forja`. Conferir se cabem na folha: o registro cresceu.
-- **`conversa.gd`:** o trecho do meio mudou; rever em que fala entra cada câmera.
+- **`conversa.gd`:** o trecho do meio mudou; rever em que fala entra cada câmera. Entra o teatro de sombras na parede: figuras recortadas, animadas em 2D, com a luz da lareira.
 - **`templo.gd`, `mural_partido.gd`, `montagem.gd`:** 15 pedaços, sem objetivo, sem `teleportar`, cinco vultos com cor, o dourado, a mulher e a saída de cada mago. As pinturas são as que já existem; falta só o círculo no peito, inteiro na da esquerda e partido na do centro.
 - **`aldeia.gd`:** nome do chefe, falas dele, janela que acende e linha azul no mourão.
 - **Pintura da forja** (`aldeia_mural.png`): refazer com cinco pessoas.
