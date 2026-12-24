@@ -12,13 +12,15 @@ Ideia do Guilherme em 24/12/2026. Substitui, no Capítulo 1, a corrida de mãos 
 6. A mãe surge lá em cima, como quem olha para dentro de um buraco, chamando por ele.
 7. Lio acorda no susto e a história continua.
 
+8. No sonho, Lio é o menino (respondido em 24/12).
+
 Lugar: as sombras começam mais ou menos onde hoje fica a cabana do velho; ele segue até a casa dele e cai antes de chegar.
 
 ## Como encaixa (proposta do Claude, a confirmar)
 
 - **O lugar da queda é o carvalho.** Ele fica no caminho entre a cabana e a casa, uns 9 m antes dela. O buraco do sonho é o oco onde a mãe o escondeu. O sonho não explica; quem explica é o senhor, na conversa, e depois o diário do avô ("Abri o oco do carvalho...").
 - **O caminho se repete ao contrário.** Lio acorda e a luz o leva da casa até a cabana, pelo mesmo chão que acabou de atravessar no sonho.
-- **Lio é o adulto, com a lanterna.** Só no fundo do buraco as mãos erguidas são de criança. (A confirmar com ele.)
+- **Lio é o menino, do começo ao fim.** A lanterna é grande para ele, a câmera fica baixa e as casas e o monstro parecem maiores. Quem acorda é o homem.
 - **A lanterna ensina sem texto.** Ela só ilumina poucos passos. A voz da mãe vem de um lado, e a chama se inclina para lá.
 - **O vilarejo aparece aos pedaços.** Cada casa surge do escuro já em chamas, das mais distantes às mais próximas. São as casas do Carvalhal postas neste caminho: é sonho, o lugar não precisa ser exato.
 - **O monstro é das Sombras**, roxo, mais alto que os telhados. Apaga os fogos por onde passa. Se alcança Lio, ninguém morre: a escuridão fecha e ele volta alguns passos.
@@ -34,6 +36,6 @@ Lugar: as sombras começam mais ou menos onde hoje fica a cabana do velho; ele s
 
 ## O que se aproveita
 
-A mãe, o fogo, as casas em chamas, os sons de incêndio, coração e susto, e o corpo do Bruto como base do monstro. **Falta:** lanterna na mão, o breu, o monstro roxo gigante, o salto e a queda, a mãe na boca do buraco, vozes de socorro.
+A mãe, o fogo, as casas em chamas, os sons de incêndio, coração e susto, o corpo do Bruto como base do monstro, e o menino já jogável (corpo, câmera e velocidade) de `sonho_jogavel.gd`. **Falta:** o menino andar e correr sozinho com a lanterna na mão, o breu, o monstro roxo gigante, o salto e a queda, a mãe na boca do buraco, vozes de socorro.
 
-Tempo estimado: cerca de 2 horas de trabalho, depois do Lio novo, porque é ele quem aparece com a lanterna.
+Tempo estimado: cerca de 2 horas de trabalho. Com o menino, não depende mais do Lio novo; só o despertar usa o adulto.
