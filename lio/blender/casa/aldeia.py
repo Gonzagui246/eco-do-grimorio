@@ -2,6 +2,7 @@
 
 Coordenadas locais: a trilha do templo chega em (0, -6); a praça fica em (0, 80).
 Uso: python aldeia.py [amostras]      grava lio/assets/environments/aldeia/
+     SONHO=1 python aldeia.py ...     a mesma aldeia trinta e cinco anos antes, inteira, na noite do fogo: grava assets/environments/sonho/
 """
 import os
 import sys
@@ -16,6 +17,7 @@ from regiao import Mapa, diz
 
 olha = lambda x, y, tx, ty: np.arctan2(ty - y, tx - x) + np.pi / 2       # giro para a fachada olhar para (tx, ty)
 PRACA = np.array([0.0, 80.0])
+SONHO = bool(os.environ.get("SONHO"))
 CAMINHOS = {
     "descida": [(0, -6, 14.6), (0, 0, 14.0), (2.6, 6, 13.2), (5.6, 10.4, 12.65), (3.6, 15.6, 12.2), (-2, 20, 11.2), (-8, 26, 9.6), (-13.6, 33.5, 7.5), (-12.4, 41, 5.5), (-5.6, 47.2, 3.5), (-.6, 53, 1.5), (0, 58.5, .55), (0, 63, .25), (0, 72, .08), (0, 80, .0), (2, 92, .10), (3, 98, .22)],
     "atalho": [(8, 84, .0), (17, 84, .15), (25, 83, .9), (32, 75, 3.0), (33.4, 61, 6.0), (30.5, 47, 8.8), (25.5, 33, 11.2), (20.6, 20.5, 12.4), (17.0, 12.0, 12.6), (11, 11.2, 12.6)],
@@ -28,6 +30,8 @@ MENINA_ANG = olha(-36.4, 60.8, -33.6, 66.4)
 CASAS = [  # x, y, w, d, para onde a fachada olha, ruína, queima, andar de cima, semente
     (16.4, 93.0, 8.0, 6.0, (0, 84), .55, 1.0, 2.2, 3), (21.6, 74.4, 7.0, 6.0, (0, 78), .34, .85, 2.2, 5), (13.6, 65.8, 6.6, 5.2, (0, 76), .82, 1.0, 0, 7),
     (-14.6, 67.6, 7.4, 5.4, (0, 78), .60, 1.0, 2.0, 9), (-21.6, 88.4, 8.2, 6.0, (0, 81), .72, 1.0, 2.2, 11)]
+if SONHO:
+    CASAS = [(x, y, w, d, o, .0, .30, max(h2, 2.0), se) for x, y, w, d, o, _, _, h2, se in CASAS]
 PLANOS = [(8.0, 12.4, 5.6, 4.6, 0, 12.6, 1.3), (FORJA[0], FORJA[1], FORJA[2] / 2 + .3, FORJA[3] / 2 + .3, 0, FORJA[4] - .06, 1.6), (MENINA[0], MENINA[1], MENINA[2] / 2 + .3, MENINA[3] / 2 + .3, MENINA_ANG, MENINA[4] - .06, 1.8)]
 PLANOS += [(x, y, w / 2 + .2, d / 2 + .2, olha(x, y, *o), .02, 1.6) for x, y, w, d, o, *_ in CASAS]
 AREAS = [(*PRACA, *PRACA, 13.6), (0, 56.5, 0, 57.5, 5.6), (3.0, 11.4, 12.6, 11.4, 3.6), (3.4, 14.2, 12.2, 14.2, 2.0), (3, 97.2, 3, 99.0, 2.6), (.2, 102.6, 5.8, 102.6, 1.9), (-.6, 105.6, 6.6, 105.6, 1.7),
@@ -42,7 +46,7 @@ def sem_mata(x, y):
     return np.clip(np.maximum(np.maximum(v, e), d), 0, 1)
 
 
-m = Mapa("aldeia", 800.0, 733, CAMINHOS, larguras={"descida": 1.8, "atalho": 1.6, "menina": 1.7, "moinho": 1.8}, areas=AREAS, planos=PLANOS,
+m = Mapa("sonho" if SONHO else "aldeia", -800.0 if SONHO else 800.0, 733, CAMINHOS, larguras={"descida": 1.8, "atalho": 1.6, "menina": 1.7, "moinho": 1.8}, areas=AREAS, planos=PLANOS,
          baixadas=[(9, 32, 14, 12.5, 4.6), (9, 47, 15, 11, 1.4)], montes=[(3, 122, 34, 17, 15), (40, 100, 18, 22, 9), (-46, 88, 14, 24, 8), (40, 20, 16, 40, 5)], sem_mata=sem_mata,
          barro=[(*PRACA, 9.5), (0, 57, 3.6), (3, 98, 1.6), (8, 11.8, 2.2), (-9, 57, 1.2)])
 r, Z = m.r, m.Z
@@ -227,13 +231,39 @@ def portao():
     tr = np.column_stack([np.interp(q, s, pts[:, k]) for k in (0, 1)])
     for _ in range(8):
         tr[1:-1] = (tr[:-2] + 2 * tr[1:-1] + tr[2:]) / 4
-    m.marca("resina", *tr[0], None, "portao", [v for p in tr for v in (p[0] + m.dx, Z(*p) + .012, -p[1])])
+    if not SONHO:
+        m.marca("resina", *tr[0], None, "portao", [v for p in tr for v in (p[0] + m.dx, Z(*p) + .012, -p[1])])
     m.ocupa += [(6.9, 57.0, 1.6), (5.8, 61, 1.2), (5.3, 65, 1.4), (0, 63.2, 2.6)]
     m.lugar("portao", 0, 63.2)
     m.lugar("clareira", 0, 57)
 
 
 # ------------------------------------------------------------------ praça
+
+def pocinho(M):
+    x, y = 6.8, 74.6
+    g = Z(x, y)
+    for k in range(5):
+        a = k * .23
+        while a < 6.28 + k * .23 - .1:
+            w = r.uniform(.30, .44)
+            c, s = np.cos(a + w / 2), np.sin(a + w / 2)
+            pedra(M, (x + .84 * c, y + .84 * s, g + .09 + k * .165), (.32, w * .88, .175), eixo=np.array([[c, s, 0], [-s, c, 0], [0, 0, 1.0]]), bruto=.08, lascas=8, n=4, mat="entulho", tinta=.38 + r.uniform(-.1, .1))
+            a += w
+    for k in range(3):
+        A.col(x, y, g - .2, g + .85, 2.0, 1.1, k * np.pi / 3)
+    n = 24
+    a = np.linspace(0, 2 * np.pi, n + 1)
+    V = np.array([(x + .68 * np.cos(t), y + .68 * np.sin(t), g + z) for z in (.8, -.8) for t in a])
+    q = np.arange(n)
+    M.junta(V, np.column_stack([np.tile(a, 2), V[:, 2]]), np.column_stack([q, q + n + 1, q + n + 2, q + 1]), "rocha", .08)
+    M.junta(np.vstack([V[n + 1:-1], [x, y, g - .8]]), np.zeros((n + 1, 2)), np.column_stack([q, (q + 1) % n, np.full(n, n)]), "rocha", .01)
+    for s in (-1, 1):
+        peca(M, (x + s * 1.05, y, g - .2), (x + s * 1.02, y, g + 2.1), .15, .15, chanfro=.02, bruto=.012, tinta=.28)
+    peca(M, (x - 1.3, y, g + 2.05), (x + 1.3, y, g + 2.08), .14, .14, chanfro=.02, bruto=.012, tinta=.28)
+    cano(M, [(x, y, g + 2.0), (x, y, g + .95)], .014, "cordame", 6, .32, liso=1)
+    prop("wooden_bucket_01", (x, y, g + .72), (0, 0, .8), .95, tris=2600, tinta=.34, obj="fora")
+
 
 def praca():
     """Casas em volta de um chão de pedra e lama, a pilha do que foi queimado, o poço e os três braseiros."""
@@ -254,6 +284,12 @@ def praca():
         C.casa(m.parte("casa_%d" % k), R, w, d, 2.5, h2, 2.3, ruina, queima, porta=(.5, .32, .5, .62, .4)[k], semente=se)
         for a, b, e in (((-.17, .12, 1.7), (.22, -.18, 1.1)) if k in (0, 1, 3, 4) else ((0, 0, 1.3),)):
             m.marca("fogos", *R(a * w, b * d)[:2], .10, e, k)
+        if SONHO:                              # o fogo no telhado, da beira até a cumeeira, e saindo pelas janelas de cima
+            alto = 2.5 + h2
+            for a, b, z, e, fuma in ((-.34, .02, alto + 1.75, 1.7, 1), (-.02, -.05, alto + 1.95, 2.1, 0), (.32, .04, alto + 1.7, 1.6, 0), (.12, -.30, alto + .75, 1.25, 0), (-.30, -.50, 2.5 + .9, .8, 0), (.32, -.50, 2.5 + .9, .7, 0)):
+                m.marca("fogos", *R(a * w, b * d)[:2], z, e, k, fuma)
+    if SONHO:
+        return praca_viva(M)
     # a pilha: o que os doentes tinham tocado
     x, y = -6.8, 86.2
     g = Z(x, y)
@@ -283,29 +319,8 @@ def praca():
     A.col(tx, ty, g - .1, g + .8, 1.5, .8, 1.25)
     prop("wooden_stool_01", (tx + 1.0, ty - .1, g + .18), (1.5, .2, .4), .9, tris=1500, tinta=.32, obj="fora")
     m.lugar("registro", tx, ty, .70)
-    # poço
+    pocinho(M)
     x, y = 6.8, 74.6
-    g = Z(x, y)
-    for k in range(5):
-        a = k * .23
-        while a < 6.28 + k * .23 - .1:
-            w = r.uniform(.30, .44)
-            c, s = np.cos(a + w / 2), np.sin(a + w / 2)
-            pedra(M, (x + .84 * c, y + .84 * s, g + .09 + k * .165), (.32, w * .88, .175), eixo=np.array([[c, s, 0], [-s, c, 0], [0, 0, 1.0]]), bruto=.08, lascas=8, n=4, mat="entulho", tinta=.38 + r.uniform(-.1, .1))
-            a += w
-    for k in range(3):
-        A.col(x, y, g - .2, g + .85, 2.0, 1.1, k * np.pi / 3)
-    n = 24
-    a = np.linspace(0, 2 * np.pi, n + 1)
-    V = np.array([(x + .68 * np.cos(t), y + .68 * np.sin(t), g + z) for z in (.8, -.8) for t in a])
-    q = np.arange(n)
-    M.junta(V, np.column_stack([np.tile(a, 2), V[:, 2]]), np.column_stack([q, q + n + 1, q + n + 2, q + 1]), "rocha", .08)
-    M.junta(np.vstack([V[n + 1:-1], [x, y, g - .8]]), np.zeros((n + 1, 2)), np.column_stack([q, (q + 1) % n, np.full(n, n)]), "rocha", .01)
-    for s in (-1, 1):
-        peca(M, (x + s * 1.05, y, g - .2), (x + s * 1.02, y, g + 2.1), .15, .15, chanfro=.02, bruto=.012, tinta=.28)
-    peca(M, (x - 1.3, y, g + 2.05), (x + 1.3, y, g + 2.08), .14, .14, chanfro=.02, bruto=.012, tinta=.28)
-    cano(M, [(x, y, g + 2.0), (x, y, g + .95)], .014, "cordame", 6, .32, liso=1)
-    prop("wooden_bucket_01", (x, y, g + .72), (0, 0, .8), .95, tris=2600, tinta=.34, obj="fora")
     m.lugar("poco", x, y, 1.0)
     m.ocupa.append((x, y, 1.6))
     # os três braseiros; o desenho de cada um é do Godot
@@ -331,6 +346,39 @@ def praca():
     m.marca("raizes", *m.c[i], R.z, "raizes_atalho", R.ang, 3.6, 2.4)
     for lado in (-1, 1):
         A.muro(M, m.lado(i, lado * 1.75), m.lado(i, lado * 3.6), A.quebrado([1.8, 2.3, 1.5], 1.85, 50 + lado), malha=.10)
+
+
+def praca_viva(M):
+    """O que só existia antes daquela noite: o sino, a carroça de lenha, barris e bancos em volta do poço."""
+    x, y = 4.4, 90.4                           # na aldeia de hoje, deste sino só sobrou o poste torto
+    g = Z(x, y)
+    S = m.movel("sineira", (x, y, g))
+    for s in (-1, 1):
+        C.tora(S, (x + .98 * s, y, g - .3), (x + .64 * s, y, g + 5.3), .17, .26, 10)
+        for q in (-1, 1):
+            C.tora(S, (x + .98 * s, y + .95 * q, g - .1), (x + .72 * s, y + .05 * q, g + 3.3), .095, .24, 8)
+    for z, w in ((1.6, 1.0), (3.3, .86), (4.95, .95)):
+        C.tora(S, (x - w, y, g + z), (x + w, y, g + z + .03), .10, .25, 8)
+    for lado in (-1, 1):
+        C.agua_de_telhado(S, np.array([x - 1.35, y, g + 6.15]), np.array([1.0, 0, 0]), np.array([0, lado * np.cos(.78), -np.sin(.78)]), 2.7, 1.5, "telha", lambda u, v: True, .30, (.26, .75))
+    torno(S, (x, y, g + 4.0), [(.05, .74), (.17, .71), (.23, .56), (.28, .30), (.37, .07), (.42, .0), (.37, .0), (.24, .26), (.0, .60)], "ferro", 24, .0, .46, metros=.7)
+    cano(S, [(x + .42, y, g + 4.75), (x + .50, y - .05, g + 2.6), (x + .46, y - .1, g + .9)], .016, "cordame", 6, .34, liso=3)
+    m.lugar("sineira", x, y)
+    # poço, com as caixas atrás das quais eles se abaixam
+    pocinho(M)
+    for q, dx, dy, a, e in (("wooden_crate_01", -1.9, -.7, .5, 1.05), ("wooden_crate_01", -2.0, -1.55, 1.2, .9), ("wooden_barrels_01", 1.55, .1, .2, .85)):
+        X, Y = 6.8 + dx, 74.6 + dy
+        prop(q, (X, Y, Z(X, Y) - .02), (0, 0, a), e, tris=2400, tinta=.38, obj="fora", **({"partes": ["wooden_barrels_01_barrel01"]} if "barrels" in q else {}))
+        A.col(X, Y, 0, 1.0, .75, .75, a)
+    prop("wicker_basket_02", (5.6, 75.9, Z(5.6, 75.9)), (0, 0, 1.0), 1.0, tris=2200, tinta=.36, obj="fora")
+    C.barril(12.4, 70.6, .8)
+    C.barril(13.2, 71.6, .8, tombado=1.0)
+    prop("painted_wooden_bench", (-8.4, 74.2, Z(-8.4, 74.2)), (0, 0, .7), 1.0, tris=2400, tinta=.32, obj="fora")
+    A.col(-8.4, 74.2, 0, .5, 1.6, .5, .7)
+    prop("wooden_ladder", (16.0, 86.6, Z(16, 86.6) + .05), (1.45, .1, .6), 1.0, tris=1500, tinta=.24, obj="fora")
+    C.poste(M, -3.6, 71.8, 2.6, None, .6)
+    m.lugar("praca", *PRACA)
+    m.lugar("poco", 6.8, 74.6, 1.0)
 
 
 # ------------------------------------------------------------------ forja
@@ -475,14 +523,16 @@ def saidas():
                 q += l
 
 
-mirante()
-descida()
+if not SONHO:
+    mirante()
+    descida()
 portao()
 praca()
 forja()
 menina()
-saidas()
-m.beira(["descida", "moinho", "atalho", "menina"], pedras=130, calcada=260, raizes=5, troncos=7)
+if not SONHO:
+    saidas()
+m.beira(["descida", "moinho", "atalho", "menina"], pedras=130, calcada=260, raizes=0 if SONHO else 5, troncos=2 if SONHO else 7)
 m.lugar("entrada", 0, -2.5)
 m.lugar("mirante", 8, 14.2)
 m.lugar("atalho_alto", 17.0, 12.4)

@@ -30,6 +30,8 @@ TAM = 2048
 LARGURA_MAX = .002          # o segundo mapa UV guarda largura / isto
 NO = V((0, .046, OZ + .074))          # onde o cabelo é amarrado
 CAUDA = V((0, .86, .42)).normalized()
+# cores da pele, trocadas por quem usa a mesma pintura em outra pessoa (senhor.py)
+TOM = {'pele': (.284, .152, .094), 'barba': (.052, .038, .031), 'cabelo': (.030, .023, .019), 'sobrancelha': (.105, .066, .048), 'ponto': (.055, .040, .033), 'mancha': 1., 'sujo': 1., 'cicatriz': 1.}
 rnd = random.Random(31)
 sorte = np.random.default_rng(31)
 
@@ -115,9 +117,9 @@ def zona_cabelo(p):
 
 
 def linha_sobrancelha(x):
-    """Altura do meio da sobrancelha pela distância ao nariz: baixa por dentro, sobe e cai na ponta."""
+    """Altura do meio da sobrancelha pela distância ao nariz: quase reta e baixa, cai na ponta."""
     t = np.clip((np.asarray(x) - .0105) / .042, 0, 1)
-    return OZ + .0172 + .0072 * rampa(t, 0, .62) - .0060 * rampa(t, .66, 1.)
+    return OZ + .0166 + .0040 * rampa(t, 0, .60) - .0052 * rampa(t, .64, 1.)
 
 
 def zona_barba(p):
@@ -278,10 +280,10 @@ def linhas_do_rosto(bvh):
     R = []
     for z, x0, x1, f in ((1.7435, -.040, .012, .42), (1.7445, .004, .043, .46), (1.7545, -.046, -.004, .44), (1.7550, -.012, .046, .48), (1.7665, -.036, .034, .34)):
         n = 9
-        f *= .78
+        f *= .56
         R.append(([(x0 + (x1 - x0) * i / (n - 1), z + .0016 * math.sin(i * 1.1 + z * 900) - 1.1 * (x0 + (x1 - x0) * i / (n - 1)) ** 2 + j(.0006)) for i in range(n)], 1.00, f))
-    R.append(([(-.0062, 1.7135), (-.0070, 1.7210), (-.0066, 1.7290), (-.0056, 1.7360)], 1.25, .66))        # entre as sobrancelhas
-    R.append(([(.0068, 1.7125), (.0078, 1.7205), (.0076, 1.7300), (.0062, 1.7385)], 1.30, .76))
+    R.append(([(-.0062, 1.7135), (-.0070, 1.7210), (-.0066, 1.7290), (-.0056, 1.7360)], 1.25, .40))        # entre as sobrancelhas
+    R.append(([(.0068, 1.7125), (.0078, 1.7205), (.0076, 1.7300), (.0062, 1.7385)], 1.30, .46))
     R.append(([(-.0085, 1.7085), (0, 1.7070), (.0085, 1.7085)], .9, .40))
     for s in (-1, 1):
         k = 1 + .12 * s
@@ -329,7 +331,7 @@ def pinta(o, bvh):
     gau = lambda cx, cy, cz, rx, ry, rz: np.exp(-(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + ((z - cz) / rz) ** 2))
     r1, r2, r3 = ruido(p, 22, 4, .55, 1), ruido(p, 75, 4, .6, 2), ruido(p, 260, 3, .6, 3)
 
-    c = np.tile(np.array([.284, .152, .094], np.float32), (len(p), 1))
+    c = np.tile(np.array(TOM['pele'], np.float32), (len(p), 1))
     mult = lambda w, m: c.__imul__(1 + np.clip(w, 0, 1)[:, None] * (np.array(m, np.float32) - 1))
     mix = lambda w, m: c.__iadd__((np.array(m, np.float32) - c) * np.clip(w, 0, 1)[:, None])
     c *= (1 + .10 * r1 + .10 * r2 + .05 * r3)[:, None]
@@ -343,7 +345,7 @@ def pinta(o, bvh):
     vaso = np.clip(1 - np.abs(ruido(p, 170, 3, .6, 7)) * 6.5, 0, 1)
     mult(vaso * verm * .55, (1.12, .55, .52))
     mancha = rampa(ruido(p, 210, 3, .65, 9), .42, .62)
-    mult(mancha * (.20 + .45 * mao + .30 * face * rampa(z, 1.665, 1.70)), (.62, .52, .46))
+    mult(mancha * (.20 + .45 * mao + .30 * face * rampa(z, 1.665, 1.70)) * TOM['mancha'], (.62, .52, .46))
     # lábios
     lab = (x / .0245) ** 2 + ((z - boca + .0010) / np.where(z > boca, .0052, .0070)) ** 2
     lb = rampa(lab, 1.15, .72) * rampa(y, -.140, -.147) * cab
@@ -351,10 +353,11 @@ def pinta(o, bvh):
     mult(lb * np.exp(-((z - boca) / .0011) ** 2), (.25, .18, .18))
     # onde nasce pelo a pele é escura e pontilhada
     zb, zc = zona_barba(p) * cab, zona_cabelo(p) * cab
-    mix(zb * (.84 + .16 * r3), (.052, .038, .031))
-    mix(zc * .93, (.030, .023, .019))
-    sob = cab * np.exp(-(((x - .032) / .021) ** 2) ** 2) * np.exp(-((z - linha_sobrancelha(x)) / .0040) ** 2) * rampa(y, -.10, -.13)
-    mix(sob * .62, (.060, .043, .035))
+    sob_queixo = rampa(z, boca - .020, boca - .036) * rampa(y, -.155, -.128)                         # embaixo do queixo quase não nasce pelo: pele, não mancha
+    mix(zb * (.84 + .16 * r3) * (1 - .80 * sob_queixo), TOM['barba'])
+    mix(zc * .93, TOM['cabelo'])
+    sob = cab * np.exp(-(((x - .032) / .021) ** 2) ** 2) * np.exp(-((z - linha_sobrancelha(x)) / .0044) ** 2) * rampa(y, -.10, -.13)
+    mix(sob * .40, TOM['sobrancelha'])
 
     alto = np.zeros(len(p), np.float32)                         # relevo em metros
     alto += (r3 * .00011 + ruido(p, 620, 2, .6, 5) * .000050 + ruido(p, 130, 3, .5, 6) * .00016) * (1 - .6 * zc)
@@ -366,13 +369,13 @@ def pinta(o, bvh):
     # cicatriz antiga na maçã esquerda
     cic = [tuple(bvh.ray_cast(V((a, -.5, b)), V((0, 1, 0)))[0]) for a, b in ((.0440, OZ - .0190), (.0475, OZ - .0265), (.0500, OZ - .0350), (.0560, OZ - .0440))]
     q, m = ruga(p, cic, .0011, .00035, .5, 40)
-    alto += q
-    mix(m * .55, (.47, .285, .215))
+    alto += q * TOM['cicatriz']
+    mix(m * .55 * TOM['cicatriz'], (.47, .285, .215))
     mult(fenda * .62, (.62, .46, .42))
     junta = mao * rampa(ruido(p, 95, 4, .65, 12), .1, .6)
     mult(junta * .4, (1.05, .78, .70))
     suj = rampa(ruido(p, 34, 5, .68, 14), .10, .62)
-    mix(suj * (.12 * cab + .46 * mao + .34 * cab * rampa(z, 1.60, 1.56)), (.080, .056, .040))
+    mix(suj * (.12 * cab + .46 * mao + .34 * cab * rampa(z, 1.60, 1.56)) * TOM['sujo'], (.080, .056, .040))
     mix(fenda * .25, (.09, .055, .04))
 
     H1 = np.zeros((TAM, TAM), np.float32)
@@ -389,7 +392,7 @@ def pinta(o, bvh):
         return (np.clip(larga + b, 0, 1) * .9 + rampa(altura(q) - altura_cabelo(azimute(q)), -.16, .02) * .7 * (q[:, 2] > OZ + .01) + k * .2) * (q[:, 2] > 1.55)
     _, uv = sorteia(tris, 46000, ralo)
     pinga(pontos_, uv, sorte.uniform(.55, .95, len(uv)), sorte.uniform(.35, .85, len(uv)))
-    mix(np.clip(pontos_[ok], 0, 1) * .62, (.055, .040, .033))
+    mix(np.clip(pontos_[ok], 0, 1) * .62, TOM['ponto'])
     alto = H1[ok]
 
     # brilho: zona oleosa na testa e no nariz, lábio úmido, resto seco

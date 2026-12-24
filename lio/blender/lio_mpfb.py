@@ -308,8 +308,8 @@ def sobrancelhas(R, F, pele, so, firme):
     velho = np.abs(g[:, :, 0])
     g[:, :, 0] = s * (.0112 + (velho - a) * .0365 / (b - a))
     grossura = np.polyval(np.polyfit(x, g[:, 0, 2], 2), velho)         # curva do meio da sobrancelha do pacote
-    g[:, :, 2] = R.linha_sobrancelha(np.abs(g[:, :, 0])) + (g[:, :, 2] - grossura) * (1.15 - .55 * R.rampa(np.abs(g[:, :, 0]), .024, .046)) - .0022 * R.rampa(np.abs(g[:, :, 0]), .026, .048)
-    p, _ = filhos(g, 820, .009, 1.8 - 1.5 * R.rampa(np.abs(g[:, 0, 0]), .022, .046), .1)
+    g[:, :, 2] = R.linha_sobrancelha(np.abs(g[:, :, 0])) + (g[:, :, 2] - grossura) * (1.10 - .45 * R.rampa(np.abs(g[:, :, 0]), .024, .046)) - .0014 * R.rampa(np.abs(g[:, :, 0]), .026, .048)
+    p, _ = filhos(g, 1150, .009, 1.35 - .85 * R.rampa(np.abs(g[:, 0, 0]), .026, .047), .1)
     p = ondula(p, .0007)
     for i in range(len(p)):                                   # encosta na pele, visto de frente
         for j in range(p.shape[1]):
@@ -318,5 +318,5 @@ def sobrancelhas(R, F, pele, so, firme):
                 p[i, j] = h + n * (-.0008 if j == 0 else .0006 + .0011 * j / 4 * rnd.uniform(.5, 1.4))
     p, N = assenta(p, so, .0004, -.0008)
     for i in range(len(p)):
-        _fita(F, p[i], N[i], .00036 * rnd.uniform(.8, 1.2), .44 + rnd.gauss(0, .18), (rnd.random() < .20) * rnd.uniform(.4, .8), np.linspace(.45, 1, p.shape[1]), firme, (.7, 1.))
+        _fita(F, p[i], N[i], .00021 * rnd.uniform(.75, 1.25), .66 + rnd.gauss(0, .16), (rnd.random() < .26) * rnd.uniform(.35, .75), np.linspace(.72, 1, p.shape[1]), firme, (.7, 1.))
     print('wild_thick_eyebrow: %d fios' % len(p))

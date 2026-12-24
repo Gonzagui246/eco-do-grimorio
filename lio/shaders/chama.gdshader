@@ -5,6 +5,7 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabl
 uniform float vela = 0.0;      // 1 = chama de vela, 0 = labareda
 uniform float forca = 3.0;
 uniform float semente = 0.0;
+uniform vec3 pende = vec3(0.0);   // para onde a chama se inclina (mundo)
 
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p) {
@@ -21,7 +22,7 @@ void vertex() {
 	d = normalize(d + vec3(1e-5, 0.0, 0.0));
 	vec3 x = cross(vec3(0.0, 1.0, 0.0), d);
 	float ex = length(MODEL_MATRIX[0].xyz), ey = length(MODEL_MATRIX[1].xyz);
-	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(vec4(x * ex, 0.0), vec4(0.0, ey, 0.0, 0.0), vec4(d, 0.0), vec4(c, 1.0));
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(vec4(x * ex, 0.0), vec4(normalize(vec3(0.0, 1.0, 0.0) + pende) * ey, 0.0), vec4(d, 0.0), vec4(c, 1.0));
 }
 
 void fragment() {

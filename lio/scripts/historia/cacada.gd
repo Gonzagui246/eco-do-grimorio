@@ -84,10 +84,10 @@ func _talha() -> void:
 	var f := Vector3(sin(lio.rumo), 0, cos(lio.rumo))
 	var l := f.cross(Vector3.UP)
 	var p := lio.global_position
-	cena.plano(p + f * 1.35 + l * 0.95 + Vector3(0, 1.25, 0), p + f * 0.15 + Vector3(0, 1.10, 0), p + f * 1.10 + l * 0.55 + Vector3(0, 1.45, 0), p + f * 0.2 + Vector3(0, 1.12, 0), 5.6, 40, 36)
-	await cena.espera(1.0)
-	await cena.fala(cap.textos.pensamentos.talha[0], 0.2)
-	await cena.espera(1.4)
+	cena.plano(p + f * 1.35 + l * 0.95 + Vector3(0, 1.05, 0), p + f * 0.15 + Vector3(0, 0.92, 0), p + f * 1.10 + l * 0.55 + Vector3(0, 1.20, 0), p + f * 0.2 + Vector3(0, 0.95, 0), 5.0, 40, 36)
+	await cena.espera(0.7)
+	await cena.fala(cap.textos.pensamentos.talha[0], 0.0)      # ele fica ajoelhado 5,2 s: o corte vem antes de se levantar
+	await cena.espera(0.35)
 	lio.pegar_lanca(PecasLenha.criar("lanca"))
 	cena.termina()
 
@@ -361,20 +361,20 @@ func _noite(l: Dictionary) -> void:
 	# horas depois: brasa, frio e uma claridade que não é da fogueira
 	lio.sentar(false)
 	j.fogueira.forca = 0.22
-	lio.teleportar(l.cama - Vector3(0, 0.12, 0), deg_to_rad(-60))
+	lio.teleportar(l.cama - Vector3(0, 0.74, 0), deg_to_rad(-60))     # deitado, o corpo fica 82 cm acima dos pés: aqui a cama é no chão
 	lio.animador.tocar("acordar")
 	cap.acender_luz(Vector3(411.6, 2.4, -57.6))
 	cap.luz.forca = 0.0
 	cena.plano(l.cama + Vector3(0.95, 0.42, 0.95), Vector3(414.0, 1.75, -57.0), l.cama + Vector3(0.80, 0.50, 0.90), Vector3(413.2, 1.95, -57.2), 8.0, 56, 50)
 	tela.escurecer(0.0, 1.4)
-	await cena.espera(1.2)
-	cap.luz.acender(2.6)
+	await cena.espera(0.7)
+	cap.luz.acender(1.9)
 	Sons.tocar("luz_surge", cap.luz.position, -8.0)
-	await cena.espera(3.4)
-	await cena.fala(cap.textos.pensamentos.acordou_luz[0], 0.8)
+	await cena.espera(1.9)
+	await cena.fala(cap.textos.pensamentos.acordou_luz[0], 0.0)      # o gesto dura 6 s: corta antes de ele ficar em pé
 	cap.luz.forca = 1.0
-	tela.escurecer(1.0, 0.5)
-	await cena.espera(0.6)
+	tela.escurecer(1.0, 0.35)
+	await cena.espera(0.4)
 	lio.set_physics_process(true)
 	lio.cajado_visivel(true)
 	lio.teleportar(cap.no_chao(l.acampamento + Vector3(-4.2, 1.0, -0.2)), deg_to_rad(-120))

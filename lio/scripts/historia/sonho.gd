@@ -1,6 +1,6 @@
 ## O sonho que abre o Capítulo 1: a mãe corre com o Lio criança, esconde-o no oco do carvalho e volta para o fogo.
-## Esta cena não roda durante o jogo: ela é filmada quadro a quadro (blender/sonho/filma.sh), finalizada no
-## EffectCraft e tocada como vídeo. As legendas ficam no jogo, em textos/capitulo1.json.
+## A corrida da aldeia até aqui se joga (sonho_jogavel.gd). No jogo esta cena entra ao vivo, da chegada ao carvalho em diante:
+## no oco, o mouse olha em volta. Ela também pode ser filmada quadro a quadro (--sonho). Legendas em textos/capitulo1.json.
 class_name Sonho
 extends Node
 
@@ -10,7 +10,8 @@ const FOGO := Color(1.0, 0.54, 0.26)
 const HORA := {
 	"topo": Color(0.020, 0.030, 0.052), "horizonte": Color(0.21, 0.115, 0.075), "nevoa": Color(0.185, 0.105, 0.072), "fim": 32.0,
 	"astro": Color(0.42, 0.62, 1.0), "energia": 0.45, "ceu": Vector3(0.46, 0.62, 0.90), "longe": Vector3(0.026, 0.030, 0.040),
-	"vivo": Color(0.42, 0.48, 0.62), "vivo_e": 0.05, "saturacao": 0.86, "bancos": Color(0.25, 0.14, 0.09)}
+	"vivo": Color(0.42, 0.48, 0.62), "vivo_e": 0.05, "saturacao": 0.86, "bancos": Color(0.25, 0.14, 0.09),
+	"leve": 1.6, "satur_fora": 0.90, "vivo_fora": 0.05, "contraste": 1.06, "vinheta": 0.70}
 ## instante em que cada plano começa, e o fim
 const CORRE := 0.0
 const CHEGA := 5.6
@@ -30,6 +31,11 @@ var _olha: Vector3                                ## para onde o oco se abre
 var _vulto: MeshInstance3D
 var _sons := {}
 var _feito := {}
+var ao_vivo := false                              ## no jogo, e não filmando
+var acabou := false
+var _olhada := Vector2.ZERO                       ## para onde o jogador vira os olhos, dentro do oco
+var _apagadas: Array[Light3D] = []
+var _palpebras: ColorRect
 
 
 func _ready() -> void:
@@ -46,6 +52,8 @@ func _ready() -> void:
 	_mae = _figura("mae")
 	_menino = _figura("menino")
 	for l: Light3D in mundo.find_children("*", "OmniLight3D", true, false):
+		if l.shadow_enabled:
+			_apagadas.append(l)
 		l.shadow_enabled = false        # sombras de luz em volta custam seis desenhos da mata inteira
 	_incendio()
 	_vulto = _sombra()
@@ -61,8 +69,13 @@ func _ready() -> void:
 func _figura(nome: String) -> Node3D:
 	var f: Node3D = load(PASTA + nome + ".glb").instantiate()
 	add_child(f)
-	var a: AnimationPlayer = f.find_child("AnimationPlayer")
-	a.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	(f.find_child("AnimationPlayer") as AnimationPlayer).callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	vestir(f, nome == "mae")
+	return f
+
+
+## Materiais da mãe e do menino.
+static func vestir(f: Node3D, mae: bool) -> void:
 	for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):
 		m.layers |= Mundo.CAMADA_VIVA
 		m.extra_cull_margin = 3.0
@@ -73,17 +86,21 @@ func _figura(nome: String) -> Node3D:
 			if mat.resource_name == "SonhoPelo":
 				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 				mat.alpha_scissor_threshold = 0.45
+			elif mat.resource_name == "Rosto":         # o rosto dela se perde na sombra: ele não consegue lembrar
+				mat.metallic_specular = 0.08
+			elif mat.resource_name == "SonhoOlho":
+				if mae:
+					mat.albedo_color = Color(0.10, 0.10, 0.11)
 			elif mat.resource_name == "Pele":
-				if nome == "mae":                      # o rosto dela se perde na sombra: ele não consegue lembrar
-					mat.albedo_color *= Color(0.60, 0.60, 0.62)
+				if mae:
+					mat.albedo_color = Color(0.60, 0.60, 0.62)
 				mat.subsurf_scatter_enabled = true
 				mat.subsurf_scatter_strength = 0.08
 				mat.subsurf_scatter_skin_mode = true
-			elif mat.resource_name != "SonhoOlho":
+			else:
 				mat.rim_enabled = true
 				mat.rim = 0.35
 				mat.rim_tint = 0.6
-	return f
 
 
 ## Clarões entre as árvores, brasas no ar e luzes baixas que recortam as figuras.
@@ -127,7 +144,7 @@ func _incendio() -> void:
 		mat.distance_fade_max_distance = 2.6
 		add_child(brasas)
 	# contraluz quente e recorte frio na clareira do carvalho
-	for l: Array in [[_arvore + _olha * 5.5 + Vector3(-0.8, 2.6, -2.2), FOGO, 4.5, 9.0], [_arvore + _olha * 3.0 + Vector3(1.6, 2.4, 2.4), Color(0.45, 0.58, 1.0), 0.12, 6.0]]:
+	for l: Array in [[_arvore + _olha * 5.5 + Vector3(-0.8, 2.6, -2.2), FOGO, 4.5, 9.0], [_arvore + _olha * 3.0 + Vector3(1.6, 2.4, 2.4), Color(0.66, 0.72, 0.95), 0.07, 6.0]]:
 		var o := SpotLight3D.new()
 		o.position = l[0]
 		o.basis = Basis.looking_at(_arvore + _olha * 1.3 + Vector3(0, 0.8, 0) - l[0])
@@ -201,7 +218,50 @@ func _process(dt: float) -> void:
 	_t += dt
 	_quadro()
 	if _t >= _fim:
-		get_tree().quit()
+		if not ao_vivo:
+			get_tree().quit()
+		acabou = true
+		set_process(false)
+
+
+func instante() -> float:
+	return _t
+
+
+## Devolve o que a cena mexeu no mundo.
+func desfaz() -> void:
+	for l in _apagadas:
+		if is_instance_valid(l):
+			l.shadow_enabled = true
+	mundo.lio.visible = true
+	for n: String in _sons:
+		_sons[n].stop()
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if ao_vivo and e is InputEventMouseMotion:
+		_vira_olhos(-e.screen_relative.x * 0.0014, -e.screen_relative.y * 0.0014)
+
+
+func _vira_olhos(h: float, v: float) -> void:
+	_olhada = Vector2(clampf(_olhada.x + h, -0.50, 0.50), clampf(_olhada.y + v, -0.26, 0.24))
+
+
+## Os olhos dele se fechando: duas pálpebras escuras que se encontram.
+func _pisca(k: float) -> void:
+	if not _palpebras:
+		var c := CanvasLayer.new()
+		c.layer = 1
+		add_child(c)
+		_palpebras = ColorRect.new()
+		_palpebras.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_palpebras.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var s := ShaderMaterial.new()
+		s.shader = Shader.new()
+		s.shader.code = "shader_type canvas_item; uniform float k; void fragment(){ float x=(UV.x-0.5)*2.0; float m=(1.0-k)*(0.62-0.20*x*x); float d=abs(UV.y-0.5-0.05*k); COLOR=vec4(0.0,0.0,0.0,smoothstep(m-0.10*(0.3+k),m+0.02,d)*smoothstep(0.0,0.08,k)); }"
+		_palpebras.material = s
+		c.add_child(_palpebras)
+	(_palpebras.material as ShaderMaterial).set_shader_parameter("k", k)
 
 
 func trecho(de: float, ate: float) -> void:
@@ -228,6 +288,12 @@ func _olhar(p: Vector3, alvo: Vector3, campo: float, tremor: float) -> void:
 	cam.rotate_object_local(Vector3.RIGHT, a.get_noise_1d(_t * 1.6) * tremor)
 	cam.rotate_object_local(Vector3.UP, a.get_noise_1d(_t * 1.3 + 50.0) * tremor)
 	cam.rotate_object_local(Vector3.FORWARD, a.get_noise_1d(_t * 0.9 + 90.0) * tremor * 0.7)
+	if ao_vivo and _t > OCO:
+		var o := Input.get_vector("olhar_esq", "olhar_dir", "olhar_cima", "olhar_baixo") * get_process_delta_time()
+		_vira_olhos(-o.x * 1.3, -o.y * 0.9)
+		_olhada *= exp(-0.35 * get_process_delta_time())            # os olhos voltam sozinhos para a abertura
+		cam.global_rotate(Vector3.UP, _olhada.x)
+		cam.rotate_object_local(Vector3.RIGHT, _olhada.y)
 
 
 func _quadro() -> void:
@@ -295,6 +361,8 @@ func _sozinho(s: float) -> void:
 	var q := (s - 4.2) / 1.9
 	_vulto.visible = q > 0.0 and q < 1.0
 	var lado := _olha.cross(Vector3.UP)
+	if ao_vivo:
+		_pisca(smoothstep(6.3, 8.0, s))
 	_vulto.position = _arvore + _olha * 2.3 + lado * lerpf(-4.6, 4.6, q) + Vector3(0, 0.92 + 0.07 * sin(q * 20.0), 0)
 
 

@@ -451,9 +451,88 @@ def fuga_mae(f):
     return CORRIDA(dict(c, mao=direita))(f)
 
 
+# ---------------------------------------------------------------- a parte jogável do sonho
+def chama_mae(f):
+    """Virada para o menino, curvada, a mão estendida: vem."""
+    s, r = math.sin(G.PI2 * f), math.sin(G.PI2 * 3 * f)
+    p = G.Pose()
+    p.quadril = V((.012 * s, .03, -.075 + .005 * r))
+    p.poe('Hips', G.rot(G.X, 7))
+    p.tronco(19 + 1.4 * r, 2 * s, -7)
+    p.cabeca(-15 - 1.2 * r, 5, 0)
+    p.perna('Left', V((.02, -.20, 0)), 0, 8)
+    p.perna('Right', V((-.03, .24, 0)), 34, 14)
+    puxa = max(0, math.sin(G.PI2 * 2 * f))                     # os dedos chamam
+    mao_em(p, 'Left', V((.15, -.60 + .035 * puxa, .90 + .012 * r)), (-.05, -1, .02 + .25 * puxa), (-.25, .1, 1), (.7, .4, -.6), (8 + 26 * puxa, 10 + 26 * puxa, 8 + 16 * puxa), 6)
+    mao_em(p, 'Right', p.p['UpperChest'] + V((.02, -.21, -.10 + .006 * r)), (.8, -.15, .5), (.1, 1, -.1), (-.7, .1, -.8), (50, 60, 40), 25)
+    return p.fecha()
+
+
+def abriga_mae(f):
+    """Ajoelhada atrás do poço, o braço em volta do menino, espiando por cima."""
+    s, r = math.sin(G.PI2 * f), math.sin(G.PI2 * 3 * f)
+    p = G.Pose()
+    p.quadril = V((0, .03, -.40 + .004 * r))
+    p.poe('Hips', G.rot(G.X, 9))
+    p.tronco(24 + 1.3 * r, 0, -8)
+    p.cabeca(-20 - r, 8 + 9 * s, 0)
+    p.perna('Left', V((-.01, -.14, 0)), 0, 8)
+    p.perna('Right', V((.02, .26, 0)), 58, 8)
+    mao_em(p, 'Left', V((.31, -.33, .60 + .004 * r)), (-.55, -.75, -.25), (-.7, .35, -.6), (.8, .2, -.6), (22, 26, 16), 14)
+    mao_em(p, 'Right', V((-.20, -.44, .74 + .004 * r)), (.1, -.95, .15), (.1, -.1, -1), (-.8, .2, -.7), (14, 18, 12), 10)
+    return p.fecha()
+
+
+def parado_menino(f):
+    """Parado, sem fôlego, as mãos agarradas no cachecol, olhando em volta."""
+    s, r = math.sin(G.PI2 * f), math.sin(G.PI2 * 4 * f)
+    p = G.Pose()
+    p.quadril = V((.006 * s, .01, -.022 + .004 * r))
+    p.poe('Hips', G.rot(G.X, 3))
+    p.tronco(8 + 2.2 * r, 0, 5 * s)
+    p.cabeca(-9 - 1.5 * r, 24 * math.sin(G.PI2 * f + .6), 3 * s)
+    p.perna('Left', V((.006, -.05, 0)), 0, 10)
+    p.perna('Right', V((-.006, .045, 0)), 4, 14)
+    p.fk('UpperChest')
+    for l, sg in (('Left', 1), ('Right', -1)):
+        mao_em(p, l, p.p['UpperChest'] + V((.045 * sg, -.115 - .004 * r, .035 + .006 * r)), (-.55 * sg, -.25, .75), (-.35 * sg, .9, .1), (.7 * sg, -.1, -.8), (46, 54, 36), 22)
+    return p.fecha()
+
+
+def encolhe_menino(f):
+    """De cócoras, a cabeça entre os braços."""
+    s, r = math.sin(G.PI2 * f), math.sin(G.PI2 * 4 * f)
+    p = G.Pose()
+    p.quadril = V((.004 * s, .075, -.265 + .003 * r))
+    p.poe('Hips', G.rot(G.X, 16))
+    p.tronco(40 + 1.8 * r, 0, 2 * s)
+    p.cabeca(-6 - 2 * r, 7 * s, 0)
+    p.perna('Left', V((.030, -.045, 0)), 20, 16)
+    p.perna('Right', V((-.030, .020, 0)), 34, 16)
+    p.fk('Head')
+    for l, sg in (('Left', 1), ('Right', -1)):
+        mao_em(p, l, p.p['Head'] + p.g['Head'] @ V((.092 * sg, -.015, .050)), (-.25 * sg, -.25, .95), (-.95 * sg, 0, -.2), (.85 * sg, -.45, -.5), (16, 22, 14), 10)
+    return p.fecha()
+
+
+def livre_menino(ciclo, forca):
+    """Andar ou correr com os dois braços soltos."""
+    corre = forca > .5
+    c = dict(ciclo=ciclo, apoio=.42 if corre else .60, altura=.13 if corre else .055, sai=50 if corre else 34, bate=4 if corre else 10, agacha=.035 if corre else .016,
+             sobe=-.020 if corre else .008, ginga=.010, giro_q=8, giro_t=8, cai=3, inclina=15 if corre else 5, curva=3, fecha=.05 if corre else .03,
+             braco=(2, 40 if corre else 20), abre=17, cotovelo=78 if corre else 34, olha=4)
+    if corre:
+        c['pico'] = .20
+
+    def direita(p, f):
+        b = -math.cos(G.PI2 * (f + .46))
+        p.braco_solto('Right', c['braco'][0] + c['braco'][1] * b, c['abre'], c['cotovelo'])
+    return CORRIDA(dict(c, mao=direita))
+
+
 ACOES = {
-    'mae': {'correr_mao': (corrida_mae, .74, True), 'despedida': (despedida, SEGUNDOS, False), 'correr': (fuga_mae, .72, True)},
-    'menino': {'correr_mao': (corrida_menino, .37, True)},
+    'mae': {'correr_mao': (corrida_mae, .74, True), 'despedida': (despedida, SEGUNDOS, False), 'correr': (fuga_mae, .72, True), 'chama': (chama_mae, 3.0, True), 'abriga': (abriga_mae, 3.2, True)},
+    'menino': {'correr_mao': (corrida_menino, .37, True), 'correr': (livre_menino(1.0, 1.), .36, True), 'andar': (livre_menino(.70, .3), .60, True), 'parado': (parado_menino, 3.2, True), 'encolhe': (encolhe_menino, 3.2, True)},
 }
 
 
@@ -461,6 +540,13 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     pecas = veste_mae() if QUEM == 'mae' else veste_menino()
     pecas += L.olhos({'Olho': olho()})
+    if QUEM == 'mae':                                          # ele nunca lembra do rosto dela: a cabeça é outra matéria, quase sem luz
+        corpo = next(o for o in pecas if o.data.materials[0].name == 'Pele')
+        rosto = L.copia(corpo, 'Rosto', liso('Rosto', (.030, .021, .017), .95))
+        z = A['Neck'].z + .03
+        L.apara(rosto, lambda c: c.z < z)
+        L.apara(corpo, lambda c: c.z >= z)
+        pecas.append(rosto)
     a = bpy.data.armatures.new('Esqueleto')
     arm = bpy.data.objects.new('Esqueleto', a)
     bpy.context.scene.collection.objects.link(arm)

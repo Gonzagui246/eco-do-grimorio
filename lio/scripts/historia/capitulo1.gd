@@ -78,6 +78,8 @@ func _salvar(e: Etapa) -> void:
 func jogar(desde: int) -> void:
 	for e in range(desde, Etapa.FIM):
 		_salvar(e as Etapa)
+		if e == Etapa.LAREIRA or e == Etapa.DESCANSO:
+			mundo.preparar("sonho")
 		examinaveis(_coisas.keys() if e >= Etapa.MANHA and e <= Etapa.PARTIDA else [])
 		if e > Etapa.TREINO:
 			for g: String in combate.liberado:
@@ -219,27 +221,44 @@ func examinaveis(nomes: Array) -> void:
 		_coisas[n].ativo = n in nomes and n in FIXAS
 
 
-## O filme do sonho com as legendas no tempo certo; depois o Lio acorda de uma vez.
+## A fuga pela aldeia se joga; no oco do carvalho se vê pelos olhos do menino. Depois o Lio acorda de uma vez.
 func _sonho() -> void:
 	cena.comeca()
 	tela.escurecer(1.0, 0.0)
 	Sons.ate(_vento, -60.0, 0.1)
+	await SonhoJogavel.tocar(self)
+	mundo.voltar_para_casa()
+	mundo.largar("sonho")
 	mundo.atmosfera.mudar("noite")
 	mundo.casa.forca_fogo = 0.42
 	mundo.arredores.limite_z = -INF
 	mundo.arredores.acender_velho(false)
 	mundo.arredores.acender_lampiao(true)
 	lio.camera.cam.make_current()
-	if ResourceLoader.exists(FILMES + "sonho.ogv"):
-		var filme := tela.filme(FILMES + "sonho.ogv")
-		var falas: Array = textos.sonho.duplicate()
-		while filme.is_playing() and not cena.pulou:
-			if falas and filme.stream_position >= falas[0][0]:
-				var f: Array = falas.pop_front()
-				tela.legenda(f[2], f[1])
-			await get_tree().process_frame
-		tela.fechar_filme()
+	await _no_oco()
 	await _acorda()
+
+
+## A chegada ao carvalho e o oco, ao vivo: dá para olhar em volta, mas não para sair.
+func _no_oco() -> void:
+	var s := Sonho.new()
+	s.mundo = mundo
+	s.ao_vivo = true
+	s.trecho(Sonho.CHEGA, Sonho.FIM)
+	mundo.add_child(s)
+	var falas: Array = textos.sonho.duplicate()
+	tela.escurecer(0.0, 0.8)
+	cena.pulou = false
+	while not s.acabou and not cena.pulou:
+		if falas and s.instante() >= falas[0][0]:
+			var f: Array = falas.pop_front()
+			tela.legenda(f[2], f[1])
+		await get_tree().process_frame
+	tela.escurecer(1.0, 0.0)
+	s.desfaz()
+	s.queue_free()
+	mundo.atmosfera.mudar("noite")
+	lio.camera.cam.make_current()
 
 
 func _acorda() -> void:
