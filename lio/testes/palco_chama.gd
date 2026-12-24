@@ -78,8 +78,7 @@ func _ready() -> void:
 		Engine.max_fps = 0
 		await get_tree().create_timer(2.0).timeout
 		if not OS.has_environment("CRU"):
-			var prepara := PreparaConjuracoes.new()
-			add_child(prepara)
+			var prepara := PreparaConjuracoes.criar(self, _lio)
 			await prepara.pronto
 			await get_tree().create_timer(1.0).timeout
 		_toca.play(_qual)

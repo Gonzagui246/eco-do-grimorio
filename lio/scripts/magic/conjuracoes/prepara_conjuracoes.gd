@@ -12,7 +12,15 @@ const FOLHAS := ["mao", "voo", "estouro", "poeira"]
 static var _guarda := {}                ## recursos vivos: sem quem os segure, o Godot os joga fora ao fim de cada feitiço
 static var _feito := -1                 ## qualidade já preparada
 
+var lio: PlayerController               ## de quem se copia o corpo que vira o mago de luz
 var _centro := Node3D.new()
+
+
+static func criar(pai: Node, quem: PlayerController) -> PreparaConjuracoes:
+	var p := PreparaConjuracoes.new()
+	p.lio = quem
+	pai.add_child(p)
+	return p
 
 
 static func precisa() -> bool:
@@ -74,11 +82,33 @@ func _prepara() -> void:
 	await _passa(2)
 	VozGrito.criar(_centro, Vector3.UP * 1.4, 0.0, Vector3.BACK)
 	await _espera(0.5)
+	_mago()
+	await _passa(3)
 	MagoSobe.criar(_centro, _centro, MagoSobe.SOLTA - 0.1)
 	await _espera(0.6)
 	_feito = qual
 	pronto.emit()
 	queue_free()
+
+
+## O corpo de luz e a luz que cobre o Lio, já visíveis: escondidos, a placa só os conheceria na hora de virar.
+func _mago() -> void:
+	var g := GiganteLuz.new()
+	_centro.add_child(g)
+	g.montar(lio, 1.0, true)
+	g.surge = 1.0
+	g.abre = 1.0
+	var corpo: Node3D = lio.visual.get_node("CharacterModel").duplicate()
+	_centro.add_child(corpo)
+	var aura := ShaderMaterial.new()
+	aura.shader = load("res://shaders/mago_luz.gdshader")
+	aura.set_shader_parameter("cor", GiganteLuz.COR)
+	aura.set_shader_parameter("aura", 1.0)
+	aura.set_shader_parameter("forca", 1.0)
+	aura.set_shader_parameter("ruido", GiganteLuz._ruido())
+	_guarda["mago"] = [aura, load("res://assets/characters/luz/mago_luz.glb"), load("res://shaders/pena_luz.gdshader")]
+	for m: MeshInstance3D in corpo.find_children("*", "MeshInstance3D", true, false):
+		m.material_overlay = aura
 
 
 ## Lê os arquivos em segundo plano, sem parar a tela.

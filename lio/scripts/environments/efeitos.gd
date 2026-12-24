@@ -85,9 +85,7 @@ static func uma_vez(pai: Node, g: GPUParticles3D, dura: float) -> void:
 	g.local_coords = false
 	pai.add_child(g)
 	g.emitting = true
-	pai.get_tree().create_timer(dura, false).timeout.connect(func() -> void:
-		if is_instance_valid(g):
-			g.queue_free())
+	pai.get_tree().create_timer(dura, false).timeout.connect(g.queue_free)
 
 
 static var _bolas := {}
