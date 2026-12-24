@@ -9,7 +9,7 @@ var _sombras: Array[Caminhante] = []
 
 func montar() -> void:
 	super()
-	for b: Node3D in mundo.jornada.bonecos:
+	for b: Node3D in mundo.regiao.bonecos:
 		b.global_position.y -= 60.0
 	for p: Vector3 in CERCO:
 		var c := Caminhante.new()

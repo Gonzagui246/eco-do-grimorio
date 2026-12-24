@@ -20,7 +20,7 @@ var _malhas: Array[Node]
 
 func montar() -> void:
 	_lio = mundo.lio
-	_chao = mundo.jornada.lugares.patio + Vector3(0, 0.02, -2.0)
+	_chao = mundo.regiao.lugares.patio + Vector3(0, 0.02, -2.0)
 	_lio.controlavel = false
 	_lio.cajado_visivel(false)
 	_lio.teleportar(_chao, 0.0)

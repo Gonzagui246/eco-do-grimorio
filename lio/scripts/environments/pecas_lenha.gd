@@ -2,7 +2,7 @@
 class_name PecasLenha
 extends RefCounted
 
-const MODELOS := ["res://assets/environments/lenha/lenha.glb", "res://assets/environments/comida/comida.glb", "res://assets/environments/achados/achados.glb"]
+const MODELOS := ["res://assets/environments/lenha/lenha.glb", "res://assets/environments/comida/comida.glb", "res://assets/environments/achados/achados.glb", "res://assets/environments/achados/artefatos.glb"]
 const TEXTURAS := "res://assets/environments/texturas/"
 ## Textura, tinta (acima de 1 clareia) e, se for outra que não "cor", a imagem de cor.
 const MATERIAIS := {"casca": ["pine_bark_1k", Color(0.62, 0.55, 0.50)], "viga": ["rough_wood_2k", Color(1.0, 0.80, 0.56)], "wooden_axe": ["ph_wooden_axe", Color(0.85, 0.82, 0.80)],
@@ -17,7 +17,7 @@ static var _malhas := {}
 
 
 ## Nova peça: "metade_a", "metade_b", "bracada", "machado", "lampiao", "caldeirao", "tabua", "raizes", "tigela", "tigela_cheia", "colher", "faca",
-## "vela", "folha", "embrulho", "retrato", "diario", "galho", "lanca" ou "gravetos".
+## "vela", "folha", "embrulho", "retrato", "diario", "galho", "lanca", "gravetos", "boneca" ou "cachimbo".
 static func criar(nome: String) -> MeshInstance3D:
 	if _malhas.is_empty():
 		for modelo: String in MODELOS:

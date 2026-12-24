@@ -79,7 +79,7 @@ func _lance(runa: String, botoes: String) -> void:
 		await get_tree().physics_frame
 	print("LANCE %s:%s %.2f" % [runa, botoes, _quadro / 30.0])
 	if magia:
-		combate.magia.pedir("leve" if botoes[0] == "F" else "pesado")
+		combate.magia.pedir(Poderes.da_arma(combate.arma)["feitico" if botoes[0] == "F" else "sopro"])
 	else:
 		for b in botoes:
 			var g := combate._golpe

@@ -53,7 +53,7 @@ func _ready() -> void:
 		lio.camera.yaw = 0.30
 		lio.camera.pitch = deg_to_rad(-6)
 		await get_tree().create_timer(0.5, false).timeout
-		lio.get_node("CombatComponent").magia.pedir("pesado")
+		lio.get_node("CombatComponent").magia.pedir()
 	else:
 		lio.animador.tocar("chama")
 		var visual: Node3D = lio.get_node("VisualRoot")

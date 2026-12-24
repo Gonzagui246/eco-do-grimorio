@@ -1,5 +1,5 @@
 ## Teclas do jogo, num lugar só. Teclado + mouse e controle.
-## No controle, R1 e R2 são os golpes; com L1 seguro (`segura_magia`) eles viram os dois feitiços da arma que está na mão.
+## No controle, R1 e R2 são os golpes; com L1 seguro (`segura_magia`) eles viram o Feitiço da arma que está na mão.
 class_name Controles
 extends RefCounted
 
@@ -14,7 +14,6 @@ const TECLAS := {
 	"interagir": [KEY_E],
 	"golpe_forte": [KEY_Q],
 	"feitico": [KEY_F],
-	"feitico_pesado": [KEY_G],
 	"especial": [KEY_X],
 	"arma_cajado": [KEY_1],
 	"arma_maos": [KEY_2],
@@ -80,8 +79,7 @@ const NA_PAUSA := [
 	["Encarar", "botão direito", "L2"],
 	["Golpe rápido", "botão esquerdo", "R1"],
 	["Golpe forte", "Q ou botão do meio", "R2"],
-	["Feitiço leve", "F", "L1 + R1"],
-	["Feitiço pesado", "G", "L1 + R2"],
+	["Feitiço, do cajado ou das mãos", "F", "L1 + R1"],
 	["Puxar o cajado", "1", "direcional para a direita"],
 	["Guardar o cajado, mãos livres", "2", "direcional para a esquerda"],
 	["Trocar a runa", "roda do mouse", "direcional para cima"],

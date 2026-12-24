@@ -27,6 +27,21 @@ const CENAS := {
 	"passo": [4.5, "cajado", "chama", "sombra:passo", [0.25, 0.52], 14, 1],
 	"guarda": [3.2, "cajado", "chama", "", [0.9], 16, 1],
 	"guarda_maos": [3.0, "maos", "", "", [0.9], 16, 1],
+	"mago1": [4.5, "cajado", "chama", "mago", [0.55, 1.05, 1.7, 2.8], 28, 1],
+	"mago2": [4.5, "cajado", "chama", "mago", [1.05, 2.8], 28, 2],
+	"mago3": [4.5, "cajado", "chama", "mago", [0.55, 1.05, 1.7, 3.2], 28, 3],
+	"juizo1": [6.0, "cajado", "chama", "juizo", [0.75, 1.02, 1.3], 24, 1],
+	"juizo2": [6.0, "cajado", "chama", "juizo", [1.10, 1.5], 24, 2],
+	"juizo3": [6.0, "cajado", "chama", "juizo", [0.75, 1.02, 1.3, 1.8], 24, 3],
+	"combo2": [1.7, "cajado", "chama", "LLP", [1.30, 1.46, 1.62], 40, 2],
+	"combo3": [1.7, "cajado", "chama", "LPP", [1.95, 2.15, 2.4], 50, 3],
+	"combo_maos2": [1.5, "maos", "chama", "LLP", [0.95, 1.10], 40, 2],
+	"combo_maos3": [1.5, "maos", "chama", "LPP", [0.90, 1.05, 1.3], 50, 3],
+	"corpo1": [3.0, "maos", "chama", "", [0.9], 150, 1],
+	"corpo2": [3.0, "maos", "chama", "", [0.9], 150, 2],
+	"corpo3": [3.0, "maos", "chama", "", [0.9], 150, 3],
+	"madeira1": [3.0, "cajado", "chama", "", [0.9], 150, 1],
+	"madeira3": [3.0, "cajado", "chama", "", [0.9], 205, 3],
 	"morte": [2.0, "cajado", "chama", "morte", [1.6, 2.1], 20, 1],
 }
 ## Cada feitiço vira três cenas: rajada1, rajada2, rajada3... com [distância, instantes, giro].
@@ -77,6 +92,8 @@ func _ready() -> void:
 		if nome.begins_with("desfile"):
 			await _desfile(nome)
 			continue
+		if not is_instance_valid(c):          # a cena de antes o desfez
+			c = _monstro("caminhante")
 		await _cena(nome, c)
 	get_tree().quit()
 
@@ -162,10 +179,12 @@ func _cena(nome: String, c: Caminhante) -> void:
 	else:
 		var f := nome.left(-1)
 		var ficha: Dictionary = Poderes.FEITICOS[f]
-		x = [FEITICOS[f][0], "maos" if ficha.arma == "maos" else "cajado", "" if ficha.arma == "maos" else ficha.arma, "F" if ficha.peso == "leve" else "G", FEITICOS[f][1], FEITICOS[f][2], int(nome.right(1))]
+		x = [FEITICOS[f][0], "maos" if ficha.arma == "maos" else "cajado", "" if ficha.arma == "maos" else ficha.arma, "G" if f in [Poderes.MAOS.sopro] + Poderes.FICHAS.values().map(func(r: Dictionary) -> String: return r.sopro) else "F", FEITICOS[f][1], FEITICOS[f][2], int(nome.right(1))]
 	Progresso.poder = x[2]
 	for f: String in Poderes.FEITICOS:
 		Progresso.niveis[f] = x[6]
+	for a: String in Poderes.PRECO:
+		Progresso.niveis[a] = x[6]
 	Progresso.mudou.emit()
 	c.vida = c.ficha.vida * 0.8
 	c._larga()
@@ -194,6 +213,16 @@ func _cena(nome: String, c: Caminhante) -> void:
 		await get_tree().physics_frame
 	c.global_position = lio.global_position + Vector3(-0.1, 0.05, -1).normalized() * x[0]
 	var botoes: String = x[3]
+	if botoes in ["mago", "juizo"]:
+		combate.especial.carga = 100.0
+		combate.especial.pedir()
+	if botoes == "juizo":
+		while combate.especial.fase != EspecialLuz.F.GIGANTE or not lio.estados.livre():
+			await get_tree().physics_frame
+		await get_tree().create_timer(1.4, false).timeout
+		combate.magia.pedir()
+	if botoes in ["mago", "juizo"]:
+		botoes = ""
 	if botoes == "morte":
 		c.levar_golpe("golpe_3", lio.global_position, 9999, {})
 	elif botoes.begins_with("sombra:"):
@@ -219,6 +248,7 @@ func _cena(nome: String, c: Caminhante) -> void:
 		_desenha(false)
 		print("foto ", nome, " ", quando, "  %.1f s de relógio" % (Time.get_ticks_msec() / 1000.0))
 	await get_tree().create_timer(1.0, false).timeout
+	combate.especial.cancelar()
 
 
 ## Uma luta coreografada, para gravar com --write-movie. FILME=chama:LLP,maos:LL1L,peso:G2...  Cada lance é runa (ou "maos"):botões; F2 = feitiço leve no nível 2.
@@ -272,16 +302,13 @@ func _filme(c: Caminhante, lances: PackedStringArray) -> void:
 func _caderno(nome: String) -> void:
 	if OS.has_environment("XP"):
 		Progresso.experiencia = int(OS.get_environment("XP"))
-		Progresso.golpes = {"giro": true, "ascende": true, "m_sobe": true}
-		for f: String in Poderes.FEITICOS:
-			Progresso.niveis[f] = 1 + hash(f) % 3
+		Progresso.niveis = {"cajado": 2, "maos": 1}
 	mundo._abrir_caderno()
 	await get_tree().process_frame
-	mundo.caderno._abrir_aba(nome.trim_prefix("caderno_"))
-	if nome == "caderno_cajado":
-		mundo.caderno._nos["LPP"].grab_focus()
-	elif nome == "caderno_maos":
-		mundo.caderno._nos["explosao"].grab_focus()
+	var qual := nome.trim_prefix("caderno_")
+	mundo.caderno._abrir_aba("poder" if qual in ["cajado", "maos"] else qual)
+	if qual in ["cajado", "maos"]:
+		mundo.caderno._nos[qual].grab_focus()
 	for i in 30:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
@@ -297,7 +324,7 @@ const BOTAO := {"L": "golpe", "P": "golpe_forte", "1": "arma_cajado", "2": "arma
 func _aperta(s: String) -> void:
 	for i in s.length():
 		if s[i] in ["F", "G"]:
-			combate.magia.pedir("leve" if s[i] == "F" else "pesado")
+			combate.magia.pedir(Poderes.da_arma(combate.arma)["feitico" if s[i] == "F" else "sopro"])
 			await get_tree().create_timer(0.1, false).timeout
 			continue
 		var g := combate._golpe

@@ -16,7 +16,7 @@ Pedido do Guilherme em 24/12/2026. O que ele definiu está marcado; o resto é p
 
 | O que se acha | Onde | Para quê |
 | --- | --- | --- |
-| Experiência | lutas e baús | aprender golpes e melhorar feitiços, no caderno (já existe) |
+| Experiência | lutas e baús | subir o nível do cajado, das mãos e do Mago de Luz, no caderno (já existe) |
 | Moedas das sete aldeias | baús e gavetas das casas mortas, a partir do Capítulo 2 | comprar do mercador |
 | Cinza de sombra | criaturas vencidas (já existe, ainda sem uso) | reforçar um equipamento |
 | Poção de cura | baús e mercador | cura forte, no frasco verde do cinto; a erva seca continua sendo a cura pequena |
@@ -92,7 +92,7 @@ Números de hoje, lidos no jogo em 24/12, e a proposta. Tudo a conferir com o ro
 - O jogo já aperta mais quem domina a luta e alivia quem sofre (`diretor.gd`); isso continua.
 
 **Dois desequilíbrios de hoje, a corrigir junto com os baús**
-- **Experiência:** o Capítulo 1 dá 1.145 (925 nas lutas, 220 nos baús) e todos os combos juntos custam 1.220. Quase tudo se compra logo no primeiro capítulo. Proposta: os dois ou três primeiros continuam baratos e o conjunto passa a custar perto de 3.600, para o capítulo render cerca de um terço deles.
+- **Experiência:** o Capítulo 1 dá cerca de 1.150 (lutas e baús). Desde 24/12 ela sobe o nível das armas: 300 para o nível 2 e 900 para o 3, no cajado e nas mãos. No fim do capítulo dá para ter os dois no nível 2 e metade do caminho do 3. **O mercador** fortalece as runas com cinza de sombra: 25 e depois 70.
 - **Cura:** caem ou se acham umas 15 ervas para 12 criaturas. Proposta: erva cura pouco, com limite de 5 no bolso; a poção enche a vida, com limite de 2, e só vem de baú e do mercador.
 
 ## No Capítulo 1

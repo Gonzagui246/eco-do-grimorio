@@ -90,6 +90,14 @@ func abrir(titulo: String, sub: String, opcoes: Dictionary, com_controles := fal
 		onde.add_child(b)
 		if not primeiro:
 			primeiro = b
+	if colunas > 1:                         # as setas andam pela grade; sozinho, o Godot escolhe o botão mais perto e erra a linha
+		var n := onde.get_child_count()
+		for i in n:
+			var b: Button = onde.get_child(i)
+			b.focus_neighbor_right = b.get_path_to(onde.get_child(i + 1 if i % colunas < colunas - 1 and i + 1 < n else i))
+			b.focus_neighbor_left = b.get_path_to(onde.get_child(i - 1 if i % colunas > 0 else i))
+			b.focus_neighbor_bottom = b.get_path_to(onde.get_child(i + colunas if i + colunas < n else i))
+			b.focus_neighbor_top = b.get_path_to(onde.get_child(i - colunas if i >= colunas else i))
 	show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	primeiro.grab_focus()

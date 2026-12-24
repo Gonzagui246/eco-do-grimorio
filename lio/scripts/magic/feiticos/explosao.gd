@@ -30,8 +30,8 @@ static func _onda(m: MagicComponent, nivel: int, vez: int) -> void:
 	var lio := m.lio
 	var pai: Node3D = lio.get_parent()
 	var p := lio.global_position
-	var raio: float = [4.2, 5.6, 7.4][vez]
-	var l: float = [1.0, 1.35, 1.8][vez]
+	var raio: float = [3.6, 4.7, 6.0][vez]
+	var l: float = [0.85, 1.10, 1.40][vez]
 	var alto := Transform3D(Basis(), p + Vector3.UP * 1.05)
 	Feitico.roda(pai, alto, Vector2(0.4, raio), 1.05 * l, "maos", 0.84 + 0.10 * vez, Feitico.quantas(nivel), {"inclina": 24.0})
 	Feitico.roda(pai, Transform3D(Basis(), p + Vector3.UP * 0.25), Vector2(0.5, raio * 1.12), 0.85 * l, "maos", 0.74, 3, {"inclina": 3.0, "deita": 0.9})
@@ -53,4 +53,4 @@ static func _onda(m: MagicComponent, nivel: int, vez: int) -> void:
 	Sons.tocar("chao_bate", p, 0.0, 0.8)
 	lio.camera.tremer(0.07 + 0.025 * vez)
 	lio.camera.empurrar(-0.18)
-	Feitico.ferir(m, "explosao", p, raio, 34.0 * Feitico.por(Feitico.DANO, nivel) / (1.0 + 0.4 * (nivel - 1)), {"postura": 2.6, "empurra": 6.5, "ergue": 4.0 if vez == nivel - 1 else 1.2})
+	Feitico.ferir(m, "explosao", p, raio, 28.0 * Feitico.por(Feitico.DANO, nivel) / (1.0 + 0.4 * (nivel - 1)), {"postura": 2.6, "empurra": 6.5, "ergue": 4.0 if vez == nivel - 1 else 1.2})

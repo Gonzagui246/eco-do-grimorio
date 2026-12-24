@@ -153,7 +153,7 @@ func _magia(nome: String) -> void:
 	await _poe(m[1], m[0], m[2])
 	_segue = _do_jogo.bind(m[2])
 	combate.magia.recargas.clear()
-	await _roda(0.4, combate.magia.pedir.bind("pesado"))
+	await _roda(0.4, combate.magia.pedir)
 
 
 # ---------- peças ----------

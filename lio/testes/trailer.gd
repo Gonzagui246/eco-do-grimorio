@@ -277,7 +277,7 @@ func _arma(qual: String, runa := "chama", nivel := 3) -> void:
 func _aperta(s: String) -> void:
 	for i in s.length():
 		if s[i] in ["F", "G"]:
-			combate.magia.pedir("leve" if s[i] == "F" else "pesado")
+			combate.magia.pedir(Poderes.da_arma(combate.arma)["feitico" if s[i] == "F" else "sopro"])
 			return
 		var g := combate._golpe
 		var b: String = "golpe" if s[i] == "L" else "golpe_forte"

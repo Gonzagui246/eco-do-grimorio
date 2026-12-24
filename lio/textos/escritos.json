@@ -675,5 +675,81 @@
     ]
    }
   ]
+ },
+ "folha_subida": {
+  "nome": "O papel do mirante",
+  "tipo": "folha",
+  "dono": "menina",
+  "paginas": [
+   {
+    "textos": [
+     [
+      "Daqui dá para ver a minha casa. É a única inteira.",
+      [
+       105,
+       150,
+       700
+      ],
+      46
+     ],
+     [
+      "Contei as fumaças até onde eu sei contar.",
+      [
+       105,
+       400,
+       700
+      ],
+      46
+     ],
+     [
+      "Não vou descer de novo. Lá em cima tem quatro potes grandes, de pôr fogo.",
+      [
+       105,
+       620,
+       700
+      ],
+      46
+     ]
+    ]
+   }
+  ]
+ },
+ "folha_piras": {
+  "nome": "O papel da ermida",
+  "tipo": "folha",
+  "dono": "senhor",
+  "paginas": [
+   {
+    "textos": [
+     [
+      "São quatro, uma em cada canto do pátio. Acendi com a pederneira. Elas passaram por cima.",
+      [
+       105,
+       150,
+       700
+      ],
+      50
+     ],
+     [
+      "A criança acendeu com as mãos, e as sombras pararam na beira.",
+      [
+       105,
+       440,
+       700
+      ],
+      50
+     ],
+     [
+      "Não perguntei como. Devia ter perguntado.",
+      [
+       105,
+       700,
+       700
+      ],
+      50
+     ]
+    ]
+   }
+  ]
  }
 }

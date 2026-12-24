@@ -257,7 +257,7 @@ func _sente() -> float:
 	if d < barulho:
 		_onde_ouviu = lio.global_position
 		return 1.6
-	if d > VISAO * (0.55 if lio.agachado else 1.0) or rad_to_deg(v.angle_to(_frente())) > 62.0:
+	if d > VISAO * Traje.vezes("visto") * (0.55 if lio.agachado else 1.0) or rad_to_deg(v.angle_to(_frente())) > 62.0:
 		return 0.0
 	var r := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.7, lio.global_position + Vector3.UP * (0.9 if lio.agachado else 1.4), 1)
 	if get_world_3d().direct_space_state.intersect_ray(r):

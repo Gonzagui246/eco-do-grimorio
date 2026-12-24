@@ -349,6 +349,7 @@ func _manha() -> void:
 	await get_tree().physics_frame
 	_pegadas()
 	await _preambulo()
+	_poe_o_cachimbo()
 	objetivo("rastro")
 	var rastro := coisa("rastro", Vector3(3.8, 0.05, -16.9), 2.0, "abaixar", "Examinar rastro")
 	await rastro.usado
@@ -357,6 +358,23 @@ func _manha() -> void:
 	await espera(9.0)
 	pensar("rastro_depois")
 	objetivo("voltar_treino")
+
+
+## Na ruína, perto do cavalinho: o primeiro artefato que vai para o diário.
+func _poe_o_cachimbo() -> void:
+	if Progresso.tem("cachimbo") > 0 or _coisas.has("cachimbo"):
+		return
+	var p := no_chao(mundo.arredores.lugares.cavalinho + Vector3(0.85, 0.6, 0.55))
+	var m := PecasLenha.criar("cachimbo")
+	mundo.arredores.add_child(m)
+	m.global_transform = Transform3D(Basis(Vector3.UP, 0.8) * Basis(Vector3.RIGHT, 1.35), p + Vector3(0, 0.02, 0))
+	var i := coisa("cachimbo", p + Vector3(0, 0.12, 0), 1.4, "abaixar", "Pegar")
+	i.usado.connect(func() -> void:
+		if not i.ativo:
+			return
+		i.ativo = false
+		m.queue_free()
+		guardar("cachimbo"))
 
 
 ## O bosque de dia e o que sobrou da aldeia, na voz do Lio.

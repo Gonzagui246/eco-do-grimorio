@@ -1,10 +1,12 @@
-## O que o Lio aprendeu e carrega: experiência, golpes, poderes, pertences e vida. Fica salvo entre as partidas.
+## O que o Lio aprendeu e carrega: experiência, nível das armas, poderes, pertences e vida. Fica salvo entre as partidas.
 extends Node
 
 signal mudou
 signal ganhou_experiencia(quanto: int)
 
 const VIDA_BASE := 100.0
+## Quanto custava cada golpe quando eram comprados um a um, para devolver a quem já tinha pago.
+const PAGOU := {"giro": 60, "ascende": 280, "queda": 620, "finca": 560, "estocada": 60, "agulhas": 460, "moinho": 560, "m_giro": 60, "m_sobe": 280, "m_lado": 180, "m_meia": 360, "m_chao": 560}
 ## Pertences: nome, descrição e o que acontece ao usar.
 const PERTENCES := {
 	"erva": {"nome": "Mil-folhas seca", "texto": "Estanca o sangue. Mastigada, devolve parte da vida.", "cura": 40.0, "usa": true, "limite": 5},
@@ -12,17 +14,20 @@ const PERTENCES := {
 	"raiz": {"nome": "Raiz de valeriana", "texto": "Acalma as mãos. Os feitiços voltam na hora.", "recarrega": 99.0, "usa": true, "limite": 5},
 	"runa_vida": {"nome": "Runa da Vida", "texto": "Uma pedra de rio que se desfez na mão. O risco subiu pelo braço e ficou. A cada três, o corpo aguenta mais.", "usa": false, "junta": 3, "vida": 25.0},
 	"cinza": {"nome": "Cinza de sombra", "texto": "O que sobra quando uma delas se desfaz. O mercador deve querer.", "usa": false},
-	"boneca": {"nome": "Boneca de pano", "texto": "Tem um capuz costurado e as mãos abertas. Alguém a deixou onde só se chega dando a volta.", "usa": false},
 	"resina": {"nome": "Resina de pinheiro", "texto": "Grossa, quase preta. Segura o fogo onde a lenha não segura.", "usa": false, "limite": 3},
-	"cachimbo": {"nome": "Cachimbo do vizinho", "texto": "Estava na ruína. Ainda cheira a fumo.", "usa": false},
+	# artefatos: ficam no diário e podem ser girados na mão. peca = o modelo (PecasLenha), perto = metros da câmera
+	"retrato": {"nome": "O retrato", "texto": "Estava debaixo do piso, com o diário.", "usa": false, "limite": 1, "peca": "retrato", "perto": 0.84},
+	"cachimbo": {"nome": "Cachimbo do vizinho", "texto": "Estava na ruína. Ainda cheira a fumo.", "usa": false, "limite": 1, "peca": "cachimbo", "perto": 0.36, "vira": Vector3(18, -35, 0)},
+	"boneca": {"nome": "Boneca de pano", "texto": "Tem um capuz costurado e as mãos abertas. Alguém a deixou onde só se chega dando a volta.", "usa": false, "limite": 1, "peca": "boneca", "perto": 0.62},
 }
 
 var experiencia := 0
-var golpes := {}                        ## golpes comprados no caderno
 var poderes: Array[String] = []         ## poderes do cajado, na ordem em que vieram
 var poder := ""                         ## o que está aceso no cajado
 var maos := false                       ## a magia das mãos já acordou (no templo)
-var niveis := {}                        ## feitiço -> nível, de 1 a 3
+var niveis := {}                        ## "cajado", "maos" ou "mago" -> nível, de 1 a 3: abre combos e muda o desenho das magias
+var posto := {}                         ## "cajado" ou "maos" -> experiência já posta para o próximo nível
+var runas := {}                         ## runa -> força, de 1 a 3, que o mercador aumenta
 var especial := false                   ## já pode virar o mago gigante de luz
 var pertences := {}
 var abertos: Array[String] = []         ## baús que já foram abertos: quem volta não os acha cheios de novo
@@ -83,11 +88,14 @@ func _ready() -> void:
 
 func _ler(d: Dictionary) -> void:
 	experiencia = int(d.get("experiencia", 0))
-	golpes = d.get("golpes", {})
 	poderes.assign(d.get("poderes", []))
 	poder = d.get("poder", "")
 	maos = d.get("maos", false)
-	niveis = d.get("niveis", {})
+	posto = d.get("posto", {})
+	runas = d.get("runas", {})
+	niveis = _por_arma(d.get("niveis", {}))
+	for g: String in d.get("golpes", {}):    # partidas de antes dos níveis compravam golpe por golpe: a experiência volta
+		experiencia += int(PAGOU.get(g, 0))
 	especial = d.get("especial", false)
 	pertences = d.get("pertences", {})
 	escritos.assign(d.get("escritos", []))
@@ -96,8 +104,17 @@ func _ler(d: Dictionary) -> void:
 	mudou.emit()
 
 
+## Partidas antigas guardavam um nível por feitiço: a arma fica com o maior dos seus.
+func _por_arma(antes: Dictionary) -> Dictionary:
+	var n := {}
+	for f: String in antes:
+		var a: String = arma_de(f) if Poderes.FEITICOS.has(f) else f
+		n[a] = maxi(int(n.get(a, 1)), int(antes[f]))
+	return n
+
+
 func _dados() -> Dictionary:
-	return {"experiencia": experiencia, "golpes": golpes, "poderes": poderes, "poder": poder, "maos": maos, "niveis": niveis, "especial": especial, "pertences": pertences, "escritos": escritos, "abertos": abertos, "vida_extra": vida_extra}
+	return {"experiencia": experiencia, "poderes": poderes, "poder": poder, "maos": maos, "niveis": niveis, "posto": posto, "runas": runas, "especial": especial, "pertences": pertences, "escritos": escritos, "abertos": abertos, "vida_extra": vida_extra}
 
 
 func salvar() -> void:
@@ -114,22 +131,20 @@ func novo_jogo() -> void:
 	salvar()
 
 
-## No campo de prova o Lio sabe tudo; ao sair, volta ao que era.
+## No campo de prova o Lio tem todas as runas; ao sair, volta ao que era.
 func entrar_na_prova(sim: bool) -> void:
 	if sim == prova:
 		return
 	if sim:
 		_guardado = _dados().duplicate(true)
 		prova = true
-		for g: String in Golpes.FICHAS:
-			golpes[g] = true
 		poderes.assign(Poderes.FICHAS.keys())
 		poder = poderes[0]
 		maos = true
 		especial = true
-		niveis = {}
-		for f: String in Poderes.FEITICOS:
-			niveis[f] = 3
+		niveis = {}                          # começa no primeiro, com experiência de sobra: subir um por um mostra a diferença
+		posto = {}
+		experiencia = 5000
 		pertences = {"erva": 5, "pocao": 2, "raiz": 3, "cinza": 0}
 		mudou.emit()
 	else:
@@ -141,48 +156,71 @@ func vida_maxima() -> float:
 	return VIDA_BASE + vida_extra
 
 
-func sabe(golpe: String) -> bool:
-	return Golpes.FICHAS[golpe].preco == 0 or golpes.get(golpe, false)
-
-
 func ganhar(quanto: int) -> void:
 	experiencia += quanto
 	ganhou_experiencia.emit(quanto)
 	salvar()
 
 
-func aprender(golpe: String) -> bool:
-	var preco: int = Golpes.FICHAS[golpe].preco
-	if sabe(golpe) or experiencia < preco:
+static func arma_de(feitico: String) -> String:
+	return "maos" if Poderes.FEITICOS[feitico].arma == "maos" else "cajado"
+
+
+## O nível do cajado, das mãos ou do Mago de Luz.
+func nivel_da(arma: String) -> int:
+	return clampi(int(niveis.get(arma, 1)), 1, 3)
+
+
+## Com que tamanho e desenho a magia sai: o nível da arma que a conjura. Os testes podem forçar um nível para uma magia só.
+func nivel(feitico: String) -> int:
+	return clampi(int(niveis.get(feitico, nivel_da(arma_de(feitico)))), 1, 3)
+
+
+func sabe(sequencia: String, arma: String) -> bool:
+	return Golpes.NIVEL.get(sequencia, 1) <= nivel_da(arma)
+
+
+## Quanta experiência ainda falta para o próximo nível; 0 se já está no último.
+func falta_para(arma: String) -> int:
+	return maxi(0, Poderes.PRECO[arma][nivel_da(arma)] - int(posto.get(arma, 0)))
+
+
+## Põe experiência na arma, aos poucos: o que já entrou fica lá. Devolve verdadeiro quando o nível sobe.
+func por(arma: String, quanto: int) -> bool:
+	quanto = mini(quanto, mini(experiencia, falta_para(arma)))
+	if quanto <= 0:
 		return false
-	experiencia -= preco
-	golpes[golpe] = true
+	experiencia -= quanto
+	posto[arma] = int(posto.get(arma, 0)) + quanto
+	if falta_para(arma) > 0:
+		return false
+	niveis[arma] = nivel_da(arma) + 1
+	posto[arma] = 0
 	salvar()
 	return true
 
 
-func nivel(feitico: String) -> int:
-	return clampi(int(niveis.get(feitico, 1)), 1, 3)
+## O Lio já tem esta runa (ou a magia das mãos)?
+func tem_runa(arma: String) -> bool:
+	return maos if arma == "maos" else arma in poderes
 
 
-## Quanto custa levar o feitiço ao próximo nível; 0 se já está no último.
-func preco_do_nivel(feitico: String) -> int:
-	var n := nivel(feitico)
-	return 0 if n >= 3 else Poderes.PRECO_NIVEL[Poderes.FEITICOS[feitico].peso][n]
+## A força de uma runa: só o mercador mexe nela.
+func forca_da(runa: String) -> int:
+	return clampi(int(runas.get(runa, 1)), 1, 3)
 
 
-## O Lio já pode usar este feitiço?
-func tem_feitico(feitico: String) -> bool:
-	var a: String = Poderes.FEITICOS[feitico].arma
-	return maos if a == "maos" else a in poderes
+## Quanta cinza o mercador pede para fortalecer a runa; 0 se já está no último.
+func preco_da_runa(runa: String) -> int:
+	return Poderes.PRECO_RUNA[forca_da(runa)]
 
 
-func melhorar(feitico: String) -> bool:
-	var preco := preco_do_nivel(feitico)
-	if preco == 0 or experiencia < preco or not tem_feitico(feitico):
+func fortalecer(runa: String) -> bool:
+	var preco := preco_da_runa(runa)
+	if preco == 0 or tem("cinza") < preco or not runa in poderes:
 		return false
-	experiencia -= preco
-	niveis[feitico] = nivel(feitico) + 1
+	pertences["cinza"] = tem("cinza") - preco
+	runas[runa] = forca_da(runa) + 1
 	salvar()
 	return true
 

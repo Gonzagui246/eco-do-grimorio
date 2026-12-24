@@ -20,6 +20,7 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	combate = campo.combate
+	Progresso.niveis = {"cajado": 3, "maos": 3, "mago": 3}      # a prova começa no nível 1; aqui se testa tudo
 	if OS.has_environment("FOTO"):
 		await _fotos()
 	else:
@@ -135,7 +136,7 @@ func _luta() -> void:
 		if lio.estados.livre():
 			lio.cajado_costas.ja(tiros % 2 == 1 and lio.global_position.distance_to(c.global_position) < 4.0)
 			combate.magia.recargas.clear()
-			combate.magia.pedir("leve")
+			combate.magia.pedir()
 			await _ate(func() -> bool: return lio.estados.atual == PlayerStateMachine.State.CAST, 0.5)
 			tiros += 1
 		await _ate(func() -> bool: return lio.estados.livre(), 4.0)
@@ -198,7 +199,7 @@ func _golpes_e_poderes() -> void:
 			c._some = 0.0
 			var antes := c.vida
 			combate.magia.recargas.clear()
-			combate.magia.pedir(ficha.peso)
+			combate.magia.pedir(f)
 			_confere(await _ate(func() -> bool: return c.vida < antes - 10.0, 3.0), "%s (%s, nível %d) fere (%.0f)" % [ficha.nome, ficha.arma, nivel, antes - c.vida])
 			_confere(await _ate(func() -> bool: return combate.magia.pronto(f) < 1.0, 0.5), "  e entra em recarga")
 			await _ate(func() -> bool: return false, 0.8)
@@ -289,7 +290,7 @@ func _especial() -> void:
 	await _ate(func() -> bool: return campo.criatura != null and campo.criatura.is_on_floor(), 3.0)
 	var c := campo.criatura
 	var e := combate.especial
-	var livre := func() -> bool: return lio.estados.livre() and combate.magia.recargas.get("chuva", 0.0) <= 0.0
+	var livre := func() -> bool: return lio.estados.livre() and combate.magia.recargas.get("juizo", 0.0) <= 0.0
 	c.vida = 1e6
 	await _ate(livre, 4.0)
 	e.carga = 60.0
@@ -339,8 +340,8 @@ func _especial() -> void:
 	_confere(combate.vida == vida and e.carga < luz and lio.estados.livre(), "um golpe nele gasta a luz, não a vida")
 	_encosta(c, 6.0)
 	antes = c.vida
-	combate.magia.pedir("leve")
-	_confere(await _ate(func() -> bool: return c.vida < antes - 60.0, 3.0), "chuva de luz (%.0f de dano)" % (antes - c.vida))
+	combate.magia.pedir()
+	_confere(await _ate(func() -> bool: return c.vida < antes - 60.0, 3.0), "juízo do céu (%.0f de dano)" % (antes - c.vida))
 	await _ate(livre, 3.0)
 	_encosta(c, 6.0)
 	antes = c.vida
@@ -469,7 +470,7 @@ func _fotos() -> void:
 			campo.criatura._aparencia(0.05)
 		if t[0] in ["junta", "voa"]:
 			combate.magia.recargas.clear()
-			combate.magia.pedir("leve")
+			combate.magia.pedir()
 			var alvo_t := 0.50 if t[0] == "junta" else 0.70
 			await _ate(func() -> bool: return lio.estados.atual == PlayerStateMachine.State.CAST and lio.estados.tempo > alvo_t, 3.0)
 		elif t[0] == "estoura":

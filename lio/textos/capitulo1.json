@@ -77,6 +77,7 @@
 		"cabana": "Siga a luz até a cabana",
 		"vasculhar": "Procure algo que explique as letras",
 		"subir": "Suba a montanha com a luz",
+		"piras": "Acenda as quatro piras do pátio com o fogo das mãos",
 		"murais": "Olhe as pinturas do templo",
 		"concentrar": "No pátio, segure o botão direito e respire",
 		"gestos": "Faça os três gestos, na ordem que as paredes ensinam",
@@ -423,6 +424,25 @@
 		"apaga": [
 			"O boneco. Vai pegar no resto!"
 		],
+		"degraus": [
+			"Estas pedras foram postas por alguém. Muita gente subia aqui."
+		],
+		"li_subida": [
+			"Letra de criança. Aqui em cima, sozinha."
+		],
+		"li_piras": [
+			"A letra do senhor.",
+			"Com as mãos. Fogo de pedra não serve."
+		],
+		"chamou": [
+			"Elas viram o fogo."
+		],
+		"piras_faltam": [
+			"Vêm do canto escuro. Falta acender."
+		],
+		"piras_acesas": [
+			"Pararam na beira do pátio. Nenhuma passa."
+		],
 		"saiu_de_mim": [
 			"Isso saiu de mim.",
 			"E fogo nenhum tem essa cor."
@@ -552,25 +572,15 @@
 			"",
 			"Golpeie, esquive e golpeie de novo"
 		],
-		"rajada": [
-			"Rajada",
-			"2 guarda o cajado, F solta",
-			"Um sopro curto que abre a guarda"
-		],
 		"explosao": [
-			"Explosão",
-			"G",
-			"O fogo sai em volta do corpo inteiro"
-		],
-		"meia_lua": [
-			"Meia-lua",
-			"1 puxa o cajado, F solta",
-			"Um arco de fogo que corta de longe"
+			"Feitiço das mãos",
+			"2 guarda o cajado, F solta",
+			"O fogo sai em volta do corpo. Entre dois golpes, emenda no combo"
 		],
 		"ruptura": [
-			"Ruptura",
-			"G",
-			"O chão se abre até o inimigo"
+			"Feitiço do cajado",
+			"1 puxa o cajado, F solta",
+			"O chão se abre até o inimigo. Entre dois golpes, emenda no combo"
 		]
 	},
 	"fim": [
@@ -655,11 +665,11 @@
 		"golpes": [
 			"Combos",
 			"Botão esquerdo é leve, Q é forte: misture",
-			"Tab abre o caderno com todas as sequências"
+			"Tab abre o caderno: segure E para subir o cajado, as mãos e o Mago de Luz"
 		],
 		"poderes": [
 			"Poderes do cajado",
-			"F leve, G pesado. A roda do mouse troca a runa",
+			"F solta o Feitiço da runa acesa. A roda do mouse troca a runa",
 			"Cada um tem o seu descanso; acertar golpes apressa"
 		],
 		"mago": [

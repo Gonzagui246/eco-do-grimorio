@@ -4,7 +4,7 @@ extends Node
 
 func _ready() -> void:
 	var mundo: Mundo = get_parent()
-	mundo.ir_para_jornada()
+	mundo.ir_para("montanha")
 	mundo.atmosfera.mudar("templo")
 	var c: Transformacao = load("res://scripts/historia/luta_gigante.gd").new() if OS.get_environment("TRECHO") == "luta" else Transformacao.new()
 	c.mundo = mundo
@@ -13,7 +13,7 @@ func _ready() -> void:
 	for i in 3:
 		await get_tree().physics_frame
 	for i in 3:
-		print("boneco ", mundo.jornada.bonecos[i].global_position - c._chao)
+		print("boneco ", mundo.regiao.bonecos[i].global_position - c._chao)
 	if OS.has_environment("QUADRO"):
 		var s := OS.get_environment("QUADRO").split(",")
 		c.call("plano_" + OS.get_environment("TRECHO"))

@@ -324,7 +324,7 @@ func cabana(retomou: bool) -> void:
 		await _entra()
 		var o: Vector3 = _mapa.lugares.outro_lado
 		cap.volta_ao_jogo("noite", cap.no_chao(o + Vector3.UP) + Vector3(0, 0.1, 0), Vector3(1, 0, -0.6))
-	mundo.preparar_jornada()
+	mundo.preparar("montanha")
 	var l := _mapa.lugares
 	if not is_instance_valid(cap.luz) or cap.luz.forca < 0.2:
 		cap.acender_luz(lio.global_position + Vector3(2.5, 1.6, -3.0))
@@ -368,19 +368,17 @@ func cabana(retomou: bool) -> void:
 	cap.objetivo("subir")
 	cap.luz.conduzir(_trecho(l.porta + Vector3(-5.0, 0, 1.0), l.saida))
 	await cap.ate(func() -> bool: return lio.global_position.z < l.saida.z + 3.0)
-	await _de_volta_a_trilha()
+	await _larga_o_lago()
 
 
-## Atrás da cabana a trilha do templo recomeça.
-func _de_volta_a_trilha() -> void:
+## Atrás da cabana a trilha do templo recomeça, já na montanha.
+func _larga_o_lago() -> void:
 	lio.controlavel = false
 	tela.escurecer(1.0, 0.9)
 	await cap.espera(1.0)
 	for n: String in cap._coisas.keys():
-		if is_instance_valid(cap._coisas[n]) and cap._coisas[n].global_position.x > DX - 200.0:
+		if is_instance_valid(cap._coisas[n]) and absf(cap._coisas[n].global_position.x - DX) < 200.0:
 			cap._coisas[n].queue_free()
 			cap._coisas.erase(n)
-	cap.na_jornada("noite", 82)
-	mundo.largar("lago")
 	_mapa = null
 	_travas.clear()

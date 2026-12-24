@@ -157,17 +157,12 @@ func _lutar() -> void:
 	if _acao > 0.0 and _ha < 0.2:
 		return
 	var da_arma: Dictionary = Poderes.da_arma(comb.arma)
-	var pronto := func(qual: String) -> bool: return da_arma.has(qual) and comb.magia.recargas.get(da_arma[qual], 0.0) <= 0.0
+	var pronto: bool = da_arma.has("feitico") and comb.magia.recargas.get(da_arma.feitico, 0.0) <= 0.0
 	if _plano == "" and _respira <= 0.0 and _ha > 0.5 and lio.estados.livre():
-		if pronto.call("pesado") and (longe < 3.2 and (perto > 1 or alvo.ficha.tamanho > 1.1) if comb.arma == "maos" else longe > 2.6 and longe < 8.0):
-			_aperta("feitico_pesado")
-			_ha = 0.0
-			_respira = 1.1
-			return
-		if pronto.call("leve") and longe < (3.6 if comb.arma == "maos" else 7.0) and randf() < 0.6:
+		if pronto and (longe < 3.2 and (perto > 1 or alvo.ficha.tamanho > 1.1) if comb.arma == "maos" else longe > 2.6 and longe < 8.0):
 			_aperta("feitico")
 			_ha = 0.0
-			_respira = 0.6
+			_respira = 1.1
 			return
 	var alcanca := 2.3 if comb.arma == "maos" else 2.9
 	if longe > alcanca:

@@ -1016,39 +1016,21 @@ def templo(M, D):
             t += e
         bloco(M, (cx + x, yf - .05, z + q + .10), (.62, .95, .22), n=6)
     # chão: pátio, bordas, escada, varanda e nave
-    lajeado(M, cx - 9.1, cx + 9.1, PATIO[1] - 6.5, ESCADA[0], ALTO_PATIO, falta=.035)
     lajeado(M, cx - 8.4, cx + 8.4, ESCADA[1], yf - .28, z, .95, .74)
     lajeado(M, cx - a + .3, cx + a - .3, yf + .28, yb - .28, z, 1.2, .95, falta=.05)
     degraus(M, cx - 5.4, cx + 5.4, *ESCADA, ALTO_PATIO, z, 5)
-    degraus(M, cx - 9.0, cx + 9.0, PATIO[1] - 7.5, PATIO[1] - 6.5, ALTO_PATIO - .34, ALTO_PATIO, 2)
     for f in (-1, 1):                       # muro de arrimo da varanda dos dois lados da escada
         A.muro(M, (cx + f * 5.6, ESCADA[1] - .1), (cx + f * 8.6, ESCADA[1] - .1), lambda q: z - ALTO_PATIO + .32, esp=.5, base_=-.35, malha=.10, chao_=ALTO_PATIO, pedras=False)
         balaustrada(M, (cx + f * 5.65, ESCADA[0] + .05), (cx + f * 5.65, ESCADA[1] + .10), ALTO_PATIO + .10, z + .04, ((.55, .72),) if f > 0 else ())
         balaustrada(M, (cx + f * 5.65, ESCADA[1] + .10), (cx + f * 8.5, ESCADA[1] + .10), z, None, ((.35, .75),) if f > 0 else ())
         col(cx + f * 7.2, ESCADA[1] - .05, ALTO_PATIO - .3, z + .02, 3.0, .5)
-    balaustrada(M, (cx + 9.2, 151.2), (cx + 9.2, 156.6), ALTO_PATIO, None, ((.0, .02),))
-    balaustrada(M, (cx + 9.2, 156.6), (cx + 9.2, 162.4), ALTO_PATIO, None, ((.42, .70),))
-    balaustrada(M, (cx - 9.2, 157.6), (cx - 9.2, 162.6), ALTO_PATIO, None, ((.10, .55),))
-    # pedestal quebrado na quina do pátio e colunas partidas no alto da escada
-    for x, y, q in ((-9.0, 150.6, 1.05), (-6.4, 163.0, .0)):
-        if q:
-            for t, w, e in ((.12, .86, .26), (.56, .66, .66), (.96, .80, .18)):
-                bloco(M, (cx + x, y, ALTO_PATIO + t), (w, w, e), n=6)
-            col(cx + x, y, ALTO_PATIO - .4, ALTO_PATIO + 1.0, .8, .8)
     coluna(M, cx - 2.9, 167.0, z, 1.15, .32, False)
     coluna(M, cx + 3.6, 167.0, z, .70, .32, False)
     for x, y, q, i in ((-4.4, -1.1, 3.6, 1), (-4.4, 1.5, 3.6, 1), (4.7, 1.5, 3.6, 1), (4.7, -1.1, 1.7, 0), (-1.5, 1.5, 1.2, 0)):
         coluna(M, cx + x, cy + y, z, q, .27, bool(i))
-    # tambor caído no pátio
-    for x, y, an, l in ((6.6, 160.9, .5, 1.1), (7.6, 159.6, 1.9, .7)):
-        v = np.array([np.cos(an), np.sin(an)]) * l / 2
-        q = np.array([cx + x, y])
-        cano(M, [(*(q - v), ALTO_PATIO + .27), (*q, ALTO_PATIO + .28), (*(q + v), ALTO_PATIO + .27)], [.30, .305, .30], "entulho", 18, .46, metros=1.0, liso=3)
-        col(*q, ALTO_PATIO - .1, ALTO_PATIO + .55, l, .55, an)
     # paredes soltas em volta, como na imagem
     A.muro(M, (cx + 9.8, 163.6), (cx + 9.4, 168.4), A.quebrado([.7, 2.4, 3.3, 2.0, .6], 4.8, 97), esp=.6, chao_=z - .4, malha=.10)
-    A.muro(M, (cx - 12.2, 149.2), (cx - 9.7, 149.4), A.quebrado([.5, 1.1, .8], 2.5, 98), esp=.6, malha=.10)
-    A.muro(M, (cx + 6.4, 148.4), (cx + 10.6, 148.9), A.quebrado([.4, 1.0, 1.3, .7], 4.2, 99), esp=.6, malha=.10)
+    patio(M)
     # o que caiu: para fora, porque a parede foi derrubada por dentro
     for x, y, q, n in ((.4, yf - .9, 1.7, 46), (1.6, yf - 2.2, 1.5, 26), (-.8, yf + 1.2, 1.2, 14), (9.5, 169.4, .9, 14), (-9.2, 170.2, 1.3, 18), (8.0, 150.6, .9, 10)):
         entulho(M, cx + x, y, q, n)
@@ -1077,6 +1059,31 @@ def templo(M, D):
     for y, w, q, n, e in ((yf + 1.0, 1.4, 2.8, 320, 6), (yf + 4.2, 1.8, 2.2, 340, 7), (yf + 6.8, 1.2, 3.0, 300, 8)):
         hera(D, cx - a - .38, y, z + h + .25, w, q, (-1, 0, 0), n, e)
     hera(D, cx + 9.25, 166.0, z + 2.7, 2.2, 1.9, (-1, 0, 0), 330, 9)
+
+
+def patio(M):
+    """O pátio diante da escada: lajes, muretas e o que se partiu. montanha.py põe outro, maior, no lugar deste."""
+    cx, cy = TEMPLO
+    z = ALTO_TEMPLO
+    lajeado(M, cx - 9.1, cx + 9.1, PATIO[1] - 6.5, ESCADA[0], ALTO_PATIO, falta=.035)
+    degraus(M, cx - 9.0, cx + 9.0, PATIO[1] - 7.5, PATIO[1] - 6.5, ALTO_PATIO - .34, ALTO_PATIO, 2)
+    balaustrada(M, (cx + 9.2, 151.2), (cx + 9.2, 156.6), ALTO_PATIO, None, ((.0, .02),))
+    balaustrada(M, (cx + 9.2, 156.6), (cx + 9.2, 162.4), ALTO_PATIO, None, ((.42, .70),))
+    balaustrada(M, (cx - 9.2, 157.6), (cx - 9.2, 162.6), ALTO_PATIO, None, ((.10, .55),))
+    # pedestal quebrado na quina do pátio e colunas partidas no alto da escada
+    for x, y, q in ((-9.0, 150.6, 1.05), (-6.4, 163.0, .0)):
+        if q:
+            for t, w, e in ((.12, .86, .26), (.56, .66, .66), (.96, .80, .18)):
+                bloco(M, (cx + x, y, ALTO_PATIO + t), (w, w, e), n=6)
+            col(cx + x, y, ALTO_PATIO - .4, ALTO_PATIO + 1.0, .8, .8)
+    # tambor caído no pátio
+    for x, y, an, l in ((6.6, 160.9, .5, 1.1), (7.6, 159.6, 1.9, .7)):
+        v = np.array([np.cos(an), np.sin(an)]) * l / 2
+        q = np.array([cx + x, y])
+        cano(M, [(*(q - v), ALTO_PATIO + .27), (*q, ALTO_PATIO + .28), (*(q + v), ALTO_PATIO + .27)], [.30, .305, .30], "entulho", 18, .46, metros=1.0, liso=3)
+        col(*q, ALTO_PATIO - .1, ALTO_PATIO + .55, l, .55, an)
+    A.muro(M, (cx - 12.2, 149.2), (cx - 9.7, 149.4), A.quebrado([.5, 1.1, .8], 2.5, 98), esp=.6, malha=.10)
+    A.muro(M, (cx + 6.4, 148.4), (cx + 10.6, 148.9), A.quebrado([.4, 1.0, 1.3, .7], 4.2, 99), esp=.6, malha=.10)
 
 
 ALTAR = []

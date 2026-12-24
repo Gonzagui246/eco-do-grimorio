@@ -10,6 +10,8 @@ const BRACO := [Vector2(0.05, 0.0), Vector2(0.55, 0.42), Vector2(1.20, 0.98), Ve
 var surge := 0.0
 var abre := 0.0
 var forca := 1.0
+var nivel_forca := 1.0                  ## brilho do nível do Mago de Luz
+var rodas := RodasLuz.new()
 var asas := 1.0                         ## brilho das penas em relação ao corpo
 var _corpo := ShaderMaterial.new()
 var _pena := ShaderMaterial.new()
@@ -71,6 +73,8 @@ func montar(lio: PlayerController, escala := 4.2, espelho := false) -> void:
 		raios.multimesh.set_instance_transform(i, Transform3D(Basis(y.cross(Vector3.BACK) * 0.045, y * c, Vector3.BACK), y * 0.46))
 		raios.multimesh.set_instance_color(i, Color(i / 24.0, 0, 0, 0.8))
 	_halo.add_child(raios)
+	rodas.position.y = 1.02
+	add_child(rodas)
 	_luz.light_color = LuzGuia.COR
 	_luz.omni_range = 5.5 * escala
 	_luz.omni_attenuation = 1.1
@@ -80,6 +84,16 @@ func montar(lio: PlayerController, escala := 4.2, espelho := false) -> void:
 	for a in _asas:
 		RenderingServer.multimesh_set_physics_interpolated(a.get_rid(), false)          # as penas mudam a cada quadro
 	_aplicar()
+
+
+## No jogo: quanta luz e quantas rodas ele tem. Nas visões ele fica como sempre foi, sem rodas.
+func por_nivel(n: int) -> void:
+	var cor: Color = EspecialLuz.CORES[n - 1]
+	nivel_forca = EspecialLuz.BRILHO[n - 1]
+	rodas.montar(n, cor)
+	for m: ShaderMaterial in [_corpo, _pena] + _aneis:
+		m.set_shader_parameter("cor", cor)
+	_luz.light_color = LuzGuia.COR.lerp(cor, 0.35 * n)
 
 
 func tocar(nome: String, mistura := 0.5, ritmo := 1.0) -> void:
@@ -191,9 +205,9 @@ func _process(dt: float) -> void:
 
 
 func _aplicar() -> void:
-	_corpo.set_shader_parameter("forca", 1.35 * forca)
+	_corpo.set_shader_parameter("forca", 1.35 * forca * nivel_forca)
 	_corpo.set_shader_parameter("surge", surge)
-	_pena.set_shader_parameter("forca", 0.78 * forca * asas)
+	_pena.set_shader_parameter("forca", 0.78 * forca * asas * nivel_forca)
 	if _cabeca.is_inside_tree():
 		_poe_asas()
 		_halo.position = to_local(_cabeca.global_position) + Vector3(0, 0.13, -0.20)
@@ -201,5 +215,6 @@ func _aplicar() -> void:
 	_halo.visible = h > 0.01
 	_halo.scale = Vector3.ONE * lerpf(0.4, 1.0, h)
 	for s in _aneis:
-		s.set_shader_parameter("forca", 1.3 * forca * h)
-	_luz.light_energy = 2.6 * forca * smoothstep(0.0, 0.5, surge)
+		s.set_shader_parameter("forca", 1.3 * forca * h * nivel_forca)
+	rodas.forca = 0.95 * forca * nivel_forca
+	_luz.light_energy = 2.6 * forca * nivel_forca * nivel_forca * smoothstep(0.0, 0.5, surge)

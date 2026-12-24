@@ -44,6 +44,7 @@ static func ferir(m: MagicComponent, qual: String, de: Vector3, raio: float, dan
 	var f: Dictionary = Poderes.FEITICOS[qual]
 	como.arma = "maos" if f.arma == "maos" else "cajado"
 	como.feitico = true
+	dano *= m.vezes(qual)
 	if not como.has("poder"):
 		como.poder = "chama" if f.arma == "maos" else f.arma
 	for a: Node3D in m.get_tree().get_nodes_in_group("alvo"):

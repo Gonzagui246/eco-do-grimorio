@@ -109,7 +109,7 @@ class Raizes extends Node3D:
 
 # ------------------------------------------------------------------ braseiros
 
-## Bacia de ferro sobre um pedestal com um gesto entalhado. Acende com fogo; quem manda apagar é a história.
+## Bacia de ferro sobre um pedestal com um gesto entalhado (as piras do templo não têm nenhum). Acende com fogo; quem manda apagar é a história.
 class Braseiro extends Node3D:
 	signal acendeu(nome: String)
 	signal falhou                               ## sem resina: o fogo lambe a bacia e morre
@@ -127,6 +127,9 @@ class Braseiro extends Node3D:
 		_fogo.position.y = -0.04
 		_fogo.scale = Vector3.ONE * 0.85
 		add_child(_fogo)
+		CoisasDoFogo.marcar(self)
+		if qual.begins_with("pira"):
+			return
 		var m := MeshInstance3D.new()
 		var q := QuadMesh.new()
 		q.size = Vector2(0.46, 0.58)
@@ -145,7 +148,6 @@ class Braseiro extends Node3D:
 		m.position = Vector3(0, -0.62, 0) + Vector3(sin(giro), 0, cos(giro)) * 0.285
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(m)
-		CoisasDoFogo.marcar(self)
 
 	func levar_golpe(_golpe: String, _de: Vector3, _dano: int, como := {}) -> void:
 		if aceso or _tentou or not CoisasDoFogo.queima(como):

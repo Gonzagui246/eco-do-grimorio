@@ -37,11 +37,24 @@ const CENAS := [
 	["O lago: a primeira luta", Capitulo1.Etapa.LAGO, []],
 	["O lago: as três candeias", Capitulo1.Etapa.LAGO, ["praia"]],
 	["A cabana", Capitulo1.Etapa.CABANA, []],
-	["O templo", Capitulo1.Etapa.TEMPLO, []],
+	["A montanha: a subida", Capitulo1.Etapa.TEMPLO, []],
+	["O templo: as pinturas e os gestos", Capitulo1.Etapa.TEMPLO, ["patamar_1", "patamar_2"]],
+	["O templo: as quatro piras", Capitulo1.Etapa.TEMPLO, ["patamar_1", "patamar_2", "murais", "fogo"]],
 	["A aldeia: a chegada", Capitulo1.Etapa.ALDEIA, []],
 	["A aldeia: o portão e a praça", Capitulo1.Etapa.ALDEIA, ["clareira"]],
 	["A aldeia: a resina e as bacias", Capitulo1.Etapa.ALDEIA, ["clareira", "praca"]],
 	["O Forjador", Capitulo1.Etapa.MESTRE, []],
+]
+## Depois de cada etapa: o que se leu e o que se guardou, para o caderno não abrir vazio no meio do capítulo.
+const ACHADOS := [
+	[Capitulo1.Etapa.CASA_VAZIA, ["nomes", "curral", "criaturas", "carta"], []],
+	[Capitulo1.Etapa.VOLTA, ["diario", "mapa"], ["retrato"]],
+	[Capitulo1.Etapa.MANHA, [], ["cachimbo"]],
+	[Capitulo1.Etapa.FOGUEIRA, ["folha_cacador"], []],
+	[Capitulo1.Etapa.LAGO, ["candeias"], []],
+	[Capitulo1.Etapa.CABANA, ["copia_carta", "manual"], []],
+	[Capitulo1.Etapa.TEMPLO, ["folha_subida", "folha_piras"], []],
+	[Capitulo1.Etapa.ALDEIA, ["portao_cerco", "registro", "desenho_menina"], ["boneca"]],
 ]
 var caderno: Caderno
 var em_jogo := false
@@ -320,6 +333,11 @@ func _direto(n: int, marcos := []) -> void:
 		Progresso.guardar("erva", 3)
 		Progresso.guardar("pocao", 1)
 		Progresso.ganhar(400)
+	for a: Array in ACHADOS:                 # os papéis e os objetos que já estariam com ele
+		if n > a[0]:
+			Progresso.escritos.append_array(a[1])
+			for o: String in a[2]:
+				Progresso.guardar(o)
 	capitulo.comecar_em(clampi(n, 0, Capitulo1.Etapa.FIM - 1), marcos)
 	await capitulo.jogar(capitulo.etapa)
 

@@ -461,8 +461,6 @@ func _a_cinza_dele(_l: Dictionary) -> void:
 			await get_tree().physics_frame
 			esperou += get_physics_process_delta_time()
 		tela.fecha_licao()
-	await lic.call("meia_lua")
-	await cap.espera(1.4)
 	await lic.call("ruptura")
 	await cap.espera(1.0)
 

@@ -1,13 +1,14 @@
-## Os feitiços do Lio: um leve (F) e um pesado (G) para a arma que está na mão, cada um com a sua recarga, e as magias do gigante.
+## O Feitiço do Lio (F): um para a arma que está na mão, com a sua recarga; as magias que saem nos combos; e as do gigante.
 ## As fichas estão em poderes.gd; o que cada um faz, em feiticos/. Saem no toque: não há barra a gastar nem botão a segurar.
 class_name MagicComponent
 extends Node
 
 signal conjurou(qual: String)
-signal ainda_nao(peso: String)          ## pediu antes de a recarga acabar
+signal ainda_nao                        ## pediu antes de a recarga acabar
 
 const S := PlayerStateMachine.State
 const LEMBRA := 0.40
+const NO_COMBO := 0.5
 
 var liberado: bool:                     ## a magia das mãos: só depois do templo
 	get: return Progresso.maos
@@ -16,6 +17,7 @@ var mira: Node3D                        ## quem vai receber
 var ponto := Vector3.ZERO               ## onde vai bater
 var recargas := {}                      ## feitiço -> segundos que ainda faltam
 var _bola := BolaFogo.new()             ## a chama na palma, nos feitiços das mãos
+var _do_combo := {}                     ## magia -> até quando (ms) ela conta como saída de um combo
 var _pedido := ""
 var _pedido_ha := INF
 var _avanca := 1.0                      ## quanto do caminho do gesto o corpo anda
@@ -36,32 +38,38 @@ func _ready() -> void:
 	b.add_child(_bola)
 
 
-## O feitiço que o botão "leve" ou "pesado" solta agora; vazio se a arma na mão ainda não tem magia.
-func qual(peso: String) -> String:
+## O que o botão do Feitiço solta agora; vazio se a arma na mão ainda não tem magia.
+func qual() -> String:
 	if combate.especial.ativo:
-		return "chuva"                      # gigante, a magia é outra
+		return "juizo"                      # gigante, a magia é outra
 	if combate.arma == "maos" and not liberado:
 		return ""
-	return Poderes.da_arma(combate.arma).get(peso, "")
+	return Poderes.da_arma(combate.arma).get("feitico", "")
 
 
 func ficha(f: String) -> Dictionary:
 	return Poderes.GIGANTE[f] if Poderes.GIGANTE.has(f) else Poderes.FEITICOS[f]
 
 
+## Quantos segundos a magia leva para voltar.
+func espera(f: String) -> float:
+	var s := ficha(f)
+	return s.recarga * (Poderes.ESPERA_DA_RUNA[Progresso.forca_da(s.arma) - 1] if Poderes.FICHAS.has(s.get("arma", "")) else 1.0)
+
+
 ## 0 = acabou de sair, 1 = pronto.
 func pronto(f: String) -> float:
-	var r: float = ficha(f).recarga
+	var r := espera(f)
 	return 1.0 if r <= 0.0 else 1.0 - clampf(recargas.get(f, 0.0) / r, 0.0, 1.0)
 
 
-## `o_que`: "leve", "pesado" ou uma magia do gigante.
-func pedir(o_que: String) -> void:
-	var f := o_que if Poderes.GIGANTE.has(o_que) else qual(o_que)
+## Pede o Feitiço, ou uma magia do gigante pelo nome.
+func pedir(o_que := "") -> void:
+	var f := o_que if o_que != "" else qual()
 	if f == "":
 		return
 	if recargas.get(f, 0.0) > LEMBRA:
-		ainda_nao.emit(o_que)
+		ainda_nao.emit()
 		Sons.tocar("aviso", Vector3.INF, -18.0, 0.6)
 		return
 	_pedido = f
@@ -145,6 +153,20 @@ func _comecar() -> void:
 		Sons.tocar(_ficha.som, lio.global_position + Vector3.UP * 1.3, 0.0, randf_range(0.97, 1.05))
 
 
+## A mesma magia, sem gesto nem espera, com o último golpe de um combo. Fere menos do que a do Feitiço.
+func soltar_no_combo(f: String, em: Node3D) -> void:
+	mira = em
+	ponto = em.global_position + Vector3.UP * 1.15 if em else lio.global_position + Feitico.frente(lio) * 5.0 + Vector3.UP * 1.15
+	_do_combo[f] = Time.get_ticks_msec() + 1800
+	load("res://scripts/magic/feiticos/%s.gd" % ficha(f).arquivo).soltar(self, Progresso.nivel(f))
+
+
+## Quanto o dano de uma magia muda pela força da runa e por ter saído de um combo.
+func vezes(f: String) -> float:
+	var arma: String = ficha(f).arma
+	return (NO_COMBO if Time.get_ticks_msec() < _do_combo.get(f, 0) else 1.0) * (Poderes.FORCA_DA_RUNA[Progresso.forca_da(arma) - 1] if arma != "maos" else 1.0)
+
+
 func _conjurando() -> void:
 	var t := lio.estados.tempo
 	if lio.golpe_que_anda:
@@ -160,7 +182,7 @@ func _conjurando() -> void:
 	elif not _lancou:
 		_lancou = true
 		_bola.forca = 0.0
-		recargas[_qual] = _ficha.recarga
+		recargas[_qual] = espera(_qual)
 		if Poderes.GIGANTE.has(_qual):
 			combate.especial.soltar(_qual)
 		else:

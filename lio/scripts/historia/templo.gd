@@ -8,9 +8,24 @@ const ORDEM := ["peito", "circulo", "palma"]
 const APAGA := 12.0                     ## segundos para abafar o fogo do boneco
 const MAGOS := [[Vector3(-3.4, 0, -1.6), 0.6], [Vector3(3.6, 0, -1.9), -0.5], [Vector3(-5.6, 0, 1.6), 1.1], [Vector3(5.9, 0, 1.4), -1.0], [Vector3(0.3, 0, -3.6), 0.05]]
 
+const NO_BAU := {
+	"mirante": {"itens": [["erva", 2]], "experiencia": 60},
+	"ermida": {"itens": [["pocao", 1], ["raiz", 1]], "experiencia": 90},
+}
+## As lutas da subida, em metros a partir do patamar: onde o Lio se levanta e por onde elas vêm.
+const NA_SUBIDA := {
+	"patamar_1": {"volta": Vector3(1.6, 0, 5.0), "ondas": [["vulto", "vulto"]], "de": [Vector3(1.4, 0, -6.0), Vector3(-3.4, 0, -4.0)]},
+	"patamar_2": {"volta": Vector3(-3.4, 0, 5.4), "ondas": [["caminhante_casca", "vulto"], ["caminhante", "vulto"]], "de": [Vector3(-1.4, 0, -7.0), Vector3(3.6, 0, -4.6)]},
+}
+## A primeira luta com o fogo das mãos: enquanto houver pira apagada, o escuro daquele canto manda mais.
+const NAS_PIRAS := [["vulto", "vulto"], ["caminhante", "vulto"], ["caminhante_casca", "caminhante"], ["vulto", "caminhante", "vulto"]]
+const CLARAO := 6.5                     ## até onde uma pira que acende empurra as sombras
+
 signal _fez(certo: bool)
 
 var cap: Capitulo1
+var _mapa: RegiaoMapa
+var _runas: RunasDoCaminho
 var _magos: Array[GiganteLuz] = []
 var _ensina := false
 var _pode := false
@@ -18,6 +33,7 @@ var _feitos: Array[String] = []
 var _ocupado := false
 var _bonecos: Array[BonecoTreino] = []
 var _respira := 0.0
+var nas_piras := false                  ## a luta em que só o fogo das mãos resolve
 
 @onready var mundo: Mundo = cap.mundo
 @onready var lio: PlayerController = cap.lio
@@ -25,33 +41,97 @@ var _respira := 0.0
 @onready var tela: Interface = cap.tela
 
 
-func templo(retomou: bool) -> void:
-	if retomou:
-		cap.na_jornada("templo", 96)
-	var j := mundo.jornada
-	var l := j.lugares
-	mundo.atmosfera.mudar("templo", 0.0 if retomou else 24.0)
-	if not is_instance_valid(cap.luz) or cap.luz.forca < 0.2:
-		cap.acender_luz(lio.global_position + Vector3(0.5, 1.6, -4.0))
+## A montanha inteira é um cenário só: a subida com dois patamares, o mirante, a ermida, o pátio e o templo.
+func _entra() -> void:
+	mundo.preparar("montanha")
+	_mapa = await cap.passar_para("montanha")
+	mundo.largar("lago")
+	lio.cajado_visivel(true)
+	if _runas:
+		return
+	_runas = RunasDoCaminho.new(_mapa._lista("runas").map(func(f: Array) -> Vector3: return _mapa.ponto(f)))
+	_mapa.add_child(_runas)
+	for i in _mapa.bonecos.size():
+		var b := BonecoTreino.new()
+		_mapa.add_child(b)
+		b.preparar(_mapa.bonecos[i], 1.08)
+		_bonecos.append(b)
+	for n: String in _mapa.baus:
+		cap.bau(_mapa.baus[n], NO_BAU[n])
+	for n: String in ["folha_subida", "folha_piras"]:
+		var papel := cap.coisa(n, _mapa.lugares[n], 1.7, "", "Ler")
+		papel.usado.connect(func() -> void: await cap.aldeia._ler(n, "li_" + n.trim_prefix("folha_")))
+
+
+func templo(_retomou: bool) -> void:
+	await _entra()
+	var l := _mapa.lugares
+	var volta: Vector3 = l.entrada
+	if cap.feito("murais"):
+		volta = l.patio + Vector3(0, 0, 6.0)
+	elif cap.feito("patamar_2"):
+		volta = l.patamar_2
+	elif cap.feito("patamar_1"):
+		volta = l.patamar_1
+	_runas.acender_ate(volta.z)
+	var i := _indice(volta)
+	var c := _mapa.curva
+	cap.volta_ao_jogo("templo", cap.no_chao(volta + Vector3.UP), (c[mini(i + 3, c.size() - 1)] - c[i]) * Vector3(1, 0, 1))
+	cap.acender_luz(c[mini(i + 3, c.size() - 1)] + Vector3(0, 1.6, 0))
+	_runas.luz = cap.luz
+	if not cap.feito("murais"):
+		await _sobe(l)
+		await _paredes(l)
+		cap.marcar("murais")
+	if not cap.feito("fogo"):
+		await _visoes(l)
+		await _aprende(l)
+		await _apaga_o_fogo()
+		cap.marcar("fogo")
+	Progresso.maos = true
+	Progresso.salvar()
+	cap.combate.travado = false
+	await _ensina_a_soltar()
+	await _as_piras(l)
+	await _despede(l)
+
+
+func _indice(onde: Vector3) -> int:
+	var c := _mapa.curva
+	var i := 0
+	for k in c.size():
+		if c[k].distance_to(onde) < c[i].distance_to(onde):
+			i = k
+	return i
+
+
+func _conduz(de: Vector3, ate: Vector3) -> void:
+	cap.luz.conduzir(_mapa.curva.slice(_indice(de), _indice(ate) + 1))
+
+
+## A trilha até o pátio. As sombras esperam nos dois patamares; o mirante e a ermida ficam fora do caminho, para quem procura.
+func _sobe(l: Dictionary) -> void:
 	cap.objetivo("subir")
-	j.luz = cap.luz
-	cap.luz.conduzir(j.curva)
-	if _bonecos.is_empty():
-		for i in j.bonecos.size():
-			var b := BonecoTreino.new()
-			j.add_child(b)
-			b.preparar(j.bonecos[i], 1.08)
-			_bonecos.append(b)
-	await cap.ate(func() -> bool: return lio.global_position.z < -128.0)
+	var de: Vector3 = l.entrada
+	for n: String in ["patamar_1", "patamar_2"]:
+		if cap.feito(n):
+			de = l[n]
+			continue
+		_conduz(de, l[n])
+		await cap.ate(func() -> bool: return lio.global_position.distance_to(l[n]) < 6.0)
+		var s: Dictionary = NA_SUBIDA[n]
+		var b := Batalha.criar(cap, cap.no_chao(l[n] + s.volta + Vector3.UP), -s.volta, _mapa.fora)
+		await b.lutar(s.ondas, s.de.map(func(d: Vector3) -> Vector3: return cap.no_chao(l[n] + d + Vector3.UP)))
+		cap.marcar(n)
+		de = l[n]
+		if n == "patamar_1":
+			cap.pensar("degraus")
+	_conduz(de, l.patio)
+	await cap.ate(func() -> bool: return lio.global_position.z < -122.0)
 	cap.pensar("subida")
 	await cap.ate(func() -> bool: return lio.global_position.distance_to(l.patio) < 7.5)
 	cap.pensar("templo")
 	cap.luz.passear([l.patio + Vector3(0, 1.8, -3.0), l.templo + Vector3(0, 2.2, 2.0), l.altar + Vector3(0.0, 1.3, 0.4)] as Array[Vector3], 7.0)
-	await _paredes(l)
-	await _visoes(l)
-	await _aprende(l)
-	await _apaga_o_fogo()
-	await _despede(l)
 
 
 ## Dois gestos nas paredes; o terceiro, só no livro.
@@ -343,33 +423,72 @@ func _apaga_o_fogo() -> void:
 	cap.objetivo("")
 
 
-## Ele já tem nas mãos o que não sabe explicar.
-func _despede(l: Dictionary) -> void:
-	cap.combate.travado = false
-	Progresso.maos = true
-	Progresso.salvar()
+## Ele já tem nas mãos o que não sabe explicar. Falta soltar de propósito.
+func _ensina_a_soltar() -> void:
 	await cap.espera(1.0)
 	cap.pensar("saiu_de_mim")
 	await cap.espera(6.0)
-	var lic := func(qual: String) -> void:
-		var t: Array = cap.textos.licoes[qual]
-		tela.licao(t[0], t[1], t[2])
-		if not lio.luta_com_as_maos():
-			lio.guardar_cajado(true)
-		var esperou := 0.0
-		var m := cap.combate.magia
-		while not (lio.estados.atual == PlayerStateMachine.State.CAST and m._qual == qual) and esperou < 25.0:
-			await get_tree().physics_frame
-			esperou += get_physics_process_delta_time()
-		tela.fecha_licao()
-	await lic.call("rajada")
-	await cap.espera(1.6)
-	await lic.call("explosao")
+	var t: Array = cap.textos.licoes.explosao
+	tela.licao(t[0], t[1], t[2])
+	if not lio.luta_com_as_maos():
+		lio.guardar_cajado(true)
+	var esperou := 0.0
+	while not (lio.estados.atual == PlayerStateMachine.State.CAST and cap.combate.magia._qual == "explosao") and esperou < 25.0:
+		await get_tree().physics_frame
+		esperou += get_physics_process_delta_time()
+	tela.fecha_licao()
 	await cap.espera(2.4)
+
+
+## O fogo dele chamou o que dormia na encosta. As quatro piras só pegam com as mãos; acesas todas, nada passa da beira do pátio.
+func _as_piras(l: Dictionary) -> void:
+	var piras: Array = _mapa.braseiros.values()
+	var acesas := func() -> int: return piras.filter(func(b: CoisasDoFogo.Braseiro) -> bool: return b.aceso).size()
+	for b: CoisasDoFogo.Braseiro in piras:
+		b.acendeu.connect(func(_n: String) -> void: _pira_acendeu(b, l, acesas.call()))
+	cap.luz.passear([l.patio + Vector3(0, 2.6, -7.0), l.templo + Vector3(0, 3.0, 2.0)] as Array[Vector3], 3.0)
+	Sons.tocar("rosnado", l.patio + Vector3(0, 0, 16.0), 0.0, 0.8)
+	cap.pensar("chamou")
+	await cap.espera(1.8)
+	cap.objetivo("piras")
+	nas_piras = true
+	var vez := 0
+	while acesas.call() < 4:
+		var de: Array = piras.filter(func(b: CoisasDoFogo.Braseiro) -> bool: return not b.aceso).map(func(b: CoisasDoFogo.Braseiro) -> Vector3:
+			return cap.no_chao(b.position + Vector3(signf(b.position.x - l.patio.x) * 1.2, 1.0, 0)))
+		var b := Batalha.criar(cap, cap.no_chao(l.patio + Vector3(0, 1, 4.0)), Vector3(0, 0, -1), _mapa.fora)
+		await b.lutar([NAS_PIRAS[mini(vez, NAS_PIRAS.size() - 1)]], de)
+		vez += 1
+		if acesas.call() < 4:
+			if vez == 2:
+				cap.pensar("piras_faltam")
+			await cap.espera(4.0)
+	nas_piras = false
+	cap.objetivo("")
+	Sons.tocar("luz_surge", l.patio, 0.0, 0.7)
+	EfeitosGolpe.onda(mundo, l.patio + Vector3(0, 0.1, 0), 12.0, GiganteLuz.COR, 1.0, 1.0)
+	await cap.espera(1.4)
+	cap.pensar("piras_acesas")
+	await cap.espera(4.5)
+
+
+## Cada pira que pega joga longe quem estiver por perto.
+func _pira_acendeu(b: CoisasDoFogo.Braseiro, l: Dictionary, quantas: int) -> void:
+	var p := cap.no_chao(b.position)
+	EfeitosGolpe.onda(mundo, p, CLARAO, GiganteLuz.COR, 1.0, 1.0)
+	EfeitosGolpe.coluna(mundo, b.position, 0.5, 9.0, GiganteLuz.COR, 1.2)
+	lio.camera.tremer(0.04)
+	for a: Node3D in get_tree().get_nodes_in_group("criatura"):
+		if a.global_position.distance_to(p) < CLARAO:
+			a.levar_golpe("voz", p, 45, {"empurra": 6.0, "ergue": 1.6, "postura": 2.0})
+	cap.objetivo("piras" if quantas < 4 else "")
+
+
+## Lá embaixo, atrás das árvores, alguma coisa ainda queima.
+func _despede(l: Dictionary) -> void:
 	cena.comeca()
 	cap.luz.passear([l.patio + Vector3(-6.0, 2.6, 0.5), l.patio + Vector3(-9.4, 3.4, 1.4)] as Array[Vector3], 5.0)
 	cap.luz.apagar(5.0)
-	# lá embaixo, atrás das árvores, alguma coisa ainda queima
 	var brilho := OmniLight3D.new()
 	brilho.light_color = Color(1.0, 0.42, 0.12)
 	brilho.omni_range = 34.0

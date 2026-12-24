@@ -54,6 +54,6 @@ func _physics_process(dt: float) -> void:
 		return
 	_descansa -= dt
 	if _descansa <= 0.0 and lio.estados.livre():
-		ar = minf(lio.dados.folego, ar + lio.dados.folego_volta * (1.0 if lio.velocidade_plana() < lio.dados.correr * 0.6 else 0.6) * dt)
+		ar = minf(lio.dados.folego, ar + lio.dados.folego_volta * Traje.vezes("folego_volta") * (1.0 if lio.velocidade_plana() < lio.dados.correr * 0.6 else 0.6) * dt)
 	if ar >= lio.dados.folego_minimo:
 		esgotado = false

@@ -387,7 +387,9 @@ func _na_cabana() -> void:
 func _no_templo() -> void:
 	var t := cap.templo
 	var c := cap._coisas
-	var l := mundo.jornada.lugares
+	if not t._mapa:
+		return
+	var l := t._mapa.lugares
 	if t._pode:
 		_soltar()
 		if t._ocupado or _acao > 0.0:
@@ -400,28 +402,35 @@ func _no_templo() -> void:
 			_aperta(["arma_maos", "gesto_3", "arma_cajado"][mini(t._feitos.size(), 2)])
 	elif c.has("abafar") and c.abafar.ativo:
 		_usar(c.abafar)
-	elif Progresso.maos and c.has("abafar"):
-		_soltar()
-		if _acao <= 0.0:
-			_acao = 1.4
-			_aperta("feitico" if cap.combate.magia._qual != "rajada" else "feitico_pesado")
+	elif cap.feito("fogo"):
+		var falta: Array = t._mapa.braseiros.values().filter(func(b: CoisasDoFogo.Braseiro) -> bool: return not b.aceso)
+		if not t.nas_piras or falta.is_empty():
+			_soltar()
+			if _acao <= 0.0:
+				_acao = 1.4
+				_aperta("feitico")
+			return
+		var b: Vector3 = falta[0].global_position
+		b.y = lio.global_position.y
+		if lio.global_position.distance_to(b) > 2.4:
+			_ir(b)
+		else:
+			_magia("maos", "feitico", b)
 	elif c.has("ver_mural_cajado"):
 		var falta := ["ver_mural_cajado", "ver_mural_capuz", "ver_mural_perdido"].filter(func(n: String) -> bool: return c[n].ativo)
 		if falta.is_empty():
 			if lio.global_position.distance_to(l.patio) > 5.0:
 				if lio.global_position.z < -161.0:
-					_rota("sair", [Vector3(405.85, 0, -170.3), Vector3(405.85, 0, -167.6), Vector3(404.7, 0, -166.9), Vector3(402.8, 0, -164.4), Vector3(402.0, 0, -160.0)])
+					_rota("sair", [Vector3(2005.85, 0, -170.3), Vector3(2005.85, 0, -167.6), Vector3(2004.7, 0, -166.9), Vector3(2002.8, 0, -164.4), Vector3(2002.0, 0, -160.0)])
 				else:
 					_ir(l.patio)
 			else:
 				_soltar()
 				Input.action_press("foco")
 		elif falta[0] == "ver_mural_perdido" and lio.global_position.z > -170.0:
-			_rota("entrar", [Vector3(402.8, 0, -164.6), Vector3(404.7, 0, -166.9), Vector3(405.85, 0, -167.6), Vector3(405.85, 0, -170.6)])
+			_rota("entrar", [Vector3(2002.8, 0, -164.6), Vector3(2004.7, 0, -166.9), Vector3(2005.85, 0, -167.6), Vector3(2005.85, 0, -170.6)])
 		else:
 			_usar(c[falta[0]])
-	elif mundo.jornada.lugares.cabana.distance_to(lio.global_position) < 4.2 and lio.global_position.z < l.porta.z + 0.4:
-		_ir(l.porta + Vector3(0, 0, -0.9) if absf(lio.global_position.x - l.porta.x) > 0.35 and lio.global_position.z < l.porta.z - 0.6 else l.porta + Vector3(0, 0, 1.6))
 	else:
 		_seguir_curva()
 
@@ -455,7 +464,7 @@ func _na_aldeia() -> void:
 		if eu.distance_to(r) > 3.2:
 			_seguir_curva()
 		else:
-			_magia("maos", "feitico_pesado", r)
+			_magia("maos", "feitico", r)
 	elif c.has("bau_barraco") and c.bau_barraco.ativo and eu.z < -53.0 and eu.z > -61.5:
 		_ir(l.barraco) if eu.distance_to(c.bau_barraco.global_position) > 3.4 else _usar(c.bau_barraco)
 	elif not m.resinas.portao.acesa:
@@ -463,7 +472,7 @@ func _na_aldeia() -> void:
 		if eu.distance_to(b) > 1.9:
 			_ir(b if eu.z < -53.0 else l.clareira)
 		else:
-			_magia("maos", "feitico_pesado", b)
+			_magia("maos", "feitico", b)
 	elif eu.z > -66.0 and not cap.feito("praca"):
 		if m.moveis.corda.visible:
 			_ir(Aldeia.p(0.0, 60.0, eu.y))
@@ -487,7 +496,7 @@ func _na_aldeia() -> void:
 		if eu.distance_to(b) > 2.6:
 			_ir(b)
 		else:
-			_magia("maos", "feitico_pesado", b)
+			_magia("maos", "feitico", b)
 
 
 ## Os três barrilinhos, um em cada ponta, e depois as três bacias.
@@ -506,7 +515,7 @@ func _busca_resina(al: Aldeia, m: RegiaoMapa, c: Dictionary) -> bool:
 			if lio.global_position.distance_to(r) > 5.0:
 				_ir(m.caminhos.atalho[0] if lio.global_position.distance_to(m.caminhos.atalho[0]) > 2.0 and lio.global_position.x < 806.0 else r)
 			else:
-				_magia("maos", "feitico_pesado", r)
+				_magia("maos", "feitico", r)
 			return true
 		var i: Interagivel = c["resina_" + n]
 		if i.ativo and lio.global_position.distance_to(i.global_position) < 9.0:
@@ -566,7 +575,7 @@ func _no_mestre() -> void:
 		_ir(Aldeia.p(2.0, 84.0, eu.y))
 	else:
 		_soltar()
-		_magia("cajado", "feitico" if cap.combate.magia._qual != "meia_lua" else "feitico_pesado", eu + Vector3(0, 0, 3))
+		_magia("cajado", "feitico", eu + Vector3(0, 0, 3))
 
 
 ## O caminho inteiro em pontos, a partir do mais próximo do Lio.

@@ -389,6 +389,7 @@ func _na_mesa() -> void:
 		_luz.queue_free()
 	for p in na_mesa:
 		p.queue_free()
+	Progresso.guardar("retrato")                  # o diário e o retrato vão com ele
 	lio.sentar(false)
 	lio.set_physics_process(true)
 	cena.termina()

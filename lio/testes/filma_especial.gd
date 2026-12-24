@@ -16,13 +16,13 @@ func _ready() -> void:
 	mundo = get_parent()
 	lio = mundo.lio
 	combate = lio.get_node("CombatComponent")
-	mundo.ir_para_jornada()
+	mundo.ir_para("montanha")
 	mundo.atmosfera.mudar("templo")
 	Progresso.entrar_na_prova(true)
 	for g: String in combate.liberado:
 		combate.liberar(g)
-	_chao = mundo.jornada.lugares.patio + Vector3(0, 0.05, 2.6)
-	for b: Node3D in mundo.jornada.bonecos:
+	_chao = mundo.regiao.lugares.patio + Vector3(0, 0.05, 2.6)
+	for b: Node3D in mundo.regiao.bonecos:
 		b.global_position.y -= 60.0
 	lio.controlavel = true
 	lio.cajado_visivel(true)
@@ -92,7 +92,7 @@ func _fotografa(quando: PackedStringArray) -> void:
 
 func _livre() -> void:
 	var limite := _t + 3.0
-	while _t < limite and not (lio.estados.livre() and combate.magia.recargas.get("chuva", 0.0) <= 0.0):
+	while _t < limite and not (lio.estados.livre() and combate.magia.recargas.get("juizo", 0.0) <= 0.0):
 		await get_tree().physics_frame
 
 
@@ -125,7 +125,7 @@ func _luta() -> void:
 	await _anda(0.7)
 	await _aperta("LLL")
 	await _livre()
-	combate.magia.pedir("leve")
+	combate.magia.pedir()
 	await get_tree().create_timer(1.5, false).timeout
 	await _livre()
 	await _aperta("PP")

@@ -41,6 +41,8 @@ var VIDA: float:
 var arma: String:
 	get: return "cajado" if especial.ativo or not lio.luta_com_as_maos() else "maos"
 var especial := EspecialLuz.new()       ## o mago gigante
+const RITMO := {"cajado": 0.90, "maos": 1.12}
+const PESO_DO_GOLPE := {"cajado": 1.15, "maos": 0.95}
 var porte: float:                        ## quantas vezes mais longe os golpes chegam
 	get: return EspecialLuz.ALCANCE if especial.ativo else 1.0
 var _ileso_ha := 0.0                    ## segundos desde o último golpe levado
@@ -69,6 +71,14 @@ func _ready() -> void:
 	rastro.combate = self
 	rastro.name = "Rastro"
 	lio.get_node("Equipment/Staff").add_child(rastro)
+	var runas := RunasDoCajado.new()
+	runas.lio = lio
+	runas.name = "Runas"
+	lio.get_node("Equipment/Staff/Cajado").add_child(runas)
+	var corpo := MagiaNoCorpo.new()
+	corpo.combate = self
+	corpo.visual = lio.get_node("VisualRoot/CharacterModel")
+	lio.add_child.call_deferred(corpo)
 	especial.combate = self
 	especial.name = "Especial"
 	add_child(especial)
@@ -81,19 +91,17 @@ func liberar(qual: String) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if travado or not lio.controlavel or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and e is InputEventMouseButton:
 		return
-	# no controle, L1 seguro transforma os dois golpes nos dois feitiços
+	# no controle, L1 seguro transforma os golpes no Feitiço
 	var com_l1 := (e is InputEventJoypadButton or e is InputEventJoypadMotion) and Input.is_action_pressed("segura_magia")
 	for a: String in ["golpe", "golpe_forte", "esquivar"]:
 		if not e.is_action_pressed(a) or e is InputEventJoypadMotion and not Input.is_action_just_pressed(a):
 			continue
 		if com_l1 and a != "esquivar":
-			magia.pedir("leve" if a == "golpe" else "pesado")
+			magia.pedir()
 		elif liberado[a]:
 			pedir(a)
 	if e.is_action_pressed("feitico"):
-		magia.pedir("leve")
-	if e.is_action_pressed("feitico_pesado"):
-		magia.pedir("pesado")
+		magia.pedir()
 	if e.is_action_pressed("especial"):
 		especial.pedir()
 	for a: String in TROCA:
@@ -155,7 +163,18 @@ func acertou_feitico(n: int) -> void:
 	_congelar(0.05)
 
 
+## O cajado pesa: cada golpe demora um pouco mais e bate mais forte. De mãos livres tudo sai mais depressa e mais fraco.
+func _compasso() -> void:
+	if especial.fase != EspecialLuz.F.COMUM:
+		return                              # o Mago de Luz tem o ritmo dele
+	var s := lio.estados.atual
+	var r: float = RITMO[arma] if s in [S.ATTACK_LIGHT, S.ATTACK_HEAVY] or s == S.CAST and arma == "maos" else 1.0
+	lio.estados.ritmo = r
+	lio.animador.ritmo = r
+
+
 func _physics_process(dt: float) -> void:
+	_compasso()
 	_pedido_ha += dt
 	_ileso_ha += dt
 	_sem_acerto += dt
@@ -259,7 +278,7 @@ func _atender() -> void:
 		if lio.velocidade_plana() > lio.dados.correr * 1.12:
 			_golpear(Golpes.SOLTOS[arma].corre, "L")
 			return
-	var r := Golpes.proximo(_sequencia, "L" if p == "golpe" else "P", Progresso.sabe, arma)
+	var r := Golpes.proximo(_sequencia, "L" if p == "golpe" else "P", Progresso.nivel_da(arma), arma)
 	_golpear(r[0], r[1])
 
 
@@ -288,7 +307,7 @@ func _golpear(nome: String, sequencia: String) -> void:
 	lio.estados.trocar(S.ATTACK_HEAVY if sequencia.ends_with("P") else S.ATTACK_LIGHT, true)
 	lio.animador.tocar(nome)
 	for a: float in g.acertos:
-		Sons.tocar(g.som, lio.global_position + Vector3.UP * 1.2, -8.0 if porte == 1.0 else -2.0, randf_range(0.92, 1.08) / sqrt(porte), maxf(0.01, a - 0.20))
+		Sons.tocar(g.som, lio.global_position + Vector3.UP * 1.2, -8.0 if porte == 1.0 else -2.0, randf_range(0.92, 1.08) / sqrt(porte), maxf(0.01, a / RITMO[arma] - 0.20))
 	# vira para o alvo mais próximo da direção pedida; sem alvo, golpeia para onde o jogador aponta
 	var d := lio.comando()
 	if d.length() < 0.1:
@@ -366,8 +385,8 @@ func _acertar(g: Dictionary, ultimo: bool) -> void:
 	var poder: Dictionary = {} if maos else Poderes.FICHAS.get(Progresso.poder, {})
 	var cor: Color = rastro.cor
 	var magico: float = rastro.magia
-	var dano := roundi(g.dano * (1.0 + minf(acertos_seguidos, 12) * 0.02) * (EspecialLuz.DANO if especial.ativo else 1.0))
-	var como := {"postura": g.postura * poder.get("postura", 1.0), "ergue": g.get("ergue", 0.0), "empurra": g.get("empurra", 0.0), "arma": g.arma, "forte": g.dano >= 24 or g.efeito != "", "poder": ("maos" if magia.liberado else "") if maos else Progresso.poder}
+	var dano := roundi(g.dano * (1.0 + minf(acertos_seguidos, 12) * 0.02) * PESO_DO_GOLPE[g.arma] * (EspecialLuz.DANO[especial.nivel - 1] if especial.ativo else 1.0))
+	var como := {"postura": g.postura * poder.get("postura", 1.0) * (Traje.vezes("postura_maos") if maos else 1.0), "ergue": g.get("ergue", 0.0), "empurra": g.get("empurra", 0.0), "arma": g.arma, "forte": g.dano >= 24 or g.efeito != "", "poder": ("maos" if magia.liberado else "") if maos else Progresso.poder}
 	if especial.ativo:
 		como.empurra += 5.0 if ultimo and g.dano >= 20 else 0.5
 		como.poder = "luz"
@@ -393,9 +412,11 @@ func _acertar(g: Dictionary, ultimo: bool) -> void:
 		magia.adianta(ADIANTA * n)
 		lio.camera.tremer(g.tremor)
 		lio.camera.empurrar(g.tremor * 1.4)
-		_congelar(g.pausa * (1.0 if ultimo else 0.6))
+		_congelar(g.pausa * (1.0 if ultimo else 0.6) * (1.25 if g.arma == "cajado" else 1.0))
 	elif g.efeito in ["onda", "runas"]:
 		lio.camera.tremer(g.tremor * 0.7)
+	if ultimo and Golpes.MAGIA.has(_sequencia):
+		Arremate.soltar(self, Golpes.MAGIA[_sequencia], n > 0)
 	golpeou.emit(_golpe, n)
 
 
@@ -426,6 +447,7 @@ func apanhar(dano: int, de_onde: Vector3, como := {}) -> bool:
 		if lio.estados.atual == S.DODGE and _perfeita_ha < 0.0:
 			_perfeita()
 		return false
+	dano = maxi(1, roundi(dano * Traje.vezes("dano")))
 	vida = maxf(0.0, vida - dano)
 	Diretor.levou(dano)
 	_ileso_ha = 0.0
@@ -533,7 +555,7 @@ func _esquivar() -> void:
 		qual = "esquiva_tras"
 	elif absf(ang) > 45.0:
 		qual = "esquiva_esq" if ang > 0.0 else "esquiva_dir"
-	if not lio.folego.gastar(lio.dados.folego_rolamento if qual == "esquiva" else lio.dados.folego_passo):
+	if not lio.folego.gastar((lio.dados.folego_rolamento if qual == "esquiva" else lio.dados.folego_passo) * Traje.vezes("esquiva")):
 		return
 	_golpe = ""
 	_sequencia = ""

@@ -132,7 +132,7 @@ func _process(dt: float) -> void:
 
 	var kp := 1.0 - exp(-perfil.suavizacao * dt)
 	# o gigante pede distância: a câmera sobe e recua junto com ele
-	var grande := (_alvo.escala - 1.0) / 2.4
+	var grande := (_alvo.escala - 1.0) / 1.6
 	_altura = lerpf(_altura, (perfil.altura - (0.34 if perfil == mira and _alvo.agachado else 0.0)) * (1.0 + 1.55 * grande), kp)
 	# na luta ela abre: cabem o Lio, o alvo e o que vem do lado
 	var luta := 0.0 if perfil == agachado or not _alvo.encarando(8.0) else 1.0
