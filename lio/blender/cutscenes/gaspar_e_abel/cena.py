@@ -1,7 +1,7 @@
 """Plano 4, "A mão desce": cena, luz, magia, câmera e render.  cena.py quadros=1-120 res=1920x854 am=48 saida=/tmp/w/cru parte=0/1"""
 import sys,time,os,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from gente import *
-op=dict(a.split('=',1) for a in sys.argv[1:]); T0=time.time(); diz=lambda *a:print(round(time.time()-T0,1),*a,flush=True)
-SIM=op.get('sim','/tmp/w/o/'); bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; r0=np.random.default_rng(5); AF=.93
+op=dict(a.split('=',1) for a in sys.argv[1:] if '=' in a); T0=time.time(); diz=lambda *a:print(round(time.time()-T0,1),*a,flush=True)
+SIM=os.path.join(op.get('sim',os.path.join(AQUI,'dados')),''); bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; r0=np.random.default_rng(5); AF=.93
 def mat(n): m=bpy.data.materials.new(n); m.use_nodes=True; return m,m.node_tree.nodes,m.node_tree.links.new,m.node_tree.nodes['Principled BSDF']
 def img(p,cor=False): i=bpy.data.images.load(DD+p,check_existing=True); i.colorspace_settings.name='sRGB' if cor else 'Non-Color'; return i
 def caixa(n,L,arq,vec,esc,cor=False):
@@ -16,8 +16,8 @@ def bump(n,L,b,h,f,d):
     L(k.outputs[0],b.inputs['Normal'])
 def la(nome,cor,suja):
     m,n,L,b=mat(nome); a=n.new('ShaderNodeAttribute'); a.attribute_name='rest'; v=a.outputs['Vector']; c=caixa(n,L,'hessian_230_1k_cor.jpg',v,5.); g=n.new('ShaderNodeRGBToBW'); L(c,g.inputs[0]); rr=n.new('ShaderNodeMapRange'); L(g.outputs[0],rr.inputs[0]); rr.inputs[1].default_value=.15; rr.inputs[2].default_value=.75; rr.inputs[3].default_value=.45; rr.inputs[4].default_value=1.25
-    x=mult(n,L,cor,rr.outputs[0]) if op.get('trama','1')=='1' else mult(n,L,cor,(1,1,1)); x=mult(n,L,x,ruido(n,L,v,4.,.62,1.15)); sx=n.new('ShaderNodeSeparateXYZ'); L(v,sx.inputs[0]); mr=n.new('ShaderNodeMapRange'); L(sx.outputs[2],mr.inputs[0]); mr.inputs[1].default_value=0; mr.inputs[2].default_value=.7; mr.inputs[3].default_value=1; mr.inputs[4].default_value=0; mx=n.new('ShaderNodeMix'); mx.data_type='RGBA'; L(mr.outputs[0],mx.inputs[0]); L(x,mx.inputs[6]); mx.inputs[7].default_value=(*suja,1); L(mx.outputs[2],b.inputs['Base Color'])
-    b.inputs['Roughness'].default_value=.92; b.inputs['Sheen Weight'].default_value=.35; b.inputs['Sheen Roughness'].default_value=.4; b.inputs['Specular IOR Level'].default_value=.2; bump(n,L,b,ruido(n,L,v,16.,0,1,6),.5,.012); (bump(n,L,b,g.outputs[0],.55,.0022) if op.get('trama','1')=='1' else 0); return m
+    x=mult(n,L,cor,rr.outputs[0]) if op.get('trama','0')=='1' else mult(n,L,cor,(1,1,1)); x=mult(n,L,x,ruido(n,L,v,4.,.62,1.15)); sx=n.new('ShaderNodeSeparateXYZ'); L(v,sx.inputs[0]); mr=n.new('ShaderNodeMapRange'); L(sx.outputs[2],mr.inputs[0]); mr.inputs[1].default_value=0; mr.inputs[2].default_value=.7; mr.inputs[3].default_value=1; mr.inputs[4].default_value=0; mx=n.new('ShaderNodeMix'); mx.data_type='RGBA'; L(mr.outputs[0],mx.inputs[0]); L(x,mx.inputs[6]); mx.inputs[7].default_value=(*suja,1); L(mx.outputs[2],b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value=.92; b.inputs['Sheen Weight'].default_value=.35; b.inputs['Sheen Roughness'].default_value=.4; b.inputs['Specular IOR Level'].default_value=.2; bump(n,L,b,ruido(n,L,v,16.,0,1,6),.5,.012); (bump(n,L,b,g.outputs[0],.55,.0022) if op.get('trama','0')=='1' else 0); return m
 def pele(nome,cor):
     m,n,L,b=mat(nome); a=n.new('ShaderNodeAttribute'); a.attribute_name='rest'; v=a.outputs['Vector']; x=mult(n,L,cor,ruido(n,L,v,14.,.72,1.12)); pa=n.new('ShaderNodeAttribute'); pa.attribute_name='pelo'; mp=n.new('ShaderNodeMix'); mp.data_type='RGBA'; L(pa.outputs['Fac'],mp.inputs[0]); L(x,mp.inputs[6]); mp.inputs[7].default_value=(.02,.013,.009,1); L(mp.outputs[2],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.5; b.inputs['Subsurface Weight'].default_value=.12; b.inputs['Subsurface Radius'].default_value=(1,.3,.15); b.inputs['Subsurface Scale'].default_value=.008; bump(n,L,b,ruido(n,L,v,170.,0,1,3),.25,.0012); bump(n,L,b,ruido(n,L,v,45.,0,1,4),.22,.003); return m
 def olho():
@@ -142,10 +142,12 @@ def camera(f):
 def quadro(f):
     poe_gente(f); magia(f); camera(f)
 W,H=map(int,op.get('res','1920x854').split('x')); S.render.engine='CYCLES'; y=S.cycles; y.samples=int(op.get('am',48)); y.use_adaptive_sampling=True; y.adaptive_threshold=.03; y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.max_bounces=5; y.volume_bounces=0; y.volume_step_rate=2. if hasattr(y,'volume_step_rate') else 0; y.diffuse_bounces=2; y.glossy_bounces=2; y.transmission_bounces=1; y.transparent_max_bounces=4; y.caustics_reflective=y.caustics_refractive=False; y.sample_clamp_indirect=2.; y.sample_clamp_direct=10; y.use_light_tree=True; S.render.resolution_x,S.render.resolution_y=W,H; S.render.fps=24; S.render.use_motion_blur=True; S.render.motion_blur_shutter=.5; S.render.motion_blur_position='START'; S.render.use_persistent_data=False
+if op.get('gpu')=='1':
+    pf=bpy.context.preferences.addons['cycles'].preferences; pf.compute_device_type='OPTIX'; pf.get_devices(); [setattr(d,'use',d.type=='OPTIX') for d in pf.devices]; y.device='GPU'; y.denoising_use_gpu=True; diz('placa',[d.name for d in pf.devices if d.use])
 if op.get('borda'): S.render.use_border=S.render.use_crop_to_border=True; S.render.border_min_x,S.render.border_min_y,S.render.border_max_x,S.render.border_max_y=map(float,op['borda'].split(','))
 if op.get('fios'): S.render.threads_mode='FIXED'; S.render.threads=int(op['fios'])
 S.view_settings.view_transform='AgX'; vl=S.view_layers[0]; vl.use_pass_mist=True; w.mist_settings.start=3.; w.mist_settings.depth=400.; w.mist_settings.falloff='LINEAR'
-sai=op.get('saida','/tmp/w/cru'); os.makedirs(sai,exist_ok=True); 
+sai=op.get('saida',os.path.join(AQUI,'cru')); os.makedirs(sai,exist_ok=True); 
 S.render.use_compositing=False; S.render.image_settings.media_type='MULTI_LAYER_IMAGE'; S.render.image_settings.file_format='OPEN_EXR_MULTILAYER'; S.render.image_settings.color_depth='16'; S.render.image_settings.exr_codec='ZIP'; diz('cena pronta')
 q=op.get('quadros','1-120'); Fs=[f for p in q.split(',') for f in range(int(p.split('-')[0]),int(p.split('-')[-1])+1)]; a,b=map(int,op.get('parte','0/1').split('/')); Fs=Fs[a::b]
 for f in Fs:

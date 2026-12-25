@@ -1,7 +1,7 @@
 """Os dois rapazes: corpo (base MakeHuman do projeto), túnica, capa com capuz, atuação e pano simulado."""
 import bpy,bmesh,math,numpy as np,os
 from mathutils import Matrix as M,Vector as V,Quaternion as Q
-DD=os.environ.get('DADOS','/tmp/w/d/')
+AQUI=os.path.dirname(os.path.abspath(__file__)); DD=os.path.join(os.environ.get('DADOS',os.path.join(AQUI,'dados')),'')
 N=120; PRE=56                                             # quadros de ação; quadros de assentamento do pano antes
 def smooth(a,b,x): t=min(max((x-a)/(b-a),0),1); return t*t*t*(t*(6*t-15)+10)
 def link(n,d): o=bpy.data.objects.new(n,d); bpy.context.scene.collection.objects.link(o); return o

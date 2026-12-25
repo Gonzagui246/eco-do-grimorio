@@ -1,5 +1,5 @@
 """simula o pano de um personagem e guarda as malhas de cada quadro. sim.py <0|1> <saida.npz>"""
-import sys,time; sys.path.insert(0,'/tmp/w/s'); from gente import *
+import sys,time,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from gente import *
 q=int(sys.argv[1]); bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; S.render.fps=24; t=time.time(); S.frame_start=1-PRE; S.frame_end=N
 co,A,D=corpo('P'); atua(A,q); S.frame_set(1-PRE); ro=roupa('P',co,A,D); print([len(o.data.vertices) for o in ro],round(time.time()-t),flush=True)
 wd=link('Vento',None); wd.empty_display_type='SINGLE_ARROW'; bpy.context.view_layer.objects.active=wd; wd.select_set(True); bpy.ops.object.forcefield_toggle(); wd.field.type='WIND'; wd.field.strength=28; wd.field.noise=2.5; wd.field.flow=.4; s=1 if q==0 else -1; wd.rotation_mode='QUATERNION'; wd.rotation_quaternion=V((s*-.9,.35,.12)).to_track_quat('Z','Y')      # o mesmo vento do mundo, no espaço de cada um

@@ -110,3 +110,4 @@
 - O formato do save mudou (versão 2): saves do mapa aberto não servem na fase nova.
 - Testes e modo foto usam arquivos de save próprios. Motivo: em 18/12 o modo foto gravou por cima do save real do Guilherme.
 - 24/12/2026, cutscene de Gaspar e Abel (Guilherme): passa inteira na apresentação e também no jogo, dividida: o pacto no Capítulo 1 e a mentira a partir do Capítulo 6.
+- 25/12/2026, cutscene de Gaspar e Abel (Guilherme): visual da prova do plano 4 aprovado ("Pode ser assim"). Render final na placa do PC de casa. Guia em `lio/blender/cutscenes/gaspar_e_abel/LEIA-ME.md`.
