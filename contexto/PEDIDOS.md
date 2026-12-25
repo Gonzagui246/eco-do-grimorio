@@ -37,3 +37,4 @@
 ## 18/12/2026 — Combate estilo God of War e modo história
 - Pedido: não gostou do combate (só atirar até morrer, tempo desproporcional entre os poderes). Quer formas diferentes de matar, combos estilo GoW, fases fechadas como RE4, ondas de mobs com características próprias, poderes na medida e história rica. A IA dos mobs ele implementa no futuro.
 - Status: Fase 1 pronta para ele jogar e avaliar. Regras em `COMBATE_E_FASES.md`. Faltam as fases 2 a 5.
+- 24/12/2026, à noite (palavras dele): "Gostaria de uma história em vídeo para passar sobre Gaspar e Abel. Como uma cutscene enquanto falam da história". Status: roteiro pronto (13 planos, 1min46), esperando o ok dele antes de renderizar: https://claude.ai/artifact/WT9x9rfChgBi8N2wk2QKLH
