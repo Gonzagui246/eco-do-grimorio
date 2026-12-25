@@ -60,6 +60,9 @@ func _entra(hora: String) -> void:
 	_coisas()
 	_portao_na_forja()
 	_brasa()
+	if venceu:
+		for n: String in CasasCarvalhal.CASAS:
+			casas.janelas(n)
 	_brilho.light_color = LuzGuia.COR
 	_brilho.omni_range = 4.5
 	_brilho.light_energy = 0.0
@@ -604,7 +607,8 @@ func _a_cinza_dele(_l: Dictionary) -> void:
 	tela.escurecer(0.0, 0.7)
 	# por cima do ombro do Lio: ele ajoelhado, a forja aberta atrás
 	cena.plano(p(-1.3, 81.9, 1.55), p(1.9, 86.4, 1.05), p(-0.7, 82.5, 1.45), p(1.9, 86.4, 1.15), 14.0, 42, 37)
-	_mapa.frio(0.0, 3.5)                    # o fogo da aldeia volta a ser fogo
+	var volta := func(raio: float) -> void: _mapa.calor(raio, onde)
+	create_tween().tween_method(volta, 0.0, 12.0, 3.5).set_trans(Tween.TRANS_SINE)     # primeiro o fogo em volta dele; o resto da aldeia espera
 	_mapa.cinza(0.0)
 	if is_instance_valid(_luz_forja):
 		create_tween().tween_property(_luz_forja, "light_color", Fogueira.COR, 3.5)
@@ -665,6 +669,8 @@ func _a_cinza_dele(_l: Dictionary) -> void:
 		_mestre.desfazer()
 	Sons.tocar("alma", onde, -4.0, 0.7)
 	await cena.espera(1.8)
+	await _a_aldeia_volta(volta)
+	lio.teleportar(pe, PI + 0.2)
 	cena.plano(p(0.2, 85.4, 1.6), p(1.7, 83.9, 1.5), p(0.35, 85.2, 1.6), p(1.7, 83.9, 1.55), 6.0, 32, 29)
 	for t: String in cap.textos.pensamentos.fogo_na_mao:
 		await cena.fala(t, 0.4)
@@ -675,6 +681,24 @@ func _a_cinza_dele(_l: Dictionary) -> void:
 		await cena.espera(6.2)
 	cena.termina()
 	lio.camera.yaw = 0.0
+
+
+## O calor sai de onde ele caiu e corre a aldeia: fogo por fogo deixa de ser roxo, e as janelas que o Lio reacendeu ficam claras.
+func _a_aldeia_volta(volta: Callable) -> void:
+	lio.teleportar(cap.no_chao(p(1.7, 83.9, 1.4)), 0.95)
+	cena.plano(p(-3.4, 88.2, 2.5), p(11.5, 73.0, 2.3), p(-2.6, 88.6, 3.3), p(13.0, 72.6, 2.4), 7.0, 50, 44)
+	await cena.espera(0.8)
+	var t := create_tween()
+	t.tween_method(volta, 12.0, 40.0, 4.6)
+	var vez := 0
+	for n: String in ["padeiro", "viuva", "menina"]:
+		await cena.espera([0.9, 1.0, 0.9][vez])
+		casas.janelas(n, 0.9)
+		Sons.tocar("fogo_junta", casas.onde(n, Vector3(0, 2, 3)) if vez < 2 else Vector3.INF, [-2.0, 0.0, -16.0][vez], [0.8, 0.9, 1.0][vez])
+		vez += 1
+	await cena.espera(2.6)
+	t.kill()
+	_mapa.frio(0.0)
 
 
 ## De perto: a chama vermelha dele, na mão aberta do Lio, fica dourada por dentro.

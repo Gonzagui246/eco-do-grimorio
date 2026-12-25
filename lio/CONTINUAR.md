@@ -3,8 +3,8 @@
 Ramo `claude/project-thread-telp22`, na pasta principal `D:\Jogo Mago\EcoDoGrimorio`. Não mexer em `.claude\worktrees\carvalhal`.
 
 - **Feito em 25/12:** conversa da casa do senhor e teatro de sombras (`cenas/conversa.gd`, `cenas/teatro_sombras.gd`), aldeia com fogo frio (`frio(k, s)` em `regiao_mapa.gd`; `frio` e `branco` em `chama.gdshader`), Brás do roxo ao branco-dourado e `solta_martelo` (`forjador.gd`), receber o poder (`cenas/recebe_poder.gd`, reutilizável), mural novo e final (`aldeia.gd`).
-- **Falta:** o retorno do Guilherme em todas as frentes; som e acabamento do Carvalhal; cenário (espaço das lutas, baús, preço dos golpes); poderes novos, que são outra etapa; animação nova do menino no sonho, só depois que ele aprovar.
-- **Ideia não feita:** as janelas das casas acenderem quando Brás vira cinza.
+- **Falta:** o retorno do Guilherme em todas as frentes; cenário (espaço das lutas, baús, preço dos golpes); poderes novos, que são outra etapa; animação nova do menino no sonho, só depois que ele aprovar.
+- **Som e acabamento do Carvalhal, 25/12:** os incêndios da aldeia têm som (`com_som` em `coisas_do_fogo.gd`; `fogo_frio.wav` sai de `blender/sons.py`, que precisa do Python do Blender por causa do numpy). Quando Brás cai, o calor corre a aldeia (`calor` em `regiao_mapa.gd`) e as janelas das três casas acendem (`_a_aldeia_volta` em `aldeia.gd`, `janelas` em `casas_carvalhal.gd`).
 - **Teste:** a aldeia inteira pede `LIMITE=1500` (o padrão de 300 s por etapa não basta). `MARCOS=clareira,praca,casa_viuva,casa_padeiro` começa na última casa. O robô perde algumas lutas e tenta de novo; o capítulo do começo ao fim, numa rodada só, não foi concluído por ele.
 
 # Situação em 24/12, noite: Carvalhal novo e Lio novo

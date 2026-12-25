@@ -102,7 +102,7 @@ func _fotografa() -> void:
 		cap.tela.set_process(true)
 		for i in 2:
 			await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_jpg("%s/h_%06.1f.jpg" % [OS.get_environment("FOTO_PASTA"), _t])
+		get_viewport().get_texture().get_image().save_jpg("%s/h_%07.2f.jpg" % [OS.get_environment("FOTO_PASTA"), _t])
 	get_tree().quit()
 
 

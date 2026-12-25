@@ -125,6 +125,8 @@ func _coisas() -> void:
 		var n := CoisasDoFogo.FogoRuina.new(ponto(f), f[3], f[3] > 0.45 and (f[5] > 0 if f.size() > 5 else nome != "sonho"), false)
 		add_child(n)
 		fogos.append(n)
+		if nome == "aldeia" and f[3] > 0.6:
+			n.com_som()
 	for f: Array in _lista("raizes"):
 		var r := CoisasDoFogo.Raizes.new(f[3], moveis[f[3]], f[4], Vector2(f[5], f[6]))
 		add_child(r)
@@ -262,12 +264,22 @@ func frio_agora() -> float:
 	return _frio
 
 
+## O calor volta em roda, a partir de `de`: até `raio` já é fogo de verdade, dali para fora ainda é o tomado.
+func calor(raio: float, de: Vector3) -> void:
+	_pinta(func(q: Vector3) -> float: return smoothstep(raio, raio + 4.0, Vector2(q.x - de.x, q.z - de.z).length()))
+
+
 func _esfria(k: float) -> void:
 	_frio = k
+	_pinta(func(_q: Vector3) -> float: return k)
+
+
+func _pinta(quanto: Callable) -> void:
 	for f in fogos:
 		if is_instance_valid(f) and f is CoisasDoFogo.FogoRuina:
-			(f as CoisasDoFogo.FogoRuina).frio(k)
+			(f as CoisasDoFogo.FogoRuina).frio(quanto.call(f.global_position))
 	for c: Array in _camas:
+		var k: float = quanto.call((c[2] as OmniLight3D).global_position)
 		(c[0] as ShaderMaterial).set_shader_parameter("frio", k)
 		(c[1] as StandardMaterial3D).albedo_color = Color.WHITE.lerp(Color(0.35, 0.32, 3.2), k)
 		(c[2] as OmniLight3D).light_color = Fogueira.COR.lerp(Color(0.46, 0.20, 1.0), k)

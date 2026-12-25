@@ -386,3 +386,4 @@
 - 25/12: o fogo que tomou Brás é frio e roxo, e a aldeia inteira arde assim. Na metade da vida dele passa a branco-dourado, a cor que Lio reconhece; quando ele cai, o fogo da aldeia volta a ser quente.
 - Brás larga o martelo, que se solta da mão e fica no chão, e entrega o fogo com as duas mãos no peito. A cena é uma peça única (`cenas/recebe_poder.gd`), para servir aos outros magos.
 - O capítulo termina com a luz levando Lio rio acima, sem explicar para onde.
+- 25/12: o fogo frio soa oco, como respiração, sem estalo; o estalo só volta quando ele esquenta. Quando Brás cai, antes de Lio falar, a câmera mostra o calor correndo a aldeia e as janelas das três casas acendendo uma a uma, sem ninguém nelas e sem texto.

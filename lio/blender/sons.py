@@ -75,6 +75,17 @@ def fogo():
     return x
 
 
+def fogo_frio():
+    """O fogo tomado: não estala. É um sopro oco que puxa o ar para dentro, com um zumbido fino que nunca assenta."""
+    n = R * 12
+    t = np.arange(n) / R
+    puxa = .5 - .5 * np.cos(2 * np.pi * t / 3.0)                # quatro fôlegos na volta inteira
+    x = filtro(r.normal(0, 1, n), 90, 380) * (.35 + .65 * puxa ** 2) + filtro(r.normal(0, 1, n), 480, 900, .25) * puxa ** 3 * .7
+    for f, v in ((220, .05), (233, .045), (349, .02)):          # frequências inteiras nos 12 s: a volta não faz degrau
+        x += np.sin(2 * np.pi * f * t + 2.2 * np.sin(2 * np.pi * t / 4.0)) * v * (.4 + .6 * puxa)
+    return sala(x, 1.8, .45, 1800, volta=True)
+
+
 def vento():
     n = R * 24
     x = np.zeros(n)
@@ -649,7 +660,7 @@ SONS = {
     "criatura_grito": (lambda: garganta(1.7, 95, 210, 1.1, 2600, 3.4), .9), "criatura_arma": (lambda: garganta(.7, 60, 120, .8, 1200, 1.2, 24), .6), "criatura_dano": (lambda: garganta(.45, 210, 120, 1., 2400, 1.4), .7),
     "criatura_morte": (criatura_morte, .85), "criatura_bate": (criatura_bate, .9), "fogo_junta": (fogo_junta, .6), "fogo_lanca": (fogo_lanca, .8), "fogo_bate": (fogo_bate, .95),
     "coracao": (coracao, .8), "respira": (respira, .35), "passos": (passos, .7), "incendio": (incendio, .6), "ninar": (ninar, .5), "susto": (susto, .9), "mae_longe": (mae_longe, .7), "mae_grita": (mae_grita, .85), "mae_buraco": (mae_buraco, .8), "gritaria": (gritaria, .6),
-    "fogo": (fogo, .5), "vento": (vento, .6), "riacho": (riacho, .5), "noite": (noite, .5), "madeira_1": (lambda: batida(175, .4, 2.2), .9), "madeira_2": (lambda: batida(205, .4, 2.6), .9),
+    "fogo": (fogo, .5), "fogo_frio": (fogo_frio, .5), "vento": (vento, .6), "riacho": (riacho, .5), "noite": (noite, .5), "madeira_1": (lambda: batida(175, .4, 2.2), .9), "madeira_2": (lambda: batida(205, .4, 2.6), .9),
     "madeira_3": (lambda: batida(150, .5, 3.0), .95), "assobio_1": (lambda: assobio(.42, 620), .5), "assobio_2": (lambda: assobio(.42, 760), .5), "assobio_forte": (lambda: assobio(.7, 380), .7),
     "quietude": (quietude, .55), "chamado": (chamado, .6), "luz_presenca": (luz_presenca, .5), "luz_surge": (luz_surge, .8), "voz_1": (lambda: voz((196, 294), 2.6), .6),
     "voz_2": (lambda: voz((220, 330), 2.2), .6), "estranho": (estranho, .7), "rosnado": (rosnado, .6), "porta": (porta, .5), "lenha": (lenha, .7), "aviso": (aviso, .5), "machadada": (machadada, .95), "pederneira": (pederneira, .55), "rangido": (rangido, .6), "fervura": (fervura, .5), "corte": (corte, .7), "mexe": (mexe, .4), "titulo": (titulo, .85)}

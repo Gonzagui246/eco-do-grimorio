@@ -347,6 +347,8 @@ class FogoRuina extends Node3D:
 	var _claro: StandardMaterial3D
 	var _claro_cor := Color.WHITE
 	var _frio := 0.0
+	var _estala: AudioStreamPlayer3D        # o som do fogo de verdade
+	var _sopra: AudioStreamPlayer3D         # o do fogo tomado
 
 	func _init(p: Vector3, tam: float, fumaca := true, sombra := false) -> void:
 		position = p
@@ -429,6 +431,17 @@ class FogoRuina extends Node3D:
 			_brasas_mat.albedo_color = Color.WHITE.lerp(Color(0.35, 0.32, 3.2), k)
 		if _claro:
 			_claro.albedo_color = _claro_cor.lerp(Color(0.10, 0.03, 0.26), k)
+		if _estala:
+			_estala.volume_db = linear_to_db(maxf(1.0 - k, 0.001)) - 5.0
+			_sopra.volume_db = linear_to_db(maxf(k, 0.001)) - 7.0
+
+	## Dá voz ao fogo. O tomado não estala: sopra.
+	func com_som() -> void:
+		var h := Vector3(0, 0.8, 0)
+		_estala = Sons.ambiente("fogo", self, h, -5.0, 12.0 + 8.0 * _tam)
+		_sopra = Sons.ambiente("fogo_frio", self, h, -80.0, 12.0 + 8.0 * _tam)
+		_estala.pitch_scale = randf_range(0.9, 1.1)      # vizinhos não estalam juntos
+		_sopra.pitch_scale = randf_range(0.9, 1.1)
 
 	func _process(dt: float) -> void:
 		_t += dt

@@ -18,6 +18,15 @@ const CASAS := {
 		"ondas": [["vulto", "vulto"], ["caminhante", "vulto"]], "de": [[-31.0, 72.6], [-25.4, 77.4]], "meio": [-28.2, 74.2], "volta": [-23.6, 76.4]},
 }
 
+## Vãos das janelas, no espaço da casa: centro, giro, tamanho. A do padeiro perdeu as paredes: dela só sai o clarão.
+const VAOS := {
+	"viuva": [[Vector3(2.24, 1.35, 2.9), 0.0, Vector2(0.84, 0.8)], [Vector3(-1.74, 3.9, 3.2), 0.0, Vector2(0.8, 0.9)], [Vector3(1.74, 3.9, 3.2), 0.0, Vector2(0.8, 0.9)],
+		[Vector3(3.4, 1.35, 0.0), PI / 2, Vector2(0.9, 0.8)], [Vector3(3.7, 3.9, 1.51), PI / 2, Vector2(0.8, 0.9)], [Vector3(3.7, 3.9, -1.51), PI / 2, Vector2(0.8, 0.9)],
+		[Vector3(-3.4, 1.35, 0.0), -PI / 2, Vector2(0.9, 0.8)], [Vector3(-3.7, 3.9, 1.51), -PI / 2, Vector2(0.8, 0.9)], [Vector3(-3.7, 3.9, -1.51), -PI / 2, Vector2(0.8, 0.9)]],
+	"padeiro": [],
+	"menina": [[Vector3(-1.92, 1.35, 2.5), 0.0, Vector2(0.84, 0.8)], [Vector3(1.92, 1.35, 2.5), 0.0, Vector2(0.84, 0.8)], [Vector3(2.9, 1.35, 0.0), PI / 2, Vector2(0.9, 0.8)], [Vector3(-2.9, 1.35, 0.0), -PI / 2, Vector2(0.9, 0.8)]],
+}
+
 var aldeia: Aldeia
 var cap: Capitulo1
 var em_cena := false
@@ -25,6 +34,8 @@ var _casa := {}                         ## nome -> Node3D no centro, porta em +z
 var _fogo := {}                         ## nome -> Fogueira na boca do fogão
 var _risco := {}                        ## nome -> material do gesto no peito do fogão
 var _luta := {}
+var _acesas := {}                       ## casas com as janelas já claras
+var _janela := {}                       ## casa -> [material dos panos, luz da rua]
 var _de_cena: Array[Node] = []
 
 @onready var mundo: Mundo = cap.mundo
@@ -65,7 +76,10 @@ func montar(mapa: RegiaoMapa) -> void:
 			if Vector2(f.global_position.x - c.global_position.x, f.global_position.z - c.global_position.z).length() < 4.6:
 				f.visible = false
 				f.process_mode = Node.PROCESS_MODE_DISABLED
+				for s in f.find_children("*", "AudioStreamPlayer3D", false, false):
+					s.stop()
 		_fogao(n, d)
+		_janelas_apagadas(n)
 	_mesa("viuva", Vector3(-0.2, 0, -0.35), Vector2(1.1, 0.7))
 	_caixa("viuva", Vector3(0.75, 0.22, -0.35), Vector3(0.34, 0.44, 0.34), "rough_wood_2k")
 	_caixa("viuva", Vector3(-1.15, 0.22, -0.35), Vector3(0.34, 0.44, 0.34), "rough_wood_2k")
@@ -78,6 +92,51 @@ func montar(mapa: RegiaoMapa) -> void:
 	for n: String in CASAS:
 		if cap.feito("casa_" + n):
 			_aceso(n, 0.05)
+
+
+# ------------------------------------------------------------------ as janelas
+
+## Os panos claros atrás das janelas nascem apagados com a aldeia, para nada ser criado no meio da cena.
+## As medidas são as de `casa()` em blender/casa/construcoes.py.
+func _janelas_apagadas(n: String) -> void:
+	var v: Array = VAOS[n]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/janela_acesa.gdshader")
+	m.set_shader_parameter("cor", Fogueira.COR)
+	m.set_shader_parameter("forca", 0.0)
+	for j: Array in v:
+		var q := QuadMesh.new()
+		q.size = j[2]
+		var a := MeshInstance3D.new()
+		a.mesh = q
+		a.material_override = m
+		a.position = j[0]
+		a.rotation.y = j[1]
+		a.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_casa[n].add_child(a)
+	var luz := OmniLight3D.new()                # o que escapa para a rua
+	luz.light_color = Fogueira.COR
+	luz.omni_range = 7.5
+	luz.light_energy = 0.0
+	luz.position = Vector3(0.8, 2.4, 4.6)
+	luz.distance_fade_enabled = true
+	luz.distance_fade_begin = 45.0
+	luz.visible = false
+	_casa[n].add_child(luz)
+	_janela[n] = [m, luz]
+
+
+## Acende as janelas de uma das três casas.
+func janelas(n: String, s := 0.0) -> void:
+	if _acesas.has(n):
+		return
+	_acesas[n] = true
+	var m: ShaderMaterial = _janela[n][0]
+	var luz: OmniLight3D = _janela[n][1]
+	luz.visible = true
+	var t := create_tween().set_parallel()
+	t.tween_property(m, "shader_parameter/forca", 1.0, maxf(s, 0.01)).from(0.0)
+	t.tween_property(luz, "light_energy", 1.5, maxf(s, 0.01))
 
 
 func _material(textura: String) -> StandardMaterial3D:
