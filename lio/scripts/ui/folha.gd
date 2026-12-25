@@ -153,11 +153,11 @@ func _diz_a_dica() -> void:
 	if viagem > 0.0:
 		_dica.text = ""
 	elif _tem_segredo():
-		_dica.text = "Segure o botão direito e se concentre"
+		_dica.text = "Segure Concentrar" if Interface.toque else "Segure o botão direito e se concentre"
 	elif _pagina < _paginas().size() - 1:
-		_dica.text = "E  virar a página" + ("          A  voltar" if _pagina > 0 else "")
+		_dica.text = "" if Interface.toque else "E  virar a página" + ("          A  voltar" if _pagina > 0 else "")
 	else:
-		_dica.text = "E  guardar" + ("          A  voltar" if _pagina > 0 else "")
+		_dica.text = "" if Interface.toque else "E  guardar" + ("          A  voltar" if _pagina > 0 else "")
 
 
 func _input(e: InputEvent) -> void:

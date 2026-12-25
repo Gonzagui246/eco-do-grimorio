@@ -390,3 +390,4 @@
 - 25/12: a dificuldade cede a quem cai, sem aviso na tela: a cada queda na mesma onda, inimigos com menos vida e dano. Brás continua com a força inteira na primeira tentativa, e Lio chega a ele com pelo menos três ervas.
 - 25/12: a versão para PC fraco continua sendo o modo leve do mesmo jogo, agora com três níveis de corte que o próprio jogo escolhe pelos quadros por segundo; o modo normal não muda.
 - 25/12: antes de pensar no capítulo inteiro no iPhone, uma prova curta pelo navegador mostra se o aparelho aguenta. Ela fica à parte (`lio/celular/`), usa o Lio antigo e não faz parte da história.
+- 25/12: o Capítulo 1 inteiro vai para o iPhone, começando pela lenha (escolha dele: "Começar já, um lugar por vez"). O pacote inicial traz a casa, e cada lugar seguinte é baixado na vez dele. O jogo do PC não muda.

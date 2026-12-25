@@ -1,134 +1,101 @@
-## Prova para celular: a praça do Carvalhal, o Lio e umas criaturas, com botões na tela. Só para saber se o aparelho aguenta;
-## não faz parte da história nem mexe na partida guardada. No PC: godot --rendering-method gl_compatibility --path lio res://celular/Celular.tscn
-extends Node3D
+## O jogo no celular: a mesma história em modo leve, com botões na tela (toque.gd) e cada lugar baixado quando chega a vez dele.
+## No PC: godot --rendering-method gl_compatibility --path lio res://celular/Celular.tscn
+extends Mundo
 
-const COMECO := Vector3(800, 0.6, -71)
-const ONDAS := [["caminhante"], ["vulto", "caminhante_casca"], ["caminhante", "vulto", "caminhante_casca"]]
-const DE_ONDE := [Vector3(794, 0.6, -90), Vector3(808, 0.6, -88), Vector3(800.5, 0.6, -92)]
-const RAIO := 13.4
+const E := Capitulo1.Etapa
+const LUGAR := {E.LAREIRA: "breu", E.DESCANSO: "breu", E.SONHO: "breu", E.TREINO: "mata", E.PARTIDA: "mata", E.LEBRE: "mata", E.FOGUEIRA: "mata", E.LAGO: "lago", E.CABANA: "lago",
+	E.CARVOARIA: "carvoaria", E.TEMPLO: "montanha", E.ALDEIA: "aldeia", E.MESTRE: "aldeia"}
+const SEM_ESPERA := [E.LAREIRA, E.DESCANSO, E.TREINO]        ## aqui o lugar seguinte só começa a vir
 
-var lio: PlayerController
-var combate: CombatComponent
-var mapa: RegiaoMapa
-var toque: Toque
-var vivos: Array[Caminhante] = []
-var _onda := 0
+var baixando := {}                      ## lugar -> HTTPRequest
+var _sem_casa := false
+
+
+func _init() -> void:
+	Interface.toque = true
 
 
 func _ready() -> void:
-	Regiao.recorte = "res://celular/gerado/"
-	Progresso.entrar_na_prova(true)         # nada daqui é salvo
-	_moldes()
-	var ar := Atmosfera.new(Vector3(0.35, -0.8, -0.5).normalized())
-	add_child(ar)
-	mapa = RegiaoMapa.new()
-	add_child(mapa)
-	mapa.montar("aldeia", ar)
-	mapa._area.assign([PackedFloat32Array([800, -80, 800, -80, RAIO])])
-	ar.mudar("cinzas")
-	ar.ficar_dentro(0.0, 0.0)
-	mapa.cinza(0.6)
-	lio = load("res://scenes/player/Player.tscn").instantiate()
-	lio.position = COMECO
-	add_child(lio)
-	for m: VisualInstance3D in lio.find_children("*", "VisualInstance3D", true, false):
-		if m is Light3D:
-			continue
-		m.layers |= Mundo.CAMADA_VIVA
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if m is MeshInstance3D and m.mesh is ArrayMesh and not m.name.begins_with("LioPelo"):
-			m.mesh = Leveza.simplificar(m.mesh, 0.0062)
-	SombraSimples.para(lio, 0.55)
-	add_child(LuzDoLio.criar(lio, ar))
-	mapa.lio = lio
-	combate = lio.get_node("CombatComponent")
-	for g: String in combate.liberado:
-		combate.liberar(g)
-	combate.caiu.connect(_caiu)
-	add_child(Leveza.new())
-	toque = Toque.new()
-	toque.jogo = self
-	var camada := CanvasLayer.new()
-	camada.layer = 5
-	add_child(camada)
-	camada.add_child(toque)
-	lio.teleportar(COMECO, PI)
-	lio.camera.yaw = 0.0
-	lio.camera.encaixar()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE      # no celular não há mouse para prender
+	PreparaConjuracoes._feito = PecaConjurada.qualidade       # as magias do resto do jogo não vêm no pacote
+	super()
+	for p: Node in capitulo.tela.get_children():
+		if p is Painel:
+			p.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)       # embaixo fica o polegar
+			p.offset_bottom = 150
+			p.offset_left = 16
+	var toque := Toque.new()
+	toque.mundo = self
+	add_child(toque)
 	for k in 3:
 		await get_tree().process_frame
 	print("CELULAR PRONTO")                 # a página tira a capa quando lê isto
-	set_physics_process(OS.has_environment("ROBO"))
-	await get_tree().create_timer(4.0).timeout
-	_vem()
 
 
-## ROBO=1: luta sozinho, para monta.py ver tudo o que a cena carrega.
-func _physics_process(_dt: float) -> void:
-	var perto: Caminhante = null
-	for c in vivos:
-		if is_instance_valid(c) and c.estado != Caminhante.E.MORTO:
-			perto = c
-			break
-	toque._andar(Vector2.ZERO)
-	if not perto:
+# ------------------------------------------------------------------ os lugares, que chegam aos poucos
+
+func antes_da_etapa(e: int) -> void:
+	var nome: String = LUGAR.get(e, "")
+	if nome != "":
+		preparar(nome)
+		if not pronto(nome) and not e in SEM_ESPERA:
+			lio.controlavel = false
+			capitulo.tela.escurecer(1.0, 0.5)
+			while not pronto(nome):
+				await get_tree().process_frame
+			lio.controlavel = true
+	if LUGAR.has(e + 1) and pronto(nome):
+		preparar(LUGAR[e + 1])
+
+
+func preparar(nome: String) -> void:
+	if mapas.has(nome) or baixando.has(nome) or Regiao.recorte.has(nome):
 		return
-	var d := perto.global_position - lio.global_position
-	lio.camera.yaw = atan2(-d.x, -d.z)
-	if d.length() > 1.8:
-		toque._andar(Vector2(0, -1.5))
-	elif Engine.get_physics_frames() % 14 == 0:
-		combate.pedir(["golpe", "golpe", "golpe_forte", "esquivar"].pick_random())
-	if combate.vida < 40.0:
-		combate.usar_erva()
+	if ResourceLoader.exists("res://regioes/%s.scn" % nome):
+		Regiao.recorte[nome] = "res://regioes/%s.scn" % nome
+	elif OS.has_feature("web"):
+		_baixa(nome)
 
 
-## As árvores repetidas usam os moldes da mata da casa; aqui só eles são carregados.
-func _moldes() -> void:
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/environments/arredores/arredores.json"))
-	var mat := MateriaisCenario.new(d.materiais, true)
-	var tudo: Node3D = load(Regiao.recorte + "moldes.scn").instantiate()
-	for m: MeshInstance3D in tudo.find_children("*", "MeshInstance3D", true, false):
-		mat.vestir_malha(m.mesh)
-		Regiao.moldes[String(m.name)] = m.mesh
-	tudo.free()
+func pronto(nome: String) -> bool:
+	return not baixando.has(nome)
 
 
-func _vem() -> void:
-	vivos.clear()
-	Diretor.recomecar()
-	var tipos: Array = ONDAS[_onda % ONDAS.size()]
-	for k in tipos.size():
-		var c := Caminhante.new()
-		c.tipo = tipos[k]
-		c.lio = lio
-		c.limites = func(x: float, z: float) -> float: return Vector2(x - 800.0, z + 80.0).length() - RAIO
-		c.position = DE_ONDE[k]
-		c.morreu.connect(_morreu)
-		add_child(c)
-		vivos.append(c)
-		get_tree().create_timer(0.8 + 0.9 * k, false).timeout.connect(func() -> void:
-			if is_instance_valid(c) and c.estado != Caminhante.E.MORTO and not c.acordada:
-				c._acorda())
+func _baixa(nome: String) -> void:
+	var h := HTTPRequest.new()
+	h.process_mode = Node.PROCESS_MODE_ALWAYS
+	h.download_chunk_size = 4 << 20         # o de fábrica anda 64 KB por quadro: um lugar levaria minutos
+	h.download_file = "/tmp/%s.scn" % nome
+	add_child(h)
+	baixando[nome] = h
+	var de: String = JavaScriptBridge.eval("new URL('lugar_%s.bin', document.baseURI).href" % nome)
+	while true:
+		if h.request(de) == OK:
+			var r: Array = await h.request_completed
+			if r[0] == HTTPRequest.RESULT_SUCCESS and r[1] == 200:
+				break
+		await get_tree().create_timer(3.0).timeout          # a internet caiu: tenta de novo
+	Regiao.recorte[nome] = h.download_file
+	h.queue_free()
+	baixando.erase(nome)
 
 
-func _morreu() -> void:
-	if vivos.any(func(c: Variant) -> bool: return is_instance_valid(c) and c.estado != Caminhante.E.MORTO):
+func ir_para(nome: String) -> RegiaoMapa:
+	var r := super(nome)
+	var veio: String = Regiao.recorte.get(nome, "")
+	if veio.begins_with("/tmp/"):           # já está montado: o arquivo só ocuparia memória
+		DirAccess.remove_absolute(veio)
+		Regiao.recorte.erase(nome)
+	return r
+
+
+## Da mata em diante ninguém volta para casa: as malhas dela saem da memória.
+func _fica_so(qual: Regiao) -> void:
+	super(qual)
+	if _sem_casa or qual == arredores or qual == mapas.get("breu"):
 		return
-	_onda += 1
-	await get_tree().create_timer(4.0).timeout
-	_vem()
-
-
-func _caiu() -> void:
-	await get_tree().create_timer(2.6).timeout
-	for c in vivos:
-		if is_instance_valid(c):
-			c.queue_free()
-	combate.reviver()
-	Progresso.pertences["erva"] = 5
-	lio.teleportar(COMECO, PI)
-	lio.camera.yaw = 0.0
-	await get_tree().create_timer(2.0).timeout
-	_vem()
+	_sem_casa = true
+	for n: Node3D in [arredores, casa]:
+		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			m.mesh = null
+		for m: MultiMeshInstance3D in n.find_children("*", "MultiMeshInstance3D", true, false):
+			m.multimesh = null

@@ -102,9 +102,13 @@ Tudo o que se mexe vem pronto do Blender; o Godot só toca. Fontes em `blender/c
 2. `finalizacao/sonho.jsx` e `titulo.jsx` são scripts do After Effects, abertos no [EffectCraft](https://github.com/storytold/effectcraft) (livre, MIT/Apache): cor, halo, fumaça, brasas, foco e transições.
 3. `finalizacao/junta.sh sonho` monta tudo e grava `assets/filmes/sonho.ogv`. O som sai de `finalizacao/som_sonho.py`.
 
-## Prova no celular
+## Versão para celular
 
-`celular/monta.py` recorta a praça do Carvalhal, monta um projeto pequeno e exporta a página que abre no iPhone (uso no começo do arquivo). A página é publicada como artefato; os botões ficam em `celular/toque.gd` e a capa em `celular/pagina.html`.
+O capítulo inteiro, desde a lenha, abre no navegador do iPhone. `celular/monta.py` reduz as malhas, monta um projeto pequeno e exporta a página (uso no começo do arquivo). A página começa com cerca de 150 MB; cada lugar vem num arquivo próprio (`lugar_<nome>.bin`, 84 MB ao todo) e é baixado por `celular/celular.gd` quando chega a vez dele.
+
+- `celular/toque.gd`: os botões na tela. `Interface.toque` tira das telas as dicas de tecla.
+- `celular/usados.txt`: a lista do que entra no pacote. Se o capítulo passar a usar um arquivo novo, ele precisa entrar aqui (`--rastros`, explicado no começo do `monta.py`).
+- O progresso fica no navegador. Usa o Lio antigo.
 
 ## Modo leve
 

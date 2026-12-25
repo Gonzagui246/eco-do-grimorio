@@ -128,7 +128,7 @@ func _draw() -> void:
 	for i: Array in [["erva", "R", "erva %d"], ["pocao", "T", "poção %d"]]:
 		if Progresso.tem(i[0]) > 0:
 			var t: String = i[2] % Progresso.tem(i[0])
-			_letra(_normal, Vector2(xi, y + 12), i[1], 17, Color(Interface.OURO, a))
+			_letra(_normal, Vector2(xi, y + 12), "" if Interface.toque else i[1], 17, Color(Interface.OURO, a))
 			_letra(_normal, Vector2(xi + 16, y + 12), t, 17, Color(Interface.CLARO, 0.85 * a))
 			xi += 16 + _normal.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 18
 	if _xp_t > 0.0:
@@ -158,7 +158,7 @@ func _mostrador(c: Vector2, f: String, cor: Color, a: float) -> void:
 	if _voltou > 0.0:
 		draw_arc(c, r + 10.0 * (1.0 - _voltou), 0, TAU, 40, Color(cor.lerp(Color.WHITE, 0.4), _voltou * a), 2.0, true)
 	if pronto:
-		_letra(_normal, c + Vector2(-20, 6), "F", 17, Color(Interface.CLARO, a), HORIZONTAL_ALIGNMENT_CENTER, 40)
+		_letra(_normal, c + Vector2(-20, 6), "" if Interface.toque else "F", 17, Color(Interface.CLARO, a), HORIZONTAL_ALIGNMENT_CENTER, 40)
 	else:
 		_letra(_normal, c + Vector2(-20, 6), str(ceili(_combate.magia.recargas.get(f, 0.0))), 16, Color(Interface.CLARO, 0.75 * a), HORIZONTAL_ALIGNMENT_CENTER, 40)
 	_letra(_italico, c + Vector2(24, 6), _combate.magia.ficha(f).nome, 19, Color(cor.lerp(Interface.CLARO, 0.6), (0.95 if pronto else 0.5) * a))

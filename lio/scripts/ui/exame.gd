@@ -79,7 +79,7 @@ func _ready() -> void:
 	_nome.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_nome.offset_top = 54
 	_dica = _letra(21, "400-normal", Color(Interface.CLARO, 0.72))
-	_dica.text = "Mova o mouse para girar          E  continuar"
+	_dica.text = "Arraste para girar" if Interface.toque else "Mova o mouse para girar          E  continuar"
 	_dica.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_dica.offset_top = 108
 	var t := create_tween().set_parallel()

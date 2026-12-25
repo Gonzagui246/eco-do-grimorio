@@ -7,6 +7,13 @@ const CLARO := Color(0.90, 0.87, 0.80)
 const OURO := Color(0.93, 0.76, 0.48)
 const SENHOR := Color(0.68, 0.78, 0.86)          ## a voz de quem não aparece
 
+static var toque := false                ## tela de celular (celular/): os botões ficam na tela, e nenhum texto cita teclas
+
+## O que cada lição diz no lugar das teclas.
+const NO_TOQUE := {"Partir a lenha": "Toque em Golpe", "Golpe rápido": "Botão Golpe", "Golpe forte": "Botão Forte", "Esquiva": "Botão Esquiva, com uma direção",
+	"Agachar": "Botão Agachar", "Lança": "Agache no capim\nMirar ergue a lança\nArremessar solta", "Montar": "Arraste para levar a peça", "Trocar de arma": "Um botão alterna cajado e mãos",
+	"Feitiço do cajado": "Com o cajado na mão, toque em Feitiço", "Feitiço das mãos": "Com as mãos livres, toque em Feitiço"}
+
 var lio: PlayerController
 var _legenda: Label
 var _objetivo: Label
@@ -56,7 +63,7 @@ func _ready() -> void:
 	_pular.offset_left = -260
 	_pular.offset_right = -28
 	_pular.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_pular.text = "Enter  pular"
+	_pular.text = "" if toque else "Enter  pular"
 	_licao = VBoxContainer.new()
 	_licao.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
 	_licao.offset_left = -420
@@ -154,6 +161,9 @@ func objetivo(texto: String) -> void:
 
 
 func licao(nome: String, tecla: String, conta: String) -> void:
+	if toque:
+		tecla = NO_TOQUE.get(nome, "")
+		conta = "" if nome == "Montar" else conta
 	_licao_nome.text = nome
 	_licao_tecla.text = tecla
 	_licao_tecla.visible = tecla != ""
@@ -295,7 +305,7 @@ func _process(_dt: float) -> void:
 			perto.append([p, i == alvo, 1.0 - smoothstep(i.alcance + 1.4, i.alcance + 2.6, d), i.visto])
 			if i == alvo:
 				_marca_texto.visible = true
-				_marca_texto.text = "E   " + i.acao
+				_marca_texto.text = i.acao if toque else "E   " + i.acao
 				_marca_texto.position = p + Vector2(20, -17)
 	_marca.set_meta("perto", perto)
 	_marca.queue_redraw()

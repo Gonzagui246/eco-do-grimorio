@@ -121,7 +121,8 @@ func _fio_a_fio(m: MeshInstance3D) -> void:
 		_fios.set_shader_parameter("cinza", Color(0.60, 0.595, 0.58))
 		_fios.set_shader_parameter("brilho", 0.45)
 	if MateriaisCenario.leve:
-		m.mesh = Leveza.ralear(m.mesh, 4)
+		if not m.mesh.has_meta("ralo"):      # no celular já vem assim (celular/recorta.gd)
+			m.mesh = Leveza.ralear(m.mesh, 4)
 		_fios.set_shader_parameter("engrossa", 2.4)
 	m.lod_bias = 100.0                    # simplificar a malha arrancaria fios inteiros
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

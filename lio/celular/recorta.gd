@@ -1,43 +1,66 @@
-## Prepara a praça do Carvalhal para o celular: só os pedaços do mapa em volta dela, com malhas simples e sem vértice sobrando.
+## Prepara os modelos para o celular: malhas mais simples, sem vértice sobrando.
 ## Uso (com placa ou com xvfb-run; sem janela o Godot não devolve as malhas):
-##   godot --rendering-method gl_compatibility --path lio res://celular/Recorta.tscn
-## Grava em celular/gerado/, que não vai para o git. Quem chama é celular/monta.py.
+##   PECAS=environments/aldeia/aldeia,characters/lio/lio godot --rendering-method gl_compatibility --path lio res://celular/Recorta.tscn
+## Grava em celular/gerado/<nome>.scn, que não vai para o git. Quem chama é celular/monta.py.
 extends Node
 
 const PASTA := "res://celular/gerado/"
-const MEIO := Vector3(800, 0, -80)
-const PERTO := 19.0                     ## até aqui a malha é a do modo leve
-const LONGE := 42.0                     ## daqui em diante nada é levado
-const FORA := ["movel_portao", "movel_corda"]      ## a grade já está na forja, e a corda também
+const FAIXAS := [[7.0, 0.09], [22.0, 0.22], [INF, 0.5]]          ## nas regiões: metros até onde se anda, erro da malha
+const ERRO := {"casa": 0.012, "velho": 0.012, "tampa": 0.012, "lio": 0.0062, "senhor": 0.002, "caminhante": 0.018, "bruto": 0.018, "forjador": 0.008,
+	"mae_breu": 0.004, "menino_breu": 0.004, "lebre": 0.003, "mago_luz": 0.006}         ## nas outras peças
+const LISAS := ["casa_paredes", "casa_telhado", "velho_paredes"]
 
 var _antes := 0
 var _depois := 0
+var _area := []
 
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(PASTA)
-	var tudo: Node3D = load("res://assets/environments/aldeia/aldeia.glb").instantiate()
-	for m: MeshInstance3D in tudo.find_children("*", "MeshInstance3D", true, false):
-		var d := _distancia(m.transform * m.get_aabb())
-		if (d > LONGE or m.name in FORA) and not m.name.begins_with("movel_raizes"):       # as raízes o mapa procura pelo nome
-			m.free()
-			continue
-		m.mesh = _enxuta(m.mesh, 0.09 if d < PERTO else 0.32)
-	_grava(tudo, "aldeia")
-	tudo = load("res://assets/environments/arredores/arredores.glb").instantiate()
-	for m: MeshInstance3D in tudo.find_children("*", "MeshInstance3D", true, false):
-		if not m.name.begins_with("arvore"):
-			m.free()
-			continue
-		m.mesh = _enxuta(m.mesh, 0.03)
-	_grava(tudo, "moldes")
-	print("RECORTE: de %d mil para %d mil vértices" % [_antes / 1000, _depois / 1000])
+	for peca: String in OS.get_environment("PECAS").split(","):
+		_antes = 0
+		_depois = 0
+		_faz(peca)
 	get_tree().quit()
 
 
-func _distancia(c: AABB) -> float:
-	var q := MEIO.clamp(c.position, c.end)
-	return Vector2(q.x - MEIO.x, q.z - MEIO.z).length()
+func _faz(peca: String) -> void:
+	var qual := peca.get_file()
+	_area.clear()
+	if not ERRO.has(qual):
+		_area = JSON.parse_string(FileAccess.get_file_as_string("res://assets/%s.json" % peca)).area
+		for d: Dictionary in CasasCarvalhal.CASAS.values() if qual == "aldeia" else []:
+			_area.append([d.centro[0] + 800.0, -d.centro[1], d.centro[0] + 800.0, -d.centro[1], 3.0])
+	var tudo: Node3D = load("res://assets/%s.glb" % peca).instantiate()
+	for m: MeshInstance3D in tudo.find_children("*", "MeshInstance3D", true, false):
+		if m.name.begins_with("LioPelo") and m.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR:
+			m.mesh = _enxuta(Leveza.ralear(m.mesh, 4), 0.0)
+			m.mesh.set_meta("ralo", true)
+			continue
+		m.mesh = _enxuta(m.mesh, _erro(m, qual))
+	_grava(tudo, qual)
+	print("RECORTE: %s, de %d mil para %d mil vértices" % [qual, _antes / 1000, _depois / 1000])
+
+
+func _erro(m: MeshInstance3D, qual: String) -> float:
+	var n := String(m.name)
+	if ERRO.has(qual):
+		return 0.0 if n.contains("Pelo") or n.contains("Cabelo") else 0.05 if n in LISAS else ERRO[qual]
+	if qual == "arredores" and n == "terreno":         # o jogo lê a altura do chão em cada vértice dela
+		return 0.0
+	if n.begins_with("arvore") or n.begins_with("planta") or n.begins_with("boneco"):
+		return 0.03
+	var c := m.transform * m.get_aabb()
+	var d := INF
+	for a: Array in _area:                  # do meio e das pontas de cada trecho em que se anda até a caixa da peça
+		for k: float in [0.0, 0.5, 1.0]:
+			var p := Vector3(lerpf(a[0], a[2], k), 0, lerpf(a[1], a[3], k))
+			var q := p.clamp(c.position, c.end)
+			d = minf(d, Vector2(q.x - p.x, q.z - p.z).length() - a[4])
+	for f: Array in FAIXAS:
+		if d < f[0]:
+			return f[1]
+	return 0.5
 
 
 func _grava(raiz: Node, nome: String) -> void:
@@ -47,14 +70,17 @@ func _grava(raiz: Node, nome: String) -> void:
 	raiz.scene_file_path = ""
 	var p := PackedScene.new()
 	p.pack(raiz)
-	print(nome, " ", error_string(ResourceSaver.save(p, PASTA + nome + ".scn", ResourceSaver.FLAG_COMPRESS)))
+	var e := ResourceSaver.save(p, PASTA + nome + ".scn", ResourceSaver.FLAG_COMPRESS)
+	if e != OK:
+		push_error("não gravou " + nome)
 	raiz.free()
 
 
-## A malha na versão simples, só com os vértices que ela ainda usa.
+## A malha na versão simples, só com os vértices que ela ainda usa: os que sobram também seriam guardados e, nos corpos, movidos a cada quadro.
 func _enxuta(m: Mesh, erro: float) -> ArrayMesh:
 	var simples := Leveza.simplificar(m, erro)
 	var nova := ArrayMesh.new()
+	nova.resource_name = m.resource_name
 	for s in simples.get_surface_count():
 		var a := simples.surface_get_arrays(s)
 		var ind: PackedInt32Array = a[Mesh.ARRAY_INDEX]
@@ -85,6 +111,6 @@ func _enxuta(m: Mesh, erro: float) -> ArrayMesh:
 				for j in passo:
 					para[i * passo + j] = de[usa[i] * passo + j]
 			a[k] = para
-		nova.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, simples.surface_get_format(s) & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+		nova.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, simples.surface_get_format(s) & (Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES | Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS))
 		nova.surface_set_material(nova.get_surface_count() - 1, m.surface_get_material(s))
 	return nova

@@ -180,6 +180,11 @@ func pronto(nome: String) -> bool:
 	return mapas.has(nome) or ResourceLoader.load_threaded_get_status("res://assets/environments/%s/%s.glb" % [nome, nome]) != ResourceLoader.THREAD_LOAD_IN_PROGRESS
 
 
+## No celular, espera baixar o lugar em que a etapa se passa.
+func antes_da_etapa(_e: int) -> void:
+	pass
+
+
 func ir_para(nome: String) -> RegiaoMapa:
 	if not mapas.has(nome):
 		var r := RegiaoMapa.new()
@@ -302,6 +307,9 @@ func _inicio() -> void:
 	var o := {"novo": "Novo jogo", "cenas": "Testar uma cena", "campo": "Campo de prova", "sair": "Sair"}
 	if salvo > 0:
 		o = {"continuar": "Continuar", "novo": "Novo jogo", "cenas": "Testar uma cena", "campo": "Campo de prova", "sair": "Sair"}
+	if Interface.toque:                     # no navegador não há de onde sair
+		o.erase("campo")
+		o.erase("sair")
 	menu.abrir("Lio", "A Verdade Esquecida", o)
 	var e: String = await menu.escolheu
 	if e == "sair":
@@ -387,6 +395,8 @@ func _pausa() -> void:
 	var opcoes := {"voltar": "Voltar ao jogo", "caderno": "Caderno", "menu": "Tela inicial", "sair": "Sair"}
 	if Progresso.ensaio:
 		opcoes = {"voltar": "Voltar ao jogo", "caderno": "Caderno", "cenas": "Testar outra cena", "menu": "Tela inicial", "sair": "Sair"}
+	if Interface.toque:
+		opcoes.erase("sair")
 	menu.abrir("Pausa", "", opcoes, true)
 	var o: String = await menu.escolheu
 	get_tree().paused = false

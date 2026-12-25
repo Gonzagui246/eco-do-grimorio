@@ -128,6 +128,7 @@ func jogar(desde: int) -> void:
 		if e != desde:
 			_marcos.clear()
 		_salvar(e as Etapa)
+		await mundo.antes_da_etapa(e)
 		if e == Etapa.LAREIRA or e == Etapa.DESCANSO:
 			mundo.preparar("breu")
 		examinaveis(_coisas.keys() if e >= Etapa.MANHA and e <= Etapa.PARTIDA else [])
@@ -809,7 +810,7 @@ func guardar(item: String, n := 1) -> void:
 	if p.has("junta"):
 		conta = ", %d de %d" % [(Progresso.tem(item) - 1) % int(p.junta) + 1, p.junta]
 		_runa_no_braco()
-	tela.licao(p.nome + conta, "Tab abre o caderno" if coube > 0 else "Não cabe mais", "")
+	tela.licao(p.nome + conta, ("" if Interface.toque else "Tab abre o caderno") if coube > 0 else "Não cabe mais", "")
 	await espera(3.4)
 	tela.fecha_licao()
 

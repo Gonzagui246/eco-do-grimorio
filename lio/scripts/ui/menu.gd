@@ -50,7 +50,7 @@ func _mostra_controles() -> void:
 func abrir(titulo: String, sub: String, opcoes: Dictionary, com_controles := false, colunas := 1) -> void:
 	if is_instance_valid(_controles):
 		_controles.queue_free()
-	if com_controles:
+	if com_controles and not Interface.toque:
 		_mostra_controles()
 	_fundo.color.a = 0.66 if com_controles else 0.35
 	for c in _caixa.get_children():
@@ -65,7 +65,7 @@ func abrir(titulo: String, sub: String, opcoes: Dictionary, com_controles := fal
 		var g := GridContainer.new()
 		g.columns = colunas
 		g.add_theme_constant_override("h_separation", 90)
-		g.add_theme_constant_override("v_separation", 4)
+		g.add_theme_constant_override("v_separation", 14 if Interface.toque else 4)
 		_caixa.add_child(g)
 		onde = g
 	var primeiro: Button = null
@@ -76,7 +76,7 @@ func abrir(titulo: String, sub: String, opcoes: Dictionary, com_controles := fal
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		b.add_theme_font_override("font", load(Interface.FONTE % "500-normal"))
-		b.add_theme_font_size_override("font_size", 34 if colunas == 1 else 28)
+		b.add_theme_font_size_override("font_size", (34 if colunas == 1 else 28) + (14 if Interface.toque and colunas == 1 else 0))
 		b.add_theme_color_override("font_color", Color(Interface.CLARO, 0.72))
 		for e in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 			b.add_theme_color_override(e, Interface.OURO)
