@@ -48,7 +48,7 @@ def tira_foto(c):
 def final(c):
     import imageio_ffmpeg
     if not os.path.exists(c.foto): tira_foto(c)
-    s=pano(c); espera_placa(); T=time.time(); p=lambda x:os.path.join(c.t,x); q=['res=1920x854','pula=1','sim='+s,*GPU]; diz(c.nome,'- render final: cenário e personagens'); roda(c.arq,'cena.py','camada=base','passo=2','am=48','saida='+p('base'),*q); diz(c.nome,'- render final: magia'); roda(c.arq,'cena.py','camada=magia','am=32','saida='+p('magia'),*q)
+    s=pano(c); espera_placa(); T=time.time(); p=lambda x:os.path.join(c.t,x); q=['res=1920x854','pula=1','sim='+s,*GPU]; diz(c.nome,'- render final: cenário e personagens'); roda(c.arq,'cena.py','camada=base','passo=2','am=48','saida='+p('base'),*q); diz(c.nome,'- render final: magia'); roda(c.arq,'cena.py','camada=magia','am=96','saida='+p('magia'),*q)
     diz(c.nome,'- juntando e colorindo'); roda(c.arq,'junta.py',p('base'),p('magia'),p('junto')); roda(c.arq,'acaba.py',p('junto'),p('pronto'))
     if subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-y','-framerate','24','-i',p('pronto/p_%04d.png'),'-c:v','libx264','-crf','15','-pix_fmt','yuv420p',p('v.mp4')]).returncode: raise RuntimeError('não consegui montar o vídeo')
     os.replace(p('v.mp4'),c.video); shutil.rmtree(c.t); diz(c.nome,f'- VÍDEO PRONTO em {(time.time()-T)/60:.0f} min:',c.video)

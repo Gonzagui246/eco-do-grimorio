@@ -3,24 +3,28 @@
 Roteiro (13 planos, 106 s, mudo): https://claude.ai/artifact/WT9x9rfChgBi8N2wk2QKLH. Ok do Guilherme em 24/12.
 Visual aprovado em 25/12 pela prova do plano 4: `prova_a_mao_desce.mp4`, em `lio/cutscenes/gaspar_e_abel_24-12/` da pasta do projeto. **Manter esta cara em todos os planos.**
 
-## Rodar
+## Fábrica de cenas (25/12)
 
-Python 3.13 com `pip install bpy==5.3.1 numpy OpenEXR opencv-python-headless` (não precisa do Blender aberto). A pasta `dados/` (115 MB: corpo, 3 texturas e o pano já simulado) está em `scripts/dados/` da pasta do projeto; pôr ao lado dos scripts.
+Uma cena é um arquivo em `cenas/` (JSON curto: duração, pessoas, tempos da atuação, câmera). As regras estão em `GUIA_CENA.md`. Na pasta, no Windows:
 
-1. `python sim.py 0 dados/sim0.npz` e `python sim.py 1 dados/sim1.npz`: só se a atuação mudar. Cerca de 10 min cada, no processador.
-2. `python cena.py gpu=1 quadros=1-120 res=1920x854 am=48 pula=1`: render. `pula=1` continua de onde parou. A opção `gpu=1` (OptiX) foi escrita na nuvem e **ainda não foi testada numa placa**: rodar um quadro, ver se a linha `placa` lista a GTX 1660 e medir o tempo.
-3. `python acaba.py cru pronto`: névoa, fumaça de Abel, brilho, cor e grão.
-4. `ffmpeg -framerate 24 -i pronto/p_%04d.png -c:v libx264 -crf 15 -pix_fmt yuv420p saida.mp4`
+1. `1_LIGAR_FABRICA.bat`: fica ligada. Simula o pano, tira a foto de cada cena nova, espera o ok e faz o vídeo final. Espera a placa ficar livre e continua de onde parou.
+2. `2_NOVA_CENA.bat`: Guilherme descreve, um modelo gratuito do OpenCode escreve o arquivo, a conferência recusa o que estiver errado.
+3. `3_VER_E_APROVAR.bat` e `4_MUDAR_CENA.bat`.
 
-Medido na nuvem, sem placa: 48 s por quadro em 1440x640 com 20 amostras, 3,5 GB de memória.
+Resultados e `diario.txt` em `saida/`. Cena que falhou deixa `erro_*.txt` na pasta do plano: apagar o arquivo faz tentar de novo. Os quadros soltos são apagados quando o vídeo sai.
+
+O modelo só devolve texto; quem grava e roda é a `fabrica.py`. Ele só usa o que `plano.py` aceita. **Peça nova (andar, cajado, sala) é trabalho do Claude**: construir em `gente.py`/`cena.py`, aceitar em `plano.py`, explicar em `GUIA_CENA.md`. Depois disso os agentes a usam sozinhos.
+
+Metade dos quadros: `camada=base passo=2` (cenário e gente) e `camada=magia` (todos os quadros), unidas por `junta.py`. Testado na prova: gente e cenário interpolam bem, os fios da magia não.
 
 ## O que foi aprendido
 
 - **Dia à esquerda, Noite à direita**, em céu, chão, névoa e luz. Gaspar ocre, Abel roxo-escuro.
 - A luz de Gaspar são anéis finos em volta de um núcleo, com faíscas que sobem. A sombra de Abel são fios escuros e fumaça que escorre; a fumaça é pintada no `acaba.py` (volume no Cycles ficou claro e caro).
+- Erguer a mão é abaixar ao contrário (`solto` em `gente.py`).
 - `trama=0`: a textura de tecido fazia anéis no capuz.
 - A capa colide com a túnica (`gente.py`); sem isso ela rasga no ombro.
-- A névoa também é do `acaba.py`, pela distância. As distâncias `6.2` e `J_DIST` (5,4 m) valem para esta câmera; ajustar em cada plano.
+- A névoa também é do `acaba.py`, pela distância. As distâncias saem sozinhas da câmera de cada cena (`LONJURA` em `plano.py`).
 - Dois rostos diferentes saem do mesmo corpo (`cena.py`, trecho "traços de cada um").
 
 ## Falta
@@ -29,8 +33,8 @@ Medido na nuvem, sem placa: 48 s por quadro em 1440x640 com 20 amostras, 3,5 GB 
 | --- | --- | --- | --- |
 | 1 vale partido | 8 | céu, chão, serra | duas multidões ao longe (silhuetas instanciadas) |
 | 2 porta | 6 | porta e casa do jogo | um homem de costas, a tranca |
-| 3 frente a frente | 9 | tudo | andar até o lugar e erguer a mão |
-| 4 a mão desce | 8 | pronto em 5 s | esticar a atuação para 192 quadros |
+| 3 frente a frente | 9 | tudo | andar até o lugar (erguer a mão já existe) |
+| 4 a mão desce | 8 | pronto em `cenas/plano04.json` | render final |
 | 5 o cajado | 9 | tudo | cajado (`assets/characters/lio/cajado.glb`), quatro mãos |
 | 6 cinco luzes | 8 | vale, porta | cinco luzes, janelas que acendem |
 | 7 o tio | 9 | os dois | sala com três cadeiras, Inês (`base_menino.npz` como ponto de partida) |

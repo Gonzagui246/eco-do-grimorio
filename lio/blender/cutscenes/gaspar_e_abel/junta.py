@@ -17,6 +17,7 @@ def faz(f):
     elif os.path.exists(q(ba,f-1)) and os.path.exists(q(ba,f+1)): I,d=meio(le(q(ba,f-1)),le(q(ba,f+1)))
     elif os.path.exists(q(ba,f-1)): I,d=le(q(ba,f-1))                    # último quadro
     else: print('falta a base do quadro',f); return
-    M,_=le(q(mg,f)); I=I[...,:3]*(1-M[...,3:])+M[...,:3]
+    M,dm=le(q(mg,f)); d=np.where(M[...,3]>.12,np.minimum(d,dm),d).astype(np.float32);          # os fios ficam na frente da fumaça
+    I=I[...,:3]*(1-M[...,3:])+M[...,:3]
     OpenEXR.File([OpenEXR.Part({},{'ViewLayer.Combined':np.ascontiguousarray(I.astype(np.float16))},'ViewLayer.Combined'),OpenEXR.Part({},{'ViewLayer.Mist.Z':np.ascontiguousarray(d)},'ViewLayer.Mist')]).write(alvo+'.tmp'); os.replace(alvo+'.tmp',alvo); shutil.copy(f'{mg}/q_{f:04d}.json',f'{sa}/q_{f:04d}.json')
 with ThreadPoolExecutor(4) as x: list(x.map(faz,sorted(int(p[-8:-4]) for p in glob.glob(mg+'/q_*.exr'))))

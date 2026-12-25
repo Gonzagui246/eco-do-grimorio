@@ -115,19 +115,19 @@ def atua(A,quem,f0=1-PRE):
     L,O=('Right','Left') if quem==0 else ('Left','Right'); sx=-1 if L=='Right' else 1; r=np.random.default_rng(3+quem); ph=r.uniform(0,6.28,60)
     dr,nr=palma(A,L); B0=base3(dr,nr); do,no=palma(A,O); Bo=base3(do,no)
     for f in range(f0,N+1):
-        at=ATRASO[quem]; e=smooth(ERGUE[0]+at*(ERGUE[0]>0),ERGUE[1]+at*(ERGUE[0]>0),f); s=f/24; P=Pose(A)                                             # Abel decide um instante depois
-        cai=smooth(CAI[0]+at,CAI[1]+at,f); olha=smooth(OLHA[0]+at*1.2,OLHA[1]+at,f)*(1-smooth(OLHA[2]+at,OLHA[3]+at,f)); tens=(1-cai)*smooth(ERGUE[1],ERGUE[1]+14,f); resp=math.sin(s*2.1+quem*1.7)
+        at=ATRASO[quem]; e=smooth(ERGUE[0]+at*(ERGUE[0]>0),ERGUE[1]+at*(ERGUE[0]>0),f); solto=ERGUE[0]>0; s=f/24; P=Pose(A)                                             # Abel decide um instante depois
+        cai=smooth(CAI[0]+at,CAI[1]+at,f); olha=smooth(OLHA[0]+at*1.2,OLHA[1]+at,f)*(1-smooth(OLHA[2]+at,OLHA[3]+at,f)); e,cai=(smooth(f0+8,f0+45,f),max(cai,1-e)) if solto else (e,cai); tens=(1-cai)*smooth(ERGUE[1],ERGUE[1]+14,f); resp=math.sin(s*2.1+quem*1.7)
         tr=lambda a,k: tens*a*(math.sin(s*37+ph[k])*.55+math.sin(s*23.3+ph[k+9])*.45+.5*math.sin(s*9+ph[k+17]))
         P.soma('Hips',rot(X,1.5*e*(1-cai))); P.soma('Spine',rot(X,-1+2.2*tens+4*cai*e)); P.soma('Chest',rot(X,.6*resp)); P.soma('UpperChest',rot(X,1.0*resp+3*cai*e)@rot(Z,sx*-5*e*(1-cai)))
         lado=(1 if quem==0 else -1); P.soma('Neck',rot(X,3*e+5*cai)@rot(Z,lado*9*olha)); P.soma('Head',rot(Z,lado*24*olha)@rot(X,(4+13*cai)*e+3*olha))
         # braço da magia
-        ub=V((sx*.62,-.02,-.78)); uh=V((sx*.20,-.80,-.42)); ud=V((sx*.17,.02,-1)); u=ub.lerp(uh,e).lerp(ud,cai) if cai==0 else uh.lerp(V((sx*.24,-.42,-.86)),smooth(0,.55,cai)).lerp(ud,smooth(.4,1,cai)); u=u.normalized()
-        lb=dirq(A,L+'LowerArm'); lh=V((sx*-.10,-.80,.60)); ld=V((sx*.02,-.30,-.95)); l=lb.lerp(lh,e) if cai==0 else lh.lerp(V((sx*-.05,-.90,-.10)),smooth(0,.5,cai)).lerp(ld,smooth(.35,1,cai)); l=l.normalized()
+        ub=V((sx*.62,-.02,-.78)); uh=V((sx*.20,-.80,-.42)); ud=V((sx*.17,.02,-1)); u=ub.lerp(uh,e).lerp(ud,cai) if cai==0 else uh.lerp(V((sx*.24,-.42,-.86)),smooth(0,.55,cai)).lerp(ud,smooth(.4,1,cai)); u=(ub.lerp(u,e) if solto else u).normalized()
+        lb=dirq(A,L+'LowerArm'); lh=V((sx*-.10,-.80,.60)); ld=V((sx*.02,-.30,-.95)); l=lb.lerp(lh,e) if cai==0 else lh.lerp(V((sx*-.05,-.90,-.10)),smooth(0,.5,cai)).lerp(ld,smooth(.35,1,cai)); l=(lb.lerp(l,e) if solto else l).normalized()
         u=(u+V((tr(.008,0),0,tr(.010,1)))).normalized(); l=(l+V((tr(.018,2),0,tr(.022,3)))).normalized()
         P.soma(L+'Shoulder',rot(X,-5*e*(1-cai))); P.aponta(L+'UpperArm',u); P.aponta(L+'LowerArm',l)
         # mão: dedos para cima e palma para o outro; depois cai solta
         dh=V((sx*-.03,.10,.99)); nh=V((0,-.99,.10)); dd=V((0,-.22,-.97)); nd=V((sx*-1,-.12,0)); q0=P.total(L+'LowerArm'); qh=(base3(dh,nh)@B0.inverted()).to_quaternion(); qd=(base3(dd,nd)@B0.inverted()).to_quaternion(); qm=(base3(V((sx*-.05,-.93,.22)),V((sx*-.25,-.2,-.95)))@B0.inverted()).to_quaternion()
-        q=q0.slerp(qh,e) if cai==0 else qh.slerp(qm,smooth(0,.5,cai)).slerp(qd,smooth(.42,1,cai)); q=rot(X,tr(2.6,4))@rot(Y,tr(2.2,5))@q; P.poe(L+'LowerArmTwist',P.total(L+'LowerArm').slerp(q,.45)); P.poe(L+'Hand',q)
+        q=q0.slerp(qh,e) if cai==0 else qh.slerp(qm,smooth(0,.5,cai)).slerp(qd,smooth(.42,1,cai)); q=q0.slerp(q,e) if solto else q; q=rot(X,tr(2.6,4))@rot(Y,tr(2.2,5))@q; P.poe(L+'LowerArmTwist',P.total(L+'LowerArm').slerp(q,.45)); P.poe(L+'Hand',q)
         for k,dd_ in enumerate(('Index','Middle','Ring','Little')):
             ei=(B0.col[2]).copy(); ei=q@ei; ab=(k-1.4)*-6*(1-cai)*e; fl=(-6+3*k)*(1-cai)+(20+7*k)*cai+tr(4.5,6+k); sg=1
             pr=q

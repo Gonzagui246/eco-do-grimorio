@@ -166,7 +166,7 @@ if CM=='magia':
         if o in MAG or o.type in('CAMERA','LIGHT'): continue
         if o.name.startswith(('P0_','P1_')): o.is_holdout=True
         else: o.hide_render=True
-    S.render.film_transparent=True; bg.inputs[1].default_value=0; y.max_bounces=0; y.use_denoising=False; y.samples=int(op.get('am',32))
+    S.render.film_transparent=True; bg.inputs[1].default_value=0; y.max_bounces=0; y.use_denoising=False; y.use_adaptive_sampling=False; y.samples=int(op.get('am',96))
 for f in Fs:
     alvo=f'{sai}/q_{f:04d}.exr'
     if op.get('pula')=='1' and os.path.exists(alvo): continue
