@@ -35,7 +35,7 @@ def espera_placa():
             time.sleep(2)
         else: return
         # programa comum aberto (papel de parede, jogo parado) não segura a fila para sempre; outro Blender, sim
-        if time.time()-T>1800 and memoria_livre()>2800 and not blender_aberto(): diz('A placa segue em uso por outro programa, mas cabe. Vou renderizar junto, mais devagar.'); return
+        if time.time()-T>300 and memoria_livre()>2800 and not blender_aberto(): diz('A placa segue em uso por outro programa, mas cabe. Vou renderizar junto, mais devagar.'); return
         if not avisou: diz('A placa está ocupada. Espero ela ficar livre.'); avisou=True
         time.sleep(180)
 def pano(c):
