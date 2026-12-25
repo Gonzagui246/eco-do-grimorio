@@ -12,6 +12,7 @@ const PLANTAS_ALCANCE := [24.0, 30.0, 46.0, 30.0, 20.0, 22.0, 24.0, 22.0, 16.0, 
 
 const SOMBRA_LEVE := preload("res://scripts/systems/sombra_leve.gd")
 
+static var recorte := ""            ## a prova de celular põe aqui a pasta das malhas reduzidas (celular/recorta.gd)
 static var moldes := {}             ## árvores e plantas: as malhas de arredores servem às outras regiões
 
 var bonecos: Array[Node3D] = []
@@ -41,7 +42,7 @@ func _ler(nome: String) -> Node3D:
 		curva.append(Vector3(p[0], p[1], p[2]))
 	for n: String in _dados.lugares:
 		lugares[n] = ponto(_dados.lugares[n])
-	var tudo: Node3D = load(_pasta + nome + ".glb").instantiate()
+	var tudo: Node3D = load(_pasta + nome + ".glb" if recorte == "" else recorte + nome + ".scn").instantiate()
 	add_child(tudo)
 	return tudo
 

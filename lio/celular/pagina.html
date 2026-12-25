@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Lio: teste no celular</title>
+<meta name="claude:search" content="Teste curto do jogo Lio, A Verdade Esquecida, no navegador do celular: praça do Carvalhal, lutas e botões na tela.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0c0d11; color: #e9dfcc; overflow: hidden; overscroll-behavior: none;
+  font: 17px/1.5 Georgia, "Times New Roman", serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+#capa { position: fixed; inset: 0; overflow: auto; display: flex; background: radial-gradient(90% 60% at 50% 100%, #3a2015 0, #15131a 55%, #0c0d11 100%);
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
+#capa > div { margin: auto; width: 100%; max-width: 26rem; }
+h1 { font-weight: 400; font-size: 2.1rem; line-height: 1.1; margin: 0 0 .7rem; text-wrap: balance; }
+p { margin: 0 0 .9rem; color: #c4b9a5; }
+button { font: inherit; font-size: 1.15rem; width: 100%; min-height: 54px; border: 1px solid #d9a066; border-radius: 6px; background: #b4622b; color: #fff6e6; touch-action: manipulation; }
+button:active { background: #96501f; }
+button:focus-visible { outline: 3px solid #f0c890; outline-offset: 3px; }
+#barra { height: 6px; background: #37303a; border-radius: 3px; overflow: hidden; margin: 0 0 .7rem; }
+#barra i { display: block; height: 100%; width: 0; background: #e08a45; }
+#aviso { color: #f0b48a; user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Este navegador não abre jogos em 3D.</canvas>
+<main id="capa"><div>
+  <h1>Lio na praça do Carvalhal</h1>
+  <p id="aviso" hidden></p>
+  <div id="antes">
+    <p>O polegar esquerdo anda e, mais longe do centro, corre. O direito gira a câmera e aperta os golpes.</p>
+    <p>São <span id="peso"></span> MB para baixar. Prefira o Wi-Fi e deixe o celular deitado.</p>
+    <button id="jogar">Jogar</button>
+  </div>
+  <div id="carga" hidden><div id="barra"><i></i></div><p id="passo" role="status"></p></div>
+</div></main>
+<script src="lio.js"></script>
+<script>
+const PARTES = /*PARTES*/[], WASM = /*WASM*/0;
+const $ = (i) => document.getElementById(i);
+const TOTAL = PARTES.reduce((s, p) => s + p[1], WASM);
+const erros = [];
+let acabou = false;
+$("peso").textContent = Math.round(TOTAL / 1e6);
+
+// Se o iPhone fechar a página por falta de memória, ela recarrega: assim dá para dizer em que ponto foi.
+const guarda = (v) => { try { v === null ? localStorage.removeItem("lio-passo") : localStorage.setItem("lio-passo", v); } catch (_) {} };
+try { const v = localStorage.getItem("lio-passo"); if (v) avisa("Da última vez o jogo parou em: " + v + "."); } catch (_) {}
+addEventListener("pagehide", (e) => guarda(null));
+
+function avisa(t) { $("aviso").textContent = t; $("aviso").hidden = false; }
+function falha(t) {
+  if (acabou) return;
+  acabou = true;
+  guarda(null);
+  $("capa").hidden = false; $("carga").hidden = true; $("antes").hidden = true;
+  avisa(t + (erros.length ? " Detalhe: " + erros.slice(-3).join(" | ").slice(0, 400) : "") + " Feche e abra a página para tentar de novo.");
+}
+function passo(t, k) { $("passo").textContent = t; if (k !== undefined) $("barra").firstChild.style.width = (100 * k).toFixed(1) + "%"; }
+
+$("canvas").addEventListener("webglcontextlost", () => falha("O celular desligou o 3D no meio do jogo, em geral por falta de memória."));
+
+$("jogar").addEventListener("click", async () => {
+  $("antes").hidden = true; $("aviso").hidden = true; $("carga").hidden = false;
+  try {
+    guarda("baixando");
+    const falta = Engine.getMissingFeatures({ threads: false });
+    if (falta.length) return falha("Este navegador não tem o que o jogo precisa: " + falta.join(", ") + ".");
+    const pacote = new Uint8Array(PARTES.reduce((s, p) => s + p[1], 0));
+    let feito = 0, onde = 0;
+    for (const [nome, tam] of PARTES) {
+      const r = await fetch(nome);
+      if (!r.ok) throw new Error(nome + ": " + r.status);
+      const l = r.body.getReader();
+      let fim = onde;
+      for (;;) {
+        const { done, value } = await l.read();
+        if (done) break;
+        pacote.set(value, fim); fim += value.length; feito += value.length;
+        passo("Baixando, " + Math.round(feito / 1e6) + " de " + Math.round(TOTAL / 1e6) + " MB", feito / TOTAL);
+      }
+      if (fim !== onde + tam) throw new Error(nome + " veio incompleto");
+      onde = fim;
+    }
+    const jogo = new Engine({
+      canvas: $("canvas"), canvasResizePolicy: 2, focusCanvas: true, args: ["--main-pack", "lio.pck"], fileSizes: { "lio.wasm": WASM },
+      onProgress: (a) => { const n = Math.min(TOTAL, feito + a); passo("Baixando, " + Math.round(n / 1e6) + " de " + Math.round(TOTAL / 1e6) + " MB", n / TOTAL); },
+      onPrint: (...a) => { const t = a.join(" "); console.log(t); if (t.includes("CELULAR PRONTO")) { guarda("jogando"); $("capa").hidden = true; } },
+      onPrintError: (...a) => { const t = a.join(" "); console.warn(t); if (/ERROR/.test(t)) erros.push(t); },
+      onExit: () => falha("O jogo fechou."),
+    });
+    await jogo.init("lio");
+    guarda("montando a cena");
+    passo("Montando a praça. Pode levar um minuto, com a tela parada.", 1);
+    await new Promise((r) => setTimeout(r, 60));
+    await jogo.preloadFile(pacote.buffer, "lio.pck");
+    await jogo.start({});
+  } catch (e) { erros.push(String(e && e.message || e)); falha("O jogo não abriu."); }
+});
+</script>
+</body>
+</html>

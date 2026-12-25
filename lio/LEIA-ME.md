@@ -102,6 +102,10 @@ Tudo o que se mexe vem pronto do Blender; o Godot só toca. Fontes em `blender/c
 2. `finalizacao/sonho.jsx` e `titulo.jsx` são scripts do After Effects, abertos no [EffectCraft](https://github.com/storytold/effectcraft) (livre, MIT/Apache): cor, halo, fumaça, brasas, foco e transições.
 3. `finalizacao/junta.sh sonho` monta tudo e grava `assets/filmes/sonho.ogv`. O som sai de `finalizacao/som_sonho.py`.
 
+## Prova no celular
+
+`celular/monta.py` recorta a praça do Carvalhal, monta um projeto pequeno e exporta a página que abre no iPhone (uso no começo do arquivo). A página é publicada como artefato; os botões ficam em `celular/toque.gd` e a capa em `celular/pagina.html`.
+
 ## Modo leve
 
 Para vídeo integrado: `scripts/systems/leveza.gd` (resolução automática, limites no começo do arquivo) e os trechos com `MateriaisCenario.leve`. Nos shaders, `LEVE` e `FORA` ligam as versões simples. Se nem na menor imagem o PC passar de 27 quadros, o jogo sobe o `aperto` (0 a 2: malhas mais simples, menos mato de longe, imagem menor) e guarda em `user://leveza.cfg`; as malhas do cenário só mudam na próxima vez que o lugar for montado. `APERTO=2` no ambiente força. Para ver o que pesa sem placa de vídeo: `PESO=1` com `--regiao=<nome> --fotos=<pasta>` e `--rendering-method gl_compatibility`.
