@@ -46,11 +46,11 @@ def confere(d):
             for j,(z,(a,b)) in enumerate(zip(v,F)): faixa(z,a,b,f'{q}.{n}[{j}]')
     if e: raise Erro('\n'.join('- '+x for x in e))
     return d
-def smooth(a,b,x): t=min(max((x-a)/(b-a),0),1); return t*t*t*(t*(6*t-15)+10)
+def smooth(a,b,x): t=min(max((x-a)/max(b-a,1e-3),0),1); return t*t*t*(t*(6*t-15)+10)
 CENA=os.environ.get('CENA',os.path.join(AQUI,'cenas','plano04.json')); PL=confere(json.load(open(CENA,encoding='utf-8')))
 q=lambda v:[round(x*FPS) for x in v]; LONGE=10**6
 N=round(PL['segundos']*FPS); GENTE=[PL['pessoas'][k] for k in('gaspar','abel')]; ATRASO=[round(p.get('atraso',0)*FPS) for p in GENTE]
-_t=PL.get('tempos',{}); ERGUE=q(_t.get('ergue',[-1.96,-.42])); OLHA=q(_t['olha']) if _t.get('olha') else [LONGE,LONGE+1,LONGE+2,LONGE+3]; CAI=q(_t['desce']) if _t.get('desce') else [LONGE,LONGE+1]; MAGIA=[p.get('magia',True) and p.get('aparece',True) for p in GENTE]
+_t=PL.get('tempos',{}); ERGUE=q(_t.get('ergue',[-1.96,-.42])); OLHA=q(_t['olha']) if _t.get('olha') else [LONGE,LONGE+99,LONGE+199,LONGE+299]; CAI=q(_t['desce']) if _t.get('desce') else [LONGE,LONGE+99]; MAGIA=[p.get('magia',True) and p.get('aparece',True) for p in GENTE]
 def camera_em(f):
     """posição, alvo e lente da câmera no quadro f"""
     K=PL['camera']; t=f/FPS

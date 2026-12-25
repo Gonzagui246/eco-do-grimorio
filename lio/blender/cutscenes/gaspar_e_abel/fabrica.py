@@ -22,16 +22,20 @@ def cenas():
         try: r.append(Cena(a))
         except Exception as e: diz('Arquivo com defeito, pulei:',os.path.basename(a),e)
     return r
+def memoria_livre(): return int((re.findall(r'\d+',subprocess.run(['nvidia-smi','--query-gpu=memory.free','--format=csv,noheader,nounits'],capture_output=True,text=True).stdout) or [0])[0])
+def blender_aberto(): return os.name=='nt' and 'blender' in subprocess.run(['tasklist'],capture_output=True,text=True,errors='replace').stdout.lower()
 def espera_placa():
     """a placa pode estar com um jogo aberto ou com outro render"""
     if not GPU or not shutil.which('nvidia-smi'): return
-    avisou=False
+    avisou=False; T=time.time()
     while True:
         for _ in range(45):                                  # 90 s seguidos livre: outro render tem pausas entre os quadros
             v=[int(x) for x in re.findall(r'\d+',subprocess.run(['nvidia-smi','--query-gpu=utilization.gpu,memory.used','--format=csv,noheader,nounits'],capture_output=True,text=True).stdout)[:2]] or [0,0]
             if v[0]>35 or v[1]>2500: break
             time.sleep(2)
         else: return
+        # programa comum aberto (papel de parede, jogo parado) não segura a fila para sempre; outro Blender, sim
+        if time.time()-T>1800 and memoria_livre()>3300 and not blender_aberto(): diz('A placa segue em uso por outro programa, mas cabe. Vou renderizar junto, mais devagar.'); return
         if not avisou: diz('A placa está ocupada. Espero ela ficar livre.'); avisou=True
         time.sleep(180)
 def pano(c):
