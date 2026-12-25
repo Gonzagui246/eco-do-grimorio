@@ -193,3 +193,4 @@
 - 25/12, 14h23: "Pode prosseguir" (entendido como fechar o Capítulo 1). Status: Carvalhal com o fogo frio, conversa da casa do senhor mais curta e com teatro de sombras, a cena de receber o fogo e o final feitos; falta ele jogar por `Jogar o Carvalhal (teste).bat` e corrigir.
 - 25/12, 15h44: "Pode seguir" (entendido como o som e o acabamento do Carvalhal). Status: som do fogo frio e a cena das janelas que acendem quando Brás cai feitos; falta ele jogar por `Jogar o Carvalhal (teste).bat`.
 - 25/12, 15h44: "Pode seguir" e "Fecha e abra o outro" (seguir com o Carvalhal numa conversa nova). Status: dificuldade das lutas revista no ramo `claude/project-thread-3oeoii`; falta ele jogar.
+- 25/12, 19h36: "Estou só pelo celular. Será que conseguimos uma versão otimizada para celular e pc fraco?" Status: respondido com três caminhos (transmitir do PC de casa, versão leve para PC fraco, teste no navegador do iPhone); esperando ele escolher.
