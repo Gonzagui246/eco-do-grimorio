@@ -27,9 +27,11 @@ def espera_placa():
     if not GPU or not shutil.which('nvidia-smi'): return
     avisou=False
     while True:
-        u=[]
-        for _ in range(5): u.append(int((re.findall(r'\d+',subprocess.run(['nvidia-smi','--query-gpu=utilization.gpu','--format=csv,noheader,nounits'],capture_output=True,text=True).stdout) or [0])[0])); time.sleep(2)
-        if max(u)<=35: return
+        for _ in range(45):                                  # 90 s seguidos livre: outro render tem pausas entre os quadros
+            v=[int(x) for x in re.findall(r'\d+',subprocess.run(['nvidia-smi','--query-gpu=utilization.gpu,memory.used','--format=csv,noheader,nounits'],capture_output=True,text=True).stdout)[:2]] or [0,0]
+            if v[0]>35 or v[1]>2500: break
+            time.sleep(2)
+        else: return
         if not avisou: diz('A placa está ocupada. Espero ela ficar livre.'); avisou=True
         time.sleep(180)
 def pano(c):
