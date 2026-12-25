@@ -214,6 +214,21 @@ O manual do senhor passa a apresentar o mago do fogo antes de Lio encontrá-lo. 
 
 ---
 
+## 9a. A carvoaria
+Sem objetivo na tela. As falas são os pensamentos de Lio diante da fumaça.
+
+- **Primeiro monte:** "Tem gente na fumaça." / "Ele acendeu com a mão. E ninguém teve medo."
+- **Segundo:** "O mesmo homem. Trouxeram uma caixa para ele."
+- **O grande:** "Ele abriu." / "O fogo mudou."
+- **A figura correndo:** "Ele está tapando tudo. Queria apagar."
+- **Com tudo tapado:** "Sem ar nenhum, e ainda queima." / "Fogo assim não existe."
+- **O desfiladeiro abre:** "Ele subiu por ali."
+- **Na saída:** "Não apagou. Só não faz mais fumaça."
+- **No alto:** "Aquela claridade não é do sol." / "Ele foi para lá."
+- **Se ele demora:** "O pano foge do vento. É do outro lado que ele entra." / "Ele não olha para o pano. Vai de uma em uma."
+
+---
+
 ## 9b. O pátio da montanha
 Lio lê a cinza, leva a brasa e vê chegar quem acendeu cada pira.
 

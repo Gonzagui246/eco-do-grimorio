@@ -381,3 +381,5 @@
 - O chão da enseada ganhou um piso invisível em `lago_luta.gd`: a quina de uma laje parava o Lio no meio da corrida.
 - 24/12: montanha do Capítulo 1: a brasa escondida atrás do muro acende as quatro piras do pátio. A primeira é livre; as outras seguem para onde olha a figura de quem acendeu a anterior. As cinco figuras aparecem antes das pinturas, sem nome.
 - As pinturas do templo só abrem depois das quatro piras; os pedaços podem ser erguidos antes.
+- 24/12: carvoaria do Capítulo 1: cada monte resolvido mostra uma lembrança de Brás na fumaça (acendia com a mão; recebeu a caixa; abriu). O monte grande tem duas soluções: primeiro pelo vento, depois tapando tudo, como faz a figura. Os nomes de Brás e de quem levou a caixa não aparecem. Saíram os objetivos da tela e a folha da conta.
+- Figuras de gente comum não têm auréola (`halo` em `gigante_luz.gd`).

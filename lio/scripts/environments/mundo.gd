@@ -54,7 +54,7 @@ const ACHADOS := [
 	[Capitulo1.Etapa.FOGUEIRA, ["folha_cacador"], []],
 	[Capitulo1.Etapa.LAGO, ["candeias"], []],
 	[Capitulo1.Etapa.CABANA, ["copia_carta", "manual"], []],
-	[Capitulo1.Etapa.CARVOARIA, ["folha_respiros", "folha_conta"], []],
+	[Capitulo1.Etapa.CARVOARIA, ["folha_respiros"], []],
 	[Capitulo1.Etapa.TEMPLO, ["folha_subida"], []],
 	[Capitulo1.Etapa.ALDEIA, ["desenho_menina"], ["boneca"]],
 ]

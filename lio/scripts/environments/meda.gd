@@ -14,6 +14,8 @@ var alto := 2.0
 var bocas: Array[Boca] = []
 var vento := 0.0                        ## de onde ele vem, em graus a partir do leste, para o norte
 var quieta := false
+var tapar_tudo := false                 ## o fogo que não apaga: só sossega com todas as bocas tapadas
+var cor := BRASA
 var _fita: Fita
 var _fumo: GPUParticles3D
 var _luz := OmniLight3D.new()
@@ -67,7 +69,7 @@ static func fumaca(n: int, vida: float, tam: float, r: float, cor := FUMO) -> GP
 
 ## Está do lado por onde o vento entra?
 func contra_o_vento(b: Boca) -> bool:
-	return cos(deg_to_rad(b.angulo - vento)) > 0.0
+	return tapar_tudo or cos(deg_to_rad(b.angulo - vento)) > 0.0
 
 
 func certas() -> int:
@@ -87,6 +89,21 @@ func virar(de_onde: float, s := 3.0) -> void:
 	_mostra()
 
 
+## O fogo muda de cor e arranca as tampas todas.
+func estoura(nova: Color, s := 1.5) -> void:
+	tapar_tudo = true
+	for b in bocas:
+		if s > 0.0 and not b.aberta:
+			EfeitosGolpe.poeira(get_parent(), b.global_position + Vector3(0, 0.2, 0), 0.4, 14, 1.4)
+			EfeitosGolpe.faiscas(get_parent(), b.global_position + Vector3(0, 0.3, 0), rumo(b.angulo) + Vector3.UP * 0.4, nova, 22, 3.4, 0.010, 40.0)
+		b.por(true)
+	var t := create_tween()
+	t.tween_method(func(c: Color) -> void:
+		cor = c
+		_luz.light_color = c
+		_mostra(), cor, nova, maxf(0.01, s))
+
+
 ## O fogo sossega: fica o calor, um fio de fumaça e quase nenhuma luz.
 func sossegar(s := 4.0) -> void:
 	quieta = true
@@ -99,15 +116,24 @@ func sossegar(s := 4.0) -> void:
 func _mostra() -> void:
 	var falta := 1.0 - float(certas()) / bocas.size()
 	var para := rumo(vento) * -1.0
-	(_fumo.process_material as ParticleProcessMaterial).gravity = para * 0.30 + Vector3(0, 0.14, 0)
-	_fumo.amount_ratio = 0.10 if quieta else lerpf(0.30, 1.0, falta)
+	# errada, ela se espalha com o vento; certa, junta-se num fio só e sobe
+	var mat := _fumo.process_material as ParticleProcessMaterial
+	mat.gravity = para * lerpf(0.04, 0.34, falta) + Vector3(0, lerpf(0.34, 0.08, falta), 0)
+	mat.emission_sphere_radius = raio * lerpf(0.10, 0.45, falta)
+	mat.spread = lerpf(8.0, 45.0, falta)
+	mat.initial_velocity_max = lerpf(2.4, 0.7, falta)
+	mat.initial_velocity_min = lerpf(1.7, 0.3, falta)
+	mat.color = Color(1, 1, 1, lerpf(0.55, 0.45, falta))
+	mat.scale_min = lerpf(0.30, 1.0, falta)
+	mat.scale_max = lerpf(0.50, 1.0, falta)
+	_fumo.amount_ratio = 0.10 if quieta else lerpf(0.60, 1.0, falta)
 	for b in bocas:
-		b.sopra(para, contra_o_vento(b), quieta)
+		b.sopra(para, contra_o_vento(b), quieta, cor)
 
 
 func _process(dt: float) -> void:
 	_t += dt
-	var alvo := 0.35 if quieta else 1.1 + 2.0 * (1.0 - float(certas()) / bocas.size())
+	var alvo := (1.7 if tapar_tudo else 0.35) if quieta else 1.1 + 2.0 * (1.0 - float(certas()) / bocas.size())
 	_luz.light_energy = lerpf(_luz.light_energy, alvo * (0.90 + 0.07 * sin(_t * 5.3) + 0.05 * sin(_t * 11.7)), 1.0 - exp(-3.0 * dt))
 
 
@@ -160,9 +186,9 @@ class Boca extends Node3D:
 			EfeitosGolpe.faiscas(get_parent().get_parent(), global_position + Vector3(0, 0.3, 0), global_basis.z, Meda.BRASA, 10, 1.6, 0.007, 50.0)
 
 	## Do lado do vento a boca puxa ar e a brasa clareia; do outro, sai fumaça.
-	func sopra(para: Vector3, contra: bool, quieta: bool) -> void:
+	func sopra(para: Vector3, contra: bool, quieta: bool, cor: Color) -> void:
 		var forte := 2.6 if contra else 1.1
-		_mat.albedo_color = Color(Meda.BRASA.r * forte, Meda.BRASA.g * forte, Meda.BRASA.b * forte, 0.55 if quieta else 1.0)
+		_mat.albedo_color = Color(cor.r * forte, cor.g * forte, cor.b * forte, 0.55 if quieta else 1.0)
 		_sopro.emitting = aberta and not contra
 		(_sopro.process_material as ParticleProcessMaterial).gravity = global_basis.inverse() * (para * 0.9 + Vector3(0, 0.35, 0))
 

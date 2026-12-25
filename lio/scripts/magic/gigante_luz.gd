@@ -12,6 +12,7 @@ var abre := 0.0
 var forca := 1.0
 var nivel_forca := 1.0                  ## brilho do nível do Mago de Luz
 var rodas := RodasLuz.new()
+var halo := true
 var asas := 1.0                         ## brilho das penas em relação ao corpo
 var _corpo := ShaderMaterial.new()
 var _pena := ShaderMaterial.new()
@@ -212,7 +213,7 @@ func _aplicar() -> void:
 		_poe_asas()
 		_halo.position = to_local(_cabeca.global_position) + Vector3(0, 0.13, -0.20)
 	var h := smoothstep(0.80, 1.0, surge)
-	_halo.visible = h > 0.01
+	_halo.visible = halo and h > 0.01
 	_halo.scale = Vector3.ONE * lerpf(0.4, 1.0, h)
 	for s in _aneis:
 		s.set_shader_parameter("forca", 1.3 * forca * h * nivel_forca)

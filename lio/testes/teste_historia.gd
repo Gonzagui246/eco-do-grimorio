@@ -434,7 +434,7 @@ func _na_carvoaria() -> void:
 		else:
 			_no_ramo(m, "", _boca_errada("grande"))
 	elif not m.baus.alto.aberto and lio.global_position.z < -101.0:
-		_no_ramo(m, "alto", c.folha_conta if not _pula and not c.folha_conta.visto else c.bau_alto)
+		_no_ramo(m, "alto", c.bau_alto)
 	elif _braco != "" and lio.global_position.z > -101.0 or _braco == "alto":
 		_no_ramo(m, "", null)
 		if _braco == "alto" and lio.global_position.distance_to(m.caminhos.alto[0]) < 2.5:

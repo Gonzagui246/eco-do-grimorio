@@ -1,5 +1,6 @@
 ## A carvoaria do Carvalhal, entre a cabana e a montanha. Três medas ficaram acesas sem ninguém para vigiar, e a fumaça delas fecha a garganta.
-## O fogo respira pelas bocas da meda: tapa-se o lado de onde o vento vem e deixa-se aberto o outro. É a primeira coisa que o Lio aprende sobre o fogo.
+## O fogo respira pelas bocas da meda: tapa-se o lado de onde o vento vem e deixa-se aberto o outro. Quando está certo, a fumaça se junta e
+## mostra quem esteve ali: Brás acendendo com a mão, a caixa que lhe trouxeram, e o que saiu dela. Esse fogo não apaga; ele tapou todas as bocas.
 ## A regra está no papel da choça e na tira de pano; perto do chão ainda dá para respirar.
 class_name Carvoaria
 extends Node
@@ -21,6 +22,10 @@ const LUTAS := {
 const NO_BAU := {"choca": {"itens": [["erva", 2]], "experiencia": 40}, "alto": {"itens": [["raiz", 1], ["erva", 1]], "experiencia": 60}}
 const FECHA := -73.0                    ## até onde se anda enquanto a garganta estiver cheia (z do mundo)
 const FOLEGO := 2.2                     ## segundos em pé na fumaça até ela machucar
+const DE_BRAS := Color(1.0, 0.52, 0.24)
+const DE_FUMO := Color(0.62, 0.66, 0.74)
+const ROXO := Color(0.52, 0.16, 1.0)
+const ESCURO := Color(0.50, 0.13, 0.42)  ## o laranja dele com o roxo dentro
 const LARGO := 5.0                      ## da linha da vala até o ar limpo
 
 var cap: Capitulo1
@@ -57,12 +62,12 @@ func _entra() -> void:
 		medas[n] = m
 		if cap.feito(n):
 			if n == "grande":
-				m.vento = VIRA
+				m.estoura(ESCURO, 0.0)
 				m.virar(VIRA, 0.0)
 			m.sossegar(0.0)
 	for n: String in _mapa.baus:
 		cap.bau(_mapa.baus[n], NO_BAU[n])
-	for n: String in ["folha_respiros", "folha_conta"]:
+	for n: String in ["folha_respiros"]:
 		var papel := cap.coisa(n, l[n], 1.7, "", "Ler")
 		papel.usado.connect(func() -> void: await cap.aldeia._ler(n, "li_" + n.trim_prefix("folha_")))
 	_fumaca_da_garganta(l.garganta)
@@ -178,6 +183,7 @@ func _physics_process(dt: float) -> void:
 func carvoaria(_retomou: bool) -> void:
 	await _entra()
 	mundo.preparar("montanha")
+	cap.objetivo("")
 	var l := _mapa.lugares
 	var volta: Vector3 = l.entrada
 	var olha := Vector3(0, 0, -1)
@@ -188,7 +194,6 @@ func carvoaria(_retomou: bool) -> void:
 		await _chega(l)
 		cap.marcar("chegou")
 	if not cap.feito("grande"):
-		cap.objetivo("medas")
 		for n: String in ["oeste", "leste"]:
 			if not cap.feito(n):
 				_do_lado(n, l)
@@ -201,7 +206,6 @@ func carvoaria(_retomou: bool) -> void:
 func _chega(l: Dictionary) -> void:
 	var c := _mapa.curva
 	cap.acender_luz(c[4] + Vector3(0, 1.6, 0))
-	cap.objetivo("luz")
 	cap.luz.conduzir(c.slice(0, _indice(l.praca) + 1))
 	await cap.ate(func() -> bool: return lio.global_position.distance_to(l.praca) < 15.0)
 	cap.pensar("carvoaria")
@@ -239,16 +243,234 @@ func _acerta(n: String) -> void:
 				return
 			m.mexer(b)
 			i.acao = "Tapar" if b.aberta else "Abrir"
-			_erros += 1
-			if _erros % 7 == 0 and m.certas() < m.bocas.size():
-				cap.pensar("pano_dica"))
+			_erros += 1)
 		usos.append(i)
+	_ajuda(m)
 	await cap.ate(func() -> bool: return m.certas() == m.bocas.size() and not cap.batalha)
 	_erros = 0
 	for i in usos:
 		i.ativo = false
 		cap._coisas.erase(cap._coisas.find_key(i))
 		i.queue_free()
+
+
+## Aqui a luz não está. Se ele demora, pensa em voz alta; se para, o vento sopra faíscas pela boca que falta.
+func _ajuda(m: Meda) -> void:
+	var sem := 0.0
+	var parado := 0.0
+	var falou := false
+	var melhor := m.certas()
+	var antes := lio.global_position
+	while _mapa and m.certas() < m.bocas.size():
+		await cap.espera(0.5)
+		if not _mapa or cap.batalha or cena.ativa or not lio.controlavel:
+			continue
+		if m.certas() > melhor:
+			melhor = m.certas()
+			sem = 0.0
+			falou = false
+		sem += 0.5
+		parado = parado + 0.5 if lio.global_position.distance_to(antes) < 0.25 else 0.0
+		antes = lio.global_position
+		if lio.global_position.distance_to(m.global_position) > 14.0:
+			continue
+		if (sem > 45.0 or _erros >= 9) and not falou:
+			falou = true
+			_erros = 0
+			cap.pensar("tapa_dica" if m.tapar_tudo else "pano_dica")
+		elif sem > 75.0 and parado >= 8.0:
+			sem = 60.0
+			parado = 0.0
+			for b in m.bocas:
+				if b.aberta == m.contra_o_vento(b):
+					Sons.tocar("assobio_2", b.global_position, -6.0, 0.7)
+					for k in 5:
+						EfeitosGolpe.faiscas(cap.mundo, b.global_position + Vector3(0, 0.35, 0), Meda.rumo(b.angulo) + Vector3.UP * 0.5, m.cor, 16, 2.8, 0.011, 24.0)
+						await cap.espera(0.22)
+					break
+
+
+# ------------------------------------------------------------------ o que a fumaça mostra
+
+func _chao(p: Vector3) -> Vector3:
+	return cap.no_chao(Vector3(p.x, _mapa.lugares.praca.y + 3.0, p.z))
+
+
+func _alguem(onde: Vector3, para: Vector3, cor: Color, escala := 1.25, forca := 0.7) -> GiganteLuz:
+	var g := cap.templo._vulto(_chao(onde), _rumo_a(onde, para), escala, forca, cor)
+	g.halo = false
+	g.create_tween().tween_property(g, "surge", 1.0, 1.5)
+	return g
+
+
+func _rumo_a(de: Vector3, ate: Vector3) -> float:
+	return atan2(ate.x - de.x, ate.z - de.z)
+
+
+func _some(quem: Array, s := 1.6) -> void:
+	for g: GiganteLuz in quem:
+		var t := g.create_tween()
+		t.tween_property(g, "surge", 0.0, s)
+		t.tween_callback(g.queue_free)
+
+
+func _caixa(onde: Vector3) -> Node3D:
+	var c := Node3D.new()
+	cap.mundo.add_child(c)
+	c.global_position = onde
+	for d: Array in [[Vector3(0.40, 0.20, 0.28), 0.0, DE_FUMO * 0.7], [Vector3(0.42, 0.025, 0.30), 0.11, ROXO * 3.0], [Vector3(0.40, 0.07, 0.28), 0.16, DE_FUMO * 0.7]]:
+		var m := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = d[0]
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(d[2], 1.0)
+		b.material = mat
+		m.mesh = b
+		m.position.y = d[1]
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		c.add_child(m)
+	return c
+
+
+## De onde Lio está, as figuras ficam ao lado da meda, nunca atrás dela.
+func _ao_lado(m: Meda) -> Array[Vector3]:
+	var d := ((lio.global_position - m.global_position) * Vector3(1, 0, 1)).normalized()
+	return [d, d.cross(Vector3.UP)]
+
+
+## A câmera vai para trás dele e olha para onde a fumaça se junta.
+func _olha(m: Meda, e: Array[Vector3], longe: float, s: float) -> void:
+	var o := m.global_position
+	var a := o + e[1] * (m.raio + longe) + Vector3.UP * 1.25
+	var p := o + e[0] * (m.raio + 4.6) + e[1] * (m.raio + longe - 0.6) + Vector3.UP * 1.9
+	cena.plano(p, a, p - e[0] * 1.0 - Vector3.UP * 0.15, a, s, 54, 48)
+
+
+## Oeste: antes. Ele acende a meda com a mão, e quem espera ao lado não se assusta.
+func _acendia(m: Meda) -> void:
+	var falas: Array = cap.textos.pensamentos.fumaca_acendia
+	var o := m.global_position
+	var e := _ao_lado(m)
+	cap.calar()
+	cena.comeca()
+	_olha(m, e, 1.6, 9.0)
+	var bras := _alguem(o + e[1] * (m.raio + 1.2) + e[0] * 0.5, o, DE_BRAS)
+	var outros := [_alguem(o + e[1] * (m.raio + 3.1) - e[0] * 0.5, o, DE_FUMO, 1.12, 0.45), _alguem(o + e[1] * (m.raio + 3.0) + e[0] * 0.8, o, DE_FUMO, 0.85, 0.45)]
+	await cena.espera(1.0)
+	await cena.fala(falas[0], 0.0)
+	bras.tocar("fogo_palma", 0.4)
+	await cena.espera(1.2)
+	Sons.tocar("fogo_junta", o, -3.0, 0.8)
+	EfeitosGolpe.faiscas(cap.mundo, o + e[1] * m.raio + Vector3.UP * 0.9, Vector3.UP, DE_BRAS, 60, 3.0, 0.013, 50.0)
+	await cena.espera(0.8)
+	for g: GiganteLuz in outros:
+		g.tocar("fogo_palma", 0.5, 0.6)                 # as mãos no calor
+	await cena.fala(falas[1], 0.6)
+	_some([bras] + outros, 1.2)
+	await cena.espera(1.2)
+	cena.termina()
+
+
+## Leste: alguém de lamparina vem de longe e entrega uma caixa.
+func _recebe(m: Meda) -> void:
+	var o := m.global_position
+	var e := _ao_lado(m)
+	var aqui := o + e[1] * (m.raio + 1.2) + e[0] * 0.4
+	cap.calar()
+	cena.comeca()
+	_olha(m, e, 2.4, 10.0)
+	var bras := _alguem(aqui, aqui + e[1], DE_BRAS)
+	var vem := _alguem(aqui + e[1] * 7.0, aqui, DE_FUMO, 1.15, 0.55)
+	var lamparina := OmniLight3D.new()
+	lamparina.light_color = Color(1.0, 0.78, 0.45)
+	lamparina.omni_range = 4.0
+	lamparina.light_energy = 1.6
+	lamparina.position = Vector3(0.35, 0.9, 0.2)
+	vem.add_child(lamparina)
+	var caixa := _caixa(vem.global_position + Vector3.UP * 1.25)
+	vem.tocar("solto_andar", 0.2)
+	var anda := cap.templo._anda(vem, [vem.global_position, _chao(aqui + e[1] * 4.5), _chao(aqui + e[1] * 1.7)], 1.6)
+	while anda.is_valid() and anda.is_running() and not cena.pulou:
+		caixa.global_position = vem.global_position + vem.global_basis.z.normalized() * 0.42 + Vector3.UP * 1.2
+		await get_tree().process_frame
+	vem.tocar("fogo_palma", 0.4, 0.7)
+	await cena.espera(0.7)
+	bras.tocar("fogo_palma", 0.4, 0.7)
+	caixa.create_tween().tween_property(caixa, "global_position", bras.global_position + e[1] * 0.45 + Vector3.UP * 1.2, 1.4).set_trans(Tween.TRANS_SINE)
+	await cena.fala(cap.textos.pensamentos.fumaca_caixa[0], 0.6)
+	_some([bras, vem], 1.2)
+	await cena.espera(1.0)
+	caixa.queue_free()
+	cena.termina()
+
+
+## A do meio: ele abre. O que sai da caixa entra nele, e dele no fogo.
+func _abre(m: Meda) -> void:
+	var o := m.global_position
+	var y := _mapa.lugares.praca.y as float
+	var aqui := _chao(o + Vector3(-2.6, 0, 4.0))
+	cap.calar()
+	cena.comeca()
+	var bras := _alguem(aqui, aqui + Vector3(-1.0, 0, 1.4), DE_BRAS)
+	var caixa := _caixa(aqui + Vector3(-0.35, 1.2, 0.5))
+	cena.plano(Vector3(aqui.x - 4.2, y + 1.9, aqui.z + 5.4), aqui + Vector3(0.5, 1.2, 0), Vector3(aqui.x - 3.0, y + 1.7, aqui.z + 4.0), aqui + Vector3(0.3, 1.25, 0), 7.0, 50, 42)
+	await cena.espera(1.8)
+	bras.tocar("fogo_palma", 0.5, 0.6)
+	await cena.fala(cap.textos.pensamentos.fumaca_abre[0], 0.3)
+	Sons.tocar("estranho", aqui, 0.0)
+	var r := OmniLight3D.new()
+	r.light_color = ROXO
+	r.omni_range = 7.0
+	r.light_energy = 0.0
+	caixa.add_child(r)
+	r.create_tween().tween_property(r, "light_energy", 4.0, 1.2)
+	for k in 6:
+		EfeitosGolpe.faiscas(cap.mundo, caixa.global_position + Vector3.UP * 0.2, Vector3.UP, ROXO, 26, 2.2, 0.012, 24.0)
+		await cena.espera(0.2)
+	cap.templo._pinta(bras, DE_BRAS, ESCURO, 1.6)
+	await cena.espera(1.7)
+	caixa.queue_free()
+	bras.create_tween().tween_property(bras, "rotation:y", lerp_angle(bras.rotation.y, _rumo_a(aqui, o), 1.0), 0.7)
+	cena.plano(Vector3(o.x - 7.4, y + 2.6, o.z + 9.0), o + Vector3(-0.6, 1.3, 1.0), Vector3(o.x - 6.6, y + 2.3, o.z + 8.0), o + Vector3(-0.4, 1.4, 0.8), 6.5, 52, 48)
+	await cena.espera(0.8)
+	bras.tocar("fogo_palma", 0.4)
+	await cena.espera(1.1)
+	m.estoura(ESCURO)
+	Sons.tocar("fogo_bate", o, 0.0, 0.6)
+	await cena.fala(cap.textos.pensamentos.fumaca_abre[1], 0.8)
+	_some([bras], 1.0)
+	await cena.espera(1.0)
+	cena.termina()
+
+
+## Ele corre de boca em boca, tapando. É o que falta fazer.
+func _tapava(m: Meda) -> void:
+	var o := m.global_position
+	var volta := m.raio + 1.45
+	var no := func(a: float) -> Vector3: return _chao(o + Meda.rumo(a) * volta)
+	var i := 0
+	var g := _alguem(no.call(m.bocas[0].angulo), o, ESCURO, 1.25, 0.75)
+	await cap.espera(1.2)
+	while _mapa and m.certas() < m.bocas.size():
+		if cena.ativa or cap.batalha:
+			await cap.espera(0.5)
+			continue
+		g.tocar("fogo_palma", 0.3, 1.3)
+		await cap.espera(1.1)
+		if not _mapa:
+			break
+		var b := m.bocas[i]
+		EfeitosGolpe.poeira(cap.mundo, b.global_position + Vector3(0, 0.25, 0), 0.3, 10, 0.7)
+		Sons.tocar("lenha", b.global_position, -12.0, 0.7)
+		await cap.espera(0.5)
+		var de: float = b.angulo
+		i = (i + 1) % m.bocas.size()
+		var ate := de + 360.0 / m.bocas.size()
+		g.tocar("solto_andar", 0.2, 1.4)
+		await cap.templo._anda(g, range(5).map(func(k: int) -> Vector3: return no.call(lerpf(de, ate, k / 4.0))), 2.6).finished
+		g.rotation.y = _rumo_a(g.global_position, o)
+	_some([g], 1.2)
 
 
 func _luta(qual: String, centro: Vector3) -> void:
@@ -264,12 +486,15 @@ func _do_lado(n: String, l: Dictionary) -> void:
 		await _luta(n, l[n])
 	cap.pensar("vento_pano" if _quietas() == 0 else "outra_meda")
 	await _acerta(n)
-	medas[n].sossegar()
 	Sons.tocar("fervura", medas[n].global_position, -2.0, 0.6)
+	await cap.espera(0.8)
 	if n == "oeste":
-		await cap.espera(1.4)
+		await _acendia(medas[n])
+		medas[n].sossegar()
 		await _luta(n, l[n])
 	else:
+		await _recebe(medas[n])
+		medas[n].sossegar()
 		_limpa_a_vala(7.0)
 	cap.marcar(n)
 	await _mostra_a_garganta(l)
@@ -283,19 +508,28 @@ func _mostra_a_garganta(l: Dictionary) -> void:
 	cena.plano(g + Vector3(-2.6, 2.6, 13.0), g + Vector3(0, 2.0, 0), g + Vector3(-1.8, 2.4, 10.0), g + Vector3(0, 2.0, 0), 5.6, 48, 44)
 	await cena.espera(0.6)
 	_abre_a_garganta(4.0)
+	if _quietas() == 3:
+		var foi := _alguem(g + Vector3(0.6, 0, 4.0), g, ESCURO, 1.25, 0.8)
+		foi.tocar("solto_andar", 0.2)
+		var c := _mapa.curva
+		var i := _indice(g)
+		var sobe := cap.templo._anda(foi, [foi.global_position, _chao(g), _chao(c[mini(i + 4, c.size() - 1)]), _chao(c[mini(i + 8, c.size() - 1)])], 1.7)
+		sobe.finished.connect(func() -> void: _some([foi], 1.0))
 	await cena.fala(cap.textos.pensamentos["meda_quieta_%d" % _quietas()][0], 1.2)
+	if _quietas() == 3:
+		await cena.espera(0.6)
 	cena.termina()
 
 
-## A do meio dá mais trabalho: quando ela sossega, o vento da garganta vira e é preciso começar de novo.
+## A do meio dá mais trabalho: quando ela sossega, a fumaça mostra a caixa aberta, o fogo muda e o vento vira. Esse não se escolhe por onde respira.
 func _a_grande(l: Dictionary) -> void:
 	var m: Meda = medas.grande
-	cap.objetivo("meda_grande")
 	if not cap.feito("vento"):
 		await cap.ate(func() -> bool: return lio.global_position.distance_to(m.global_position) < 13.0)
 		cap.pensar("meda_grande")
 		await _acerta("grande")
-		await cap.espera(1.2)
+		await cap.espera(1.0)
+		await _abre(m)
 		m.virar(VIRA)
 		Sons.tocar("assobio_2", m.global_position, 2.0, 0.5)
 		cap.pensar("vento_virou")
@@ -303,13 +537,15 @@ func _a_grande(l: Dictionary) -> void:
 		await _luta("vento", l.praca)
 		cap.marcar("vento")
 	else:
-		for b in m.bocas:
-			b.por(cos(deg_to_rad(b.angulo - 90.0)) <= 0.0)
+		m.estoura(ESCURO, 0.0)
 		m.virar(VIRA, 0.0)
+	cap.pensar("fumaca_tapava")
+	_tapava(m)
 	await _acerta("grande")
 	m.sossegar()
 	Sons.tocar("fervura", m.global_position, 0.0, 0.5)
-	await cap.espera(1.6)
+	cap.pensar("fogo_nao_apaga")
+	await cap.espera(5.5)
 	cap.pensar("carvoeiro_vem")
 	await cap.espera(1.4)
 	await _luta("grande", l.praca)
@@ -318,7 +554,6 @@ func _a_grande(l: Dictionary) -> void:
 
 
 func _sai(l: Dictionary) -> void:
-	cap.objetivo("subir")
 	_abre_a_garganta(1.0)
 	cap.acender_luz(l.garganta + Vector3(0, 1.7, -4.0))
 	Sons.tocar("luz_surge", l.garganta, -6.0)

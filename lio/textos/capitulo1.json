@@ -52,8 +52,6 @@
 		"parte": "Ele já fez a parte dele. Corre."
 	},
 	"objetivos": {
-		"medas": "Faça as medas sossegarem",
-		"meda_grande": "Cuide da meda grande, na praça",
 		"sentar": "Sente-se com ele, junto ao fogo",
 		"quem_morava": "Descubra quem morava aqui",
 		"para_casa": "Volte para casa",
@@ -103,7 +101,7 @@
 			"Agora sem parar. Até o braço pedir."
 		],
 		"carvoaria": [
-			"Carvão. Era daqui que vinha o da forja.",
+			"Carvão. O do vale inteiro saía daqui.",
 			"Montes de terra, com fogo dentro. E ninguém vigiando."
 		],
 		"fumaca_fecha": [
@@ -126,6 +124,27 @@
 		"pano_dica": [
 			"O pano foge do vento. É do outro lado que ele entra."
 		],
+		"fogo_nao_apaga": [
+			"Sem ar nenhum, e ainda queima.",
+			"Fogo assim não existe."
+		],
+		"fumaca_tapava": [
+			"Ele está tapando tudo. Queria apagar."
+		],
+		"fumaca_abre": [
+			"Ele abriu.",
+			"O fogo mudou."
+		],
+		"fumaca_caixa": [
+			"O mesmo homem. Trouxeram uma caixa para ele."
+		],
+		"fumaca_acendia": [
+			"Tem gente na fumaça.",
+			"Ele acendeu com a mão. E ninguém teve medo."
+		],
+		"tapa_dica": [
+			"Ele não olha para o pano. Vai de uma em uma."
+		],
 		"meda_quieta_1": [
 			"Uma sossegou. Já se vê a pedra lá no fundo."
 		],
@@ -133,7 +152,7 @@
 			"Falta a do meio."
 		],
 		"meda_quieta_3": [
-			"Passou."
+			"Ele subiu por ali."
 		],
 		"meda_grande": [
 			"Seis bocas. Mesma coisa, só maior."
@@ -146,17 +165,14 @@
 			"Alguém ainda estava vigiando."
 		],
 		"fogo_respira": [
-			"Não apaguei nada. Só escolhi por onde ele respira."
+			"Não apagou. Só não faz mais fumaça."
 		],
 		"alto_claridade": [
 			"Aquela claridade não é do sol.",
-			"É para lá que ia o carvão."
+			"Ele foi para lá."
 		],
 		"li_respiros": [
 			"De onde o vento vem, tapa. De onde ele sai, deixa."
-		],
-		"li_conta": [
-			"Ele disse que voltava. As bocas ficaram abertas."
 		],
 		"candeia_seca": [
 			"Seca. Ainda tem pavio."
