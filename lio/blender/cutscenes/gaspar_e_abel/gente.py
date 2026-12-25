@@ -1,9 +1,9 @@
 """Os dois rapazes: corpo (base MakeHuman do projeto), túnica, capa com capuz, atuação e pano simulado."""
-import bpy,bmesh,math,numpy as np,os
+import bpy,bmesh,math,numpy as np,os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from plano import *
 from mathutils import Matrix as M,Vector as V,Quaternion as Q
 AQUI=os.path.dirname(os.path.abspath(__file__)); DD=os.path.join(os.environ.get('DADOS',os.path.join(AQUI,'dados')),'')
-N=120; PRE=56                                             # quadros de ação; quadros de assentamento do pano antes
-def smooth(a,b,x): t=min(max((x-a)/(b-a),0),1); return t*t*t*(t*(6*t-15)+10)
+PRE=56                                                    # quadros de assentamento do pano antes; N (quadros de ação) vem do plano.py
 def link(n,d): o=bpy.data.objects.new(n,d); bpy.context.scene.collection.objects.link(o); return o
 def malha(n,v,f): me=bpy.data.meshes.new(n); me.from_pydata([tuple(map(float,x)) for x in v],[],[tuple(map(int,q)) for q in f]); me.update(); return link(n,me)
 def corpo(nome):
@@ -115,8 +115,8 @@ def atua(A,quem,f0=1-PRE):
     L,O=('Right','Left') if quem==0 else ('Left','Right'); sx=-1 if L=='Right' else 1; r=np.random.default_rng(3+quem); ph=r.uniform(0,6.28,60)
     dr,nr=palma(A,L); B0=base3(dr,nr); do,no=palma(A,O); Bo=base3(do,no)
     for f in range(f0,N+1):
-        e=smooth(f0+8,f0+45,f); s=f/24; P=Pose(A); at=quem*5                                              # Abel decide um instante depois
-        cai=smooth(58+at,103+at,f); olha=smooth(18+at*1.2,36+at,f)*(1-smooth(46+at,62+at,f)); tens=(1-cai)*smooth(-10,4,f); resp=math.sin(s*2.1+quem*1.7)
+        at=ATRASO[quem]; e=smooth(ERGUE[0]+at*(ERGUE[0]>0),ERGUE[1]+at*(ERGUE[0]>0),f); s=f/24; P=Pose(A)                                             # Abel decide um instante depois
+        cai=smooth(CAI[0]+at,CAI[1]+at,f); olha=smooth(OLHA[0]+at*1.2,OLHA[1]+at,f)*(1-smooth(OLHA[2]+at,OLHA[3]+at,f)); tens=(1-cai)*smooth(ERGUE[1],ERGUE[1]+14,f); resp=math.sin(s*2.1+quem*1.7)
         tr=lambda a,k: tens*a*(math.sin(s*37+ph[k])*.55+math.sin(s*23.3+ph[k+9])*.45+.5*math.sin(s*9+ph[k+17]))
         P.soma('Hips',rot(X,1.5*e*(1-cai))); P.soma('Spine',rot(X,-1+2.2*tens+4*cai*e)); P.soma('Chest',rot(X,.6*resp)); P.soma('UpperChest',rot(X,1.0*resp+3*cai*e)@rot(Z,sx*-5*e*(1-cai)))
         lado=(1 if quem==0 else -1); P.soma('Neck',rot(X,3*e+5*cai)@rot(Z,lado*9*olha)); P.soma('Head',rot(Z,lado*24*olha)@rot(X,(4+13*cai)*e+3*olha))

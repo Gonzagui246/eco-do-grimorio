@@ -1,7 +1,7 @@
 """Plano 4, "A mão desce": cena, luz, magia, câmera e render.  cena.py quadros=1-120 res=1920x854 am=48 saida=/tmp/w/cru parte=0/1"""
 import sys,time,os,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from gente import *
 op=dict(a.split('=',1) for a in sys.argv[1:] if '=' in a); T0=time.time(); diz=lambda *a:print(round(time.time()-T0,1),*a,flush=True)
-SIM=os.path.join(op.get('sim',os.path.join(AQUI,'dados')),''); bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; r0=np.random.default_rng(5); AF=.93
+SIM=os.path.join(op.get('sim',os.path.join(AQUI,'dados')),''); bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; r0=np.random.default_rng(5)
 def mat(n): m=bpy.data.materials.new(n); m.use_nodes=True; return m,m.node_tree.nodes,m.node_tree.links.new,m.node_tree.nodes['Principled BSDF']
 def img(p,cor=False): i=bpy.data.images.load(DD+p,check_existing=True); i.colorspace_settings.name='sRGB' if cor else 'Non-Color'; return i
 def caixa(n,L,arq,vec,esc,cor=False):
@@ -18,8 +18,8 @@ def la(nome,cor,suja):
     m,n,L,b=mat(nome); a=n.new('ShaderNodeAttribute'); a.attribute_name='rest'; v=a.outputs['Vector']; c=caixa(n,L,'hessian_230_1k_cor.jpg',v,5.); g=n.new('ShaderNodeRGBToBW'); L(c,g.inputs[0]); rr=n.new('ShaderNodeMapRange'); L(g.outputs[0],rr.inputs[0]); rr.inputs[1].default_value=.15; rr.inputs[2].default_value=.75; rr.inputs[3].default_value=.45; rr.inputs[4].default_value=1.25
     x=mult(n,L,cor,rr.outputs[0]) if op.get('trama','0')=='1' else mult(n,L,cor,(1,1,1)); x=mult(n,L,x,ruido(n,L,v,4.,.62,1.15)); sx=n.new('ShaderNodeSeparateXYZ'); L(v,sx.inputs[0]); mr=n.new('ShaderNodeMapRange'); L(sx.outputs[2],mr.inputs[0]); mr.inputs[1].default_value=0; mr.inputs[2].default_value=.7; mr.inputs[3].default_value=1; mr.inputs[4].default_value=0; mx=n.new('ShaderNodeMix'); mx.data_type='RGBA'; L(mr.outputs[0],mx.inputs[0]); L(x,mx.inputs[6]); mx.inputs[7].default_value=(*suja,1); L(mx.outputs[2],b.inputs['Base Color'])
     b.inputs['Roughness'].default_value=.92; b.inputs['Sheen Weight'].default_value=.35; b.inputs['Sheen Roughness'].default_value=.4; b.inputs['Specular IOR Level'].default_value=.2; bump(n,L,b,ruido(n,L,v,16.,0,1,6),.5,.012); (bump(n,L,b,g.outputs[0],.55,.0022) if op.get('trama','0')=='1' else 0); return m
-def pele(nome,cor):
-    m,n,L,b=mat(nome); a=n.new('ShaderNodeAttribute'); a.attribute_name='rest'; v=a.outputs['Vector']; x=mult(n,L,cor,ruido(n,L,v,14.,.72,1.12)); pa=n.new('ShaderNodeAttribute'); pa.attribute_name='pelo'; mp=n.new('ShaderNodeMix'); mp.data_type='RGBA'; L(pa.outputs['Fac'],mp.inputs[0]); L(x,mp.inputs[6]); mp.inputs[7].default_value=(.02,.013,.009,1); L(mp.outputs[2],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.5; b.inputs['Subsurface Weight'].default_value=.12; b.inputs['Subsurface Radius'].default_value=(1,.3,.15); b.inputs['Subsurface Scale'].default_value=.008; bump(n,L,b,ruido(n,L,v,170.,0,1,3),.25,.0012); bump(n,L,b,ruido(n,L,v,45.,0,1,4),.22,.003); return m
+def pele(nome,cor,pl_=(.02,.013,.009)):
+    m,n,L,b=mat(nome); a=n.new('ShaderNodeAttribute'); a.attribute_name='rest'; v=a.outputs['Vector']; x=mult(n,L,cor,ruido(n,L,v,14.,.72,1.12)); pa=n.new('ShaderNodeAttribute'); pa.attribute_name='pelo'; mp=n.new('ShaderNodeMix'); mp.data_type='RGBA'; L(pa.outputs['Fac'],mp.inputs[0]); L(x,mp.inputs[6]); mp.inputs[7].default_value=(*pl_,1); L(mp.outputs[2],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.5; b.inputs['Subsurface Weight'].default_value=.12; b.inputs['Subsurface Radius'].default_value=(1,.3,.15); b.inputs['Subsurface Scale'].default_value=.008; bump(n,L,b,ruido(n,L,v,170.,0,1,3),.25,.0012); bump(n,L,b,ruido(n,L,v,45.,0,1,4),.22,.003); return m
 def olho():
     m,n,L,b=mat('Olho'); b.inputs['Base Color'].default_value=(.22,.20,.18,1); b.inputs['Roughness'].default_value=.12; return m
 # ------------------------------------------------ gente
@@ -31,7 +31,7 @@ def liso(r,f,it=40):
     return r
 P=[]; U=np.load(DD+'base_lio.npz'); ng=list(U['nomes_grupo']); us=np.unique(U['quads'][np.isin(U['grupo'],[ng.index(x) for x in('body','helper-l-eye','helper-r-eye','helper-upper-teeth','helper-lower-teeth')])]); Wb=U['pesos'][us]; osso=[str(x) for x in U['osso']]
 for q,(cor,capa,suja,pl) in enumerate((((.40,.27,.13),(.30,.17,.075),(.10,.065,.035),(.48,.29,.19)),((.075,.065,.095),(.045,.036,.062),(.03,.027,.035),(.40,.27,.21)))):
-    D=np.load(SIM+f'sim{q}.npz'); R=np.array(M.Rotation(math.radians(90 if q==0 else -90),3,'Z')); pos=np.array((-AF if q==0 else AF,0,0)); obs=[]
+    D=dict(np.load(SIM+f'sim{q}.npz')); D.update({k:D[k].astype(np.float32)/8000 for k in('co','tu','ca') if D[k].dtype==np.int16}); R=np.array(M.Rotation(math.radians(90 if q==0 else -90),3,'Z')); pos=np.array((GENTE[q]['x'],0,0)); obs=[]
     C0=D['r_co']; x0,y0,z0=C0.T; cab=np.clip((z0-1.56)/.05,0,1); ax=np.abs(x0); pelo=np.exp(-((z0-1.711)/.005)**2)*((ax>.012)&(ax<.056)&(y0<-.112)); dl=np.zeros_like(C0); fr=cab*np.clip((-.02-y0)/.08,0,1)      # sobrancelha e traços de cada um
     if q==1: na=np.exp(-((z0-1.645)/.016)**2)*(ax<.022)*np.clip((-.150-y0)/.012,0,1); dl[:,0]=-.075*x0*cab; dl[:,2]=-.007*na-.010*fr*np.clip((1.62-z0)/.05,0,1); dl[:,1]=-.004*na
     else: na=np.exp(-((z0-1.650)/.018)**2)*(ax<.022)*np.clip((-.146-y0)/.012,0,1); dl[:,0]=.02*x0*cab; dl[:,1]=.0045*na; dl[:,2]=.003*na
@@ -40,9 +40,9 @@ for q,(cor,capa,suja,pl) in enumerate((((.40,.27,.13),(.30,.17,.075),(.10,.065,.
     D['co']=G
     for k,ma,sub in(('co',None,1),('tu',la(f'La{q}',cor,suja),1),('ca',la(f'Capa{q}',capa,suja),1)):
         X_=(D[k]@R.T+pos).astype(np.float32); o=malha(f'P{q}_{k}',X_[0],D['f_'+k]); me=o.data; me.attributes.new('rest','FLOAT_VECTOR','POINT').data.foreach_set('vector',(liso(D['r_'+k],D['f_'+k]) if k!='co' else D['r_'+k]).astype(np.float32).ravel()); me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool))
-        if k=='co': me.attributes.new('pelo','FLOAT','POINT').data.foreach_set('value',pelo.astype(np.float32)); me.materials.append(pele(f'Pele{q}',pl)); me.materials.append(olho()); me.polygons.foreach_set('material_index',D['olho'].astype(np.int32))
+        if k=='co': me.attributes.new('pelo','FLOAT','POINT').data.foreach_set('value',pelo.astype(np.float32)); me.materials.append(pele(f'Pele{q}',pl,(.42,.40,.37) if GENTE[q].get('grisalho') else (.02,.013,.009))); me.materials.append(olho()); me.polygons.foreach_set('material_index',D['olho'].astype(np.int32))
         else: me.materials.append(ma); m=o.modifiers.new('l','SMOOTH'); m.iterations=int(op.get('alisa',9)); m.factor=.5; m=o.modifiers.new('g','SOLIDIFY'); m.thickness=.005; m.offset=0
-        m=o.modifiers.new('s','SUBSURF'); m.levels=m.render_levels=sub; o.shape_key_add(name='Basis'); kb=o.shape_key_add(name='prox'); kb.value=0; kb.keyframe_insert('value',frame=0); kb.value=1; kb.keyframe_insert('value',frame=1); obs.append((o,X_,kb))
+        m=o.modifiers.new('s','SUBSURF'); m.levels=m.render_levels=sub; o.shape_key_add(name='Basis'); kb=o.shape_key_add(name='prox'); kb.value=0; kb.keyframe_insert('value',frame=0); kb.value=1; kb.keyframe_insert('value',frame=1); obs.append((o,X_,kb)); o.hide_render=not GENTE[q].get('aparece',True)
     L_='Right' if q==0 else 'Left'; w=Wb[:,osso.index(L_+'Hand')]; iv=np.argsort(-w)[:150]; dedos=np.nonzero(Wb[:,[i for i,x in enumerate(osso) if x.startswith(L_+'Middle')]].sum(1)>.6)[0]; pun=np.nonzero(Wb[:,osso.index(L_+'LowerArmTwist')]>.6)[0]
     mao=obs[0][1][:,iv].mean(1); a_=obs[0][1][:,dedos].mean(1)-obs[0][1][:,pun].mean(1); a_/=np.linalg.norm(a_,axis=1)[:,None]; P.append(dict(obs=obs,mao=mao,eixo=a_))
 diz('gente')
@@ -114,9 +114,9 @@ FO=fios('FiosOuro',MO,30); FS=fios('FiosBreu',mk,34); FR=fios('FiosRoxo',MR,12)
 mf,n,L,b=mat('Fumaca'); n.remove(b); pv=n.new('ShaderNodeVolumePrincipled'); pv.inputs['Color'].default_value=(.05,.03,.09,1); pv.inputs['Anisotropy'].default_value=.2; tc=n.new('ShaderNodeTexCoord'); ln=n.new('ShaderNodeVectorMath'); ln.operation='LENGTH'; L(tc.outputs['Object'],ln.inputs[0]); mv=n.new('ShaderNodeMapping'); L(tc.outputs['Object'],mv.inputs[0]); nz=n.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=2.3; nz.inputs['Detail'].default_value=4; nz.inputs['Distortion'].default_value=1.1; L(mv.outputs[0],nz.inputs[0])
 a1=n.new('ShaderNodeMath'); a1.operation='MULTIPLY_ADD'; L(ln.outputs['Value'],a1.inputs[0]); a1.inputs[1].default_value=-.62; L(nz.outputs[0],a1.inputs[2]); a2=n.new('ShaderNodeMapRange'); L(a1.outputs[0],a2.inputs[0]); a2.inputs[1].default_value=.02; a2.inputs[2].default_value=.34; a2.inputs[3].default_value=0; DF=n.new('ShaderNodeMath'); DF.operation='MULTIPLY'; L(a2.outputs[0],DF.inputs[0]); L(DF.outputs[0],pv.inputs['Density']); L(pv.outputs[0],n['Material Output'].inputs['Volume'])
 def bola(nome,m): bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=4,radius=1); me=bpy.data.meshes.new(nome); bm.to_mesh(me); bm.free(); me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool)); me.materials.append(m); return link(nome,me)
-BO=bola('NucleoOuro',MC); BS=bola('NucleoBreu',mk); FU=bola('Fumaca',mf); FA=[bola('f',MO) for _ in range(70)]
-rf=np.random.default_rng(11); fa=[(rf.uniform(-30,104),rf.uniform(22,60),rf.normal(0,1,3),rf.uniform(0,6.28),rf.uniform(.0009,.0024)) for _ in FA]
-def forca(q,f): at=q*5; s=f/24; return (1-smooth(50+at,98+at,f))*(1+.13*math.sin(s*31+q)+.09*math.sin(s*47+2*q)+.07*math.sin(s*13))
+BO=bola('NucleoOuro',MC); BS=bola('NucleoBreu',mk); FU=bola('Fumaca',mf); FA=[bola('f',MO) for _ in range(100)]
+rf=np.random.default_rng(11); fa=[(rf.uniform(ERGUE[1]-20,min(CAI[1]+1,N)),rf.uniform(22,60),rf.normal(0,1,3),rf.uniform(0,6.28),rf.uniform(.0009,.0024)) for _ in FA]
+def forca(q,f): at=ATRASO[q]; s=f/24; return MAGIA[q]*smooth(ERGUE[1]-16+at*(ERGUE[0]>0),ERGUE[1]+6+at*(ERGUE[0]>0),f)*(1-smooth(CAI[0]-8+at,CAI[1]-5+at,f))*(1+.13*math.sin(s*31+q)+.09*math.sin(s*47+2*q)+.07*math.sin(s*13))
 def centro(q,f): p=P[q]; f=int(min(max(f,1),N)); c=V(p['mao'][f-1]); e=V(p['eixo'][f-1]); s=1 if q==0 else -1; nrm=V((s,0,0)); nrm=(nrm-e*nrm.dot(e)); nrm=nrm.normalized() if nrm.length>.2 else V((s*.5,0,-.8)); return c+nrm*.085+e*.035,nrm,e
 def magia(f):
     s=f/24
@@ -138,19 +138,36 @@ def magia(f):
 # ------------------------------------------------ câmera: abre das mãos para o vazio
 cd=bpy.data.cameras.new('Cam'); C=link('Cam',cd); S.camera=C; cd.sensor_width=36; cd.clip_end=500; cd.dof.use_dof=True; cd.dof.aperture_fstop=2.; cd.dof.aperture_blades=7
 def camera(f):
-    s=f/24; a=smooth(6,122,f)*.85+.15*(f/N); de=V((.06,-3.40,1.50)).lerp(V((-.04,-5.35,1.34)),a); al=V((0,0,1.50)).lerp(V((0,0,1.47)),a); m=V((math.sin(s*1.3)+.4*math.sin(s*2.9),0,math.sin(s*1.7+1)+.4*math.sin(s*3.3)))*.0035; de+=m; al+=m*.6; C.location=de; C.rotation_mode='QUATERNION'; C.rotation_quaternion=(al-de).to_track_quat('-Z','Y'); cd.lens=58+(50-58)*a; cd.dof.focus_distance=(V((0,-.15,1.5))-de).length
+    s=f/24; de,al,le=camera_em(f); de,al=V(de),V(al); m=V((math.sin(s*1.3)+.4*math.sin(s*2.9),0,math.sin(s*1.7+1)+.4*math.sin(s*3.3)))*.0035; de+=m; al+=m*.6; C.location=de; C.rotation_mode='QUATERNION'; C.rotation_quaternion=(al-de).to_track_quat('-Z','Y'); cd.lens=le; cd.dof.focus_distance=(V((0,-.15,1.5))-de).length
 def quadro(f):
     poe_gente(f); magia(f); camera(f)
 W,H=map(int,op.get('res','1920x854').split('x')); S.render.engine='CYCLES'; y=S.cycles; y.samples=int(op.get('am',48)); y.use_adaptive_sampling=True; y.adaptive_threshold=.03; y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.max_bounces=5; y.volume_bounces=0; y.volume_step_rate=2. if hasattr(y,'volume_step_rate') else 0; y.diffuse_bounces=2; y.glossy_bounces=2; y.transmission_bounces=1; y.transparent_max_bounces=4; y.caustics_reflective=y.caustics_refractive=False; y.sample_clamp_indirect=2.; y.sample_clamp_direct=10; y.use_light_tree=True; S.render.resolution_x,S.render.resolution_y=W,H; S.render.fps=24; S.render.use_motion_blur=True; S.render.motion_blur_shutter=.5; S.render.motion_blur_position='START'; S.render.use_persistent_data=False
 if op.get('gpu')=='1':
-    pf=bpy.context.preferences.addons['cycles'].preferences; pf.compute_device_type='OPTIX'; pf.get_devices(); [setattr(d,'use',d.type=='OPTIX') for d in pf.devices]; y.device='GPU'; y.denoising_use_gpu=True; diz('placa',[d.name for d in pf.devices if d.use])
+    pf=bpy.context.preferences.addons['cycles'].preferences; 
+    for tipo in('OPTIX','CUDA'):
+        try: pf.compute_device_type=tipo; pf.get_devices()
+        except Exception: continue
+        [setattr(d,'use',d.type==tipo) for d in pf.devices]
+        if any(d.use for d in pf.devices): break
+    else: sys.exit('Nenhuma placa NVIDIA encontrada pelo Blender. Atualize o driver da placa.')
+    y.device='GPU'; y.denoising_use_gpu=True; diz('placa',[d.name for d in pf.devices if d.use])
 if op.get('borda'): S.render.use_border=S.render.use_crop_to_border=True; S.render.border_min_x,S.render.border_min_y,S.render.border_max_x,S.render.border_max_y=map(float,op['borda'].split(','))
 if op.get('fios'): S.render.threads_mode='FIXED'; S.render.threads=int(op['fios'])
 S.view_settings.view_transform='AgX'; vl=S.view_layers[0]; vl.use_pass_mist=True; w.mist_settings.start=3.; w.mist_settings.depth=400.; w.mist_settings.falloff='LINEAR'
 sai=op.get('saida',os.path.join(AQUI,'cru')); os.makedirs(sai,exist_ok=True); 
 S.render.use_compositing=False; S.render.image_settings.media_type='MULTI_LAYER_IMAGE'; S.render.image_settings.file_format='OPEN_EXR_MULTILAYER'; S.render.image_settings.color_depth='16'; S.render.image_settings.exr_codec='ZIP'; diz('cena pronta')
-q=op.get('quadros','1-120'); Fs=[f for p in q.split(',') for f in range(int(p.split('-')[0]),int(p.split('-')[-1])+1)]; a,b=map(int,op.get('parte','0/1').split('/')); Fs=Fs[a::b]
+q=op.get('quadros',f'1-{N}'); Fs=[f for p in q.split(',') for f in range(int(p.split('-')[0]),int(p.split('-')[-1])+1)]; a,b=map(int,op.get('parte','0/1').split('/')); Fs=Fs[a::b]; Fs=Fs[::int(op.get('passo',1))]+([Fs[-1]] if (len(Fs)-1)%int(op.get('passo',1)) else [])       # passo=2: um sim, outro não, e sempre o último
+# camada=base: tudo menos os fios da magia (basta um quadro sim, outro não). camada=magia: só os fios, gente e pedras recortando (todos os quadros)
+CM=op.get('camada','tudo'); MAG=[FO,FS,FR,BO,BS]+FA
+if CM=='base':
+    for o in MAG: o.visible_camera=False
+if CM=='magia':
+    for o in S.objects:
+        if o in MAG or o.type in('CAMERA','LIGHT'): continue
+        if o.name.startswith(('P0_','P1_')): o.is_holdout=True
+        else: o.hide_render=True
+    S.render.film_transparent=True; bg.inputs[1].default_value=0; y.max_bounces=0; y.use_denoising=False; y.samples=int(op.get('am',32))
 for f in Fs:
     alvo=f'{sai}/q_{f:04d}.exr'
     if op.get('pula')=='1' and os.path.exists(alvo): continue
-    S.frame_set(f); quadro(f); bpy.context.view_layer.update(); from bpy_extras.object_utils import world_to_camera_view as wc; json.dump(dict(c=list(wc(S,C,centro(1,f)[0])),k=max(forca(1,f),0),esc=cd.lens/36/(centro(1,f)[0]-C.location).length),open(f'{sai}/q_{f:04d}.json','w')); S.render.filepath=alvo; bpy.ops.render.render(write_still=True); diz('quadro',f)
+    S.frame_set(f); quadro(f); bpy.context.view_layer.update(); from bpy_extras.object_utils import world_to_camera_view as wc; json.dump(dict(c=list(wc(S,C,centro(1,f)[0])),k=max(forca(1,f),0),nasc=[ERGUE[1]-10+ATRASO[1],CAI[0]-3,CAI[1]],longe=LONJURA,esc=cd.lens/36/(centro(1,f)[0]-C.location).length),open(f'{sai}/q_{f:04d}.json','w')); tmp=f'{sai}/tmp_{f:04d}.exr'; S.render.filepath=tmp; bpy.ops.render.render(write_still=True); os.replace(tmp,alvo); diz('quadro',f)

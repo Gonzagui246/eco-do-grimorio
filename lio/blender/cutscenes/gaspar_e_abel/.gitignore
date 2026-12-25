@@ -1,3 +1,6 @@
-dados/
+saida/
+venv/
+__pycache__/
 cru/
 pronto/
+dados/sim*.npz

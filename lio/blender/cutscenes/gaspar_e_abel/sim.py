@@ -15,4 +15,4 @@ E=dict(f_co=np.array([p.vertices[:] for p in co.data.polygons]),olho=np.array([p
 for k,o in zip(('tu','ca'),ro):
     me=o.data; r=np.empty(len(me.vertices)*3,np.float32); me.attributes['rest'].data.foreach_get('vector',r); E['r_'+k]=r.reshape(-1,3); E['f_'+k]=np.array([p.vertices[:] for p in me.polygons if len(p.vertices)==4])
 r=np.empty(len(co.data.vertices)*3,np.float32); co.data.vertices.foreach_get('co',r); E['r_co']=r.reshape(-1,3)
-np.savez(sys.argv[2],**{k:np.array(v,np.float32) for k,v in T.items()},**E); print('fim',time.time()-t)
+np.savez(sys.argv[2],**{k:np.round(np.array(v)*8000).astype(np.int16) for k,v in T.items()},**E); print('fim',time.time()-t)
