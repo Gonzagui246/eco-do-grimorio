@@ -46,7 +46,7 @@ func montar(qual: String, atmosfera: Atmosfera) -> void:
 			m.queue_free()
 			continue
 		if MateriaisCenario.leve:
-			m.mesh = Leveza.simplificar(m.mesh, 0.06)
+			m.mesh = Leveza.simplificar(m.mesh, Leveza.erro(0.06))
 		_materiais.vestir_malha(m.mesh)
 		if n.begins_with("boneco"):
 			bonecos.append(m)

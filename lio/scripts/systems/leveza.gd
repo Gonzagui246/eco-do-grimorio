@@ -4,11 +4,19 @@ class_name Leveza
 extends Node
 
 const LINHAS := 480.0               ## altura da imagem 3D ao começar
-const LINHAS_MIN := 340.0
+const LINHAS_MIN := [340.0, 300.0, 250.0]      ## por aperto
 const LINHAS_MAX := 720.0
 const FPS_BAIXO := 27.0             ## abaixo disto a imagem 3D diminui
 const FPS_FOLGA := 48.0             ## acima disto ela pode crescer
-const ERRO_LOD := 4.0               ## tolerância, em pontos da tela, para trocar malha detalhada por simples
+const ERRO_LOD := [4.0, 7.0, 11.0]  ## por aperto: tolerância, em pontos da tela, para trocar malha detalhada por simples
+const MALHA := [1.0, 2.2, 3.6]      ## por aperto: quantas vezes mais grosseiras as malhas do cenário podem ser
+const PLANTAS := [1.0, 0.7, 0.45]   ## por aperto: fração da distância em que o mato ainda é desenhado
+const PACIENCIA := 4                ## quantas medidas ruins seguidas, já na menor imagem, até apertar mais
+const GUARDA := "user://leveza.cfg"
+
+## 0 = o modo leve de sempre; 1 e 2 cortam mais. Sobe sozinho no PC que não dá conta e fica guardado para a próxima vez.
+## APERTO=0..2 no ambiente força um deles.
+static var aperto := _guardado()
 
 static var _shaders := {}
 
@@ -16,7 +24,20 @@ var linhas := LINHAS
 var _tempo := 0.0
 var _quadros := 0
 var _folga := 0
+var _sofre := 0
 var _relato := 0.0
+
+
+static func _guardado() -> int:
+	if OS.has_environment("APERTO"):
+		return clampi(OS.get_environment("APERTO").to_int(), 0, 2)
+	var c := ConfigFile.new()
+	return clampi(int(c.get_value("leve", "aperto", 0)), 0, 2) if c.load(GUARDA) == OK else 0
+
+
+## O desvio aceito numa malha de cenário, já com o aperto deste PC. Vale para o que ainda vai ser montado.
+static func erro(e: float) -> float:
+	return e * MALHA[aperto]
 
 
 ## O mesmo shader com LEVE definido; `fora` também define FORA (luz calculada por vértice).
@@ -91,10 +112,37 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var v := get_viewport()
 	v.msaa_3d = Viewport.MSAA_DISABLED
-	v.mesh_lod_threshold = ERRO_LOD
+	get_tree().node_added.connect(_mato)
+	for n in get_tree().root.find_children("*", "MultiMeshInstance3D", true, false):
+		_mato(n)
+	v.mesh_lod_threshold = ERRO_LOD[aperto]
 	v.anisotropic_filtering_level = Viewport.ANISOTROPY_2X
 	v.size_changed.connect(_aplicar)
 	_aplicar()
+
+
+## O mato entra na árvore já com a distância dele; aqui ela encurta conforme o aperto. As árvores ficam: a névoa as fecha.
+func _mato(n: Node) -> void:
+	var m := n as MultiMeshInstance3D
+	if not m or m.layers == Mundo.CAMADA_MATA or m.visibility_range_end <= 0.0:
+		return
+	if not m.has_meta("alcance"):
+		m.set_meta("alcance", m.visibility_range_end)
+	m.visibility_range_end = float(m.get_meta("alcance")) * PLANTAS[aperto]
+
+
+func _apertar(para: int) -> void:
+	aperto = para
+	_sofre = 0
+	_folga = 0
+	get_viewport().mesh_lod_threshold = ERRO_LOD[aperto]
+	for n in get_tree().root.find_children("*", "MultiMeshInstance3D", true, false):
+		_mato(n)
+	print("leve: aperto %d" % aperto)
+	if not OS.has_environment("APERTO"):
+		var c := ConfigFile.new()
+		c.set_value("leve", "aperto", aperto)
+		c.save(GUARDA)
 
 
 func _aplicar() -> void:
@@ -113,17 +161,24 @@ func _process(dt: float) -> void:
 	_quadros = 0
 	if _relato > 20.0:                  # fica no registro do jogo, para saber como cada PC se sai
 		_relato = 0.0
-		print("leve: %.0f quadros por segundo, imagem 3D com %d linhas" % [fps, linhas])
+		print("leve: %.0f quadros por segundo, imagem 3D com %d linhas, aperto %d" % [fps, linhas, aperto])
 	var antes := linhas
 	if fps < FPS_BAIXO:
-		linhas = maxf(LINHAS_MIN, linhas - 40.0)
+		_sofre = _sofre + 1 if linhas <= LINHAS_MIN[aperto] else 0
+		linhas = maxf(LINHAS_MIN[aperto], linhas - 40.0)
 		_folga = 0
+		if _sofre >= PACIENCIA and aperto < 2:
+			_apertar(aperto + 1)
 	elif fps > FPS_FOLGA:
+		_sofre = 0
 		_folga += 1
 		if _folga >= 4:                 # só cresce depois de um bom tempo de folga, para não ficar indo e voltando
+			if linhas >= LINHAS_MAX and aperto > 0:
+				_apertar(aperto - 1)
 			linhas = minf(LINHAS_MAX, linhas + 40.0)
 			_folga = 0
 	else:
+		_sofre = 0
 		_folga = 0
 	if linhas != antes:
 		_aplicar()

@@ -66,6 +66,8 @@ func _ready() -> void:
 		await _foto(n[0])
 		if OS.has_environment("CUSTO"):
 			await _custo(n[0])
+		if OS.has_environment("PESO"):
+			await _peso(n[0])
 	get_tree().quit()
 
 
@@ -89,6 +91,35 @@ func _ponto(t: String) -> Vector3:
 
 
 ## CUSTO=1: quanto a placa gasta com cada coisa neste ponto, desligando uma de cada vez com a imagem inteira.
+## PESO=1: quantos triângulos e desenhos somem do quadro sem cada parte. Vale também sem placa de vídeo, no modo leve.
+func _peso(nome: String) -> void:
+	var tudo := get_parent().find_children("*", "GeometryInstance3D", true, false).filter(func(g: Node3D) -> bool: return g.is_visible_in_tree())
+	var lio: Node = (get_parent() as Mundo).lio
+	var partes := {
+		"nada": [],
+		"lio": tudo.filter(func(g: Node) -> bool: return lio.is_ancestor_of(g)),
+		"arvores": tudo.filter(func(g: Node) -> bool: return g is MultiMeshInstance3D and (g as VisualInstance3D).layers == Mundo.CAMADA_MATA),
+		"plantas": tudo.filter(func(g: Node) -> bool: return g is MultiMeshInstance3D and (g as VisualInstance3D).layers != Mundo.CAMADA_MATA),
+		"particulas": tudo.filter(func(g: Node) -> bool: return g is GPUParticles3D),
+		"malhas": tudo.filter(func(g: Node) -> bool: return g is MeshInstance3D and not lio.is_ancestor_of(g)),
+	}
+	var inteiro := [0, 0]
+	for q: String in partes:
+		for g: Node3D in partes[q]:
+			g.visible = false
+		await _quadros(3)
+		await RenderingServer.frame_post_draw
+		var t := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+		var d := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		if q == "nada":
+			inteiro = [t, d]
+		print("PESO %s  %-10s %4d mil triângulos, %3d desenhos" % [nome, q, (inteiro[0] - t) / 1000 if q != "nada" else t / 1000, inteiro[1] - d if q != "nada" else d])
+		for g: Node3D in partes[q]:
+			g.visible = true
+	var luzes := get_parent().find_children("*", "Light3D", true, false).filter(func(l: Light3D) -> bool: return l.is_visible_in_tree() and l.light_energy > 0.0)
+	print("PESO %s  luzes %d, com sombra %d" % [nome, luzes.size(), luzes.filter(func(l: Light3D) -> bool: return l.shadow_enabled).size()])
+
+
 func _custo(nome: String) -> void:
 	var f: Fluidez = get_parent().get_node("Fluidez")
 	f.set_process(false)

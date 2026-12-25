@@ -388,3 +388,4 @@
 - O capítulo termina com a luz levando Lio rio acima, sem explicar para onde.
 - 25/12: o fogo frio soa oco, como respiração, sem estalo; o estalo só volta quando ele esquenta. Quando Brás cai, antes de Lio falar, a câmera mostra o calor correndo a aldeia e as janelas das três casas acendendo uma a uma, sem ninguém nelas e sem texto.
 - 25/12: a dificuldade cede a quem cai, sem aviso na tela: a cada queda na mesma onda, inimigos com menos vida e dano. Brás continua com a força inteira na primeira tentativa, e Lio chega a ele com pelo menos três ervas.
+- 25/12: a versão para PC fraco continua sendo o modo leve do mesmo jogo, agora com três níveis de corte que o próprio jogo escolhe pelos quadros por segundo; o modo normal não muda.

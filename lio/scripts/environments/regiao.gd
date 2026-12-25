@@ -72,7 +72,7 @@ func _chao(m: MeshInstance3D, material: ShaderMaterial) -> void:
 		m.layers = Mundo.CAMADA_FORA
 	_corpo(m.mesh.create_trimesh_shape(), Transform3D())
 	if MateriaisCenario.leve:
-		m.mesh = Leveza.simplificar(m.mesh, 0.06)
+		m.mesh = Leveza.simplificar(m.mesh, Leveza.erro(0.06))
 	m.mesh.surface_set_material(0, material)
 
 

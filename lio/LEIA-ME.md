@@ -104,7 +104,7 @@ Tudo o que se mexe vem pronto do Blender; o Godot só toca. Fontes em `blender/c
 
 ## Modo leve
 
-Para vídeo integrado: `scripts/systems/leveza.gd` (resolução automática, limites no começo do arquivo) e os trechos com `MateriaisCenario.leve`. Nos shaders, `LEVE` e `FORA` ligam as versões simples.
+Para vídeo integrado: `scripts/systems/leveza.gd` (resolução automática, limites no começo do arquivo) e os trechos com `MateriaisCenario.leve`. Nos shaders, `LEVE` e `FORA` ligam as versões simples. Se nem na menor imagem o PC passar de 27 quadros, o jogo sobe o `aperto` (0 a 2: malhas mais simples, menos mato de longe, imagem menor) e guarda em `user://leveza.cfg`; as malhas do cenário só mudam na próxima vez que o lugar for montado. `APERTO=2` no ambiente força. Para ver o que pesa sem placa de vídeo: `PESO=1` com `--regiao=<nome> --fotos=<pasta>` e `--rendering-method gl_compatibility`.
 Para medir o peso de cada lugar: `godot --path . --rendering-method gl_compatibility -- --mede`. Jogando, os quadros por segundo ficam no registro do Godot (`user://logs`).
 
 ## Etapas (docs/LIO_DIRECAO_TECNICA.md)

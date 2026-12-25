@@ -30,14 +30,14 @@ func montar(atmosfera: Atmosfera) -> void:
 				var resto := []
 				for i in m.mesh.get_surface_count():
 					(pesadas if m.mesh.surface_get_material(i).resource_name in ["entulho", "telha"] else resto).append(i)
-				casca.mesh = Leveza.simplificar(m.mesh, 0.14, pesadas)
+				casca.mesh = Leveza.simplificar(m.mesh, Leveza.erro(0.14), pesadas)
 				casca.transform = m.transform
 				casca.layers = Mundo.CAMADA_FORA
 				_materiais.vestir_malha(casca.mesh)
 				add_child(casca)
-				m.mesh = Leveza.simplificar(m.mesh, 0.06, resto)
+				m.mesh = Leveza.simplificar(m.mesh, Leveza.erro(0.06), resto)
 			else:
-				m.mesh = Leveza.simplificar(m.mesh, 0.06)
+				m.mesh = Leveza.simplificar(m.mesh, Leveza.erro(0.06))
 		_materiais.vestir_malha(m.mesh)
 		if not n.begins_with("boneco"):
 			m.layers = Mundo.CAMADA_FORA
