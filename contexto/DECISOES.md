@@ -387,3 +387,4 @@
 - Brás larga o martelo, que se solta da mão e fica no chão, e entrega o fogo com as duas mãos no peito. A cena é uma peça única (`cenas/recebe_poder.gd`), para servir aos outros magos.
 - O capítulo termina com a luz levando Lio rio acima, sem explicar para onde.
 - 25/12: o fogo frio soa oco, como respiração, sem estalo; o estalo só volta quando ele esquenta. Quando Brás cai, antes de Lio falar, a câmera mostra o calor correndo a aldeia e as janelas das três casas acendendo uma a uma, sem ninguém nelas e sem texto.
+- 25/12: a dificuldade cede a quem cai, sem aviso na tela: a cada queda na mesma onda, inimigos com menos vida e dano. Brás continua com a força inteira na primeira tentativa, e Lio chega a ele com pelo menos três ervas.

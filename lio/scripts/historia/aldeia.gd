@@ -562,14 +562,21 @@ func _sai_da_forja(l: Dictionary) -> void:
 	_mestre.queue_free()
 
 
+## Ninguém enfrenta Brás de mãos vazias, nem na primeira vez.
+func _ervas_na_mao() -> void:
+	var falta := 3 - int(Progresso.pertences.get("erva", 0))
+	if falta > 0:
+		Progresso.guardar("erva", falta)
+
+
 func _luta_do_mestre(_l: Dictionary) -> void:
 	Sons.musica("incendio", -12.0, 1.0)
 	cap.objetivo("")
+	_ervas_na_mao()
 	var barra := BarraMestre.new()
 	tela.add_child(barra)
 	var b := Batalha.criar(cap, cap.no_chao(p(0.0, 72.0, 1.4)), Vector3(0, 0, -1), _na_praca)
-	b.ao_renascer = func() -> void:                 # quem recomeça não recomeça de mãos vazias
-		Progresso.guardar("erva", maxi(0, 2 - int(Progresso.pertences.get("erva", 0))))
+	b.ao_renascer = _ervas_na_mao
 	b.chega = func(c: Caminhante, _k: int) -> void:
 		_mestre = c as Forjador
 		barra.seguir(c)

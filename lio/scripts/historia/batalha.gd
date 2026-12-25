@@ -11,6 +11,7 @@ var olha := Vector3.FORWARD
 var limites := Callable()
 var chega := Callable()                 ## recebe cada monstro que entra: (criatura, número dele na onda)
 var ao_renascer := Callable()
+var _caidas := 0                        ## quantas vezes o Lio já caiu nesta onda
 var _tinha := {}                        ## ervas, poções e raízes no começo da onda: quem cai recomeça com elas
 
 
@@ -38,9 +39,11 @@ func lutar(ondas: Array, de_onde: Array) -> void:
 		var venceu: bool = await _acabou
 		if venceu:
 			i += 1
+			_caidas = 0
 			if i < ondas.size():
 				await cap.espera(1.5)
 		else:
+			_caidas += 1
 			await _renasce()
 	cap.combate.caiu.disconnect(_caiu)
 	cap.batalha = null
@@ -58,10 +61,21 @@ func _poe(tipos: Array, de_onde: Array) -> void:
 		c.position = de_onde[k % de_onde.size()] + Vector3(0, 0.15, 0) + Vector3(0.9, 0, 0.6) * (k / de_onde.size())
 		c.morreu.connect(_morreu)
 		cap.mundo.add_child(c)
+		_cansa(c)
 		vivos.append(c)
 		if chega.is_valid():
 			chega.call(c, k)
 		_vem(c, 0.5 + 0.9 * k)
+
+
+## Quem cai não vence por insistência: a cada queda na mesma onda eles voltam um pouco mais gastos, sem aviso na tela.
+func _cansa(c: Caminhante) -> void:
+	if _caidas == 0:
+		return
+	c.ficha = c.ficha.duplicate()
+	c.ficha.vida *= maxf(0.64, 1.0 - 0.12 * _caidas)
+	c.ficha.dano *= maxf(0.76, 1.0 - 0.08 * _caidas)
+	c.vida = c.ficha.vida
 
 
 ## Ele já sabe onde o Lio está: não fica farejando no meio de uma luta marcada.
