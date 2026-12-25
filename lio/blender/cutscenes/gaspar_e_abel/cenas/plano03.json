@@ -1,0 +1,53 @@
+{
+  "plano": 3,
+  "nome": "Frente a frente",
+  "segundos": 8,
+  "pessoas": {
+    "gaspar": {
+      "x": -1.15,
+      "magia": true,
+      "atraso": 0
+    },
+    "abel": {
+      "x": 1.15,
+      "magia": true,
+      "atraso": 0.22
+    }
+  },
+  "tempos": {
+    "ergue": [
+      2,
+      3.8
+    ]
+  },
+  "camera": [
+    {
+      "t": 0.1,
+      "de": [
+        0,
+        -13,
+        0.65
+      ],
+      "para": [
+        0,
+        0,
+        1.25
+      ],
+      "lente": 35
+    },
+    {
+      "t": 8,
+      "de": [
+        0.1,
+        -5.2,
+        1.35
+      ],
+      "para": [
+        0,
+        0,
+        1.35
+      ],
+      "lente": 45
+    }
+  ]
+}
