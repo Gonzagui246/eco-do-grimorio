@@ -109,3 +109,4 @@
 - O mapa aberto virou fase fechada (`fases/fase1.gd`), conduzida por `fases/roteiro.gd`. As estelas e a clareira dos cogumelos ficaram guardadas no código para outra fase.
 - O formato do save mudou (versão 2): saves do mapa aberto não servem na fase nova.
 - Testes e modo foto usam arquivos de save próprios. Motivo: em 18/12 o modo foto gravou por cima do save real do Guilherme.
+- 24/12/2026, cutscene de Gaspar e Abel (Guilherme): passa inteira na apresentação e também no jogo, dividida: o pacto no Capítulo 1 e a mentira a partir do Capítulo 6.
