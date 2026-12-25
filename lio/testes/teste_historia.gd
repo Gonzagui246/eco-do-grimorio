@@ -65,6 +65,10 @@ func _ready() -> void:
 		Progresso.maos = true
 	if not OS.has_environment("MARCOS"):              # MARCOS=1 continua do meio do trecho, como quem saiu e voltou
 		DirAccess.remove_absolute(Progresso.arquivo(Capitulo1.SALVO))
+	elif OS.get_environment("MARCOS") != "1":         # ou MARCOS=praia,azeite para começar com esses já feitos
+		cap.etapa = OS.get_environment("ETAPA").to_int() as Capitulo1.Etapa
+		cap._marcos.assign(Array(OS.get_environment("MARCOS").split(",")))
+		cap._grava()
 	await cap.jogar(OS.get_environment("ETAPA").to_int())
 	_acabou()
 
@@ -304,7 +308,7 @@ func _lutar() -> void:
 		_acao = 0.24
 
 
-## Procura o azeite, acende as três candeias e atravessa: cada lugar tem o seu caminho a partir da praia.
+## Procura o azeite, acende as três candeias, apaga a da praia e atravessa: cada lugar tem o seu caminho a partir da praia.
 func _no_lago() -> void:
 	var m: RegiaoMapa = mundo.regiao
 	var l := m.lugares
@@ -319,16 +323,21 @@ func _no_lago() -> void:
 			_vai_volta(m, "barcos", c.folha_candeias)
 		else:
 			_vai_volta(m, "barcos", c.get("azeite"))
-	elif not m.candeias.praia.acesa:
-		_vai_volta(m, "", c.candeia_praia)
+	elif not m.candeias.praia.acesa and not cap.feito("velho"):
+		_vai_volta(m, "", c.get("candeia_praia"))
 	elif not m.candeias.pesca.acesa:
 		_vai_volta(m, "pesca", c.candeia_pesca if cap.feito("pesca") else null)
 	elif not m.baus.lago.aberto:
 		_vai_volta(m, "pesca", c.bau_lago)
 	elif not m.candeias.ilha.acesa:
 		_vai_volta(m, "ilha", c.candeia_ilha)
-	elif not cap.feito("travessia"):
+	elif not cap.feito("velho"):
 		_vai_volta(m, "", null)
+	elif not cap.feito("travessia"):
+		if cap.lago_luta.correndo:
+			_vai_volta(m, "", null, true)
+		else:
+			_vai_volta(m, "", c.get("candeia_praia"))
 	else:
 		_vai_volta(m, "", null, true)
 

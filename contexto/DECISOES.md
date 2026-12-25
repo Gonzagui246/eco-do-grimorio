@@ -377,3 +377,5 @@
 - A visão dos magos mudou para o pátio, à noite, e a mãe do Lio aparece nela.
 - A viga e a pedra alta só existem no templo do presente (`templo.gd`), para não mudar a lembrança do Brás.
 - Defeito antigo corrigido em `batalha.gd`: na subida da montanha e na carvoaria, uma sombra jogada para fora do caminho voltava longe demais, caía do mundo e a luta não acabava.
+- 24/12: lago do Capítulo 1: acender as candeias baixa a água, mas só apagando a da praia Lio atravessa, porque foi assim que a mulher fechou o caminho atrás dela. O jogo não diz quem ela é.
+- O chão da enseada ganhou um piso invisível em `lago_luta.gd`: a quina de uma laje parava o Lio no meio da corrida.

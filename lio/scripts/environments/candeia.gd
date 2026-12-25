@@ -45,6 +45,29 @@ func acender(s := 1.6) -> void:
 	acendeu.emit(nome)
 
 
+## A mão dele fecha a portinhola e a luz acaba aos poucos.
+func apagar(s := 1.2) -> void:
+	acesa = false
+	_chama.emitting = false
+	if s > 0.0:
+		Sons.tocar("fogo_junta", global_position, -10.0, 0.6)
+		var t := create_tween()
+		t.tween_property(self, "_forca", 0.0, s).set_trans(Tween.TRANS_SINE)
+		t.tween_callback(func() -> void: _luz.visible = acesa)
+	else:
+		_forca = 0.0
+		_luz.visible = false
+
+
+## A lembrança de outra mão que a apagou: a luz quase morre e volta.
+func lembrar(s := 3.0) -> void:
+	if acesa:
+		var t := create_tween()
+		t.tween_property(self, "_forca", 0.10, 0.5).set_trans(Tween.TRANS_SINE)
+		t.tween_interval(s)
+		t.tween_property(self, "_forca", 1.0, 1.4).set_trans(Tween.TRANS_SINE)
+
+
 func _process(_dt: float) -> void:
 	if _luz.visible:
 		var t := Time.get_ticks_msec() * 0.001 + position.x

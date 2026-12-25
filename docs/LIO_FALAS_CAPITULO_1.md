@@ -192,7 +192,10 @@ Não muda nada, menos a última fala antes de dormir:
 > ★ **Lio:** Ela passou por aqui no escuro. Com tudo aquilo atrás.
 
 ## 8. O lago
-Não muda.
+Muda o fim (`docs/LIO_FICHA_LAGO.md`). Sem objetivo na tela.
+
+- **Luz, se Lio demora:** "Elas ficavam acesas a noite toda." / "Quem cuidava delas morava na beira." / "Ela não deixou acesa."
+- **Lio, do outro lado:** "Ela não esqueceu de acender." / "Fechou a porta."
 
 ## 9. A cabana
 O manual do senhor passa a apresentar o mago do fogo antes de Lio encontrá-lo. Página 2:

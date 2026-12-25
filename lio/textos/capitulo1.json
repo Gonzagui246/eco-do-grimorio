@@ -54,12 +54,6 @@
 	"objetivos": {
 		"medas": "Faça as medas sossegarem",
 		"meda_grande": "Cuide da meda grande, na praça",
-		"margem": "Procure um jeito de atravessar",
-		"azeite": "Ache azeite para as candeias",
-		"candeias": "Acenda as três candeias da margem",
-		"ilha": "Vá até a ilha pelas pedras",
-		"de_volta": "Volte para a praia",
-		"travessia": "Atravesse a enseada",
 		"sentar": "Sente-se com ele, junto ao fogo",
 		"quem_morava": "Descubra quem morava aqui",
 		"para_casa": "Volte para casa",
@@ -198,6 +192,19 @@
 		],
 		"velho_caiu": [
 			"Descansa."
+		],
+		"voltaram": [
+			"Levantaram de novo. Só a luz segura."
+		],
+		"atras_de_mim": [
+			"Se eu passar agora, eles passam atrás de mim."
+		],
+		"de_novo": [
+			"A água fechou antes de mim. De novo."
+		],
+		"fechou_a_porta": [
+			"Ela não esqueceu de acender.",
+			"Fechou a porta."
 		],
 		"barco_inacabado": [
 			"Um barco pela metade. Desistiram de ir embora."
@@ -677,6 +684,9 @@
 		"casa": "Ajude-me...",
 		"ajudar": "Eu vou lhe ajudar.",
 		"venha": "Venha.",
+		"ajuda_candeias": "Elas ficavam acesas a noite toda.",
+		"ajuda_azeite": "Quem cuidava delas morava na beira.",
+		"ajuda_apagar": "Ela não deixou acesa.",
 		"ajuda_patio": "O chão guardou o que a parede perdeu.",
 		"ajuda_nave": "Lá dentro também caiu.",
 		"ajuda_virado": "Nem toda pedra é pedra.",

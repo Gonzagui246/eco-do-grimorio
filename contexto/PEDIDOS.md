@@ -189,3 +189,4 @@
 - 24/12, 17h29, no cartão "Colocar o Lio novo na história do Capítulo 1?": escolheu "Colocar o Lio novo". Status: feito; o antigo continua guardado.
 - 24/12, 17h30: "Quero um doc interativo com toda a história do jogo. Para uma apresentação como portfólio". Status: não feito nesta conversa; com a assistente do projeto.
 - 24/12, à noite: "Faça por aqui usando o pc" (finalizar o Capítulo 1; esta frente é só o templo). Status: ficha curta em `docs/LIO_FICHA_TEMPLO.md`, aprovada por ele ("Sm") às 18h56 e construída; falta ele jogar por `Jogar o templo (teste).bat`.
+- 24/12, 21h10: "Continue sem minha confirmação" (Capítulo 1: lago, montanha e carvoaria, sem esperar o ok de cada ficha). Status: lago feito (`docs/LIO_FICHA_LAGO.md`), falta ele jogar por `Jogar o lago (teste).bat`; montanha e carvoaria a seguir.
