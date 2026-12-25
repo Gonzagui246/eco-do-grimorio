@@ -634,6 +634,29 @@
 		"brasa": [
 			"Ainda está viva."
 		],
+		"cinza_viva": [
+			"Acesa. Debaixo da cinza, ainda acesa.",
+			"Alguém fez este fogo escondido, atrás do muro."
+		],
+		"pira_fria": [
+			"Fria. Faz muito tempo que ninguém põe fogo aqui."
+		],
+		"pira_primeira": [
+			"Tem alguém vindo. De fora."
+		],
+		"pira_morreu": [
+			"Pegou e morreu. Ainda não era a vez desta."
+		],
+		"pintura_escura": [
+			"Escuro demais. Precisa de fogo lá fora."
+		],
+		"piras_todas": [
+			"Cinco. E este já estava aqui, escondido.",
+			"Cada um veio por um caminho. O fogo é o mesmo."
+		],
+		"pedacos_a_vista": [
+			"Agora dá para ver o chão. Tem pintura nele."
+		],
 		"brasa_apagou": [
 			"Apagou. Preciso de outro fogo."
 		],
@@ -687,6 +710,9 @@
 		"ajuda_candeias": "Elas ficavam acesas a noite toda.",
 		"ajuda_azeite": "Quem cuidava delas morava na beira.",
 		"ajuda_apagar": "Ela não deixou acesa.",
+		"ajuda_cinza": "Há cinza morna aqui perto. Atrás do muro.",
+		"ajuda_pira": "Qualquer uma pode ser a primeira.",
+		"ajuda_piras": "Olhe para onde eles olham.",
 		"ajuda_patio": "O chão guardou o que a parede perdeu.",
 		"ajuda_nave": "Lá dentro também caiu.",
 		"ajuda_virado": "Nem toda pedra é pedra.",

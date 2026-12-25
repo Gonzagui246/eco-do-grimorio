@@ -379,3 +379,5 @@
 - Defeito antigo corrigido em `batalha.gd`: na subida da montanha e na carvoaria, uma sombra jogada para fora do caminho voltava longe demais, caía do mundo e a luta não acabava.
 - 24/12: lago do Capítulo 1: acender as candeias baixa a água, mas só apagando a da praia Lio atravessa, porque foi assim que a mulher fechou o caminho atrás dela. O jogo não diz quem ela é.
 - O chão da enseada ganhou um piso invisível em `lago_luta.gd`: a quina de uma laje parava o Lio no meio da corrida.
+- 24/12: montanha do Capítulo 1: a brasa escondida atrás do muro acende as quatro piras do pátio. A primeira é livre; as outras seguem para onde olha a figura de quem acendeu a anterior. As cinco figuras aparecem antes das pinturas, sem nome.
+- As pinturas do templo só abrem depois das quatro piras; os pedaços podem ser erguidos antes.

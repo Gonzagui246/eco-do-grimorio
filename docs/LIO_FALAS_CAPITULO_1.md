@@ -214,6 +214,18 @@ O manual do senhor passa a apresentar o mago do fogo antes de Lio encontrá-lo. 
 
 ---
 
+## 9b. O pátio da montanha
+Lio lê a cinza, leva a brasa e vê chegar quem acendeu cada pira.
+
+- **Lio, na cinza:** "Acesa. Debaixo da cinza, ainda acesa." / "Alguém fez este fogo escondido, atrás do muro."
+- **Pira sem a brasa:** "Fria. Faz muito tempo que ninguém põe fogo aqui."
+- **Na primeira pira:** "Tem alguém vindo. De fora."
+- **Fora da ordem:** "Pegou e morreu. Ainda não era a vez desta."
+- **Pintura antes das piras:** "Escuro demais. Precisa de fogo lá fora."
+- **Com as cinco figuras:** "Cinco. E este já estava aqui, escondido." / "Cada um veio por um caminho. O fogo é o mesmo."
+- **Depois:** "Agora dá para ver o chão. Tem pintura nele."
+- **Luz, se ele demora:** "Há cinza morna aqui perto. Atrás do muro." / "Qualquer uma pode ser a primeira." / "Olhe para onde eles olham."
+
 ## 10. O templo
 
 **Sem objetivo no alto da tela, sem teletransporte e sem a luz explicar.**

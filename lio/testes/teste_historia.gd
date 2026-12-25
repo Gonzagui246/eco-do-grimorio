@@ -495,6 +495,8 @@ func _no_templo() -> void:
 			_sai_da_nave()
 		else:
 			_ir(l.patio + Vector3(-6.4, 0, 0.6))
+	elif t.piras and not t.piras.pronto and eu.z < -137.0:
+		_nas_piras(t.piras)
 	elif c.has("ver_mural_cajado") and eu.distance_to(l.patio) < 26.0:
 		if not _errou and not t.achados.is_empty() and eu.z > -168.0:
 			_usar(c.ver_mural_cajado if MuralPartido.PECAS[t.achados[0]].painel == "mural_capuz" else c.ver_mural_capuz)            # de propósito: monta com pedaço de outra parede, vê que não cola e sai
@@ -623,6 +625,41 @@ const ATE_A_CASA := {
 	"menina": [],
 }
 var _dentro_de := ""
+
+
+## A brasa atrás do muro, a primeira pira, uma errada de propósito e depois a que eles apontam.
+func _nas_piras(p: Piras) -> void:
+	var b := p.brasa
+	var eu := lio.global_position
+	var atras := eu.x < 1992.4 and eu.z > -147.8 and eu.z < -144.6
+	if not b.na_mao:
+		if eu.z > -144.6 and eu.x < 1995.0:
+			_ir(Vector3(1995.4, 0, -145.4))
+		elif eu.x > 1992.4 and eu.z > -146.0 and eu.x < 1996.5:
+			_ir(Vector3(1992.8, 0, -147.4))
+		else:
+			_usar(b.no_chao)
+	elif p._ocupada or b.vento > 0.0:
+		_soltar()
+	elif not b.acesa:
+		for f in b.fontes:
+			if f.global_position == b.fonte_perto():
+				_usar(f)
+	else:
+		var n := p.proxima
+		if n == "":
+			n = "pira_1"
+		elif p.erros == 0:
+			n = Piras.SEGUINTE[n]
+		var q: Vector3 = p._piras[n].global_position
+		if atras and q.z > -150.0:
+			_ir(Vector3(1993.6, 0, -147.4))
+		elif n == "pira_1" and eu.z < -145.2 and eu.x < 1995.0:
+			_ir(Vector3(1994.0, 0, -144.4))
+		elif n == "pira_3" and eu.z > -159.6 and eu.distance_to(q) > 2.3:
+			_ir(Vector3(2006.4, 0, -160.0) if eu.distance_to(Vector3(2006.4, eu.y, -160.0)) > 0.8 and eu.x < 2006.0 else Vector3(2008.0, 0, -159.5))
+		else:
+			_usar(cap._coisas[n])
 
 
 func _na_aldeia() -> void:

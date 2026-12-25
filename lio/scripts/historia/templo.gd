@@ -33,6 +33,7 @@ var _mapa: RegiaoMapa
 var _runas: RunasDoCaminho
 var _bonecos: Array[BonecoTreino] = []
 var mural: MuralPartido
+var piras: Piras
 var achados: Array[String] = []         ## pedaços que a luz já ergueu e ainda não estão na parede
 var vistos: Array[String] = []          ## pinturas inteiras outra vez
 var seguindo := false                   ## a visão acabou e a luz o espera
@@ -75,7 +76,9 @@ func templo(_retomou: bool) -> void:
 	await _entra()
 	var l := _mapa.lugares
 	var volta: Vector3 = l.entrada
-	if cap.feito("patamar_2"):
+	if cap.feito("piras"):
+		volta = l.patio
+	elif cap.feito("patamar_2"):
 		volta = l.patamar_2
 	elif cap.feito("patamar_1"):
 		volta = l.patamar_1
@@ -86,7 +89,13 @@ func templo(_retomou: bool) -> void:
 	cap.acender_luz(c[mini(i + 3, c.size() - 1)] + Vector3(0, 1.6, 0))
 	_runas.luz = cap.luz
 	_quebra()
-	await _sobe(l)
+	piras = Piras.new()
+	piras.templo = self
+	add_child(piras)
+	piras.montar()
+	if not piras.pronto:
+		await _sobe(l)
+		await piras.resolver()
 	await _paredes(l)
 	await _roda_acesa(l)
 	await _ate_o_patio(l)
@@ -127,7 +136,7 @@ func _sobe(l: Dictionary) -> void:
 	_conduz(de, l.patio)
 	await cap.ate(func() -> bool: return lio.global_position.z < -122.0)
 	cap.pensar("subida")
-	await cap.ate(func() -> bool: return lio.global_position.distance_to(l.patio) < 7.5)
+	await cap.ate(func() -> bool: return lio.global_position.distance_to(l.patio) < 14.5)
 	cap.pensar("templo")
 
 
