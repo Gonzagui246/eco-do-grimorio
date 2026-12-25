@@ -159,7 +159,7 @@ func _physics_process(dt: float) -> void:
 				_ir(lio.global_position + ida * 3.0)
 		Capitulo1.Etapa.LUZ:
 			if c.has("sentar_senhor"):
-				_na_sala(["vivo_relogio", "vivo_mapa"].filter(func(n: String) -> bool: return not _pula and not c[n].visto) + ["sentar_senhor"])
+				_na_sala(["vivo_relogio", "vivo_mapa"].filter(func(n: String) -> bool: return not _pula and not OS.has_environment("DIRETO") and not c[n].visto) + ["sentar_senhor"])
 			elif c.has("entrar"):
 				_usar(c.entrar)
 			else:
@@ -681,6 +681,8 @@ func _na_aldeia() -> void:
 		return
 	if not b.na_mao and eu.z < -31.0 and al.passo != "":
 		_usar(b.no_chao)
+	elif b.na_mao and not b.acesa and al.passo != "corda" and eu.x < 790.0 and eu.z > -82.0 and b.fonte_perto().z < -86.0:
+		_trilho(m.caminhos.menina, false, l.praca)       # o fogo do padeiro fica atrás da casa: volta pela praça
 	elif b.na_mao and not b.acesa:
 		for f in b.fontes:
 			if f.global_position == b.fonte_perto():

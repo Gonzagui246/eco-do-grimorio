@@ -11,6 +11,10 @@ const PLANOS := {
 	"ombro_dele": [Vector3(-0.36, 1.23, -1.47), Vector3(-0.74, 1.20, 1.30), Vector3(-0.41, 1.22, -1.42), Vector3(-0.72, 1.21, 1.30), 48, 46, 0.0, 0.0],
 	"mao": [Vector3(-0.80, 0.96, -0.30), Vector3(-1.19, 0.73, -0.96), Vector3(-0.84, 0.92, -0.38), Vector3(-1.19, 0.74, -0.96), 31, 28, 1.0, 0.7],
 	"vulto": [Vector3(0.86, 1.04, -0.98), Vector3(-0.88, 1.00, -0.98), Vector3(0.70, 1.05, -0.98), Vector3(-0.88, 1.01, -0.98), 38, 35, 2.0, 1.5],
+	"parede": [Vector3(-0.30, 1.34, -0.42), Vector3(-1.26, 1.34, 1.9), Vector3(-0.44, 1.36, 0.02), Vector3(-1.32, 1.38, 1.9), 44, 41, 0.0, 0.0],
+	"parede_perto": [Vector3(-1.36, 1.40, 0.72), Vector3(-1.42, 1.40, 1.87), Vector3(-1.40, 1.40, 0.80), Vector3(-1.42, 1.40, 1.87), 45, 44, 0.0, 0.0],
+	"parede_volta": [Vector3(-1.44, 1.40, 0.82), Vector3(-1.42, 1.40, 1.87), Vector3(-1.40, 1.40, 0.72), Vector3(-1.42, 1.40, 1.87), 45, 46, 0.0, 0.0],
+	"parede_fim": [Vector3(-0.48, 1.36, 0.00), Vector3(-1.34, 1.38, 1.9), Vector3(-0.38, 1.35, -0.30), Vector3(-1.28, 1.36, 1.9), 42, 44, 0.0, 0.0],
 	"da_porta": [Vector3(-0.52, 1.30, 0.02), Vector3(-0.12, 1.56, 1.30), Vector3(-0.50, 1.32, 0.10), Vector3(-0.12, 1.57, 1.30), 34, 31, 1.7, 1.0],
 	"tigela": [Vector3(0.52, 0.98, 0.42), Vector3(-0.46, 0.84, -0.52), Vector3(0.44, 0.94, 0.34), Vector3(-0.46, 0.85, -0.52), 43, 40, 0.0, 0.0],
 	"mesa": [Vector3(1.42, 1.30, 0.32), Vector3(-0.95, 0.88, -0.28), Vector3(1.10, 1.22, 0.22), Vector3(-0.96, 0.90, -0.28), 44, 41, 0.0, 0.0],
@@ -31,7 +35,7 @@ const PLANOS := {
 	"fumega": [Vector3(0.85, 1.25, 0.39), Vector3(-0.80, 0.62, -0.86), Vector3(0.55, 1.05, 0.14), Vector3(-0.80, 0.62, -0.90), 46, 38, 0.0, 0.0]}
 const RESPIRO := 0.40                           ## antes de cada fala
 ## Silêncio a mais depois de uma fala, pelo plano em que ela está: tempo de olhar para o rosto de quem ouviu.
-const DEPOIS := {"lio_perto": 0.7, "lio_olhos": 1.3, "colher": 0.3}
+const DEPOIS := {"parede_fim": 1.6, "lio_perto": 0.7, "lio_olhos": 1.3, "colher": 0.3}
 
 
 static func _plano(cap: Capitulo1, nome: String, s: float) -> void:
@@ -52,7 +56,7 @@ static func _troca(f: Array) -> bool:
 	return f.size() > 2 and f[2] != ""
 
 
-## Diz as falas, uma a uma, com o plano e o gesto de cada uma. `ao_mudar` recebe o plano que acabou de entrar.
+## Diz as falas, uma a uma, com o plano e o gesto de cada uma. O quinto dado, se houver, é o passo do teatro de sombras. `ao_mudar` recebe o plano que acabou de entrar.
 static func _falas(cap: Capitulo1, falas: Array, ao_mudar := Callable()) -> void:
 	var cena := cap.cena
 	var ele := (cap.mundo.arredores.velho as CasaVelho).senhor
@@ -73,6 +77,8 @@ static func _falas(cap: Capitulo1, falas: Array, ao_mudar := Callable()) -> void
 				ao_mudar.call(plano)
 		if f.size() > 3 and f[3] != "" and f[3] != ele.gesto():
 			ele.faz(f[3], 0.8, {"debruca": "perto", "oferece": "quieto"}.get(f[3], ""))
+		if f.size() > 4:
+			_teatro(cap).passo(f[4], RESPIRO + Interface.leitura(f[1]) + 0.85 + DEPOIS.get(plano, 0.0))
 		if i == 0:
 			cap.tela.escurecer(0.0, 1.2)
 			await cena.espera(0.8)
@@ -107,6 +113,7 @@ static func tocar(cap: Capitulo1) -> void:
 	# a última fala fica para as mãos: a casa morre enquanto ele pergunta
 	var ultima: Array = falas[-1]
 	await _falas(cap, falas.slice(0, -1), func(plano: String) -> void: _ao_mudar(cap, plano))
+	_apaga_o_teatro(cap, 0.0)
 	ele.faz("quieto", 0.8)
 	mundo.arredores.acender_velho(false, 3.2)
 	Sons.tocar("respira", sala.to_global(Vector3(0, 1, 1.9)), -12.0, 0.6)
@@ -133,17 +140,38 @@ static func tocar(cap: Capitulo1) -> void:
 	cena.termina()
 
 
-## O que acontece junto com certos planos: o fogo baixa quando ele fala daquela noite, e a colher do Lio para no ar.
+## O que acontece junto com certos planos: o fogo baixa enquanto a parede conta a lenda, e a colher do Lio para no ar.
 static func _ao_mudar(cap: Capitulo1, plano: String) -> void:
 	var sala: CasaVelho = cap.mundo.arredores.velho
 	match plano:
+		"parede":
+			sala.acender_ate(0.62, 1.5)
+		"parede_fim":
+			sala.acender_ate(0.30, 2.6)
 		"vulto":
-			sala.acender_ate(0.52, 5.0)
+			_apaga_o_teatro(cap, 0.9)
+			sala.acender_ate(0.52, 1.6)
 		"colher":
 			sala.acender_ate(1.0, 2.5)
 			_colherada(cap)
 		"rosto", "lio", "ombro_do_lio":
 			_guarda_a_tigela(cap)
+
+
+## A lenda na parede: nasce na primeira fala que pede e some quando ele diz quem não cumpriu.
+static func _teatro(cap: Capitulo1) -> TeatroSombras:
+	var sala: CasaVelho = cap.mundo.arredores.velho
+	var t := sala.get_node_or_null("TeatroSombras") as TeatroSombras
+	if not t:
+		t = TeatroSombras.criar(sala)
+		t.name = "TeatroSombras"
+	return t
+
+
+static func _apaga_o_teatro(cap: Capitulo1, s: float) -> void:
+	var t := cap.mundo.arredores.velho.get_node_or_null("TeatroSombras") as TeatroSombras
+	if t:
+		t.apagar(maxf(s, 0.05))
 
 
 static func _colherada(cap: Capitulo1) -> void:

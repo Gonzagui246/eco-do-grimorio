@@ -149,15 +149,15 @@ def bacias():
 
 
 def mural():
-    """A parede da forja: sete de pé, um fio que sai do peito de cada um, e as duas mãos que puxam: uma de ouro, por cima; uma de noite, por baixo."""
+    """A parede da forja: cinco de pé, um fio que sai do peito de cada um, e as duas mãos que puxam: uma de ouro, por cima; uma de noite, por baixo."""
     import afresco as A
     L, H = 1536, 960
     A.W, A.H = L, H
     im = A.fundo().convert("RGB")
     d = ImageDraw.Draw(im, "RGBA")
-    cores = [(206, 96, 34), (92, 120, 170), (150, 140, 128), (70, 150, 160), (120, 150, 190), (110, 160, 110), (170, 110, 60)]
+    cores = [(206, 96, 34), (92, 120, 170), (150, 140, 128), (70, 150, 160), (110, 160, 110)]
     ouro, noite = (232, 186, 86), (58, 30, 84)
-    xs = [230 + 180 * k for k in range(7)]
+    xs = [300 + 234 * k for k in range(5)]
     # sol partido em cima, água preta embaixo
     for q in (150, 176, 200):
         d.arc([L / 2 - q, 40 - q * .4, L / 2 + q, 40 + 1.6 * q], 200, 340, fill=(*ouro, 210), width=6)
@@ -181,7 +181,7 @@ def mural():
     mao(L / 2, 868, 1, noite)
     for k, x in enumerate(xs):
         c = cores[k]
-        alto = 330 + 26 * abs(k - 3)
+        alto = 330 + 34 * abs(k - 2)
         A_ = ImageDraw.Draw(im, "RGBA")
         esc = tuple(int(v * .42) for v in c)
         A_.polygon([(x - 34, alto + 60), (x + 34, alto + 60), (x + 62, 700), (x - 62, 700)], fill=(*esc, 255))
@@ -192,7 +192,7 @@ def mural():
         A_.ellipse([x - 19, alto - 8, x + 19, alto + 42], fill=(24, 18, 16, 255))
         A_.ellipse([x - 13, alto + 108, x + 13, alto + 134], fill=(*c, 255), outline=(250, 236, 200, 230), width=3)
         # os dois fios que saem do peito
-        for s, (tx, ty), cor in ((-1, (L / 2 + (k - 3) * 46, 336 - 12 * (3 - abs(k - 3))), ouro), (1, (L / 2 + (k - 3) * 46, 664 + 12 * (3 - abs(k - 3))), noite)):
+        for s, (tx, ty), cor in ((-1, (L / 2 + (k - 2) * 62, 336 - 16 * (2 - abs(k - 2))), ouro), (1, (L / 2 + (k - 2) * 62, 664 + 16 * (2 - abs(k - 2))), noite)):
             p0, p1 = np.array([x, alto + 121.0]), np.array([tx, ty])
             m = (p0 + p1) / 2 + [0, s * 46]
             t = np.linspace(0, 1, 40)[:, None]

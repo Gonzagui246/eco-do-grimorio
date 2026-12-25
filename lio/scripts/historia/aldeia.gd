@@ -15,6 +15,7 @@ var _acesos: Array[String] = []
 var _errou := false
 var _mestre: Forjador
 var _pronta := false
+var _luz_forja: OmniLight3D             ## o clarão que sai da porta da forja aberta
 var venceu := false                     ## o forjador já caiu
 var brasa: BrasaNaMao
 var casas: CasasCarvalhal
@@ -46,6 +47,7 @@ func _entra(hora: String) -> void:
 	_mapa = mundo.ir_para("aldeia")
 	mundo.atmosfera.mudar(hora)
 	_mapa.cinza()
+	_mapa.frio(0.0 if venceu else 1.0)
 	lio.cajado_visivel(true)
 	if _pronta:
 		return
@@ -62,6 +64,17 @@ func _entra(hora: String) -> void:
 	_brilho.omni_range = 4.5
 	_brilho.light_energy = 0.0
 	lio.get_node("Equipment/Staff/Cajado").add_child(_brilho)
+	_halito()
+
+
+## Tanto fogo e o ar gelado: enquanto Brás não for solto, a respiração do Lio aparece.
+func _halito() -> void:
+	while is_instance_valid(_mapa) and _mapa.frio_agora() > 0.5:
+		var f := Vector3(sin(lio.rumo), 0, cos(lio.rumo))
+		var g := Efeitos.particulas(RecebePoder.boca(lio) + f * 0.14, 7, 1.5, Vector2(0.16, 0.16), Color(0.72, 0.76, 0.86, 0.13), Color(0.72, 0.76, 0.86, 0.0), 0.10, 0.02, 1.0, f * 0.35 + Vector3.UP * 0.12)
+		((g.draw_pass_1 as QuadMesh).material as StandardMaterial3D).blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+		Efeitos.uma_vez(mundo, g, 2.4)
+		await cap.espera(3.4)
 
 
 # ------------------------------------------------------------------ a chegada
@@ -87,6 +100,7 @@ func aldeia(retomou: bool) -> void:
 	await cap.ate(func() -> bool: return lio.global_position.distance_to(l.mirante) < 5.4)
 	await _mirante(l)
 	mundo.atmosfera.mudar("cinzas", 22.0)
+	cap.pensar("fogo_frio")
 	await _raizes_da_passagem(l)
 	await cap.ate(func() -> bool: return lio.global_position.distance_to(l.clareira) < 5.6)
 	cap.marcar("clareira")
@@ -495,21 +509,22 @@ func _sai_da_forja(l: Dictionary) -> void:
 	await cena.espera(1.6)
 	_portas(9.0, 1.2)                       # a porta abre um palmo
 	await cena.espera(1.0)
-	await cena.fala(cap.textos.pensamentos.forjador_vem[0], 0.4)
 	await cena.fala(cap.textos.forjador_porta[0], 0.4, false, true)
 	await cena.fala(cap.textos.pensamentos.bras_porta[0], 0.6)
 	Sons.tocar("porta", porta, 4.0, 0.55)
 	Sons.tocar("rangido", porta, 2.0, 0.5)
 	_portas(104.0, 3.4)
 	var luz := OmniLight3D.new()
-	luz.light_color = Color(1.0, 0.45, 0.14)
+	_luz_forja = luz
+	luz.light_color = Forjador.TOMADO
 	luz.omni_range = 16.0
 	luz.light_energy = 0.0
 	luz.light_volumetric_fog_energy = 3.0
 	mundo.add_child(luz)
 	luz.global_position = p(3.0, 101.5, 2.0)
 	create_tween().tween_property(luz, "light_energy", 6.0, 3.0)
-	await cena.espera(3.2)
+	await cena.espera(0.8)
+	await cena.fala(cap.textos.pensamentos.forjador_vem[0], 0.4)
 	_mestre = Forjador.new()
 	_mestre.lio = lio
 	_mestre.limites = _na_praca
@@ -530,12 +545,12 @@ func _sai_da_forja(l: Dictionary) -> void:
 				lio.camera.tremer(0.02)
 	passos.call()
 	# de baixo, contra a luz da fornalha
-	cena.plano(p(1.4, 95.0, 0.55), p(3.0, 101.5, 1.9), p(0.7, 91.2, 0.65), p(2.7, 95.0, 2.0), 6.4, 46, 42)
+	cena.plano(p(1.4, 95.0, 1.25), p(3.0, 101.5, 1.8), p(0.7, 91.2, 1.3), p(2.7, 95.0, 1.9), 6.4, 46, 42)
 	await cena.espera(3.4)
 	await cena.espera(2.2)
 	_mestre._toca("ruge", 0.2)
 	Sons.tocar("criatura_grito", _mestre.global_position + Vector3.UP * 2.0, 7.0, 0.55)
-	cena.plano(p(4.6, 91.4, 2.3), p(2.6, 94.4, 2.35), p(4.1, 91.9, 2.4), p(2.6, 94.4, 2.45), 3.0, 38, 34)
+	cena.plano(p(4.6, 91.4, 2.3), p(2.6, 94.4, 1.85), p(4.1, 91.9, 2.4), p(2.6, 94.4, 1.95), 3.0, 46, 42)
 	tela.titulo("Brás", "O mago do fogo", 3.4, 210.0)
 	await cena.espera(2.8)
 	create_tween().tween_property(luz, "light_energy", 2.4, 2.0)
@@ -558,7 +573,7 @@ func _luta_do_mestre(_l: Dictionary) -> void:
 		c.morreu.connect(func() -> void: barra.some())
 		(c as Forjador).enfureceu.connect(func() -> void:
 			for n: String in _mapa.braseiros:
-				EfeitosGolpe.coluna(mundo, _mapa.braseiros[n].global_position, 0.5, 6.0, Fogueira.COR, 1.4)
+				EfeitosGolpe.coluna(mundo, _mapa.braseiros[n].global_position, 0.5, 6.0, Forjador.BRANCO, 1.4)
 			cap.pensar("forjador_furia"))
 	var aprendeu := cap.combate.golpeou
 	var disse := [false]
@@ -589,43 +604,57 @@ func _a_cinza_dele(_l: Dictionary) -> void:
 	tela.escurecer(0.0, 0.7)
 	# por cima do ombro do Lio: ele ajoelhado, a forja aberta atrás
 	cena.plano(p(-1.3, 81.9, 1.55), p(1.9, 86.4, 1.05), p(-0.7, 82.5, 1.45), p(1.9, 86.4, 1.15), 14.0, 42, 37)
+	_mapa.frio(0.0, 3.5)                    # o fogo da aldeia volta a ser fogo
+	_mapa.cinza(0.0)
+	if is_instance_valid(_luz_forja):
+		create_tween().tween_property(_luz_forja, "light_color", Fogueira.COR, 3.5)
 	await cena.espera(1.4)
 	await cena.fala(cap.textos.pensamentos.passou[0], 0.6)
 	await cena.fala(cap.textos.forjador[0], 0.6, false, true)
 	await cena.fala(cap.textos.pensamentos.passou[1], 0.5)
 	cena.plano(p(3.2, 83.5, 1.05), p(2.15, 86.0, 1.35), p(3.0, 83.8, 1.1), p(2.15, 86.0, 1.38), 9.0, 32, 27)
 	await cena.fala(cap.textos.forjador[1], 0.5, false, true)
-	# o fogo sai do peito dele e procura o Lio
-	var cor := Color(1.0, 0.45, 0.14)
-	var brasa := OmniLight3D.new()
-	brasa.light_color = cor
-	brasa.omni_range = 7.0
-	brasa.light_energy = 0.0
-	mundo.add_child(brasa)
-	brasa.global_position = onde + Vector3(0, 1.2, 0.45)
-	var f := Efeitos.chamas(30, 0.7, Vector2(0.20, 0.30), 0.5, 0.08, 0.42)
-	brasa.add_child(f)
-	cena.plano(p(5.2, 82.6, 1.3), p(1.9, 85.2, 1.2), p(4.9, 82.1, 1.35), p(1.8, 84.6, 1.55), 7.5, 44, 40)
-	create_tween().tween_property(brasa, "light_energy", 4.0, 0.9)
+	# ele tira o fogo do peito com as duas mãos
 	Sons.tocar("fogo_junta", onde, 0.0, 0.9)
-	var sobe := create_tween()
-	sobe.tween_property(brasa, "global_position", onde + Vector3(0, 2.1, 0.5), 1.1).set_trans(Tween.TRANS_SINE)
-	sobe.tween_property(brasa, "global_position", pe + Vector3(0.25, 2.0, -0.55), 1.3).set_trans(Tween.TRANS_SINE)
-	await cena.espera(1.5)
+	var mestre := _mestre
+	var sai := func() -> Vector3: return mestre.entre_as_maos() if is_instance_valid(mestre) else onde + Vector3(0, 1.2, 0.45)
+	var brasa_dele := OmniLight3D.new()
+	brasa_dele.light_color = Forjador.BRANCO
+	brasa_dele.omni_range = 5.0
+	brasa_dele.light_energy = 0.0
+	mundo.add_child(brasa_dele)
+	var f := Efeitos.chamas(26, 0.5, Vector2(0.13, 0.20), 0.3, 0.05, 0.6)
+	((f.draw_pass_1 as QuadMesh).material as ShaderMaterial).set_shader_parameter("branco", 1.0)
+	f.emitting = false
+	brasa_dele.add_child(f)
+	if is_instance_valid(mestre):
+		mestre.solta_martelo(onde.y)
+		mestre.maos_no_peito(1.0, 0.0, 1.1)
+	await cena.espera(1.2)
+	f.emitting = true
+	create_tween().tween_property(brasa_dele, "light_energy", 3.4, 1.2)
+	if is_instance_valid(mestre):
+		mestre.maos_no_peito(1.0, 1.0, 1.5)
+	var ha := 0.0
+	while ha < 1.8 and not cena.pulou:
+		await get_tree().process_frame
+		ha += get_process_delta_time()
+		brasa_dele.global_position = sai.call()
+	# o mundo quase para: dá a volta no Lio, entra no cajado e acende o corpo
+	var recebe := RecebePoder.new()
+	recebe.cena = cena
+	recebe.lio = lio
+	recebe.combate = cap.combate
+	mundo.add_child(recebe)
+	brasa_dele.queue_free()
 	lio.animador.tocar("conj_chama")
-	await cena.espera(0.9)
-	var alto := pe + Vector3(0, 1.9, 0)
-	EfeitosGolpe.clarao(mundo, alto, cor, 2.4, 3.0, 0.5)
-	EfeitosGolpe.faiscas(mundo, alto, Vector3.UP, cor, 40, 3.6, 0.010, 80.0)
-	Feitico.redemoinho(mundo, Transform3D(Basis(), pe), Vector2(1.5, 0.35), Vector2(0.0, 3.0), 1.5, 0.55, "chama", 1.3, 6, {"janela": 0.6})
-	EfeitosGolpe.onda(mundo, pe, 3.4, cor, 1.0)
-	EfeitosGolpe.marca(mundo, pe, 1.4, cor, 1.0, 40.0)
-	Sons.tocar("titulo", Vector3.INF, -4.0)
-	Progresso.receber_poder("chama")
+	cena.plano(p(4.4, 82.3, 1.3), p(1.8, 84.6, 1.15), p(3.7, 81.9, 1.35), p(1.7, 83.9, 1.35), 3.4, 44, 38)
+	await recebe.viver(sai)
 	Progresso.maos = true
 	Progresso.salvar()
-	brasa.queue_free()
-	await cena.espera(1.6)
+	if is_instance_valid(mestre):
+		mestre.maos_no_peito(0.0, 0.0, 2.0)
+	await cena.espera(1.2)
 	await _na_palma(pe)
 	# ele vê a cor, e a reconhece
 	cena.plano(p(3.0, 83.8, 1.1), p(2.15, 86.0, 1.38), p(2.8, 84.1, 1.15), p(2.15, 86.0, 1.36), 9.0, 30, 26)
@@ -639,6 +668,11 @@ func _a_cinza_dele(_l: Dictionary) -> void:
 	cena.plano(p(0.2, 85.4, 1.6), p(1.7, 83.9, 1.5), p(0.35, 85.2, 1.6), p(1.7, 83.9, 1.55), 6.0, 32, 29)
 	for t: String in cap.textos.pensamentos.fogo_na_mao:
 		await cena.fala(t, 0.4)
+	recebe.assenta(2.5)
+	if not cena.pulou:
+		var diz: Array = cap.textos.poder_fogo
+		tela.poder(diz[0], diz[1], diz[2], 6.4)
+		await cena.espera(6.2)
 	cena.termina()
 	lio.camera.yaw = 0.0
 
@@ -706,10 +740,8 @@ func _ela_volta() -> void:
 	var f := -lio.camera.cam.global_basis.z.slide(Vector3.UP).normalized()
 	cap.luz.passear([de + Vector3.UP * 0.5, lio.global_position + f * 2.6 + Vector3.UP * 1.75] as Array[Vector3], 2.4)
 	await cap.espera(2.8)
-	cap._voz("o_ouro", "voz_1")
-	await cap.espera(5.4)
-	cap._voz("ha_outros", "voz_2")
-	await cap.espera(4.0)
+	cap.luz.falar()
+	await cap.espera(1.8)
 	cap.luz.passear([p(3.0, 94.0, 2.0), p(3.0, 99.2, 1.9)] as Array[Vector3], 4.5)
 
 
@@ -760,7 +792,28 @@ func _estrada_do_moinho(l: Dictionary) -> void:
 	cap.objetivo("")
 	lio.virar_para(pe, false)
 	cap.pensar("fio_azul")
-	await cap.espera(3.6)
+	await cap.espera(6.0)
+	# ela viu o fio também, e se cala
+	cap.luz.passear([lio.global_position + Vector3(-0.5, 1.75, -1.3)] as Array[Vector3], 2.0)
+	await cap.espera(2.2)
+	cap.luz.falar()
+	create_tween().tween_property(cap.luz, "forca", 0.35, 1.6)
+	cap.pensar("voce_sabia")
+	await cap.espera(4.2)
+	# e os dois sobem o rio
+	cena.comeca()
+	create_tween().tween_property(cap.luz, "forca", 1.0, 2.0)
+	var rio: PackedVector3Array = _mapa.caminhos.moinho
+	var ande: Array[Vector3] = []
+	var voa: Array[Vector3] = []
+	for i in range(rio.size() - 4, rio.size()):
+		ande.append(rio[i])
+		voa.append(rio[i] + Vector3(-0.7, 1.7, -1.2))
+	lio.caminho.assign(ande)
+	cap.luz.passear(voa, 6.5)
+	var onde := lio.global_position
+	cena.plano(onde + Vector3(2.4, 1.7, 3.0), onde + Vector3(-0.6, 1.4, -2.0), onde + Vector3(1.8, 2.3, 2.6), onde + Vector3(-1.9, 1.3, -6.0), 6.0, 46, 40)
+	await cena.espera(4.4)
 
 
 # ------------------------------------------------------------------ o que se examina, papéis e baús

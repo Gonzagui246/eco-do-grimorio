@@ -342,6 +342,11 @@ class FogoRuina extends Node3D:
 	var _luz := OmniLight3D.new()
 	var _tam := 1.0
 	var _t := randf() * 20.0
+	var _mats: Array[ShaderMaterial] = []
+	var _brasas_mat: StandardMaterial3D
+	var _claro: StandardMaterial3D
+	var _claro_cor := Color.WHITE
+	var _frio := 0.0
 
 	func _init(p: Vector3, tam: float, fumaca := true, sombra := false) -> void:
 		position = p
@@ -357,6 +362,7 @@ class FogoRuina extends Node3D:
 			s.shader = load("res://shaders/chama.gdshader")
 			s.set_shader_parameter("semente", r.randf() * 40.0)
 			s.set_shader_parameter("forca", 1.9)
+			_mats.append(s)
 			q.material = s
 			m.mesh = q
 			m.position = Vector3(r.randf_range(-0.8, 0.8), 0.0, r.randf_range(-0.8, 0.8)) * tam
@@ -365,6 +371,7 @@ class FogoRuina extends Node3D:
 			m.visibility_range_end = 95.0
 			add_child(m)
 		var b := Efeitos.particulas(Vector3(0, 0.6 * tam, 0), 22 if not MateriaisCenario.leve else 8, 3.6, Vector2(0.022, 0.022), Color(1.0, 0.62, 0.24), Color(1.0, 0.25, 0.05, 0.0), 1.6 * tam, 0.7 * tam, 3.5, Vector3(0.25, 0.7, 0.10))
+		_brasas_mat = (b.draw_pass_1 as QuadMesh).material as StandardMaterial3D
 		add_child(b)
 		if fumaca and not MateriaisCenario.leve:
 			var f := Efeitos.particulas(Vector3(0, 2.2 * tam, 0), 16, 9.0, Vector2(3.4, 3.4) * tam, Color(0.05, 0.045, 0.045, 0.30), Color(0.07, 0.075, 0.085, 0.0), 1.5, 0.7 * tam, 1.0, Vector3(0.16, 0.16, 0.06))
@@ -397,6 +404,8 @@ class FogoRuina extends Node3D:
 		s.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 		s.albedo_texture = Efeitos.bolinha(true)
 		s.albedo_color = Color(1.0, 0.36, 0.10) * r.randf_range(0.30, 0.42)
+		_claro = s
+		_claro_cor = s.albedo_color
 		s.disable_fog = true
 		s.disable_receive_shadows = true
 		s.proximity_fade_enabled = not MateriaisCenario.leve
@@ -410,6 +419,17 @@ class FogoRuina extends Node3D:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(m)
 
+	## 1 = o fogo tomado: roxo, escuro, quase sem luz. 0 = fogo de verdade.
+	func frio(k: float) -> void:
+		_frio = k
+		for s in _mats:
+			s.set_shader_parameter("frio", k)
+		_luz.light_color = Fogueira.COR.lerp(Color(0.46, 0.20, 1.0), k)
+		if _brasas_mat:
+			_brasas_mat.albedo_color = Color.WHITE.lerp(Color(0.35, 0.32, 3.2), k)
+		if _claro:
+			_claro.albedo_color = _claro_cor.lerp(Color(0.10, 0.03, 0.26), k)
+
 	func _process(dt: float) -> void:
 		_t += dt
-		_luz.light_energy = 3.0 * _tam * forca * (0.82 + 0.10 * sin(_t * 9.1) + 0.08 * sin(_t * 23.7 + 1.3))
+		_luz.light_energy = (1.0 - 0.45 * _frio) * 3.0 * _tam * forca * (0.82 + 0.10 * sin(_t * 9.1) + 0.08 * sin(_t * 23.7 + 1.3))

@@ -25,6 +25,8 @@ var agua_baixa := PackedFloat32Array()      ## as alturas a que a água desce, e
 var capinzal: Capinzal              ## só onde o mapa marca um campo de capim alto
 var velas: VelasDaCasa              ## as que acendem sozinhas, da porta para o fundo
 var _cinza: GPUParticles3D
+var _camas: Array = []              ## camas de brasa: [material da chama, material das faíscas, luz]
+var _frio := 0.0
 
 
 func montar(qual: String, atmosfera: Atmosfera) -> void:
@@ -188,7 +190,8 @@ func _brasas(p: Vector3, tam: Vector2) -> void:
 	m.emission_box_extents = Vector3(tam.x * 0.45, 0.02, tam.y * 0.42)
 	g.position = p
 	add_child(g)
-	add_child(Efeitos.particulas(p + Vector3(0, 0.2, 0), 26, 2.6, Vector2(0.014, 0.014), Color(1.0, 0.62, 0.24), Color(1.0, 0.25, 0.05, 0.0), 1.2, tam.x * 0.4, 3.0, Vector3(0.08, 0.6, 0.05)))
+	var b := Efeitos.particulas(p + Vector3(0, 0.2, 0), 26, 2.6, Vector2(0.014, 0.014), Color(1.0, 0.62, 0.24), Color(1.0, 0.25, 0.05, 0.0), 1.2, tam.x * 0.4, 3.0, Vector3(0.08, 0.6, 0.05))
+	add_child(b)
 	var l := OmniLight3D.new()
 	l.position = p + Vector3(0, 0.7, 0)
 	l.light_color = Fogueira.COR
@@ -197,6 +200,7 @@ func _brasas(p: Vector3, tam: Vector2) -> void:
 	l.light_energy = 3.2
 	l.light_volumetric_fog_energy = 1.4
 	add_child(l)
+	_camas.append([(g.draw_pass_1 as QuadMesh).material, (b.draw_pass_1 as QuadMesh).material, l])
 
 
 ## Fita de água ao longo dos pontos, com a largura que o mapa pede.
@@ -246,6 +250,29 @@ func tranca(qual: String) -> StaticBody3D:
 # ------------------------------------------------------------------ ar da região
 
 ## Cinza que cai em volta de quem anda, com uma fagulha ou outra.
+## O fogo tomado não aquece: arde roxo e escuro. `s` segundos para mudar.
+func frio(k: float, s := 0.0) -> void:
+	if s > 0.0:
+		create_tween().tween_method(_esfria, _frio, k, s).set_trans(Tween.TRANS_SINE)
+	else:
+		_esfria(k)
+
+
+func frio_agora() -> float:
+	return _frio
+
+
+func _esfria(k: float) -> void:
+	_frio = k
+	for f in fogos:
+		if is_instance_valid(f) and f is CoisasDoFogo.FogoRuina:
+			(f as CoisasDoFogo.FogoRuina).frio(k)
+	for c: Array in _camas:
+		(c[0] as ShaderMaterial).set_shader_parameter("frio", k)
+		(c[1] as StandardMaterial3D).albedo_color = Color.WHITE.lerp(Color(0.35, 0.32, 3.2), k)
+		(c[2] as OmniLight3D).light_color = Fogueira.COR.lerp(Color(0.46, 0.20, 1.0), k)
+
+
 func cinza(quanta := 1.0) -> void:
 	if _cinza:
 		_cinza.amount_ratio = quanta

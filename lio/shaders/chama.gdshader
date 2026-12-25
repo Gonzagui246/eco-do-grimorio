@@ -6,7 +6,8 @@ uniform float vela = 0.0;      // 1 = chama de vela, 0 = labareda
 uniform float forca = 3.0;
 uniform float semente = 0.0;
 uniform float macia = 0.0;     // 1 = a base se desfaz, sem a linha reta do cartão (fogo grande visto de perto)
-uniform vec3 pende = vec3(0.0);   // para onde a chama se inclina (mundo)
+uniform vec3 pende = vec3(0.0);
+uniform float frio = 0.0;               // 1 = o fogo tomado: roxo e escuro   // para onde a chama se inclina (mundo)
 
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p) {
@@ -51,6 +52,8 @@ void fragment() {
 		c = mix(vec3(0.95, 0.14, 0.015), vec3(1.0, 0.46, 0.08), smoothstep(0.25, 0.65, v));
 		c = mix(c, vec3(1.0, 0.80, 0.38), smoothstep(0.62, 1.0, v));
 	}
+	float claro = clamp(dot(c, vec3(0.35, 0.60, 0.25)), 0.0, 1.0);
+	c = mix(c, mix(vec3(0.05, 0.0, 0.12), vec3(0.42, 0.13, 0.95), smoothstep(0.10, 0.90, claro)), frio);
 	ALBEDO = c * a * forca;
 	ALPHA = 1.0;
 }

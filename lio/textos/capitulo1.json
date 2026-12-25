@@ -237,7 +237,7 @@
 		],
 		"li_nomes": [
 			"Carvalhal. Minha mãe dizia esse nome.",
-			"Eu nunca soube para que lado ficava."
+			"Sete aldeias. Então não era história de criança."
 		],
 		"li_curral": [
 			"Não estavam com fome. Estavam procurando."
@@ -286,7 +286,8 @@
 		],
 		"li_diario": [
 			"Foi ele quem cavou o oco.",
-			"E ela não me deixou. Ela levou aquilo embora."
+			"E ela não me deixou. Ela levou aquilo embora.",
+			"Para lá. Para a montanha."
 		],
 		"capa_grossa": [
 			"Esta capa é grossa demais."
@@ -315,7 +316,8 @@
 			"Nunca entendi uma linha."
 		],
 		"bau": [
-			"Um casaco de criança. Uma colher. O que coube nos braços."
+			"Um casaco de criança. Uma colher. O que coube nos braços.",
+			"Ela cosia tudo com a mesma linha azul. E dava sempre o mesmo nó."
 		],
 		"cama_cedo": [
 			"Ainda há luz. Descanso depois."
@@ -458,8 +460,7 @@
 			"Pedra nas costas, céu na frente. Serve."
 		],
 		"fogueira": [
-			"Primeira noite longe de casa.",
-			"Ninguém no mundo sabe que eu estou aqui."
+			"Primeira noite longe de casa."
 		],
 		"marco_1": [
 			"Pilha de pedras. O senhor faz assim, no quintal.",
@@ -640,7 +641,7 @@
 			"Ele sabia no que ia virar."
 		],
 		"mural_forja": [
-			"Sete pessoas. E alguma coisa sai do peito delas.",
+			"Cinco pessoas. E alguma coisa sai do peito delas.",
 			"Uma mão puxa por cima. A outra, por baixo.",
 			"Uma das duas tem a cor do meu fogo."
 		],
@@ -712,6 +713,13 @@
 			"Está quente. Agora está quente.",
 			"Passou."
 		],
+		"voce_sabia": [
+			"Você sabia."
+		],
+		"fogo_frio": [
+			"Fogo por todo lado. E eu vejo a minha respiração.",
+			"Não aquece. Só come."
+		],
 		"fio_azul": [
 			"Passou.",
 			"Ela passou."
@@ -739,8 +747,6 @@
 		"ajuda_roda": "Venha ver.",
 		"me_apago": "Perto desse fogo eu me apago.",
 		"escondida": "Vou com você, onde ele não me veja.",
-		"o_ouro": "O fogo era dele. O ouro é seu.",
-		"ha_outros": "Há outros como ele. Venha.",
 		"ajuda_brasa": "A brasa. Ela ainda sabe acender.",
 		"ajuda_fogo": "Há fogo perto. Leve a brasa até ele.",
 		"ajuda_raizes": "Elas têm medo do que você leva.",
@@ -842,21 +848,9 @@
 		"fogo": [
 			[
 				"senhor",
-				"Este vale teve sete aldeias. Da janela de uma se via a luz da outra.",
+				"Olhe o fogo. Já ouviu falar do povo do Dia e do povo da Noite?",
 				"mesa",
 				"falando"
-			],
-			[
-				"senhor",
-				"Ninguém trancava a porta. Havia quem cuidasse disso. Protetores.",
-				"rosto",
-				"falando"
-			],
-			[
-				"senhor",
-				"Curavam febre com a palma da mão. Acendiam o fogo sem pederneira.",
-				"",
-				"gesticula"
 			],
 			[
 				"lio",
@@ -872,13 +866,97 @@
 			],
 			[
 				"senhor",
-				"Depois veio uma noite em que o céu mudou de cor. Foi quando elas começaram a cair.",
-				"vulto",
-				"gesticula"
+				"Uns queriam que o sol nunca descesse. Os outros, que nunca nascesse.",
+				"parede",
+				"gesticula",
+				0
 			],
 			[
 				"senhor",
-				"Andei por lá depois. O trigo no celeiro. O gado, vivo. O ouro, na gaveta.",
+				"Quando o Dia vencia, a terra secava. Quando a Noite vencia, congelava.",
+				"",
+				"",
+				1
+			],
+			[
+				"senhor",
+				"Brigaram até sobrar um de cada lado. Dois rapazes, frente a frente.",
+				"parede_perto",
+				"",
+				2
+			],
+			[
+				"lio",
+				"E quem venceu?",
+				"lio",
+				"quieto",
+				3
+			],
+			[
+				"senhor",
+				"Nenhum. Quem vencesse ficava sozinho, num mundo morto. Abaixaram a mão.",
+				"parede_perto",
+				"falando",
+				4
+			],
+			[
+				"senhor",
+				"Metade para cada um. Desde então o dia acaba, e a noite também.",
+				"",
+				"",
+				5
+			],
+			[
+				"senhor",
+				"Da luz e da sombra juntas nasceram outras magias. Deram às aldeias.",
+				"parede_volta",
+				"gesticula",
+				6
+			],
+			[
+				"senhor",
+				"Só luz, elas queimavam. Só sombra, apagavam. Juntas, serviam.",
+				"",
+				"",
+				7
+			],
+			[
+				"senhor",
+				"Curavam febre com a palma da mão. Acendiam o fogo sem pederneira.",
+				"",
+				"",
+				8
+			],
+			[
+				"senhor",
+				"Ninguém mais trancava a porta. Da janela de uma aldeia se via a luz da outra.",
+				"",
+				"",
+				9
+			],
+			[
+				"lio",
+				"E cumpriram?",
+				"lio",
+				"quieto",
+				10
+			],
+			[
+				"senhor",
+				"Um deles.",
+				"parede_fim",
+				"quieto",
+				11
+			],
+			[
+				"senhor",
+				"O outro quis tudo de volta. E as aldeias caíram, uma depois da outra.",
+				"vulto",
+				"quieto"
+			],
+			[
+				"senhor",
+				"Andei por lá depois. O trigo ficou no celeiro. O ouro, na gaveta.",
 				"",
 				"falando"
 			],
@@ -900,7 +978,7 @@
 			],
 			[
 				"senhor",
-				"Quase não vejo você por estas bandas. Como leva a vida?",
+				"E você? Como leva a vida?",
 				"ombro_do_lio",
 				"falando"
 			],
@@ -939,7 +1017,7 @@
 			],
 			[
 				"senhor",
-				"Os protetores também viam o que os outros não viam. É assim que começa.",
+				"Eles também viam o que os outros não viam. É assim que começa.",
 				"inclina",
 				"debruca"
 			],
@@ -985,14 +1063,6 @@
 				"lio",
 				"Eu não falei de fogo nenhum.",
 				"volta_2"
-			],
-			[
-				"senhor",
-				"A aldeia cheia daquilo, e nenhuma olhou dentro do carvalho. Acha que foi sorte?"
-			],
-			[
-				"lio",
-				"Sempre achei."
 			],
 			[
 				"senhor",
@@ -1067,6 +1137,7 @@
 		"Só vi um assim. Uma vez.",
 		"Os outros quatro ainda estão de pé. Não deixe eles assim."
 	],
+	"poder_fogo": ["FOGO", "O poder de Brás, do Carvalhal", "O cajado queima a cada golpe"],
 	"forjador_porta": [
 		"Vá embora. Não chegue perto do fogo."
 	]

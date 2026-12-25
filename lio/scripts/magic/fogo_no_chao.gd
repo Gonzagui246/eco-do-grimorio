@@ -5,14 +5,18 @@ extends Node3D
 const DURA := 4.0
 
 var raio := 1.8
+var frio := 0.0                         ## o fogo tomado de Brás
+var branco := 0.0                       ## o fogo dele mesmo
 var _t := 0.0
 var _proxima := 0.4
 var _chamas: GPUParticles3D
 var _luz := OmniLight3D.new()
 
 
-static func criar(pai: Node, p: Vector3, r: float) -> void:
+static func criar(pai: Node, p: Vector3, r: float, gelado := 0.0, claro := 0.0) -> void:
 	var f := FogoNoChao.new()
+	f.frio = gelado
+	f.branco = claro
 	f.raio = r
 	f.position = p
 	pai.add_child(f)
@@ -28,7 +32,10 @@ func _ready() -> void:
 	m.emission_ring_inner_radius = 0.0
 	_chamas.position.y = 0.2
 	add_child(_chamas)
-	_luz.light_color = Color(1.0, 0.5, 0.18)
+	var s: ShaderMaterial = (_chamas.draw_pass_1 as QuadMesh).material
+	s.set_shader_parameter("frio", frio)
+	s.set_shader_parameter("branco", branco)
+	_luz.light_color = Color(1.0, 0.5, 0.18).lerp(Forjador.TOMADO, frio).lerp(Forjador.BRANCO, branco)
 	_luz.omni_range = raio * 4.0
 	_luz.position.y = 0.7
 	add_child(_luz)

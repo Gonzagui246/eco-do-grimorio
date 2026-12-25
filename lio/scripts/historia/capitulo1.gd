@@ -184,7 +184,8 @@ func objetivo(chave: String) -> void:
 func _voz(chave: String, som := "voz_1") -> void:
 	_falando += 1
 	Sons.tocar(som, Vector3.INF, -7.0)
-	luz.falar()
+	if is_instance_valid(luz):              # quem volta no meio da aldeia a tem dentro do cajado, sem corpo
+		luz.falar()
 	tela.legenda(textos.luz[chave], 2.6, true)
 
 

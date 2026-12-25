@@ -1,4 +1,13 @@
-# COMECE POR AQUI (24/12, noite): Carvalhal novo e Lio novo
+# COMECE POR AQUI (25/12): Capítulo 1 fechado, esperando o Guilherme jogar
+
+Ramo `claude/project-thread-telp22`, na pasta principal `D:\Jogo Mago\EcoDoGrimorio`. Não mexer em `.claude\worktrees\carvalhal`.
+
+- **Feito em 25/12:** conversa da casa do senhor e teatro de sombras (`cenas/conversa.gd`, `cenas/teatro_sombras.gd`), aldeia com fogo frio (`frio(k, s)` em `regiao_mapa.gd`; `frio` e `branco` em `chama.gdshader`), Brás do roxo ao branco-dourado e `solta_martelo` (`forjador.gd`), receber o poder (`cenas/recebe_poder.gd`, reutilizável), mural novo e final (`aldeia.gd`).
+- **Falta:** o retorno do Guilherme em todas as frentes; som e acabamento do Carvalhal; cenário (espaço das lutas, baús, preço dos golpes); poderes novos, que são outra etapa; animação nova do menino no sonho, só depois que ele aprovar.
+- **Ideia não feita:** as janelas das casas acenderem quando Brás vira cinza.
+- **Teste:** a aldeia inteira pede `LIMITE=1500` (o padrão de 300 s por etapa não basta). `MARCOS=clareira,praca,casa_viuva,casa_padeiro` começa na última casa. O robô perde algumas lutas e tenta de novo; o capítulo do começo ao fim, numa rodada só, não foi concluído por ele.
+
+# Situação em 24/12, noite: Carvalhal novo e Lio novo
 
 Ramo `claude/project-thread-0nf45c`, árvore `D:\Jogo Mago\EcoDoGrimorio\.claude\worktrees\carvalhal`. O que está abaixo desta parte é mais antigo.
 
@@ -6,7 +15,6 @@ Ramo `claude/project-thread-0nf45c`, árvore `D:\Jogo Mago\EcoDoGrimorio\.claude
 - **Lio novo na história: feito.** Liga e desliga em `USA_O_NOVO` (`scripts/player/character_model.gd`); para comparar sem mexer, `--lio-antigo` ou F2 no Campo de prova.
 - **`lio_novo.glb` não está no GitHub** (144 MB). Copiar todos os `lio_novo*` de `D:\Jogo Mago\Lio_Novo\lio\assets\characters\lio\` (só o GLB, sem as imagens, não abre), ou refazer com o `Lio_cutscene_v6b.blend` (`D:\Jogo Mago\Lio_Blender`), na ordem, com o uso escrito no topo de cada arquivo: `blender/lio_novo/jogo.py`, `saia.py`, `junta_glb.py`, `blender/rosto_jogo/rosto_jogo.py`, `blender/roupa_jogo/roupa_jogo.py`. Depois, `godot --headless --path lio --import`.
 - **Falta no Carvalhal:** som e acabamento (figuras de fumaça, casas, muro do templo).
-- **Problema conhecido:** o robô trava na carvoaria em (2743, -55), igual no ramo `ntrtji`. É do rascunho dela.
 - **Templo, as três pinturas: feito** (24/12, à noite; `docs/LIO_FICHA_TEMPLO.md`), esperando o Guilherme jogar por `Jogar o templo (teste).bat`. Peças: `templo.gd` (viga, ajuda da luz, roda, caminhada e visão no pátio), `mural_partido.gd` (15 pedaços), `montagem.gd`, `afresco_circulo.py`. Onde se anda em volta do templo: `area` em `montanha.json` e `AREAS` em `montanha.py`.
 - **Lago, a candeia da praia: feito** (24/12, 21h50; `docs/LIO_FICHA_LAGO.md`), esperando o Guilherme jogar por `Jogar o lago (teste).bat`. Peças: `lago_luta.gd` (`_lembra`, `_porta`, `_corre`, `_fechou`, `_alisa`), `candeia.gd` (`apagar`, `lembrar`). No teste, `MARCOS=praia,azeite,candeia_praia,candeia_pesca,candeia_ilha,velho` começa na corrida; o lago inteiro pede `LIMITE=800`.
 - **Montanha, as quatro piras: feito** (24/12; `docs/LIO_FICHA_MONTANHA.md`), esperando o Guilherme jogar por `Jogar o templo (teste).bat`. Peças: `piras.gd` (tudo do pátio), chamado em `templo.gd`; marco `piras`. No teste, `MARCOS=patamar_1,patamar_2` começa perto do pátio e `...,piras` começa nas pinturas; a etapa inteira pede `LIMITE=800`.

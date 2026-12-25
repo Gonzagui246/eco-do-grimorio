@@ -225,22 +225,40 @@
     "desenho": "diario_5",
     "textos": [
      [
+      "Quem vem atrás de nós já comeu à minha mesa. Contra ele não posso levantar a mão. Prometi.",
+      [
+       880,
+       90,
+       620
+      ],
+      34
+     ],
+     [
+      "Chamei os cinco. Todos disseram que vêm.",
+      [
+       880,
+       90,
+       620
+      ],
+      34
+     ],
+     [
       "Parto antes da neve e espero por ela lá em cima.",
       [
        880,
-       130,
+       90,
        620
       ],
-      40
+      34
      ],
      [
       "O embrulho fica. Não é lenha nem brinquedo. Guardem longe do fogo e longe de perguntas.",
       [
        880,
-       130,
+       90,
        620
       ],
-      40
+      34
      ]
     ]
    },

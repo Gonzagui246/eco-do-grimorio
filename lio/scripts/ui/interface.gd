@@ -245,6 +245,34 @@ func titulo(grande: String, pequeno: String, s: float, desce := 0.0) -> void:
 		t.tween_property(l, "modulate:a", 0.0, 1.4)
 
 
+## Um poder recebido: as bordas escurecem, o nome, de quem ele era e o que ele faz.
+func poder(nome: String, de_quem: String, faz: String, s: float) -> void:
+	var fundo := ColorRect.new()
+	fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/borda_escura.gdshader")
+	m.set_shader_parameter("forca", 0.0)
+	fundo.material = m
+	add_child(fundo)
+	move_child(fundo, 0)
+	var t := create_tween()
+	t.tween_property(m, "shader_parameter/forca", 1.0, 1.2)
+	t.tween_interval(maxf(0.1, s - 2.4))
+	t.tween_property(m, "shader_parameter/forca", 0.0, 1.2)
+	t.tween_callback(fundo.queue_free)
+	titulo(nome, de_quem, s)
+	var l := _texto(28, "500-normal", Control.PRESET_FULL_RECT, 210, 0)
+	l.text = faz
+	l.modulate.a = 0.0
+	var t2 := create_tween()
+	t2.tween_interval(1.8)
+	t2.tween_property(l, "modulate:a", 1.0, 1.2)
+	t2.tween_interval(maxf(0.1, s - 4.4))
+	t2.tween_property(l, "modulate:a", 0.0, 1.4)
+	t2.tween_callback(l.queue_free)
+
+
 func apagar_titulo() -> void:
 	_titulo.text = ""
 	_sub.text = ""

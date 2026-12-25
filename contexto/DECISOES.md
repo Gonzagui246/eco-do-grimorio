@@ -383,3 +383,6 @@
 - As pinturas do templo só abrem depois das quatro piras; os pedaços podem ser erguidos antes.
 - 24/12: carvoaria do Capítulo 1: cada monte resolvido mostra uma lembrança de Brás na fumaça (acendia com a mão; recebeu a caixa; abriu). O monte grande tem duas soluções: primeiro pelo vento, depois tapando tudo, como faz a figura. Os nomes de Brás e de quem levou a caixa não aparecem. Saíram os objetivos da tela e a folha da conta.
 - Figuras de gente comum não têm auréola (`halo` em `gigante_luz.gd`).
+- 25/12: o fogo que tomou Brás é frio e roxo, e a aldeia inteira arde assim. Na metade da vida dele passa a branco-dourado, a cor que Lio reconhece; quando ele cai, o fogo da aldeia volta a ser quente.
+- Brás larga o martelo, que se solta da mão e fica no chão, e entrega o fogo com as duas mãos no peito. A cena é uma peça única (`cenas/recebe_poder.gd`), para servir aos outros magos.
+- O capítulo termina com a luz levando Lio rio acima, sem explicar para onde.
