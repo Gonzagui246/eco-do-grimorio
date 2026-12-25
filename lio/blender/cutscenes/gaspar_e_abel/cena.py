@@ -68,8 +68,8 @@ for k in range(13):
     a=2*math.pi*(k+.5)/13; x,y=RAIO*math.sin(a),1.2+RAIO*math.cos(a)
     if y<-2.2: continue
     o=pedra(f'Menir{k}',r0.uniform(2.5,3.7),r0.uniform(.95,1.35),r0.uniform(.5,.7),k+1); o.location=(x,y,0); o.rotation_euler=(r0.normal(0,.045),r0.normal(0,.05),-a+r0.normal(0,.12)); o.data.materials.append(MP)
-def alt(x,y): r=math.hypot(x,y-1.2); return .07*noise.fractal(V((x*.6,y*.6,3)),1,2,4)-max(0,r-9.5)**1.4*.09
-gx=np.linspace(-17,17,170); gy=np.linspace(-6,19,130); vs=[(x,y,alt(x,y)) for y in gy for x in gx]; nx=len(gx); ch=malha('Chao',vs,[(j*nx+i,j*nx+i+1,(j+1)*nx+i+1,(j+1)*nx+i) for j in range(len(gy)-1) for i in range(nx-1)]); ch.data.polygons.foreach_set('use_smooth',np.ones(len(ch.data.polygons),bool))
+def alt(x,y): r=math.hypot(x,max(y-1.2,0)); return .07*noise.fractal(V((x*.6,y*.6,3)),1,2,4)-max(0,r-9.5)**1.4*.09
+gx=np.linspace(-17,17,170); gy=np.linspace(-20,19,204); vs=[(x,y,alt(x,y)) for y in gy for x in gx]; nx=len(gx); ch=malha('Chao',vs,[(j*nx+i,j*nx+i+1,(j+1)*nx+i+1,(j+1)*nx+i) for j in range(len(gy)-1) for i in range(nx-1)]); ch.data.polygons.foreach_set('use_smooth',np.ones(len(ch.data.polygons),bool))
 def lados(n,L,a,b_,larg=1.2):
     """cor da metade do Dia e da metade da Noite, pela posição no mundo"""
     g=n.new('ShaderNodeNewGeometry'); s=n.new('ShaderNodeSeparateXYZ'); L(g.outputs['Position'],s.inputs[0]); mr=n.new('ShaderNodeMapRange'); L(s.outputs[0],mr.inputs[0]); mr.inputs[1].default_value=-larg; mr.inputs[2].default_value=larg; mx=n.new('ShaderNodeMix'); mx.data_type='RGBA'; L(mr.outputs[0],mx.inputs[0]); mx.inputs[6].default_value=(*a,1); mx.inputs[7].default_value=(*b_,1); return mx.outputs[2]
@@ -86,7 +86,12 @@ for k in range(3400):
     x,y=r0.uniform(-9,9),1.2+r0.uniform(-3.4,8.6)
     if math.hypot(x,y-1.2)>9.3 or noise.noise(V((x*.8,y*.8,9)))<-.22: continue
     o=bpy.data.objects.new('c',CP[k%6]); col.objects.link(o); o.location=(x,y,alt(x,y)-.01); o.rotation_euler=(0,0,r0.uniform(0,6.28)); o.scale=(r0.uniform(.8,1.5),)*3
-ag=malha('Agua',[(-300,8,-.55),(300,8,-.55),(300,300,-.55),(-300,300,-.55)],[(0,1,2,3)]); m,n,L,b=mat('Agua'); b.inputs['Base Color'].default_value=(.01,.013,.018,1); b.inputs['Roughness'].default_value=.09; tc=n.new('ShaderNodeTexCoord'); mp=n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.35,1.6,1); L(tc.outputs['Object'],mp.inputs[0]); bump(n,L,b,ruido(n,L,mp.outputs[0],2.2,0,1,4),.12,.08); ag.data.materials.append(m)
+r1=np.random.default_rng(21); CAMI=[camera_em(f)[0] for f in range(1,N+1,6)]                      # capim da frente, longe do caminho da câmera
+for k in range(4200):
+    x,y=r1.uniform(-9,9),r1.uniform(-15,-2)
+    if noise.noise(V((x*.8,y*.8,9)))<-.22 or min(math.hypot(x-c[0],y-c[1]) for c in CAMI)<1.3: continue
+    o=bpy.data.objects.new('c',CP[k%6]); col.objects.link(o); o.location=(x,y,alt(x,y)-.01); o.rotation_euler=(0,0,r1.uniform(0,6.28)); o.scale=(r1.uniform(.6,1.2),)*3
+ag=malha('Agua',[(-300,-300,-.55),(300,-300,-.55),(300,300,-.55),(-300,300,-.55)],[(0,1,2,3)]); m,n,L,b=mat('Agua'); b.inputs['Base Color'].default_value=(.01,.013,.018,1); b.inputs['Roughness'].default_value=.09; tc=n.new('ShaderNodeTexCoord'); mp=n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.35,1.6,1); L(tc.outputs['Object'],mp.inputs[0]); bump(n,L,b,ruido(n,L,mp.outputs[0],2.2,0,1,4),.12,.08); ag.data.materials.append(m)
 def serra(nome,y,amp,base,esc,sem,pin):
     xs=np.linspace(-170,170,1500); vs=[];z=[]
     for x in xs: h=base+amp*noise.fractal(V((x*esc,sem,0)),1,2,6)+pin*(abs(noise.noise(V((x*1.7,sem,4))))+.6*abs(noise.noise(V((x*4.1,sem,8))))); vs+=[(x,y,-2),(x,y+.02*h,max(h,.3))]
