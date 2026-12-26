@@ -100,9 +100,7 @@ func _escolhe() -> void:
 				if cacando or not c.liberado.golpe_forte:
 					continue
 			"esquivar":
-				if SonhoBreu.agora:
-					t = "Saltar"
-				elif not c.liberado.esquivar:
+				if SonhoBreu.agora or not c.liberado.esquivar:
 					continue
 			"foco":
 				if not cacando:

@@ -117,6 +117,11 @@ assets/characters/sonho/mae_fios_mae.png
 assets/characters/sonho/mae_normal.jpg
 assets/characters/sonho/mae_normal_2.jpg
 assets/characters/sonho/mae_olho.jpg
+assets/characters/sonho/menino.glb
+assets/characters/sonho/menino_Cachecol.jpg
+assets/characters/sonho/menino_Calca.jpg
+assets/characters/sonho/menino_Couro.jpg
+assets/characters/sonho/menino_Tunica.jpg
 assets/characters/sonho/menino_breu.glb
 assets/characters/sonho/menino_breu_Calca.jpg
 assets/characters/sonho/menino_breu_Couro.jpg
@@ -125,8 +130,13 @@ assets/characters/sonho/menino_breu_fios_menino_breu.png
 assets/characters/sonho/menino_breu_normal.jpg
 assets/characters/sonho/menino_breu_normal_2.jpg
 assets/characters/sonho/menino_breu_olho.jpg
+assets/characters/sonho/menino_fios_menino.png
+assets/characters/sonho/menino_normal.jpg
+assets/characters/sonho/menino_normal_3.jpg
+assets/characters/sonho/menino_olho.jpg
 assets/conjuracoes/conjuras_lio.glb
 assets/conjuracoes/letras.png
+assets/conjuracoes/mesa_lio.glb
 assets/conjuracoes/selo.png
 assets/efeitos/casca.jpg
 assets/efeitos/runas.png
@@ -161,6 +171,7 @@ assets/environments/texturas/clay_plaster_1k/orm.jpg
 assets/environments/texturas/dark_wooden_planks_2k/cor.jpg
 assets/environments/texturas/dark_wooden_planks_2k/normal.jpg
 assets/environments/texturas/dark_wooden_planks_2k/orm.jpg
+assets/environments/texturas/escritos/cor.jpg
 assets/environments/texturas/forest_ground_04_1k/cor.jpg
 assets/environments/texturas/forest_ground_04_1k/normal.jpg
 assets/environments/texturas/forest_ground_04_1k/orm.jpg
@@ -431,6 +442,11 @@ assets/escritos/marca.png
 assets/escritos/nomes.png
 assets/escritos/retrato.jpg
 assets/filmes/titulo.ogv
+assets/fontes/LICENCA_EB_Garamond.txt
+assets/fontes/LICENCA_Homemade_Apple.txt
+assets/fontes/LICENCA_La_Belle_Aurore.txt
+assets/fontes/LICENCA_Rock_Salt.txt
+assets/fontes/LICENCA_Schoolbell.txt
 assets/fontes/eb-garamond-latin-400-italic.woff2
 assets/fontes/eb-garamond-latin-400-normal.woff2
 assets/fontes/eb-garamond-latin-500-italic.woff2
@@ -438,3 +454,4 @@ assets/fontes/eb-garamond-latin-500-normal.woff2
 assets/fontes/homemade-apple-latin-400-normal.woff2
 assets/fontes/la-belle-aurore-latin-400-normal.woff2
 assets/fontes/rock-salt-latin-400-normal.woff2
+assets/fontes/schoolbell-latin-400-normal.woff2
