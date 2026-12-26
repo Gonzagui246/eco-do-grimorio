@@ -1,5 +1,7 @@
 # Lio: o sonho novo
 
+> **Mudou em 26/12/2026**, depois que ele jogou: "achei sem graça a transição do monstro e não fez sentido ele pular em um penhasco e aparecer um buraco de árvore depois". Escolha dele: "A mãe o esconde no carvalho". Não há mais abismo nem salto. Na aldeia os gritos somem e os fogos morrem atrás do menino, um por um; dois olhos se abrem no escuro e a mão da Sombra cai na rua. Ele corre até a mãe, ao pé do carvalho; ela o põe no oco, o fundo cede e ele cai por dentro do tronco. Ela se debruça na boca, chamando, e a Sombra se ergue atrás dela. O que está abaixo sobre o abismo e o pulo fica só como registro.
+
 Ideia do Guilherme em 24/12/2026. Substitui, no Capítulo 1, a corrida de mãos dadas com a mãe. Ainda não foi feito no jogo.
 
 ## O que ele definiu

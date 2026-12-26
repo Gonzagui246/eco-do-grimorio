@@ -10,7 +10,7 @@ const NO_BAU := {
 ## As lutas da subida, em metros a partir do patamar: onde o Lio se levanta e por onde elas vêm.
 const NA_SUBIDA := {
 	"patamar_1": {"volta": Vector3(1.6, 0, 5.0), "ondas": [["vulto", "vulto"]], "de": [Vector3(1.4, 0, -6.0), Vector3(-3.4, 0, -4.0)]},
-	"patamar_2": {"volta": Vector3(-3.4, 0, 5.4), "ondas": [["caminhante_casca", "vulto"], ["caminhante", "vulto"]], "de": [Vector3(-1.4, 0, -7.0), Vector3(3.6, 0, -4.6)]},
+	"patamar_2": {"volta": Vector3(-3.4, 0, 5.4), "ondas": [["caminhante_casca", "vulto"]], "de": [Vector3(-1.4, 0, -7.0), Vector3(3.6, 0, -4.6)]},
 }
 const GESTO := {"mural_cajado": "fogo_peito", "mural_capuz": "fogo_circulo", "mural_perdido": "fogo_palma"}      ## o corpo dele repete o que vê
 ## Os cinco em roda, de costas uns para os outros: [ângulo a partir do norte, cor]. O lugar vazio é o do norte, por onde o Lio chega.
@@ -252,8 +252,44 @@ func _ergue(n: String) -> void:
 	await t.finished
 	m.visible = false
 	achados.append(n)
+	_conta()
 	if achados.size() + mural.no_lugar.size() == 1:
 		cap.pensar("pedaco")
+
+
+## Quantos já foram erguidos; com todos na mão, falta montar.
+func _conta() -> void:
+	var tem := achados.size() + mural.no_lugar.size()
+	var todos := MuralPartido.PECAS.size()
+	tela.objetivo(cap.textos.objetivos.pedacos % [tem, todos] if tem < todos else cap.textos.objetivos.montar)
+
+
+## Um brilho que respira em cima de cada pedaço ainda no chão: vê-se de longe, também o que caiu virado e o que está no alto.
+func _brilhos() -> void:
+	for n: String in MuralPartido.PECAS:
+		var i: Interagivel = cap._coisas["pedaco_" + n]
+		if not i.ativo:
+			continue
+		var b := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2.ONE * 0.9
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.albedo_texture = Efeitos.bolinha()
+		m.albedo_color = LuzGuia.COR * 0.5
+		m.disable_fog = true
+		q.material = m
+		b.mesh = q
+		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_mapa.add_child(b)
+		b.global_position = mural.peca(n).global_position + Vector3(0, 0.22, 0)
+		var t := b.create_tween().set_loops()
+		t.tween_property(m, "albedo_color", LuzGuia.COR * 1.5, 1.1).set_trans(Tween.TRANS_SINE)
+		t.tween_property(m, "albedo_color", LuzGuia.COR * 0.35, 1.1).set_trans(Tween.TRANS_SINE)
+		i.usado.connect(b.queue_free)
 
 
 func _paredes(l: Dictionary) -> void:
@@ -276,8 +312,11 @@ func _paredes(l: Dictionary) -> void:
 			i.ativo = false
 			await _olha(onde, GESTO[p], p)
 			vistos.append(p))
+	_brilhos()
+	_conta()
 	_mostra(l)
 	await cap.ate(func() -> bool: return vistos.size() == 3 and not cena.ativa)
+	cap.objetivo("")
 
 
 ## O que falta e está mais perto dele: [onde, o comentário dela].
@@ -309,17 +348,14 @@ func _voa(ate: Vector3) -> float:
 	return s
 
 
-## A luz fica ao lado dele e deixa procurar. Se ele demora, comenta; se ainda assim para, vai até um pedaço, espera e volta.
+## A luz fica ao lado dele e deixa procurar. Se ele demora, comenta; logo depois vai até o pedaço mais perto, espera por ele e volta.
 func _mostra(l: Dictionary) -> void:
 	var sem := 0.0                     # há quanto tempo ele não acha nada
-	var parado := 0.0
 	var falou := false
 	var conta := -1
-	var antes := lio.global_position
 	while vistos.size() < 3:
 		await cap.espera(0.5)
 		if Montagem.aberta or cena.ativa or not lio.controlavel:
-			parado = 0.0
 			continue
 		var agora := achados.size() + mural.no_lugar.size() + vistos.size() * 20 + int(viga_caida)
 		if agora != conta:
@@ -327,20 +363,17 @@ func _mostra(l: Dictionary) -> void:
 			sem = 0.0
 			falou = false
 		sem += 0.5
-		parado = parado + 0.5 if lio.global_position.distance_to(antes) < 0.25 else 0.0
-		antes = lio.global_position
 		var falta := _o_que_falta(l)
 		if falta.is_empty():
 			continue
-		if sem > 45.0 and not falou:
+		if sem > 15.0 and not falou:
 			falou = true
 			cap._voz(falta[1])
-		elif sem > 75.0 and parado >= 8.0:
+		elif sem > 25.0:
 			await cap.espera(_voa(falta[0]))
 			var ate := Time.get_ticks_msec() + 14000
 			await cap.ate(func() -> bool: return lio.global_position.distance_to(falta[0]) < 4.0 or Time.get_ticks_msec() > ate)
-			sem = 30.0
-			parado = 0.0
+			sem = 15.0
 		elif cap.luz.global_position.distance_to(lio.global_position) > 5.0:
 			await cap.espera(_voa(lio.global_position + Vector3(1.1, 2.0, 0.9)))
 

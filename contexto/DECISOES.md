@@ -391,3 +391,10 @@
 - 25/12: a versão para PC fraco continua sendo o modo leve do mesmo jogo, agora com três níveis de corte que o próprio jogo escolhe pelos quadros por segundo; o modo normal não muda.
 - 25/12: antes de pensar no capítulo inteiro no iPhone, uma prova curta pelo navegador mostra se o aparelho aguenta. Ela fica à parte (`lio/celular/`), usa o Lio antigo e não faz parte da história.
 - 25/12: o Capítulo 1 inteiro vai para o iPhone, começando pela lenha (escolha dele: "Começar já, um lugar por vez"). O pacote inicial traz a casa, e cada lugar seguinte é baixado na vez dele. O jogo do PC não muda.
+- 26/12, sonho (escolha dele: "A mãe o esconde no carvalho"): sai o penhasco. A mãe espera ao pé do carvalho, põe o menino no buraco e ele cai por dentro do tronco; ela olha lá de cima, com a Sombra vindo atrás dela. A Sombra chega aos poucos: os fogos morrem atrás do menino, um a um, até a mão dela cair na rua.
+- 26/12, casa do senhor: a cena começa quando Lio passa pela porta, sem apertar nada; o senhor já está na cadeira, visível da entrada. Quando ele some, Lio procura, toca a cadeira que ainda balança e estranha. A casa cresceu para a direita: estantes, mesa de escrever e folhas espalhadas pelas paredes, pelo chão e em cordões.
+- 26/12, ordem depois da casa do senhor: na volta para casa Lio vê as pegadas, e elas vão até a porta dele; dentro, descobre o diário e o mapa; apaga o fogo e fecha a casa; no caminho do portão testa o braço nos bonecos, em treino curto; e viaja. Saíram as aulas "livre" e "do ritmo" e a segunda ida à ruína.
+- 26/12, mata: primeiro o acampamento e a fogueira, com lenha de uma pilha, sem catar galhos; depois a caça à lebre, a comida e a vigília, em que ele afasta os olhos do escuro com um galho aceso.
+- 26/12, lago: vaga-lumes desenham o caminho até a candeia seguinte, e o objetivo diz qual é. Lutas com metade dos inimigos.
+- 26/12, gestos de comida refeitos sem depender do lio.blend: `lio/blender/cozinha/mesa.py` grava `mesa_lio.glb`.
+- 26/12: menos inimigos no capítulo inteiro, cerca de metade (ele reclamou duas vezes). A brasa só se apaga com o vento, nunca na luta.

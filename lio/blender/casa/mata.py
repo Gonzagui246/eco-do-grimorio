@@ -1,6 +1,6 @@
-"""A mata entre o vale e o lago: o campo onde o Lio caça, a trilha que se divide duas vezes e a clareira da primeira noite.
+"""A mata entre o vale e o lago: a trilha que se divide duas vezes, a clareira da primeira noite e, à vista do fogo, o campo onde o Lio caça.
 
-Coordenadas locais: chega-se pelo sul, em (0, -6); o campo fica em (0, 34), a clareira em (0, 128) e a saída em (-12, 160).
+Coordenadas locais: chega-se pelo sul, em (0, -6); a clareira fica em (0, 128), o campo a oeste dela, em (-29, 134), e a saída em (-12, 160).
 Em cada divisão há uma pilha de pedras do senhor, com uma laje comprida que aponta o caminho certo.
 Uso: python mata.py [amostras]      grava lio/assets/environments/mata/
 """
@@ -14,15 +14,17 @@ import construcoes as C
 import jornada as J                 # o campo, o acampamento e o capim alto servem aqui, noutro lugar
 from base import cano, peca, pedra, prop, ruido, suave
 from construcoes import Ref
+from casa import lenha
 from regiao import Mapa, diz
 
-CAMPO, CLAREIRA, ACAMPAMENTO = np.array([0.0, 34.0]), np.array([0.0, 128.0]), np.array([5.0, 130.5])
+CAMPO, CLAREIRA, ACAMPAMENTO = np.array([-29.0, 134.0]), np.array([0.0, 128.0]), np.array([5.0, 130.5])
 ABRIGO = (45.4, 122.6, 4.4, 3.6, .62)           # o abrigo do caçador: x, y, largura, fundo, altura do piso
 CAMINHOS = {
     "trilha": [(0, -9, 0), (0, -2, 0), (1.6, 8, .1), (-1, 17, .2), (0, 26, .2), (1.5, 36, .2), (4, 46, .4), (9, 54, .8), (10, 63, 1.25), (15.5, 71, 1.5), (23.5, 78, 1.9), (27, 88, 2.2), (22, 98, 2.4), (13.5, 104.5, 2.3), (5, 111, 2.0),
                (0, 119, 1.9), (-1.5, 130, 1.9), (-4, 141, 2.0), (-9, 150, 2.4), (-12, 163, 3.0)],
     "alto": [(10, 63, 1.25), (4, 69.5, 1.9), (-4.5, 73, 3.0), (-12.5, 78.5, 4.5), (-17, 87, 5.8), (-18.5, 95, 6.4)],
     "baixo": [(27, 88, 2.2), (34.5, 92.5, 1.9), (41, 100, 1.3), (45, 109, .85), (44.6, 118, .65)],
+    "campo": [(-1.5, 129, 1.9), (-9, 129.5, 1.9), (-16, 131.5, 1.7), (-23, 133.5, 1.5), (-29, 134, 1.5), (-36, 135, 1.5)],
 }
 AREAS = [(*CAMPO, *CAMPO, 14.0), (*CLAREIRA, *CLAREIRA, 13.4), (*ACAMPAMENTO, *ACAMPAMENTO, 3.6), (-18.5, 95, -19.5, 98, 4.6), (44.6, 116.4, 45.2, 118.4, 4.6), (45.4, 121.4, 45.4, 122.8, 1.0),
          (8, 60, 11.5, 65, 3.4), (25.5, 85, 28.5, 90, 3.6)]
@@ -35,9 +37,9 @@ def sem_mata(x, y):
     return np.clip(np.maximum.reduce([a, b, c]), 0, 1)
 
 
-m = Mapa("mata", 1600.0, 1311, CAMINHOS, larguras={"trilha": 1.8, "alto": 1.6, "baixo": 1.6}, areas=AREAS,
+m = Mapa("mata", 1600.0, 1311, CAMINHOS, larguras={"trilha": 1.8, "alto": 1.6, "baixo": 1.6, "campo": 1.4}, areas=AREAS,
          planos=[(ABRIGO[0], ABRIGO[1], ABRIGO[2] / 2 + .3, ABRIGO[3] / 2 + .3, 0, ABRIGO[4] - .06, 1.8)],
-         baixadas=[(-34, 108, 18, 22, -4)], montes=[(-30, 40, 16, 40, 8), (34, 34, 18, 34, 9), (-2, 90, 14, 14, 6), (60, 100, 16, 34, 8), (24, 134, 14, 20, 7), (-30, 138, 16, 24, 7)],
+         baixadas=[(-34, 108, 18, 22, -4)], montes=[(-30, 40, 16, 40, 8), (34, 34, 18, 34, 9), (-2, 90, 14, 14, 6), (60, 100, 16, 34, 8), (24, 134, 14, 20, 7), (-34, 160, 20, 11, 7), (-53, 134, 9, 20, 6)],
          sem_mata=sem_mata, barro=[(1.0, 128, 5.0), (10, 63, 2.0), (27, 88, 2.0), (45, 118, 2.6)])
 r, Z = m.r, m.Z
 J.p2 = lambda x, y: np.array([x, y], float)
@@ -126,7 +128,17 @@ def clareira():
     m.lugar("acampamento", *ACAMPAMENTO)
     m.lugar("fogueira", *f)
     m.lugar("cama", *(ACAMPAMENTO + [2.0, 1.2]), .25)
-    # troncos caídos em volta: é deles que sai a lenha da noite
+    # a lenha que o senhor deixou seca, encostada na rocha: dá para a noite inteira
+    M, x, y = m.parte("acampamento"), f[0] + 1.75, f[1] - 1.55
+    for i in range(5):
+        for j in range(7 - i % 2):
+            u, z = -.45 + .15 * j + .075 * (i % 2), Z(x, y) + .07 + .125 * i
+            lenha(M, (x + u, y - .24 + r.uniform(-.03, .03), z), (x + u, y + .24, z + r.uniform(-.01, .01)), r.uniform(.060, .076), .50 + r.uniform(-.06, .08))
+    for u in (-.58, .60):
+        peca(M, (x + u, y, Z(x, y) - .3), (x + u * 1.04, y, Z(x, y) + .86), .06, .06, chanfro=.015, bruto=.010, torto=.03, tinta=.40)
+    A.col(x, y, Z(x, y) - .2, Z(x, y) + .66, 1.2, .5)
+    m.ocupa.append((x, y, .9))
+    m.lugar("monte_de_lenha", x, y, .5)
     for x, y, g, e in ((-9.8, 121.6, .5, 1.0), (-10.6, 133.4, 2.0, .9), (8.6, 119.0, -.6, .9)):
         prop("dead_tree_trunk_02", (x, y, Z(x, y) - .14), (0, .04, g), e, tris=4000, tinta=.38, obj="fora")
         A.col(x, y, Z(x, y) - .2, Z(x, y) + .45, 2.6 * e, .7, g)
@@ -135,9 +147,6 @@ def clareira():
         prop("boulder_01", (x, y, Z(x, y) - .22 * e), (.05, -.05, g), e, tris=3000, tinta=.40, obj="fora")
         A.col(x, y, Z(x, y) - .3, Z(x, y) + .72 * e, 1.05 * e, 1.5 * e, g)
         m.ocupa.append((x, y, 1.2 * e))
-    # onde há galho seco: perto da luz e longe dela
-    for k, (x, y) in enumerate(((.6, 133.6), (.2, 125.4), (6.8, 124.6), (-4.4, 129.6), (-3.6, 122.4), (3.8, 118.4), (-8.6, 126.4), (-7.4, 131.8), (-1.6, 137.6), (-9.0, 119.4))):
-        m.lugar("lenha_%d" % k, x, y)
 
 
 def campo():
@@ -190,7 +199,7 @@ m.lugar("alto", -18.6, 96)
 m.lugar("baixo", 44.8, 117)
 m.lugar("clareira", *CLAREIRA)
 m.lugar("saida", -11.6, 158)
-for de, para in (((-8, 48, 11), (1, 32, 0)), ((14, 138, 11), (-2, 126, 1.9)), ((-14, 118, 12), (3, 130, 1.9)), ((2, 70, 11), (11, 62, 1)), ((34, 98, 12), (27, 87, 2.2)), ((-26, 88, 14), (-18, 96, 6)), ((54, 112, 11), (45, 119, .7))):
+for de, para in (((-8, 48, 11), (1, 32, 0)), ((-20, 146, 12), (-29, 133, 1.5)), ((14, 138, 11), (-2, 126, 1.9)), ((-14, 118, 12), (3, 130, 1.9)), ((2, 70, 11), (11, 62, 1)), ((34, 98, 12), (27, 87, 2.2)), ((-26, 88, 14), (-18, 96, 6)), ((54, 112, 11), (45, 119, .7))):
     m.marca("luares", *de, para[0] + m.dx, para[2], -para[1])
 m.aberto += [(0, 17, 3), (*CLAREIRA, 8), (-19, 97, 5), (45, 118, 5)]
 if __name__ == "__main__":

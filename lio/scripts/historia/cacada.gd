@@ -1,17 +1,21 @@
-## A mata: o rastro, o galho que vira lança, a espreita no capim, a trilha que se divide, a fogueira, a vigília e quem o acorda.
+## A mata: a trilha que se divide, a fogueira, a lança talhada junto dela, a caça no capim, a vigília e quem o acorda.
 ## O cenário é próprio (blender/casa/mata.py) e sai da memória quando ele chega ao lago.
 class_name Cacada
 extends Node
 
 const DX := 1600.0
 ## Onde ela para; o quarto é a toca.
-const PONTOS := [Vector2(DX - 3.4, -37.4), Vector2(DX + 6.4, -32.8), Vector2(DX - 4.2, -42.8), Vector2(DX + 7.2, -36.0), Vector2(DX - 7.6, -30.0)]
+const CAMPO := Vector2(DX - 29.0, -134.0)
+const PONTOS := [CAMPO + Vector2(-3.4, -3.4), CAMPO + Vector2(6.4, 1.2), CAMPO + Vector2(-4.2, -8.8), CAMPO + Vector2(7.2, -2.0), CAMPO + Vector2(-7.6, 4.0)]
 const NO_BAU := {"alto": {"itens": [["raiz", 1]], "experiencia": 40}, "abrigo": {"itens": [["erva", 2]], "experiencia": 20}}
 # a vigília
-const NOITE := 105.0                    ## segundos que a fogueira precisa aguentar
-const QUEIMA := 1.0 / 52.0              ## quanto do fogo se vai por segundo
-const LENHA := 0.44                     ## quanto cada braçada devolve
+const INVESTIDAS := 9                   ## quantas vezes elas tentam antes de a noite virar
+const QUEIMA := 1.0 / 95.0              ## quanto do fogo se vai por segundo
+const LENHA := 0.40                     ## quanto cada braçada devolve
+const ABAFA := 0.30                     ## quanto a sombra que chega ao fogo leva dele
+const ALCANCE_DO_FOGO := 4.6            ## a que distância o galho aceso as faz recuar
 const OLHOS := 7
+const ARCO := Vector2(0.45, 4.45)       ## de que lados elas rondam, em volta do fogo: o resto é a rocha do abrigo
 const VOO := 17.0                       ## m/s da lança
 const QUEDA := 3.2                      ## quanto ela cai, em m/s²
 const SOLTA := 0.42                     ## fração do gesto em que a lança sai da mão
@@ -34,6 +38,7 @@ var _antes := Vector3.INF
 var _mapa: RegiaoMapa
 var _fogo: Fogueira
 var _olhos: Array[Node3D] = []
+var _ticao: Ticao
 
 @onready var mundo: Mundo = cap.mundo
 @onready var lio: PlayerController = cap.lio
@@ -69,28 +74,20 @@ func _retoma(hora: String, onde: String, olha: Vector3) -> void:
 
 # ------------------------------------------------------------------ a lebre
 
-func caca(retomou: bool) -> void:
-	if retomou:
-		await _retoma("entardecer", "entrada", Vector3(0.1, 0, -1))
+func _caca(l: Dictionary) -> void:
 	var j := _mapa
-	cap.objetivo("rastro_lebre")
+	cap.objetivo("lanca")
 	for i in PONTOS.size():                 # as camas dela: sem isto o capim a esconderia
 		j.capinzal.pisar(Vector3(PONTOS[i].x, 0, PONTOS[i].y), 3.2, 0.72)
-	_rastro(Vector2(DX - 1.6, -22.6), PONTOS[0], 7)
-	var rastro := cap.coisa("rastro_lebre", cap.no_chao(p(-1.7, 23.6, 1.5)), 2.0, "abaixar", "Examinar o rastro")
-	await rastro.usado
-	rastro.ativo = false
-	cap.objetivo("lanca")
-	var g := PecasLenha.criar("galho")
-	mundo.add_child(g)
-	var onde := cap.no_chao(p(-5.0, 25.6, 1.5))
-	g.global_transform = Transform3D(Basis(Vector3.UP, 0.7) * Basis(Vector3.BACK, PI / 2 - 0.05), onde + Vector3(0, 0.06, 0))
-	var galho := cap.coisa("galho", onde + Vector3(0, 0.1, 0), 1.9, "abaixar", "Pegar o galho")
+	_rastro(Vector2(DX - 12.0, -130.6), PONTOS[0], 16)
+	var galho := cap.coisa("galho", l.monte_de_lenha, 2.2, "abaixar", "Escolher um galho reto")
 	await galho.usado
 	galho.ativo = false
-	g.queue_free()
 	await _talha()
 	_solta_a_lebre()
+	cap.objetivo("rastro_lebre")
+	await cap.ate(func() -> bool: return Vector2(lio.global_position.x, lio.global_position.z).distance_to(CAMPO) < 17.5)
+	cap.pensar("rastro_lebre")
 	cap.objetivo("cacar")
 	tela.licao("Lança", "C agacha no capim\nbotão direito mira\nbotão esquerdo arremessa", "")
 	cap.ate(func() -> bool: return _fugas > 0 or not _cacando or _voando != null, tela.fecha_licao)
@@ -311,30 +308,65 @@ func guarda_a_caca() -> void:
 
 # ------------------------------------------------------------------ a fogueira
 
+func _poe_fogo(forca: float) -> void:
+	if not is_instance_valid(_fogo):
+		_fogo = Fogueira.new()
+		_mapa.add_child(_fogo)
+		_fogo.position = _mapa.lugares.fogueira
+	_fogo.forca = forca
+
+
+## A chegada: a trilha até a clareira do senhor, a lenha que ele deixou seca e o fogo aceso ainda de tarde.
 func fogueira(retomou: bool) -> void:
 	if retomou:
-		await _retoma("crepusculo" if cap.feito("fogo") else "entardecer", "acampamento" if cap.feito("fogo") else "divisa_1", Vector3(-1, 0, 0))
-		if not cap.feito("fogo"):
-			guarda_a_caca()
+		await _retoma("tarde", "entrada", Vector3(0.1, 0, -1))
+	var l := _mapa.lugares
+	_poe_fogo(0.0)
+	cap.objetivo("acampar")
+	_trilha_dividida(l)
+	await cap.ate(func() -> bool: return lio.global_position.distance_to(l.clareira) < 12.0)
+	cap.pensar("acampamento")
+	cap.objetivo("gravetos")
+	var monte := cap.coisa("monte_de_lenha", l.monte_de_lenha, 2.2, "abaixar", "Pegar lenha")
+	await monte.usado
+	monte.ativo = false
+	Sons.tocar("lenha", l.monte_de_lenha, -6.0, 1.0)
+	var feixe := PecasLenha.criar("gravetos")
+	_mapa.add_child(feixe)
+	feixe.global_position = l.fogueira + Vector3(0, 0.05, 0)
+	await cap.espera(0.9)
+	var acender := cap.coisa("acender_fogueira", l.fogueira + Vector3(0, 0.3, 0), 1.9, "", "Acender o fogo")
+	cap.objetivo("fogo")
+	await acender.usado
+	acender.ativo = false
+	await _acende(l.fogueira)
+
+
+## Com o fogo aceso, falta o que comer: a lança, a lebre no campo ao lado, a comida e a noite.
+func lebre_e_noite(retomou: bool) -> void:
+	if retomou:
+		await _retoma("noite" if cap.feito("comeu") else "tarde", "acampamento", Vector3(-1, 0, 0))
 	mundo.preparar("lago")
 	var l := _mapa.lugares
-	_fogo = Fogueira.new()
-	_mapa.add_child(_fogo)
-	_fogo.position = l.fogueira
-	if not cap.feito("fogo"):
-		cap.objetivo("acampar")
-		_trilha_dividida(l)
-		mundo.atmosfera.mudar("crepusculo", 70.0)
-		await cap.ate(func() -> bool: return lio.global_position.distance_to(l.clareira) < 12.0)
-		cap.pensar("acampamento")
-		await _lenha(l)
-		var acender := cap.coisa("acender_fogueira", l.fogueira + Vector3(0, 0.3, 0), 1.9, "", "Acender o fogo")
-		cap.objetivo("fogo")
-		await acender.usado
-		acender.ativo = false
-		await _acende(l.fogueira)
+	_poe_fogo(0.8)
+	if not cap.feito("comeu"):
+		if not cap.feito("cacou"):
+			cap.pensar("fome")
+			await _caca(l)
+			cap.marcar("cacou")
+		else:
+			guarda_a_caca()
+		cap.objetivo("assar")
+		mundo.atmosfera.mudar("crepusculo", 25.0)
+		var assar := cap.coisa("assar", l.fogueira + Vector3(0, 0.3, 0), 2.1, "", "Assar a lebre")
+		await assar.usado
+		assar.ativo = false
+		cap.objetivo("")
+		cena.comeca()
+		tela.escurecer(1.0, 0.7)
+		await cena.espera(0.9)
 		await _come(l)
-		cap.marcar("fogo")
+		cap.marcar("comeu")
 	await _vigilia(l)
 	await _a_luz_vem(l)
 	cap.objetivo("luz")
@@ -350,33 +382,6 @@ func _trilha_dividida(l: Dictionary) -> void:
 	await cap.ate(func() -> bool: return lio.global_position.distance_to(l.divisa_2) < 5.5 or lio.global_position.z < l.divisa_2.z - 14.0)
 	if lio.global_position.distance_to(l.divisa_2) < 8.0:
 		cap.pensar("marco_2")
-
-
-func _graveto(l: Dictionary, k: int) -> Interagivel:
-	var chao := cap.no_chao(l["lenha_%d" % k] + Vector3.UP)
-	var m := PecasLenha.criar("gravetos")
-	mundo.add_child(m)
-	m.global_transform = Transform3D(Basis(Vector3.UP, k * 1.7).scaled(Vector3.ONE * 1.15), chao)
-	var g := cap.coisa("graveto_%d" % k, chao + Vector3(0, 0.1, 0), 1.8, "abaixar", "Juntar")
-	g.usado.connect(func() -> void:
-		if g.ativo:
-			g.ativo = false
-			m.queue_free()
-			Sons.tocar("lenha", chao, -10.0, 1.2))
-	return g
-
-
-func _lenha(l: Dictionary) -> void:
-	cap.objetivo("gravetos")
-	tela.licao("Juntar galhos secos", "", "0/4")
-	var achou := [0]
-	for k in 4:
-		_graveto(l, k).usado.connect(func() -> void:
-			achou[0] += 1
-			tela.contar("%d/4" % achou[0]))
-	await cap.ate(func() -> bool: return achou[0] >= 4)
-	await cap.espera(0.8)
-	tela.fecha_licao()
 
 
 func _acende(f: Vector3) -> void:
@@ -399,9 +404,8 @@ func _acende(f: Vector3) -> void:
 	_fogo.acender(3.0)
 	await cena.espera(0.5)
 	cena.plano(f - d * 2.1 + l * 1.9 + Vector3(0, 1.05, 0), f + d * 0.55 + Vector3(0, 0.80, 0), f - d * 2.35 + l * 2.1 + Vector3(0, 1.20, 0), f + d * 0.55 + Vector3(0, 0.95, 0), 3.4, 46, 44)
-	await cena.espera(2.6)
-	tela.escurecer(1.0, 0.7)
-	await cena.espera(0.9)
+	await cena.espera(2.8)
+	cena.termina()
 
 
 ## Ele come, olha o fogo e cochila.
@@ -432,14 +436,17 @@ func _come(l: Dictionary) -> void:
 
 # ------------------------------------------------------------------ a vigília
 
-## Alguma coisa ronda a clareira. Ele ainda não sabe o que é, e não há o que bater: só o fogo as mantém longe.
+## Alguma coisa ronda a clareira. Ele ainda não sabe o que é, e não há o que bater: elas investem contra o fogo, uma de cada vez,
+## e recuam do galho aceso que ele tira dele.
 func _vigilia(l: Dictionary) -> void:
 	var f: Vector3 = l.fogueira
 	tela.escurecer(1.0, 0.0)
 	while true:
-		_fogo.forca = 0.55
+		_fogo.forca = 0.85
 		cap.combate.reviver()
 		cap.combate.travado = true
+		_ticao = Ticao.new()
+		lio.levar_na_mao(_ticao)
 		cap.volta_ao_jogo("noite", cap.no_chao(f + Vector3(-1.9, 1.0, 0.9)) + Vector3(0, 0.1, 0), Vector3(-1, 0, -0.35))
 		Sons.ate(cap.som_da_noite, -60.0, 2.5)
 		_poe_olhos(f)
@@ -449,6 +456,8 @@ func _vigilia(l: Dictionary) -> void:
 		tela.escurecer(1.0, 1.2)
 		await cap.espera(1.3)
 		_tira_olhos()
+		lio.levar_na_mao(null)
+		_ticao.queue_free()
 		if passou:
 			break
 		cap.pensar("vigilia_apagou")
@@ -459,77 +468,98 @@ func _vigilia(l: Dictionary) -> void:
 
 
 func _aguenta(l: Dictionary, f: Vector3) -> bool:
-	var tem := [0]
-	var feixes: Array[Interagivel] = []
-	for k in range(4, 10):
-		feixes.append(_feixe(l, k, tem))
-	var pe := cap.coisa("por_lenha", f + Vector3(0, 0.3, 0), 2.1, "abaixar", "Pôr lenha")
-	pe.usado.connect(func() -> void:
-		if tem[0] <= 0:
+	var monte := cap.coisa("por_lenha", l.monte_de_lenha, 2.3, "abaixar", "Jogar lenha no fogo")
+	monte.ativo = false
+	monte.usado.connect(func() -> void:
+		if not monte.ativo:
 			return
-		tem[0] -= 1
+		monte.ativo = false
 		create_tween().tween_property(_fogo, "forca", minf(1.0, _fogo.forca + LENHA), 0.6)
 		EfeitosGolpe.faiscas(mundo, f + Vector3(0, 0.4, 0), Vector3.UP, Fogueira.COR, 24, 2.4, 0.008, 70.0)
-		Sons.tocar("fogo_junta", f, -6.0, 1.0)
-		tela.contar("%d de 2 nos braços" % tem[0]))
-	tela.licao("Lenha", "o fogo é o que as mantém longe", "0 de 2 nos braços")
-	var t := 0.0
-	var escuro := 0.0
+		Sons.tocar("fogo_junta", f, -6.0, 1.0))
+	tela.licao("Galho aceso", "vá até a que se aproxima do fogo\ne encare: ela recua da chama", "")
+	var espantou := 0
+	var soltas := 0
+	var falta := 5.0
 	var disse := false
-	while t < NOITE and _fogo.forca > 0.02:
+	while espantou < INVESTIDAS and _fogo.forca > 0.02 and cap.combate.vida >= 16.0:
 		await get_tree().physics_frame
 		var dt := get_physics_process_delta_time()
-		t += dt
-		pe.ativo = tem[0] > 0
-		for i in feixes:
-			if i.ativo != (tem[0] < 2) and not i.get_meta("gasto", false):
-				i.ativo = tem[0] < 2
 		_fogo.forca = maxf(0.0, _fogo.forca - QUEIMA * dt)
-		var clareia := lerpf(3.4, 12.5, _fogo.forca)
-		_movem(f, clareia, t)
-		var longe := Vector2(lio.global_position.x - f.x, lio.global_position.z - f.z).length() - clareia
-		escuro = maxf(0.0, escuro + dt * (1.0 if longe > 0.0 else -1.6))
-		if _fogo.forca < 0.25 and not disse:
+		if _fogo.forca < 0.62 and not monte.ativo:
+			monte.ativo = true
+		if _fogo.forca < 0.30 and not disse:
 			disse = true
 			cap.pensar("vigilia_baixa")
-		elif _fogo.forca > 0.45:
+		elif _fogo.forca > 0.5:
 			disse = false
-		if escuro > 2.6:
-			escuro = 0.0
-			await _toca_nele()
-			if cap.combate.vida < 16.0:
-				_limpa_feixes(feixes, pe)
-				return false
-	_limpa_feixes(feixes, pe)
-	return _fogo.forca > 0.02
+		_ticao.forca = lerpf(_ticao.forca, 0.45, 1.0 - exp(-2.0 * dt))
+		_movem(f, lerpf(5.0, 10.5, _fogo.forca), dt)
+		falta -= dt
+		var vindo := _olhos.filter(func(n: Node3D) -> bool: return n.get_meta("vem"))
+		if (falta <= 0.0 or vindo.is_empty() and falta < 2.5) and vindo.size() < (1 if soltas < 4 else 2) and soltas < INVESTIDAS + 6:
+			falta = lerpf(8.0, 4.5, minf(1.0, soltas / 8.0))
+			soltas += 1
+			_investe(f)
+		for n: Node3D in vindo:
+			match _enfrenta(n, f, dt):
+				"recuou":
+					espantou += 1
+					soltas = mini(soltas, INVESTIDAS)
+					if espantou == 1:
+						tela.fecha_licao()
+				"chegou":
+					create_tween().tween_property(_fogo, "forca", maxf(0.0, _fogo.forca - ABAFA), 0.4)
+					Sons.tocar("fervura", f, -2.0, 0.7)
+					EfeitosGolpe.poeira(mundo, f + Vector3(0, 0.3, 0), 0.5, 16, 1.4)
+					lio.camera.tremer(0.010)
+				"tocou":
+					await _toca_nele(n)
+	tela.fecha_licao()
+	monte.ativo = false
+	cap._coisas.erase("por_lenha")
+	monte.queue_free()
+	return espantou >= INVESTIDAS
 
 
-func _feixe(l: Dictionary, k: int, tem: Array) -> Interagivel:
-	var chao := cap.no_chao(l["lenha_%d" % k] + Vector3.UP)
-	var m := PecasLenha.criar("gravetos")
-	mundo.add_child(m)
-	m.global_transform = Transform3D(Basis(Vector3.UP, k * 1.7).scaled(Vector3.ONE * 1.25), chao)
-	var g := cap.coisa("feixe_%d" % k, chao + Vector3(0, 0.1, 0), 1.8, "abaixar", "Juntar")
-	g.set_meta("malha", m)
-	g.usado.connect(func() -> void:
-		if not g.ativo or tem[0] >= 2:
-			return
-		g.ativo = false
-		g.set_meta("gasto", true)
-		m.visible = false
-		tem[0] += 1
-		Sons.tocar("lenha", chao, -10.0, 1.1)
-		tela.contar("%d de 2 nos braços" % tem[0]))
-	return g
+## Uma delas deixa a ronda e vem: a que estiver mais longe das costas dele, para ele ter tempo de virar.
+func _investe(f: Vector3) -> void:
+	var livres := _olhos.filter(func(n: Node3D) -> bool: return not n.get_meta("vem") and n.get_meta("calma") <= 0.0)
+	if livres.is_empty():
+		return
+	var n: Node3D = livres.pick_random()
+	n.set_meta("vem", true)
+	n.set_meta("medo", 0.0)
+	Sons.tocar("sombra_estoura", n.position, -4.0, 0.55)
 
 
-func _limpa_feixes(feixes: Array[Interagivel], pe: Interagivel) -> void:
-	for i in feixes:
-		(i.get_meta("malha") as Node3D).queue_free()
-	for i: Interagivel in feixes + [pe]:
-		i.ativo = false
-		cap._coisas.erase(cap._coisas.find_key(i))
-		i.queue_free()
+## O que acontece entre ela e ele neste quadro: "recuou" do galho aceso, "chegou" ao fogo, "tocou" nele ou nada.
+func _enfrenta(n: Node3D, f: Vector3, dt: float) -> String:
+	var v := (n.position - lio.global_position) * Vector3(1, 0, 1)
+	var de_frente := v.normalized().dot(Vector3(sin(lio.rumo), 0, cos(lio.rumo)))
+	var medo: float = n.get_meta("medo")
+	if v.length() < ALCANCE_DO_FOGO and de_frente > 0.35:
+		medo += dt * lerpf(1.0, 2.4, 1.0 - v.length() / ALCANCE_DO_FOGO)
+		_ticao.forca = 1.0
+	n.set_meta("medo", medo)
+	if medo > 0.55:
+		_recua(n, 0.35)
+		EfeitosGolpe.faiscas(mundo, _ticao.ponta(), v.normalized() + Vector3.UP * 0.4, Fogueira.COR, 22, 3.6, 0.009, 34.0)
+		Sons.tocar("criatura_grito", n.position, -9.0, 1.35)
+		return "recuou"
+	if v.length() < 1.25:
+		_recua(n, 0.5)
+		return "tocou"
+	if Vector2(n.position.x - f.x, n.position.z - f.z).length() < 1.5:
+		_recua(n, 0.5)
+		return "chegou"
+	return ""
+
+
+func _recua(n: Node3D, calma: float) -> void:
+	n.set_meta("vem", false)
+	n.set_meta("foge", true)
+	n.set_meta("calma", 4.0 + 6.0 * calma)
 
 
 ## Pares de olhos roxos no escuro, na altura de gente.
@@ -554,8 +584,14 @@ func _poe_olhos(f: Vector3) -> void:
 			m.position.x = lado
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			n.add_child(m)
-		n.set_meta("a", TAU * k / OLHOS + 0.4)
+		n.set_meta("a", lerpf(ARCO.x, ARCO.y, (k + 0.5) / OLHOS))
+		n.set_meta("lado", 1.0 if k % 2 else -1.0)
 		n.set_meta("d", 19.0)
+		n.set_meta("vem", false)
+		n.set_meta("foge", false)
+		n.set_meta("calma", 0.0)
+		n.set_meta("medo", 0.0)
+		n.add_child(_vulto())
 		n.position = f + Vector3(0, -9, 0)
 		_olhos.append(n)
 
@@ -566,13 +602,32 @@ func _tira_olhos() -> void:
 	_olhos.clear()
 
 
-## Rodeiam a beira da luz, devagar; quando o fogo baixa, chegam mais perto. Somem quando ninguém está olhando para o lugar certo.
-func _movem(f: Vector3, clareia: float, t: float) -> void:
-	var dt := get_physics_process_delta_time()
+## O corpo que só se adivinha quando uma delas entra na luz: fumaça preta em volta dos olhos, até o chão.
+func _vulto() -> GPUParticles3D:
+	var p := Efeitos.particulas(Vector3(0, -0.60, 0), 34, 1.6, Vector2(0.50, 0.62), Color(0.015, 0.008, 0.025, 0.55), Color(0.03, 0.01, 0.05, 0.0), 0.22, 0.30, 1.0, Vector3(0.0, -0.25, 0.0))
+	((p.draw_pass_1 as QuadMesh).material as StandardMaterial3D).blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+	p.local_coords = false
+	var m := p.process_material as ParticleProcessMaterial      # um vulto em pé, não uma bola
+	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	m.emission_box_extents = Vector3(0.20, 0.72, 0.16)
+	return p
+
+
+## Rodeiam a beira da luz, devagar; quando o fogo baixa, chegam mais perto. A que investe vai direto ao fogo; a que recua some no escuro.
+func _movem(f: Vector3, clareia: float, dt: float) -> void:
+	var t := Time.get_ticks_msec() * 0.001
 	for k in _olhos.size():
 		var n := _olhos[k]
-		var a: float = n.get_meta("a") + dt * (0.05 + 0.03 * (k % 3)) * (1.0 if k % 2 else -1.0)
-		var d := move_toward(n.get_meta("d"), clareia + 2.2 + 1.3 * (k % 3), dt * 2.4)
+		var vem: bool = n.get_meta("vem")
+		var foge: bool = n.get_meta("foge")
+		n.set_meta("calma", maxf(0.0, n.get_meta("calma") - dt))
+		var a: float = n.get_meta("a") + (0.0 if vem or foge else dt * (0.05 + 0.03 * (k % 3)) * n.get_meta("lado"))
+		if a < ARCO.x or a > ARCO.y:
+			n.set_meta("lado", 1.0 if a < ARCO.x else -1.0)
+		var ronda := clareia + 2.0 + 1.2 * (k % 3)
+		var d := move_toward(n.get_meta("d"), 0.0 if vem else 21.0 if foge else ronda, dt * (1.55 if vem else 9.0 if foge else 2.4))
+		if foge and n.get_meta("calma") <= 0.0:
+			n.set_meta("foge", false)
 		n.set_meta("a", a)
 		n.set_meta("d", d)
 		var o := f + Vector3(cos(a), 0, sin(a)) * d
@@ -580,21 +635,14 @@ func _movem(f: Vector3, clareia: float, t: float) -> void:
 			n.set_meta("chao", cap.no_chao(o + Vector3.UP * 2.0).y)
 		n.position = Vector3(o.x, n.get_meta("chao", o.y) + 1.45 + 0.12 * (k % 4) + 0.05 * sin(t * 1.3 + k), o.z)
 		n.look_at(lio.global_position + Vector3(0, 1.4, 0))
-		n.scale.y = 0.06 if fmod(t + k * 1.7, 4.3 + 0.6 * k) < 0.14 else 1.0
-		n.visible = t > 5.0 + 5.0 * k
-	if int(t / 9.0) != int((t - dt) / 9.0) and t > 6.0:
-		var quem: Node3D = _olhos[int(t / 9.0) % _olhos.size()]
-		Sons.tocar("sombra_estoura", quem.position, -12.0, 0.5)
+		n.scale.y = 0.06 if not vem and fmod(t + k * 1.7, 4.3 + 0.6 * k) < 0.14 else 1.0
+		n.visible = d < 20.0
 
 
 ## No escuro, a mais próxima passa por ele: frio, um empurrão e nada mais.
-func _toca_nele() -> void:
-	var perto: Node3D = _olhos[0]
-	for n in _olhos:
-		if n.position.distance_to(lio.global_position) < perto.position.distance_to(lio.global_position):
-			perto = n
-	cap.combate.apanhar(14, perto.position)
-	Sons.tocar("criatura_grito", perto.position, -6.0, 0.7)
+func _toca_nele(quem: Node3D) -> void:
+	cap.combate.apanhar(14, quem.position)
+	Sons.tocar("criatura_grito", quem.position, -6.0, 0.7)
 	cap.pensar("vigilia_tocou")
 	await cap.espera(0.6)
 

@@ -1,5 +1,5 @@
 ## Casa do velho por dentro. A malha e a luz rebatida vêm de blender/casa/velho.py; as paredes de fora, de arredores.
-## Sala centrada na origem, porta em z = +2,14. `acender` faz a casa existir; apagada, ela é só um cômodo morto.
+## Sala do fogo centrada na origem, porta em z = +2,14; para +x vem o lado dos escritos, sem parede no meio. `acender` faz a casa existir; apagada, ela é só um cômodo morto.
 class_name CasaVelho
 extends Node3D
 
@@ -7,6 +7,7 @@ const PASTA := "res://assets/environments/velho/"
 const COR_FOGO := Color(1.0, 0.60, 0.31)
 const COR_VELA := Color(1.0, 0.62, 0.32)
 const MEIA := Vector2(2.44, 2.14)
+const FIM := 6.30                    ## a parede da direita
 const SOMBRA_LEVE := preload("res://scripts/systems/sombra_leve.gd")
 
 var forca := 0.0                    ## 0 = apagada, 1 = fogo e velas acesos
@@ -34,7 +35,7 @@ func _ready() -> void:
 		if MateriaisCenario.leve:
 			m.mesh = Leveza.simplificar(m.mesh, 0.05 if m.name == "velho_paredes" else 0.012)
 		m.layers = Mundo.CAMADA_CASA
-		m.visibility_range_end = 26.0 if m.name == "velho_paredes" else 14.0
+		m.visibility_range_end = 30.0 if m.name == "velho_paredes" else 26.0
 		if m.name == "velho_escaneados":
 			senhor = Senhor.sentar_em(self, m)
 			if senhor.has_meta("cadeira"):
@@ -55,7 +56,7 @@ func _p(a: Array) -> Vector3:
 ## Verdadeiro se o ponto (do mundo) está dentro da sala.
 func contem(p: Vector3) -> bool:
 	var q := to_local(p)
-	return absf(q.x) < MEIA.x + 0.2 and absf(q.z) < MEIA.y + 0.3 and q.y > -0.5 and q.y < 4.0
+	return q.x > -MEIA.x - 0.2 and q.x < FIM + 0.2 and absf(q.z) < MEIA.y + 0.3 and q.y > -0.5 and q.y < 4.0
 
 
 func acender(sim: bool, s := 0.0) -> void:
@@ -102,8 +103,9 @@ func _montar_luzes() -> void:
 	_fogo.distance_fade_shadow = 22.0
 	# o que o Lio receberia das paredes e das velas
 	_omni(Vector3(0.2, 1.9, 0.2), Color(1.0, 0.62, 0.36), 1.7, 5.5, 0.8).light_specular = 0.2
+	_omni(Vector3(4.35, 1.9, -0.1), Color(1.0, 0.62, 0.36), 1.5, 5.0, 0.8).light_specular = 0.2
 	# claridade que escapa pela porta e pela janela
-	for a: Array in [[Vector3(-0.05, 1.5, 1.9), 1.5, 5.0], [Vector3(1.55, 1.3, 2.0), 0.9, 3.4]]:
+	for a: Array in [[Vector3(-0.05, 1.5, 1.9), 1.5, 5.0], [Vector3(1.55, 1.3, 2.0), 0.9, 3.4], [Vector3(4.45, 1.3, 2.0), 0.7, 3.4]]:
 		var l := _omni(a[0], COR_FOGO, a[1], a[2], 1.0)
 		l.light_cull_mask = 0xFFFFF & ~Mundo.CAMADA_CASA
 		l.light_volumetric_fog_energy = 0.8
@@ -181,7 +183,7 @@ func _process(dt: float) -> void:
 ## Caixas pelos limites (x0, x1, y0, y1, z0, z1); as paredes são as de arredores.
 func _colisoes() -> void:
 	for c: Array in [
-			[-2.6, 2.6, -0.4, 0.0, -2.4, 2.7],
+			[-2.6, 6.5, -0.4, 0.0, -2.4, 2.7],
 			[-2.5, -1.40, 0, 1.4, -1.40, 0.30],              # lareira e pedra do fogo
 			[-2.1, -1.35, 0, 2.2, -2.2, -1.60],              # relógio
 			[-1.13, 0.30, 0, 2.1, -2.2, -1.50],              # estante
@@ -189,7 +191,12 @@ func _colisoes() -> void:
 			[-1.25, -0.40, 0, 1.1, -1.55, -0.70],            # cadeira de balanço
 			[-1.24, -0.80, 0, 0.46, 0.30, 0.74],             # banquinho
 			[-0.42, 0.26, 0, 0.60, -0.62, 0.06],             # mesinha
-			[1.62, 2.44, 0, 0.85, -0.70, 0.50],              # mesa
+			[5.44, 6.30, 0, 0.85, -0.70, 0.50],              # mesa do mapa
+			[2.80, 4.10, 0, 0.85, 1.22, 2.10],               # mesa de escrever
+			[3.35, 3.75, 0, 0.46, 0.68, 1.08],               # o banquinho dela
+			[2.72, 3.98, 0, 2.1, -2.2, -1.50],               # estantes dos escritos
+			[4.12, 5.38, 0, 2.1, -2.2, -1.50],
+			[5.42, 6.10, 0, 0.7, -1.90, -1.20],              # caixote dos rolos
 			[1.25, 2.05, 0, 1.0, 0.90, 1.95],                # roca
 			[-2.44, -1.40, 0, 0.6, 1.40, 2.14]]:             # lenha
 		var b := StaticBody3D.new()

@@ -1,6 +1,6 @@
 ## Cena 3: ele corta raízes, mexe o caldeirão, prova, faz careta e come sozinho, com um segundo lugar posto para ninguém.
 ## Começa e termina com a tela escura e a câmera das cenas; o jogo segue para a noite livre em casa (inverno.gd, descanso).
-## Os lugares das peças saem das mãos do Lio nos gestos: `SONDA=cortar,mexer,comer godot --headless --path lio -- --cena=comida`.
+## Os lugares das peças saem das mãos do Lio nos gestos: `SONDA=cortar_raiz,mexer_colher,comer_colher godot --headless --path lio -- --cena=comida`.
 ## O Lio vai mudar: com o modelo novo, medir de novo com a SONDA, acertar as constantes abaixo e a pega da faca, e rever as câmeras com CAMERAS (testes/filma_cena.gd).
 class_name CenaComida
 extends RefCounted
@@ -12,6 +12,13 @@ const CALDEIRAO := Vector3(-2.30, 0.48, -1.75)             ## fundo do caldeirã
 const TABUA := Vector3(-2.35, 0.762, 0.470)                ## em cima da mesa; a faca desce perto da origem das raízes
 const TIGELA := Vector3(-2.37, 0.762, 0.51)                ## a dele, onde a colher desce
 const TIGELA_DELA := Vector3(-2.36, 0.762, 1.02)           ## em cima do pano; a mão esquerda para a um palmo dela
+
+
+## A colher presa entre o polegar e o indicador, no lugar que blender/cozinha/mesa.py calcula para os gestos dela.
+static func colher() -> Node3D:
+	var c := PecasLenha.criar("colher")
+	c.transform = Transform3D(Basis(Quaternion(-0.4264, -0.4423, -0.6381, 0.4641)), Vector3(-0.0165, 0.0450, -0.0065))
+	return c
 
 
 static func tocar(cap: Capitulo1) -> void:
@@ -52,8 +59,8 @@ static func tocar(cap: Capitulo1) -> void:
 	cena.plano(Vector3(-2.60, 1.06, -0.02), Vector3(-2.34, 0.82, 0.47), Vector3(-2.60, 1.01, 0.04), Vector3(-2.34, 0.82, 0.48), 4.4, 38, 35)
 	tela.escurecer(0.0, 0.9)
 	await cena.espera(0.25)
-	lio.animador.tocar("cortar")
-	await cena.espera(lio.animador.duracao("cortar") - 0.55)      # as mãos ainda na tábua quando a tela escurece
+	lio.animador.tocar("cortar_raiz")
+	await cena.espera(lio.animador.duracao("cortar_raiz") - 0.55)      # as mãos ainda na tábua quando a tela escurece
 	tela.escurecer(1.0, 0.4)
 	await cena.espera(0.5)
 
@@ -64,10 +71,9 @@ static func tocar(cap: Capitulo1) -> void:
 	caldeirao.add_child(Efeitos.vapor(Vector3(0, 0.16, 0), 0.44, 0.62, 0.42))
 	caldeirao.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF    # o fogo fica bem embaixo dele: a sombra apagava o rosto do Lio
 	mundo.casa.forca_fogo = 0.55              # de tão perto, o fogo alto estoura a testa dele
-	var colher := PecasLenha.criar("colher")
-	lio.na_mao(colher)
+	lio.na_mao(colher())
 	lio.teleportar(DIANTE_DO_CALDEIRAO, RUMO)
-	lio.animador.tocar("mexer")
+	lio.animador.tocar("mexer_colher")
 	foco.dof_blur_far_distance = 1.1
 	foco.dof_blur_far_transition = 1.4
 	foco.dof_blur_near_enabled = true         # a pedra da boca da lareira, quase na lente
@@ -76,7 +82,7 @@ static func tocar(cap: Capitulo1) -> void:
 	cena.plano(Vector3(-2.25, 0.88, -0.85), Vector3(-2.11, 0.91, -1.73), Vector3(-2.21, 0.81, -0.93), Vector3(-2.07, 1.00, -1.73), 7.4, 48, 46)
 	await cena.espera(0.3)
 	tela.escurecer(0.0, 0.4)
-	await cena.espera(lio.animador.duracao("mexer") - 0.95)
+	await cena.espera(lio.animador.duracao("mexer_colher") - 0.95)
 	tela.escurecer(1.0, 0.4)
 	await cena.espera(0.45)
 
@@ -94,8 +100,8 @@ static func tocar(cap: Capitulo1) -> void:
 	await cena.espera(3.0)
 
 	# 4. Perto da mesa: a primeira colherada.
-	lio.animador.tocar("comer")
-	var come := lio.animador.duracao("comer")
+	lio.animador.tocar("comer_colher")
+	var come := lio.animador.duracao("comer_colher")
 	await cena.espera(1.6)
 	cena.cam.attributes = foco
 	foco.dof_blur_far_distance = 1.5

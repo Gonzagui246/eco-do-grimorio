@@ -57,6 +57,7 @@ MATERIAIS = {
     "casca": ("pine_bark", "1k", (0.60, 0.52, 0.46), 1.0, 0.0),
     "papel": ("*papel", "1k", (1.0, 1.0, 1.0), 1.0, 0.0),
     "mapa": ("*mapa", "1k", (1.0, 1.0, 1.0), 1.0, 0.0),
+    "escritos": ("*escritos", "1k", (1.0, 1.0, 1.0), 1.0, 0.0),
     "cera": ("*cera", "1k", (0.93, 0.86, 0.70), 0.5, 0.0),
     "folha": ("forest_leaves_03", "1k", (0.62, 0.50, 0.38), 1.0, 0.0),
     "laje": ("rock_pitted_mossy", "1k", (0.34, 0.40, 0.42), 1.0, 0.0),
@@ -221,6 +222,66 @@ def _papel(tam=1024, mapa=False):
     return im
 
 
+def _escritos(tam=2048):
+    """Quatro folhas do senhor num quadro só: a letra corrida, o carvalho rabiscado, o vale com as sete marcas e a conta dos invernos."""
+    from PIL import ImageDraw
+    im = Image.new("RGB", (tam, tam))
+    m = tam // 2
+    folha = _papel(m)
+    for i in range(2):
+        for j in range(2):
+            im.paste(folha.transpose(Image.ROTATE_180) if (i + j) % 2 else folha, (i * m, j * m))
+    d, r = ImageDraw.Draw(im), np.random.default_rng(11)
+    t, forte = (46, 31, 22), (92, 26, 18)
+
+    def linha_escrita(x0, x1, y, h=15, w=3):
+        x = x0
+        while x < x1:
+            n = r.integers(3, 9)                          # uma palavra
+            pts = []
+            for k in range(n * 5):
+                a = k * 1.35
+                pts.append((x + k * 2.6 + 3.4 * np.cos(a), y - h * (.38 + .36 * np.sin(a)) * (1.7 if r.random() < .10 else 1) + r.uniform(-1, 1)))
+            d.line(pts, fill=t, width=w, joint="curve")
+            x = pts[-1][0] + r.uniform(12, 22)
+
+    for k in range(24):                                   # 1: de cima a baixo, com um trecho riscado
+        linha_escrita(80 + 4 * np.sin(k), m - r.uniform(110, 260), 105 + k * 36)
+    for k in range(5):
+        d.line([(120, 520 + 9 * k), (m - 260, 512 + 9 * k + r.uniform(-6, 6))], fill=t, width=5)
+    X, Y = m + m // 2, m - 170                            # 2: o carvalho e o oco, repassado muitas vezes
+    for s in (-1, 1):
+        for q in range(4):
+            d.line([(X + s * (70 + 6 * q), Y), (X + s * (48 + 3 * q), Y - 250), (X + s * (66 + 3 * q), Y - 400)], fill=t, width=4)
+    for k in range(26):
+        a = np.pi * (1.02 + .96 * k / 25)
+        c = r.uniform(230, 330)
+        x1, y1 = X + np.cos(a) * c, Y - 390 + np.sin(a) * c * .95
+        d.line([(X + np.cos(a) * 40, Y - 390), (X + np.cos(a) * c * .55 + r.uniform(-24, 24), Y - 390 + np.sin(a) * c * .5), (x1, y1)], fill=t, width=3)
+        for _ in range(4):
+            u, v = x1 + r.uniform(-40, 40), y1 + r.uniform(-34, 34)
+            d.arc([u - 20, v - 16, u + 20, v + 16], r.uniform(0, 180), r.uniform(200, 360), fill=t, width=2)
+    for q in range(16):
+        e = 1 + .03 * q
+        d.ellipse([X - 34 * e, Y - 200 - 52 * e, X + 34 * e, Y - 200 + 52 * e], outline=t, width=3)
+    d.ellipse([X - 74, Y - 292, X + 74, Y - 108], outline=forte, width=6)
+    linha_escrita(m + 110, m + 520, m - 90)
+    c = [(m // 2 + 330 * np.cos(a), m + m // 2 + 300 * np.sin(a)) for a in np.linspace(-2.6, 2.9, 7)]      # 3: sete marcas e um risco entre elas
+    d.line(c, fill=t, width=4)
+    for k, (x, y) in enumerate(c):
+        d.ellipse([x - 26, y - 26, x + 26, y + 26], outline=forte if k in (0, 6) else t, width=6)
+        d.line([(x - 9, y - 9), (x + 9, y + 9)], fill=t, width=4)
+        linha_escrita(x - 40, x + 60, y + 62, 13)
+    for q in range(5):
+        d.arc([m // 2 - 90 - 7 * q, m + m // 2 - 90 - 7 * q, m // 2 + 90 + 7 * q, m + m // 2 + 90 + 7 * q], 20 * q, 330 + 5 * q, fill=t, width=3)
+    for k in range(35):                                   # 4: trinta e cinco invernos, de cinco em cinco
+        x, y = m + 120 + (k // 5 % 4) * 205 + (k % 5) * 32, m + 150 + (k // 20) * 230
+        d.line([(x, y), (x + r.uniform(-6, 6), y + 130)] if k % 5 < 4 else [(x - 140, y + 110), (x + 8, y + 20)], fill=t, width=7)
+    for k in range(9):
+        linha_escrita(m + 100, tam - r.uniform(130, 330), m + 640 + k * 38)
+    return im
+
+
 def caminho(mat, qual):
     """Arquivo da textura (cor, normal, orm) ou None."""
     tex, res = MATERIAIS[mat][:2]
@@ -236,7 +297,7 @@ def caminho(mat, qual):
                 if os.path.exists(os.path.join(jogo, "alfa.png")):
                     shutil.copyfile(os.path.join(jogo, "alfa.png"), a[:-4] + "_alfa.png")
             else:
-                _papel(mapa=tex == "*mapa").save(a, quality=88)
+                (_escritos() if tex == "*escritos" else _papel(mapa=tex == "*mapa")).save(a, quality=88)
         return a
     return os.path.join(FONTES, "texturas", tex + "_" + res, qual + ".jpg")
 

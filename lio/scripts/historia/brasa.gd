@@ -1,6 +1,6 @@
 ## A brasa que passa de casa em casa: um carvão vivo num caco de telha, na mão esquerda do Lio.
 ## Com ela o cajado fica nas costas e ele luta com a outra mão. Puxar o cajado pousa a brasa no chão, e ali ela se conserva.
-## Rajadas de vento e sombras por perto a apagam; apagada, ela volta a acender na fonte mais próxima.
+## Só o vento a apaga; apagada, ela volta a acender na fonte mais próxima. Na luta ela não se perde: vencida a última, volta acesa para a mão dele.
 class_name BrasaNaMao
 extends Node3D
 
@@ -11,8 +11,7 @@ const CALMA := Vector2(11.0, 16.0)      ## segundos entre as rajadas
 const AVISO := 1.3
 const RAJADA := 2.2
 const PERDE := {"abrigado": 0.08, "andando": 0.27, "correndo": 0.50}     ## por segundo de rajada
-const POR_GOLPE := 0.20
-const POR_SOMBRA := 0.045               ## por segundo, com uma sombra a três metros
+const LONGE := 14.0                     ## pousada e deixada para trás desta distância, ela também volta
 const REFAZ := 0.022
 const COR := Color(1.0, 0.42, 0.13)
 
@@ -26,6 +25,8 @@ var com_vento := true
 var vento := 0.0                        ## 0 calma, 1 rajada cheia; o aviso fica no meio
 var fontes: Array[Interagivel] = []
 var _falta := 14.0
+var _lutava := false
+var _pega := false                      ## ele já a pegou uma vez
 var _forca := 0.0
 var _t := 0.0
 var _e: Skeleton3D
@@ -95,9 +96,6 @@ func montar(c: Capitulo1, pai: Node3D, onde: Vector3) -> void:
 	no_chao.usado.connect(func() -> void:
 		if no_chao.ativo:
 			pegar())
-	cap.combate.apanhou.connect(func(_d: int) -> void:
-		if na_mao:
-			perder(POR_GOLPE))
 
 
 ## Um fogo onde a brasa se refaz. `coisa` só aparece com ela apagada na mão.
@@ -124,6 +122,7 @@ func fonte_perto() -> Vector3:
 
 func pegar(gesto := true) -> void:
 	na_mao = true
+	_pega = true
 	no_chao.ativo = false
 	if gesto:
 		cap.lio.cajado_costas.levar(true)
@@ -191,10 +190,13 @@ func _process(dt: float) -> void:
 			var f := Vector3(sin(cap.lio.rumo), 0, cos(cap.lio.rumo))
 			global_position = (_e.global_transform * _e.get_bone_global_pose(_osso)).origin + f * 0.10 + Vector3.UP * 0.07
 			global_rotation = Vector3(0, cap.lio.rumo, 0)
-	if na_mao and acesa and cap.lio.controlavel and cap.batalha:
-		for m in cap.batalha.vivos:
-			if is_instance_valid(m) and m.global_position.distance_to(cap.lio.global_position) < 3.0:
-				perder(POR_SOMBRA * dt)
+	if cap.batalha:
+		_lutava = na_mao or _pega or _lutava
+	elif _pega and cap.lio.controlavel and not cap.cena.ativa and (_lutava or not na_mao and global_position.distance_to(cap.lio.global_position) > LONGE):
+		_lutava = false
+		acender()
+		if not na_mao:
+			pegar()
 	for f in fontes:
 		f.ativo = na_mao and not acesa and cap.batalha == null
 	_pinta(dt)

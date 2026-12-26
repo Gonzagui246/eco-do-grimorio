@@ -6,8 +6,8 @@ const PORTA := Vector3(4.95, 0, -58.0)          ## vão da porta do senhor
 const BANCO := Vector3(-1.80, 0.03, 0.78)       ## em casa, junto da mesa
 ## As folhas na sala do senhor (medidas dela): onde estão, como estão deitadas, o desenho que se vê de longe, o gesto para pegar e o rótulo.
 const FOLHAS := {
-	"nomes": [Vector3(2.338, 1.47, -0.62), Vector3(0, 0, 0), "nomes", "alcancar", "Ler o papel na parede"],
-	"curral": [Vector3(1.90, 0.808, 0.36), Vector3(0, -1.75, 0), "diario_1", "alcancar", "Ler o papel na mesa"],
+	"nomes": [Vector3(6.198, 1.47, -0.62), Vector3(0, 0, 0), "nomes", "alcancar", "Ler o papel na parede"],
+	"curral": [Vector3(3.36, 0.880, 1.46), Vector3(0, 0.12, 0), "diario_1", "alcancar", "Ler o papel na mesa"],
 	"criaturas": [Vector3(-0.83, 0.47, -1.08), Vector3(0, 3.6, 0), "criaturas", "abaixar", "Ler o papel na cadeira"],
 	"carta": [Vector3(-1.70, 0.86, -1.655), Vector3(0, 0, 0), "diario_4", "alcancar", "Abrir o relógio"]}
 ## O que está no buraco: onde, o rótulo, o nome na tela e, visto de perto, a distância e a posição (em graus).
@@ -134,12 +134,37 @@ func fecha_porta() -> StaticBody3D:
 	return fecho
 
 
+## A casa morreu enquanto ele olhava. Ele se levanta, chama e toca a cadeira, que ainda balança.
+func _procura_o_senhor() -> void:
+	cena.comeca()
+	tela.escurecer(1.0, 0.0)
+	mundo.atmosfera.mudar("noite")
+	var perto := sala.to_global(Vector3(-0.42, 0.02, -0.34))
+	var cadeira := sala.to_global(Senhor.LUGAR)
+	lio.teleportar(sala.to_global(Vector3(-0.72, 0.02, 0.42)), PI)
+	lio.caminho = [perto]
+	cena.plano(sala.to_global(Vector3(2.30, 1.55, 1.25)), sala.to_global(Vector3(-0.65, 1.12, -0.35)), sala.to_global(Vector3(1.95, 1.50, 0.95)), sala.to_global(Vector3(-0.70, 1.05, -0.50)), 7.0, 48, 43)
+	tela.escurecer(0.0, 0.8)
+	await cena.espera(0.7)
+	await cena.fala(cap.textos.pensamentos.senhor_vazio[0], 0.5)
+	lio.virar_para(cadeira)
+	lio.animador.tocar("alcancar")
+	await cena.espera(0.5)
+	cena.plano(sala.to_global(Vector3(-1.62, 1.52, 0.38)), sala.to_global(Vector3(-0.60, 1.02, -0.65)), sala.to_global(Vector3(-1.52, 1.46, 0.26)), sala.to_global(Vector3(-0.66, 0.98, -0.72)), 9.0, 58, 52)
+	await cena.fala(cap.textos.pensamentos.senhor_vazio[1], 0.5)
+	await cena.fala(cap.textos.pensamentos.senhor_vazio[2], 0.7)
+	lio.caminho.clear()
+	cena.termina()
+	cap.volta_ao_jogo("noite", sala.to_global(Vector3(-0.10, 0.02, 0.10)), Vector3(1, 0, -0.2))
+	cap.pensar("senhor_vazio_depois")
+
+
 func casa_vazia() -> void:
 	mundo.arredores.acender_velho(false)
 	mundo.arredores.acender_lampiao(false)
 	mundo.arredores.limite_z = -INF
 	mundo.casa.porta(3.0)
-	sala.senhor.some(3.4)                      # a cadeira ainda balança, e a sopa dele ainda fumega
+	sala.senhor.some(6.0)                      # a cadeira ainda balança, e a sopa dele ainda fumega
 	sala.senhor.fumega(true)
 	var fecho := fecha_porta()                 # até saber quem morava ali, ele não sai
 	var papeis := {}
@@ -147,8 +172,7 @@ func casa_vazia() -> void:
 		papeis[n] = _papel(n)
 	_acende_vela()
 	Sons.ate(cap.som_da_noite, -34.0, 1.0)
-	cap.volta_ao_jogo("noite", sala.to_global(Vector3(-0.45, 0.02, 0.95)), Vector3(0.5, 0, -1))
-	cap.pensar("senhor_vazio")
+	await _procura_o_senhor()
 	cap.objetivo("quem_morava")
 	var lidas := [0]
 	for n: String in ["nomes", "curral", "criaturas"]:
@@ -223,8 +247,13 @@ func volta() -> void:
 	cap.volta_ao_jogo("amanhecer", a.curva[i] + Vector3(0, 0.05, 0), (a.curva[i - 3] - a.curva[i]) * Vector3(1, 0, 1))
 	Sons.ate(cap.som_da_noite, -40.0, 3.0)
 	cap.objetivo("para_casa")
+	cap.pegadas()
+	cap.poe_o_cachimbo()
 	await cap.espera(1.4)
 	cap.pensar("amanhece")
+	await cap.ate(func() -> bool: return lio.global_position.z > -17.2)
+	Sons.tocar("estranho", lio.global_position + Vector3(0, 0, 8), -8.0)
+	cap.pensar("rastro")
 	await cap.ate(func() -> bool: return lio.global_position.z > -10.2)
 	cap.pensar("porta_aberta")
 	cap.objetivo("machado")
@@ -376,7 +405,7 @@ func _na_mesa() -> void:
 	await cena.fala(cap.textos.pensamentos.capa_grossa[0], 0.5)
 	await Folha.abrir(cap, "mapa").fechou
 	# a vela se apaga sozinha e o dia entra pela porta
-	mundo.atmosfera.mudar("entardecer", 7.0)
+	mundo.atmosfera.mudar("tarde", 7.0)
 	create_tween().tween_property(self, "_apaga", 0.0, 0.9)
 	cena.plano(Vector3(-2.78, 1.42, 1.52), Vector3(0.9, 1.05, -2.6), Vector3(-2.70, 1.46, 1.36), Vector3(1.0, 1.10, -2.8), 13.0, 50, 44)
 	await cena.espera(2.0)
@@ -398,7 +427,17 @@ func _na_mesa() -> void:
 # ------------------------------------------------------------------ a partida
 
 ## Ele apaga o fogo, sai e vai fechar a casa; a mão para no meio.
-func _despedida() -> void:
+func despedida(retomou: bool) -> void:
+	mundo.arredores.limite_z = -26.3
+	mundo.casa.esconderijo(false)
+	mundo.casa.porta(54.0)
+	mundo.arredores.acender_velho(false)
+	mundo.arredores.acender_lampiao(false)
+	mundo.casa.forca_fogo = 0.22
+	lio.cajado_visivel(true)
+	cap.volta_ao_jogo("tarde", Vector3(-0.9, 0.02, 0.2), Vector3(-1, 0, -0.8))
+	if not retomou:
+		cap.pensar("vou_eu")
 	var casa := mundo.casa
 	cap.objetivo("despedida")
 	cap._coisas.lareira.ativo = false
@@ -430,14 +469,13 @@ func _despedida() -> void:
 
 func partida(retomou: bool) -> void:
 	mundo.arredores.limite_z = -26.3
-	mundo.casa.porta(54.0)
 	if retomou:
 		lio.cajado_visivel(true)
-		mundo.casa.forca_fogo = 0.5
-		mundo.casa.forca_velas = 1.0
-		cap.volta_ao_jogo("entardecer", Vector3(-1.2, 0.1, -8.4), Vector3(1, 0, 0.6))
+		cap.volta_ao_jogo("tarde", Vector3(-1.2, 0.1, -9.4), Vector3(1, 0, -0.6))
+	mundo.casa.porta(15.0)
+	mundo.casa.forca_fogo = 0.0
+	mundo.casa.forca_velas = 0.0
 	mundo.preparar("mata")
-	await _despedida()
 	cap.objetivo("partir")
 	var portao := cap.coisa("portao", mundo.arredores.lugares.portao + Vector3(0, 1.1, 0), 2.3, "", "Partir")
 	await portao.usado
@@ -450,7 +488,7 @@ func partida(retomou: bool) -> void:
 	await cap.espera(1.0)
 	while not mundo.pronto("mata"):
 		await get_tree().process_frame
-	var j := cap.cacada.entrar("entardecer")
+	var j := cap.cacada.entrar("tarde")
 	await get_tree().physics_frame
 	lio.teleportar(j.lugares.entrada + Vector3(0, 0.1, 0), atan2(j.curva[6].x - j.curva[0].x, j.curva[6].z - j.curva[0].z))
 	await cap.espera(4.6)
@@ -461,7 +499,5 @@ func partida(retomou: bool) -> void:
 	cap.objetivo("trilha_nova")
 	await cap.espera(2.0)
 	cap.pensar("longe_de_casa")
-	await cap.ate(func() -> bool: return lio.global_position.distance_to(j.lugares.campo) < 12.0)
-	cap.pensar("campo")
 	await cap.espera(4.0)
 

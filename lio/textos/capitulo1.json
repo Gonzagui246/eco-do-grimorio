@@ -35,9 +35,12 @@
 		"corre": "Corre, Lio! Não olha para trás!",
 		"vem": "Aqui! Vem, meu amor!",
 		"grita": "LIO!",
+		"quieto": "...por que ficou tudo quieto?",
+		"aqui": "Aqui dentro. Rápido.",
+		"quietinho": "Não faz barulho. Aconteça o que acontecer.",
 		"poco_1": "Lio...",
 		"poco_2": "Lio!",
-		"poco_3": "LIO!"
+		"poco_3": "Fica aí, Lio! Não sai daí!"
 	},
 	"sonho_jogavel": {
 		"acorda": "Lio! LIO! Acorda!",
@@ -52,6 +55,7 @@
 		"parte": "Ele já fez a parte dele. Corre."
 	},
 	"objetivos": {
+		"entrar_velho": "Entre na casa",
 		"sentar": "Sente-se com ele, junto ao fogo",
 		"quem_morava": "Descubra quem morava aqui",
 		"para_casa": "Volte para casa",
@@ -65,21 +69,30 @@
 		"partir": "Passe pelo portão quando estiver pronto para partir",
 		"trilha_nova": "Siga a trilha do mapa",
 		"rastro": "Procure sinais de perigo na ruína dos vizinhos",
-		"voltar_treino": "Volte ao quintal e treine nos bonecos",
+		"voltar_treino": "Antes do portão, teste o braço nos bonecos",
 		"treino": "Treine nos bonecos",
 		"luz": "Siga a luz",
 		"juntar": "Junte a lenha rachada",
 		"galpao": "Leve a lenha ao galpão, ao lado da casa",
 		"lareira": "Entre e acenda a lareira",
 		"descanso": "A noite é sua. Durma quando quiser",
-		"rastro_lebre": "Procure caça no capim alto",
-		"lanca": "Ache um galho reto",
+		"rastro_lebre": "Siga o rastro até o capim alto",
+		"lanca": "Escolha um galho reto no monte de lenha",
 		"cacar": "Chegue perto da lebre sem ser visto",
 		"recolher": "Recolha a lança",
 		"pegar_lebre": "Pegue a lebre",
 		"acampar": "Ache onde passar a noite",
-		"gravetos": "Junte galhos secos para o fogo",
-		"vigilia": "Não deixe o fogo morrer",
+		"gravetos": "Pegue lenha no monte junto da rocha",
+		"vigilia": "Não deixe elas chegarem ao fogo",
+		"assar": "Volte ao fogo com a lebre",
+		"pedacos": "Ache os pedaços das pinturas   %d de %d",
+		"montar": "Monte as três pinturas nas paredes",
+		"candeia_barcos": "Procure azeite na casa de barcos",
+		"candeia_praia": "Acenda a candeia da praia",
+		"candeia_pesca": "Siga a margem até a candeia do pesqueiro",
+		"candeia_ilha": "Atravesse as pedras até a candeia da ilha",
+		"voltar_praia": "Volte à praia pelas pedras",
+		"apagar_e_correr": "Apague a candeia da praia e corra para o outro lado",
 		"fogo": "Acenda a fogueira",
 		"cabana": "Siga a luz até a cabana",
 		"vasculhar": "Procure algo que explique as letras",
@@ -186,6 +199,9 @@
 		"praia_acesa": [
 			"Pararam. Não passam da luz."
 		],
+		"falta_pesca": [
+			"Tem outro poste, lá no pesqueiro. E a margem vai até ele."
+		],
 		"pesca_acesa": [
 			"Mais uma."
 		],
@@ -230,7 +246,11 @@
 		],
 		"senhor_vazio": [
 			"Senhor?",
-			"Ninguém acende este fogo há muito tempo."
+			"Ele estava aqui. Eu ouvi a respiração dele.",
+			"A madeira está gelada. Ninguém senta aqui há anos."
+		],
+		"senhor_vazio_depois": [
+			"A cadeira ainda balança. E ninguém passou por mim."
 		],
 		"ainda_nao": [
 			"Ainda não. Quero saber quem morava aqui."
@@ -265,7 +285,7 @@
 		],
 		"nada_levado": [
 			"A panela, as peles, a faca. Não levaram nada.",
-			"E no chão, só o barro das minhas botas."
+			"E as pegadas param na soleira. Aqui dentro, só o barro das minhas botas."
 		],
 		"de_baixo": [
 			"Foram empurradas. De baixo para cima.",
@@ -340,8 +360,8 @@
 			"Só a chaminé ficou de pé. Pedra não corre."
 		],
 		"rastro": [
-			"Três dedos. Fundo na terra. Isto passou aqui hoje.",
-			"Vieram mais perto do que no inverno passado."
+			"Três dedos. Fundo na terra. Passaram esta noite.",
+			"E vão na direção da minha casa."
 		],
 		"rastro_depois": [
 			"Faz tempo que não bato em nada que bata de volta. Melhor treinar."
@@ -350,7 +370,7 @@
 			"Escurece logo. Não vou mais longe do que isto."
 		],
 		"antes_do_treino": [
-			"Ele fez três. Um do meu tamanho.",
+			"O caderno fala deles. Ele fez três, um do meu tamanho.",
 			"Nunca foram brinquedo."
 		],
 		"golpe_ok": [
@@ -363,7 +383,7 @@
 			"As pernas entendem antes de mim."
 		],
 		"treino_fim": [
-			"Chega. A montanha não vem até mim."
+			"O braço ainda serve. A montanha não vem até mim."
 		],
 		"cajado": [
 			"Partido ao meio. E pesa como se estivesse inteiro."
@@ -393,13 +413,19 @@
 			"Uma casa. Aqui? Eu conheço cada pedra desta mata."
 		],
 		"chegou": [
-			"Tem alguém aí?"
+			"Tem um homem perto do fogo. A porta estava aberta para mim."
 		],
 		"vivo_senhor": [
 			"Ele me olha como quem confere uma coisa que guardou faz tempo."
 		],
 		"vivo_relogio": [
 			"O pêndulo anda. Os ponteiros, não."
+		],
+		"vivo_folhas": [
+			"Folhas e mais folhas. Sempre o mesmo carvalho."
+		],
+		"vou_eu": [
+			"Então eu vou."
 		],
 		"vivo_mapa": [
 			"O vale. Sete aldeias, e o papel gasto em cima de cada uma."
@@ -457,7 +483,11 @@
 			"Obrigado. Hoje eu como por sua causa."
 		],
 		"acampamento": [
-			"Pedra nas costas, céu na frente. Serve."
+			"Pedra nas costas, céu na frente. E lenha seca, empilhada.",
+			"O senhor dormia aqui."
+		],
+		"fome": [
+			"Fogo eu tenho. Falta o que pôr nele."
 		],
 		"fogueira": [
 			"Primeira noite longe de casa."
@@ -768,12 +798,12 @@
 		"golpe_forte": [
 			"Golpe forte",
 			"Q ou botão do meio do mouse",
-			"Acerte três golpes fortes"
+			"Acerte dois golpes fortes"
 		],
 		"esquivar": [
 			"Esquiva",
 			"Espaço, com uma direção",
-			"Esquive três vezes"
+			"Esquive duas vezes"
 		],
 		"livre": [
 			"Combine tudo",

@@ -1,5 +1,6 @@
-## O sonho do Capítulo 1: o Lio menino atravessa o breu com uma lanterna, ouve a mãe, entra na aldeia em chamas, foge da Sombra,
-## salta para alcançá-la e cai. No fundo, ela aparece na boca do buraco chamando por ele, e ele acorda.
+## O sonho do Capítulo 1: o Lio menino atravessa o breu com uma lanterna, ouve a mãe, entra na aldeia em chamas. Os fogos
+## morrem atrás dele, um por um, até a mão da Sombra cair na rua; ele corre para a mãe, que o esconde no oco do carvalho. Ele cai por dentro
+## do tronco, ela se debruça na boca chamando, a Sombra se ergue atrás dela, e ele acorda.
 ## Quem anda é o corpo do jogador de sempre, menor e com o boneco do menino por cima (como em sonho_jogavel.gd, que ficou guardado).
 ## Mapa: blender/casa/breu.py. Imagens de referência: contexto/referencias/sonho_*_24-12.png.
 class_name SonhoBreu
@@ -7,7 +8,11 @@ extends Node
 
 const PASTA := "res://assets/characters/sonho/"
 const ANDA := 1.55                                  ## no escuro ele vai devagar
+const LONGE := 8.6                                  ## a que distância dele a Sombra aparece
+const BATE := 0.9                                   ## em que segundo do gesto a mão dela chega ao chão
+const PRESSA := 2.0                                 ## na aldeia ele aperta o passo
 const CORRE := 3.45
+const MURCHA := Vector2(45.0, 61.0)                 ## entre estes dois pontos do caminho, a rua atrás dele vai se apagando
 const BREU := {
 	"topo": Color(0.0, 0.0, 0.0), "horizonte": Color(0.002, 0.002, 0.003), "nevoa": Color(0.0015, 0.0015, 0.002), "fim": 17.0, "leve": 1.0,
 	"astro": Color(0.42, 0.58, 1.0), "energia": 0.0, "ceu": Vector3(0.010, 0.011, 0.014), "longe": Vector3(0.0, 0.0, 0.0),
@@ -32,7 +37,7 @@ var falas: Dictionary
 var caminho := Curve3D.new()
 var guiando := 0.0                                  ## enquanto passa de zero, a câmera é levada para `_mira`
 var perseguindo := false
-var saltou := false
+var escondido := false                              ## a mãe já o pegou: daqui em diante é cena
 var vezes_pego := 0
 var _mira := 0.0
 var _parado := true
@@ -44,15 +49,14 @@ var _mae: Node3D
 var _a_mae: AnimationPlayer
 var _vira := INF                                    ## nas cenas, para onde o menino se vira
 var _t := 0.0
-var _fim := 0.0                                     ## comprimento do caminho: a beira do abismo
+var _fim := 0.0                                     ## comprimento do caminho: o pé do carvalho
 var _clima := 0.0                                   ## 0 = breu, 1 = a aldeia em chamas
 var _sons := {}
 var _velho := {}
 var _dados: MovementData
 var _fogos: Array = []                              ## [nó, ponto do caminho, quando acende, quanto está aceso, apagado]
 var _feito := {}
-var _placas: Array = []
-var _abriu := false
+var _s_apaga := -1.0                                ## até este ponto do caminho os fogos já morreram
 var _olhando := false                               ## o instante em que se vê a Sombra atrás dele
 
 var _lanterna := Node3D.new()
@@ -62,7 +66,7 @@ var _chamas: Array[ShaderMaterial] = []
 var _balanco := Vector2.ZERO
 var _v_balanco := Vector2.ZERO
 var _antes := Vector3.ZERO
-var _solta := false
+var _forca := 2.3                                   ## da luz da lanterna
 var _chama_dela := 0.0                              ## a chama se inclina para a voz da mãe
 
 var _sombra: Node3D
@@ -104,12 +108,20 @@ func _monta() -> void:
 	_a_menino = _menino.find_child("AnimationPlayer")
 	_ossos = _menino.find_child("Skeleton3D")
 	_mao = _ossos.find_bone("RightHand")
-	_a_menino.get_animation("salto").loop_mode = Animation.LOOP_NONE
+	_empresta(_a_menino, "menino", "encolhe")
 	_mae = _figura("mae_breu")
 	_a_mae = _mae.find_child("AnimationPlayer")
 	_mae.global_position = mapa.lugares.mae
 	_mae.rotation.y = _para(_mae.global_position, caminho.sample_baked(_fim))
-	_a_mae.play("alcanca")
+	_empresta(_a_mae, "mae", "despedida")
+	_a_mae.play("chama")
+	for m: MeshInstance3D in _mae.find_children("*", "MeshInstance3D", true, false):
+		if m.name.contains("Rosto") or m.name.contains("Olho"):         # ele nunca lembra do rosto dela: fica sempre na sombra
+			for i in m.mesh.get_surface_count():
+				var escuro := m.mesh.surface_get_material(i).duplicate() as StandardMaterial3D
+				escuro.albedo_color = Color(0.05, 0.045, 0.045)
+				escuro.metallic_specular = 0.0
+				m.set_surface_override_material(i, escuro)
 	_encolhe_o_lio()
 	_cria_lanterna()
 	_cria_sombra()
@@ -121,12 +133,8 @@ func _monta() -> void:
 			f._luz.omni_range *= 0.8
 		f.forca = 0.0
 		f.visible = false
-		var lar: bool = f.global_position.z < mapa.lugares.outro_lado.z - 3.0
+		var lar: bool = f.global_position.z < mapa.lugares.porta.z + 3.0
 		_fogos.append([f, s, _fim - 36.0 if lar else maxf(17.0, s - (25.0 if grande else 17.0)), 0.0, false, _materiais(f)])
-	for i in 36:
-		var m: MeshInstance3D = mapa.moveis.get("placa_%02d" % i)
-		if m:
-			_placas.append(m)
 	for n: String in ["incendio", "gritaria", "coracao", "respira", "vento"]:
 		_sons[n] = Sons.fundo(n, -80.0)
 	lio.teleportar(_chao(caminho.sample_baked(1.6)) + Vector3.UP * 0.05, _para(caminho.sample_baked(1.6), caminho.sample_baked(5.0)))
@@ -170,6 +178,15 @@ func _figura(nome: String) -> Node3D:
 		a.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	a.playback_default_blend_time = 0.22
 	return f
+
+
+## Um gesto dos bonecos antigos do sonho, que têm o mesmo esqueleto.
+func _empresta(a: AnimationPlayer, de: String, gesto: String) -> void:
+	var f: Node3D = load(PASTA + de + ".glb").instantiate()
+	var g: Animation = (f.find_child("AnimationPlayer") as AnimationPlayer).get_animation(gesto).duplicate()
+	g.loop_mode = Animation.LOOP_LINEAR if gesto == "encolhe" else Animation.LOOP_NONE
+	a.get_animation_library("").add_animation(gesto, g)
+	f.free()
 
 
 ## O corpo do jogador vira o do menino: menor, mais lento e com a câmera na altura dele.
@@ -413,20 +430,30 @@ func _joga() -> void:
 	_ela_chama("mae_longe", 20.0, 6.0, "longe")
 	Sons.ate(_sons.gritaria, -17.0, 4.0)
 	Sons.ate(_sons.incendio, -15.0, 6.0)
-	await _ate_s(37.5)
-	await _surge()
-	await _ate_s(50.0)
+	await _ate_s(37.0)
+	_ritmo(PRESSA)
+	await _ate_s(41.0)
 	_diz("criancas", 2.4)
-	await _ate_s(59.0)
+	# os gritos somem primeiro. Depois os fogos, de trás para a frente.
+	await _ate_s(MURCHA.x)
+	Sons.ate(_sons.gritaria, -60.0, 6.0)
+	Sons.ate(_sons.incendio, -27.0, 8.0)
+	Sons.ate(_sons.vento, -16.0, 7.0)
+	create_tween().tween_property(self, "_chama_dela", -0.9, 6.0)      # a chama passa a fugir do que vem atrás
+	await _ate_s(lerpf(MURCHA.x, MURCHA.y, 0.55))
+	Sons.ate(_sons.coracao, -16.0, 3.0)
+	_diz("quieto", 2.2)
+	await _ate_s(MURCHA.y)
+	await _surge()
+	await _ate_s(76.0)
 	await _olha_para_tras()
 	await _ate_s(_fim - 30.0)
 	_ela_chama("mae_grita", 28.0, 8.0, "vem")
-	await _ate_s(_fim - 11.5)
-	_abre_o_chao()
-	await _ate_s(_fim - 1.0, true)
-	await _salta()
-	await _cai()
-	await _no_fundo()
+	await _ate_s(_fim - 12.0)
+	_ela_chama("mae_grita", 11.0, 9.0, "grita")
+	await _ate_s(_fim - 1.6)
+	await _esconde()
+	await _no_tronco()
 	for n: String in _sons:
 		_sons[n].stop()
 	_devolve_o_lio()
@@ -434,11 +461,9 @@ func _joga() -> void:
 	set_process(false)
 
 
-## Espera o menino chegar ao ponto `s`; perto da beira, a esquiva adianta o salto.
-func _ate_s(s: float, salto := false) -> void:
+## Espera o menino chegar ao ponto `s`.
+func _ate_s(s: float) -> void:
 	while _s() < s:
-		if salto and _s() > s - 2.6 and Input.is_action_just_pressed("esquivar"):
-			return
 		await get_tree().physics_frame
 
 
@@ -456,40 +481,57 @@ func _rumo_em(s: float) -> Vector3:
 	return d.normalized()
 
 
-## Ele escuta alguma coisa atrás. Dois olhos se abrem no escuro, muito acima dele.
+## Morre o último fogo atrás dele. Dois olhos se abrem no escuro, muito acima dos telhados, e a mão cai na rua.
 func _surge() -> void:
 	cap.cena.comeca()
 	_parado = true
 	var eu := lio.global_position
 	var f := _rumo_em(_s())
 	var lado := f.cross(Vector3.UP)
-	_s_sombra = _s() - 9.5
+	_s_sombra = _s() - LONGE
 	_poe_sombra(1.0)
-	_a_sombra.play("parado")
+	_a_sombra.play("esmaga")
+	_a_sombra.seek(0.0, true)
+	_a_sombra.speed_scale = 0.0
 	_pele.set_shader_parameter("energia", 0.0)
 	_sombra.visible = true
 	for o in _olhos:
 		o.scale = Vector3(1, 0.02, 1)
-	_sombra.position.y -= 1.2
-	Sons.tocar("estranho", _sombra.global_position, 4.0, 0.7)
-	Sons.ate(_sons.coracao, -12.0, 1.0)
-	cap.cena.plano(eu + f * 2.0 + lado * 0.75 + Vector3.UP * 0.62, eu + Vector3.UP * 1.25, eu + f * 2.35 + lado * 0.85 + Vector3.UP * 0.55, eu - f * 4.0 + Vector3.UP * 3.0, 3.8, 50.0, 56.0)
-	await cap.cena.espera(0.7)
-	_vira = _para(eu, _sombra.global_position)
+	Sons.ate(_sons.coracao, -9.0, 1.0)
+	cap.cena.plano(eu + f * 1.9 + lado * 0.80 + Vector3.UP * 0.52, eu - f * 1.0 + Vector3.UP * 1.25, eu + f * 2.5 + lado * 0.95 + Vector3.UP * 0.42, eu - f * 4.0 + Vector3.UP * 2.7, 6.4, 52.0, 60.0)
 	await cap.cena.espera(0.6)
+	_vira = _para(eu, _sombra.global_position)
+	create_tween().tween_property(self, "_s_apaga", _s() + 1.0, 1.0)
+	await cap.cena.espera(1.3)
 	for o in _olhos:
-		create_tween().tween_property(o, "scale:y", 1.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	Sons.tocar("rosnado", _sombra.global_position, 8.0, 0.5)
+		create_tween().tween_property(o, "scale:y", 1.0, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	Sons.tocar("rosnado", _sombra.global_position, 6.0, 0.42)
+	await cap.cena.espera(1.3)
+	_mostra_sombra(true)
+	_luz_sombra.light_energy = 0.0
+	_luz_sombra.global_position = _sombra.global_position + f * 1.2 + lado * 3.2 + Vector3.UP * 4.2     # de lado, para o braço erguido se ler
+	create_tween().tween_method(func(k: float) -> void:
+		_pele.set_shader_parameter("energia", 2.6 * k)
+		_luz_sombra.light_energy = 20.0 * k, 0.0, 1.0, 1.1)
+	_a_sombra.speed_scale = 0.62
+	Sons.tocar("estranho", _sombra.global_position, 6.0, 0.6)
+	await cap.cena.espera(BATE / 0.62)
+	Sons.tocar("chao_bate", eu, 12.0, 0.5)
+	Sons.tocar("criatura_grito", _sombra.global_position, 12.0, 0.55)
+	lio.camera.tremer(0.09)
+	_luz_sombra.global_position = eu - f * 2.6 + lado * 1.4 + Vector3.UP * 1.6                         # a pancada acende a rua de roxo
+	_luz_sombra.light_energy = 34.0
+	create_tween().tween_property(_luz_sombra, "light_energy", 9.0, 0.9)
+	var mao: Vector3 = _sombra.global_position + f * 3.4
+	Efeitos.uma_vez(mapa, _poeira(mao), 3.4)
+	EfeitosGolpe.faiscas(mapa, mao + Vector3.UP * 0.2, Vector3.UP, ROXO, 40, 7.0, 0.02, 60.0)
 	await cap.cena.espera(0.9)
 	_mostra_sombra(true)
-	create_tween().tween_property(_sombra, "position:y", _sombra.position.y + 1.2, 0.8).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	create_tween().tween_method(func(k: float) -> void: _pele.set_shader_parameter("energia", k), 0.0, 2.6, 0.7)
-	_a_sombra.play("ruge", 0.25, 0.8)
-	Sons.tocar("criatura_grito", _sombra.global_position, 12.0, 0.55)
-	lio.camera.tremer(0.03)
-	await cap.cena.espera(1.6)
-	_mostra_sombra(true)
+	_pele.set_shader_parameter("energia", 2.6)
+	for o in _olhos:
+		o.scale = Vector3.ONE
 	_vira = INF
+	_chama_dela = 0.0
 	cap.cena.termina()
 	_ritmo(CORRE)
 	_parado = false
@@ -498,6 +540,21 @@ func _surge() -> void:
 	lio.camera.encaixar()
 	_ela_chama("mae_grita", 30.0, 7.0, "corre")
 	Sons.ate(_sons.respira, -12.0, 1.0)
+	Sons.ate(_sons.incendio, -13.0, 4.0)
+
+
+func _poeira(onde: Vector3) -> GPUParticles3D:
+	var terra := _fumo(26, 1.5, 1.6, 1.9, 0.0)
+	var gr := Gradient.new()
+	gr.offsets = PackedFloat32Array([0.0, 0.12, 1.0])
+	gr.colors = PackedColorArray([Color(0.050, 0.020, 0.030, 0.0), Color(0.050, 0.020, 0.030, 0.55), Color(0.030, 0.010, 0.020, 0.0)])
+	var gt := GradientTexture1D.new()
+	gt.gradient = gr
+	var pm := terra.process_material as ParticleProcessMaterial
+	pm.color_ramp = gt
+	pm.initial_velocity_max = 2.6
+	terra.position = onde
+	return terra
 
 
 ## No meio da rua, dois segundos vistos de frente: ele correndo, e o tamanho do que vem atrás. As pernas não param.
@@ -539,7 +596,7 @@ func _pega() -> void:
 	Sons.tocar("criatura_grito", _sombra.global_position, 8.0, 0.7)
 	cap.tela.escurecer(1.0, 0.35)
 	await cap.espera(0.75)
-	var s := maxf(_s() - 7.0, 39.0)
+	var s := maxf(_s() - 7.0, MURCHA.y)
 	_s_sombra = s - 13.0
 	_poe_sombra(1.0)
 	lio.teleportar(_chao(caminho.sample_baked(s)) + Vector3.UP * 0.05, _para(caminho.sample_baked(s), caminho.sample_baked(s + 1.5)))
@@ -549,125 +606,92 @@ func _pega() -> void:
 	perseguindo = true
 
 
-## O chão se rasga entre ele e a casa: as placas caem do meio para os lados.
-func _abre_o_chao() -> void:
-	if _abriu:
-		return
-	_abriu = true
-	var meio := caminho.sample_baked(_fim)
-	Sons.tocar("chao_bate", meio, 10.0, 0.55)
-	Sons.tocar("rangido", meio, 6.0, 0.5)
-	lio.camera.tremer(0.05)
-	_ela_chama("mae_grita", 11.0, 9.0, "grita")
-	for m: MeshInstance3D in _placas:
-		var d := absf(m.global_position.x - meio.x) * 0.10 + randf() * 0.35
-		var t := create_tween()
-		t.tween_property(m, "position:y", m.position.y - 0.10, 0.16).set_delay(d)
-		t.tween_property(m, "position:y", m.position.y - 24.0, 1.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		t.tween_callback(m.hide)
-		create_tween().tween_property(m, "rotation", Vector3(randf_range(-1.4, 1.4), randf_range(-0.6, 0.6), randf_range(-1.4, 1.4)), 2.0).set_delay(d + 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	for i in 6:
-		var p := meio + Vector3(-7.5 + 3.0 * i, 0.1, -2.6)
-		get_tree().create_timer(absf(p.x - meio.x) * 0.10 + 0.25, false).timeout.connect(func() -> void:
-			var terra := _fumo(11, 1.1, 1.5, 1.9, 0.0)
-			var gr := Gradient.new()
-			gr.offsets = PackedFloat32Array([0.0, 0.12, 1.0])
-			gr.colors = PackedColorArray([Color(0.050, 0.016, 0.006, 0.0), Color(0.050, 0.016, 0.006, 0.55), Color(0.030, 0.010, 0.005, 0.0)])
-			var gt := GradientTexture1D.new()
-			gt.gradient = gr
-			var pm := terra.process_material as ParticleProcessMaterial
-			pm.color_ramp = gt
-			pm.initial_velocity_max = 2.2
-			terra.position = p
-			Efeitos.uma_vez(mapa, terra, 3.4)
-			EfeitosGolpe.faiscas(mapa, p, Vector3.UP, Color(1.0, 0.50, 0.16), 30, 7.0, 0.02, 60.0)
-			lio.camera.tremer(0.035))
-
-
-## O salto, visto de lado: ele de um lado do abismo, ela do outro.
-func _salta() -> void:
-	saltou = true
+## Ela se ajoelha, segura o menino e o põe de costas no oco. A rua vai se apagando na direção dos dois.
+func _esconde() -> void:
+	escondido = true
 	perseguindo = false
 	_parado = true
 	cap.cena.comeca()
 	cap.cena.pulou = false
 	lio.set_physics_process(false)
+	var pe: Vector3 = mapa.lugares.carvalho
+	var olha := Vector3(0, 0, 1)                     # para onde o oco se abre: o caminho por onde ele veio
+	var chao := _chao(pe + olha * 1.62 + Vector3.UP)
 	var de := lio.global_position
-	de.y = 0.0
-	_mae.global_position = mapa.lugares.outro_lado + Vector3(0.35, 0.0, -0.75)
-	var ela := _mae.global_position
-	var d := ela - de
-	d.y = 0.0
-	d = d.normalized()
-	var g := _para(de, ela)
-	_a_menino.play("salto", 0.10)
-	_a_menino.speed_scale = 1.0
-	_solta = true
-	var v_l := d * 2.2 + Vector3(0.7, 1.9, 0)
-	_ela_chama("mae_grita", 0.0, 6.0)
-	var meio := de.lerp(ela, 0.52)
-	cap.cena.plano(de + Vector3(0.75, 1.0, 1.5), meio + Vector3(0.05, 1.35, 0.0), de + Vector3(0.62, 0.85, -0.1), meio + Vector3(0.05, 0.40, 0.0), 2.6, 58.0, 54.0)
+	var fica := _chao(pe + olha * 0.95 + Vector3.UP)
+	_mae.global_position = chao
+	_mae.rotation.y = _para(chao, pe)
+	_a_mae.play("despedida", 0.15)
+	_a_mae.seek(0.0, true)
+	_menino.global_position = fica
+	_menino.rotation.y = 0.0
+	_toca(_a_menino, "parado_luz", 1.6)
+	_s_sombra = minf(_s_sombra, _fim - 15.0)
+	_toca(_a_sombra, "andar", 0.55)
+	var lado := Vector3(1, 0, 0)
+	cap.cena.plano(pe + olha * 2.0 + lado * 2.9 + Vector3.UP * 1.05, pe + olha * 1.5 + Vector3.UP * 0.80, pe + olha * 1.4 + lado * 2.5 + Vector3.UP * 0.95, pe + olha * 1.1 + Vector3.UP * 0.75, 3.6, 46.0, 42.0)
+	_sons.respira.volume_db = -9.0
+	_diz("aqui", 2.2)
+	Sons.tocar("mae_buraco", chao + Vector3.UP, 2.0)
 	var t := 0.0
-	while t < 1.22 and not cap.cena.pulou:
+	while t < 3.4 and not cap.cena.pulou:
 		await get_tree().process_frame
-		var dt := get_process_delta_time() * lerpf(1.0, 0.34, smoothstep(0.16, 0.40, t) * (1.0 - smoothstep(0.86, 1.05, t)))
+		var dt := get_process_delta_time()
 		t += dt
-		_a_menino.speed_scale = dt / maxf(get_process_delta_time(), 0.0001)
-		_menino.global_position = de + d * 4.3 * t + Vector3.UP * (2.75 * t - 3.6 * t * t)
-		_menino.rotation.y = g
-		v_l.y -= 7.0 * dt
-		_lanterna.global_position += v_l * dt
-		_lanterna.rotate_object_local(Vector3.RIGHT, 3.0 * dt)
-	cap.tela.escurecer(1.0, 0.10)
-	await cap.cena.espera(0.16)
-
-
-## Pelos olhos dele: a boca do abismo, o fogo e a mãe vão ficando pequenos, até sumir.
-func _cai() -> void:
+		_vem_vindo(dt, 1.5)
+		if t > 1.7 and not _feito.has("entra"):
+			_feito.entra = true
+			_toca(_a_menino, "encolhe", 1.4)
+			Sons.tocar("mexe", fica, 0.0, 0.8)
+		_menino.global_position = fica.lerp(pe + olha * 0.42 + Vector3.UP * (fica.y - pe.y + 0.10), smoothstep(1.7, 2.7, t))
+	# dos olhos dele: ela no vão, e o escuro engolindo a rua atrás dela
 	_menino.visible = false
-	_sombra.visible = false
+	_volta.visible = false
+	_forca = 0.8                                     # baixa, no colo dele: acende as mãos dela, não o rosto
 	var c := Camera3D.new()
 	c.near = 0.03
 	add_child(c)
 	c.make_current()
-	var beira: Vector3 = mapa.lugares.outro_lado
-	_mae.global_position = beira + Vector3(-0.1, 0.35, 0.15)
-	var p := beira + Vector3(0.5, -0.5, 3.1)
-	_lanterna.global_position = p + Vector3(0.55, -0.4, 0.45)
-	Sons.ate(_sons.incendio, -44.0, 2.6)
-	Sons.ate(_sons.gritaria, -52.0, 2.2)
-	Sons.ate(_sons.coracao, -8.0, 1.0)
-	Sons.tocar("vento", Vector3.INF, -8.0, 1.5)
-	cap.tela.escurecer(0.0, 0.15)
-	var t := 0.0
-	while t < 2.9 and not cap.cena.pulou:
+	_diz("quietinho", 2.6)
+	Sons.ate(_sons.incendio, -40.0, 3.0)
+	t = 0.0
+	while t < 4.6 and not cap.cena.pulou:
 		await get_tree().process_frame
 		var dt := get_process_delta_time()
 		t += dt
-		var k := t / 2.9
-		c.global_position = p + Vector3(0.0, -13.2 * pow(k, 1.7), 0.35 * k)
-		var alvo := _mae.global_position + Vector3(0, 1.0, 0)
-		c.look_at(alvo.lerp(c.global_position + Vector3(0.0, 6.0, -0.9), smoothstep(0.0, 0.7, k)), Vector3(0.12, 0.35, 1.0).lerp(Vector3.UP, 1.0 - smoothstep(0.0, 0.35, k)))
-		c.rotate_object_local(Vector3.FORWARD, 0.5 * k)
-		c.fov = lerpf(66.0, 78.0, k)
-		_lanterna.global_position = c.global_position + Vector3(0.75, 1.0 + 1.6 * k, 0.55)
-		_lanterna.rotate_object_local(Vector3(0.7, 0.2, 0.6).normalized(), 2.2 * dt)
-		_luz.light_energy *= exp(-0.9 * dt * smoothstep(0.35, 0.8, k) * 6.0)
-		if k > 0.56 and not _feito.has("some"):
-			_feito.some = true
-			cap.tela.escurecer(1.0, 1.15)
-	cap.tela.escurecer(1.0, 0.05)
-	await cap.cena.espera(1.1)
+		_vem_vindo(dt, 2.3)
+		var cai := smoothstep(4.0, 4.6, t)
+		var olho := pe + olha * 0.36 + Vector3.UP * (0.80 - 1.1 * cai * cai)
+		c.global_position = olho + Vector3(sin(t * 1.7), cos(t * 2.3), 0) * 0.008
+		c.look_at(chao + Vector3(0.10 * smoothstep(1.0, 3.0, t), 1.10 + 0.5 * cai, 0))
+		c.rotate_object_local(Vector3.FORWARD, 0.25 * cai)
+		c.fov = 62.0
+		_lanterna.global_position = pe + olha * 0.80 + Vector3(-0.30, 0.46 - 0.9 * cai * cai, 0)
+		if t > 3.7 and not _feito.has("cede"):       # o fundo do oco cede
+			_feito.cede = true
+			Sons.tocar("rangido", Vector3.INF, 0.0, 0.6)
+			Sons.tocar("chao_bate", Vector3.INF, -6.0, 0.8)
+	cap.tela.escurecer(1.0, 0.0)
 	c.queue_free()
 
 
-## O fundo. Só breu, e lá em cima uma boca de luz; ela aparece, debruçada, chamando.
-func _no_fundo() -> void:
-	_lanterna.visible = false
-	_clima = -1.0                                    # daqui em diante quem manda na luz é esta cena
-	cap.mundo.atmosfera.aplicar(BREU)
+## A Sombra anda até eles, e os fogos morrem à frente dela.
+func _vem_vindo(dt: float, v: float) -> void:
+	_t += dt
+	_s_sombra = minf(_s_sombra + v * dt, _fim - 6.5)
+	_s_apaga = maxf(_s_apaga, _s_sombra + 4.0)
+	_poe_sombra(1.0 - exp(-9.0 * dt))
+	_acende(dt, _fim)
+
+
+## Por dentro do tronco: ele cai de costas, a boca do oco vai ficando pequena, e a mãe se debruça nela.
+func _no_tronco() -> void:
+	_feito.tronco = true
+	_forca = 2.3
+	_mostra_sombra(false)
 	for f: Array in _fogos:
 		f[0].visible = false
+	cap.mundo.atmosfera.aplicar(BREU)
 	var fundo: Vector3 = mapa.lugares.oco
 	var boca: Vector3 = mapa.lugares.boca
 	var c := Camera3D.new()
@@ -676,7 +700,7 @@ func _no_fundo() -> void:
 	c.make_current()
 	var ceu := MeshInstance3D.new()                  # a fumaça acesa pelo fogo, por cima da boca
 	var q := QuadMesh.new()
-	q.size = Vector2(7.0, 7.0)
+	q.size = Vector2(9.0, 9.0)
 	var mt := StandardMaterial3D.new()
 	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mt.disable_fog = true
@@ -687,12 +711,11 @@ func _no_fundo() -> void:
 	q.material = mt
 	ceu.mesh = q
 	add_child(ceu)
-	ceu.global_position = boca + Vector3.UP * 3.2
+	ceu.global_position = boca + Vector3.UP * 5.0
 	ceu.rotation.x = PI * 0.5
 	var l := SpotLight3D.new()
-	l.light_color = Color(1.0, 0.44, 0.16)
-	l.spot_range = 13.0
-	l.spot_angle = 34.0
+	l.spot_range = 17.0
+	l.spot_angle = 30.0
 	l.light_energy = 0.0
 	l.shadow_enabled = not MateriaisCenario.leve
 	l.light_volumetric_fog_energy = 1.2
@@ -703,26 +726,51 @@ func _no_fundo() -> void:
 	_a_mae.advance(0.0)
 	_mae.scale = Vector3.ONE * 1.25
 	_mae.rotation.y = 0.0
-	_mae.global_position = boca + Vector3(0.0, 0.05, -2.2)
-	cap.tela.escurecer(0.0, 0.8)
-	var falta := [[1.7, "mae_buraco", 2.0, "poco_1"], [4.1, "mae_buraco", 7.0, "poco_2"], [6.4, "mae_grita", 9.0, "poco_3"]]
+	# a Sombra, debruçada por cima dela: só a cabeça e os ombros cabem na boca
+	_a_sombra.play("parado", 0.0)
+	_a_sombra.advance(0.0)
+	_sombra.global_transform = Transform3D(Basis(Vector3.RIGHT, 1.05).scaled(Vector3.ONE * 4.1), Vector3.ZERO)
+	var esq: Skeleton3D = _sombra.find_child("Skeleton3D")
+	var cabeca := (esq.global_transform * esq.get_bone_global_pose(esq.find_bone("Head"))).origin
+	Sons.ate(_sons.coracao, -8.0, 1.0)
+	Sons.tocar("vento", Vector3.INF, -8.0, 1.5)
+	_lanterna.visible = true
+	cap.tela.escurecer(0.0, 0.10)
+	var falta := [[2.6, "mae_buraco", 2.0, "poco_1"], [4.6, "mae_buraco", 7.0, "poco_2"], [6.9, "mae_grita", 9.0, "poco_3"]]
 	var t := 0.0
-	while t < 7.35 and not cap.cena.pulou:
+	while t < 9.6 and not cap.cena.pulou:
 		await get_tree().process_frame
-		t += get_process_delta_time()
-		var luz := smoothstep(0.3, 1.8, t) * (1.0 + 0.10 * sin(t * 8.3) * sin(t * 3.7)) * (1.0 - 0.55 * smoothstep(5.2, 7.2, t))
-		mt.albedo_color = Color(1.25, 0.36, 0.09) * luz
+		var dt := get_process_delta_time()
+		t += dt
+		var cai := clampf(t / 2.3, 0.0, 1.0)
+		var desce := lerpf(1.1, 7.4, 1.0 - pow(1.0 - cai, 1.8)) + 0.10 * maxf(t - 2.3, 0.0)
+		var roxo := smoothstep(6.0, 7.6, t)          # o laranja do fogo vira o roxo dela
+		var luz := smoothstep(0.0, 0.5, t) * (1.0 + 0.10 * sin(t * 8.3) * sin(t * 3.7)) * (1.0 - 0.65 * smoothstep(8.0, 9.4, t))
+		mt.albedo_color = Color(1.25, 0.36, 0.09).lerp(Color(0.30, 0.07, 0.62), roxo) * luz
 		mt.uv1_offset = Vector3(t * 0.03, t * 0.05, 0)
-		l.light_energy = 5.0 * luz
-		_mae.global_position = boca + Vector3(0.0, 0.05, lerpf(-1.9, -0.62, smoothstep(1.0, 2.0, t)))
-		c.global_position = fundo + Vector3(0.10, 5.1 - 0.24 * t, 0.12) + Vector3(sin(t * 0.9), 0, cos(t * 0.7)) * 0.02
+		l.light_color = Color(1.0, 0.44, 0.16).lerp(ROXO, roxo)
+		l.light_energy = lerpf(6.0, 4.0, roxo) * luz
+		_mae.global_position = boca + Vector3(0.0, 0.05, lerpf(-1.9, -0.62, smoothstep(0.1, 0.9, t)))
+		if t > 5.9:
+			if not _sombra.visible:
+				_mostra_sombra(true)
+				_luz_sombra.visible = false
+				_pele.set_shader_parameter("energia", 2.2)
+				Sons.tocar("rosnado", Vector3.INF, -2.0, 0.42)
+			_sombra.global_position = boca + Vector3(0.10, 3.3, lerpf(-3.4, -0.75, smoothstep(5.9, 8.2, t))) - cabeca
+		c.global_position = boca - Vector3.UP * desce + Vector3(0.10, 0.0, 0.12) + Vector3(sin(t * 0.9), 0, cos(t * 0.7)) * 0.02
 		c.look_at(boca + Vector3(0.0, 0.0, -0.05), Vector3.BACK)         # de pé na imagem, como quem se debruça
-		c.rotate_object_local(Vector3.FORWARD, 0.10 * sin(t * 0.5))
-		c.fov = lerpf(48.0, 44.0, t / 7.35)
+		c.rotate_object_local(Vector3.FORWARD, 0.55 * (1.0 - cai) * sin(t * 3.0) + 0.06 * sin(t * 0.5))
+		c.fov = lerpf(74.0, 40.0, smoothstep(0.0, 3.0, t)) - 3.0 * smoothstep(5.5, 9.0, t)
+		_lanterna.global_position = c.global_position + Vector3(0.42, 0.9 - 2.6 * smoothstep(0.5, 2.2, t), 0.30)     # a lanterna passa por ele e some embaixo
+		_lanterna.rotate_object_local(Vector3(0.7, 0.2, 0.6).normalized(), 3.2 * dt)
 		if falta and t > falta[0][0]:
 			var f: Array = falta.pop_front()
 			Sons.tocar(f[1], Vector3.INF, f[2] - 6.0)
-			_diz(f[3], 1.7)
+			_diz(f[3], 1.9)
+		if t > 8.7 and not _feito.has("bote"):
+			_feito.bote = true
+			Sons.tocar("criatura_grito", Vector3.INF, 0.0, 0.6)
 	cap.tela.escurecer(1.0, 0.0)
 	c.queue_free()
 	_feito.fim = true
@@ -736,17 +784,19 @@ func _guia(d: Vector3) -> Vector3:
 
 
 func _physics_process(dt: float) -> void:
-	if not _ossos or saltou:
+	if not _ossos or escondido:
 		return
 	_t += dt
 	if guiando > 0.0:
 		guiando -= dt
 		lio.camera.yaw = lerp_angle(lio.camera.yaw, _mira, 1.0 - exp(-2.6 * dt))
 	var s := _s()
-	var quer := smoothstep(20.0, 47.0, s) * 0.9 + 0.1 * smoothstep(_fim - 40.0, _fim - 12.0, s)
+	var quer := smoothstep(20.0, 47.0, s) * 0.9 + 0.1 * smoothstep(_fim - 40.0, _fim - 12.0, s) - (0.0 if perseguindo else 0.45 * smoothstep(MURCHA.x, MURCHA.y, s))
 	if absf(quer - _clima) > 0.004:
 		_clima = move_toward(_clima, quer, dt * 0.35)
 		_aplica(_clima)
+	if s > MURCHA.x and not perseguindo:             # o escuro vem devagar atrás dele, e cada vez mais perto
+		_s_apaga = maxf(_s_apaga, s - remap(minf(s, MURCHA.y), MURCHA.x, MURCHA.y, 17.0, 4.0))
 	_acende(dt, s)
 	_persegue(dt, s)
 	_corre_gente(dt, s)
@@ -755,14 +805,13 @@ func _physics_process(dt: float) -> void:
 func _process(dt: float) -> void:
 	if not _ossos or _feito.has("fim"):
 		return
-	if not saltou:
+	if not escondido:
 		_anda_menino(dt)
-	if not _solta:
+	if not _feito.has("tronco") and _menino.visible:
 		_leva_lanterna(dt)
 	var tm := Time.get_ticks_msec() * 0.001
-	if not _feito.has("some"):
-		_luz.light_energy = 2.3 * (1.0 + 0.09 * sin(tm * 9.1) + 0.07 * sin(tm * 23.7 + 1.3))
-	var p := (_rumo_em(_s()) if not saltou else Vector3.ZERO) * (0.10 + 0.75 * _chama_dela)
+	_luz.light_energy = _forca * (1.0 + 0.09 * sin(tm * 9.1) + 0.07 * sin(tm * 23.7 + 1.3))
+	var p := (_rumo_em(_s()) if not escondido else Vector3.ZERO) * (0.10 + 0.75 * _chama_dela)
 	for m in _chamas:
 		m.set_shader_parameter("pende", p)
 
@@ -810,8 +859,10 @@ func _leva_lanterna(dt: float) -> void:
 ## As casas surgem do escuro já em chamas quando ele chega perto; por onde a Sombra passa, o fogo morre.
 func _acende(dt: float, s: float) -> void:
 	for f: Array in _fogos:
-		if not f[4] and perseguindo and f[1] < _s_sombra - 0.5 and f[1] < _fim - 14.0:
+		if not f[4] and f[1] < _s_apaga - 0.5:
 			f[4] = true
+			if f[3] > 0.3 and f[0]._tam > 0.7:
+				Sons.tocar("fogo_frio", f[0].global_position, 2.0, 0.6)
 		var quer := 0.0 if f[4] or s < f[2] else 1.0
 		if f[3] == quer:
 			continue
@@ -839,12 +890,11 @@ func _poe_sombra(liga: float) -> void:
 ## Ela acompanha o ritmo dele: sempre atrás, nunca longe. Quem para é alcançado.
 func _persegue(dt: float, s: float) -> void:
 	if not perseguindo:
-		if _luz_sombra.visible:
-			_luz_sombra.light_energy = 7.0
 		return
 	var longe := s - _s_sombra
 	var v := remap(clampf(longe, 5.0, 13.0), 5.0, 13.0, 2.5, 4.4) if not _olhando else CORRE * clampf(longe / 6.2, 0.7, 1.5)
 	_s_sombra += v * dt
+	_s_apaga = maxf(_s_apaga, _s_sombra)
 	_poe_sombra(1.0 - exp(-9.0 * dt))
 	_toca(_a_sombra, "correr", v * 0.17)
 	for f in _fios:

@@ -46,6 +46,9 @@ func arquivo(nome: String) -> String:
 	for a in OS.get_cmdline_user_args():
 		teste = teste or a != "--leve"
 	var pasta := "user://testes/" if teste else "user://partida/"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--guarda="):            # uma versão instalada ao lado de outra guarda à parte
+			pasta = "user://%s/" % a.trim_prefix("--guarda=").validate_filename()
 	DirAccess.make_dir_recursive_absolute(pasta)
 	if not teste:
 		_traz("user://" + nome, pasta + nome)

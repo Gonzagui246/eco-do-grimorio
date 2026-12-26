@@ -1,13 +1,13 @@
 ## Capítulo 1: a lenha e a lareira (inverno.gd), o sonho com a mãe, a noite em que a luz o chama até a casa do velho,
-## a casa vazia, o que o avô escondeu e a partida (volta.gd), com a manhã do rastro e do treino nos bonecos antes dela; depois, na estrada,
-## a caça e a fogueira (cacada.gd), o lago e a cabana (lago_luta.gd), a carvoaria (carvoaria.gd), o templo (templo.gd) e a aldeia queimada com o seu mestre (aldeia.gd).
+## a casa vazia, o que o avô escondeu e a partida (volta.gd), com o treino nos bonecos a caminho do portão; depois, na estrada,
+## a fogueira, a caça e a vigília (cacada.gd), o lago e a cabana (lago_luta.gd), a carvoaria (carvoaria.gd), o templo (templo.gd) e a aldeia queimada com o seu mestre (aldeia.gd).
 ## Cada etapa é uma função que espera o jogador; o progresso fica salvo entre elas. Os textos estão em textos/capitulo1.json.
 class_name Capitulo1
 extends Node
 
 signal etapa_mudou(etapa: int)
 
-enum Etapa { LENHA, LAREIRA, DESCANSO, SONHO, LUZ, CASA_VAZIA, VOLTA, MANHA, TREINO, PARTIDA, LEBRE, FOGUEIRA, LAGO, CABANA, CARVOARIA, TEMPLO, ALDEIA, MESTRE, FIM }
+enum Etapa { LENHA, LAREIRA, DESCANSO, SONHO, LUZ, CASA_VAZIA, VOLTA, MANHA, TREINO, PARTIDA, FOGUEIRA, LEBRE, LAGO, CABANA, CARVOARIA, TEMPLO, ALDEIA, MESTRE, FIM }
 const SALVO := "capitulo1_carvoaria.json" ## na pasta da partida (Progresso.arquivo); o nome muda quando a ordem das etapas muda
 const SALVO_ANTES := "capitulo1_volta.json"     ## o de antes da carvoaria: a partida continua de onde estava
 const TEXTOS := "res://textos/capitulo1.json"
@@ -143,11 +143,11 @@ func jogar(desde: int) -> void:
 			Etapa.LUZ: await _noite_da_luz(desde == e)
 			Etapa.CASA_VAZIA: await volta.casa_vazia()
 			Etapa.VOLTA: await volta.volta()
-			Etapa.MANHA: await _manha()
+			Etapa.MANHA: await volta.despedida(desde == e)
 			Etapa.TREINO: await _treino(desde == e)
 			Etapa.PARTIDA: await volta.partida(desde == e)
-			Etapa.LEBRE: await cacada.caca(desde == e)
 			Etapa.FOGUEIRA: await cacada.fogueira(desde == e)
+			Etapa.LEBRE: await cacada.lebre_e_noite(desde == e)
 			Etapa.LAGO: await lago_luta.lago(desde == e)
 			Etapa.CABANA: await lago_luta.cabana(desde == e)
 			Etapa.CARVOARIA: await carvoaria.carvoaria(desde == e)
@@ -239,17 +239,18 @@ func _coisas_do_mundo() -> void:
 	coisa("poco", l.poco + Vector3(0, 0.95, 0), 1.9)
 
 
-## Marcas de garra que vão da trilha até a ruína.
-func _pegadas() -> void:
+## Marcas de garra que saem da ruína, seguem pela trilha e vão até a porta da casa do Lio.
+func pegadas() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = load("res://assets/environments/arredores/pegada.png")
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.roughness = 0.6
 	mat.render_priority = 1
-	var pontos := [Vector2(1.9, -15.6), Vector2(2.7, -16.5), Vector2(3.8, -16.9), Vector2(4.5, -17.7), Vector2(5.6, -18.0), Vector2(6.1, -18.9)]
+	var pontos := [Vector2(5.4, -18.6), Vector2(4.6, -18.1), Vector2(3.9, -17.3), Vector2(3.0, -16.8), Vector2(2.3, -15.9), Vector2(1.7, -15.2), Vector2(1.9, -14.1), Vector2(1.4, -13.2), Vector2(1.7, -12.1), Vector2(1.2, -11.1),
+			Vector2(1.6, -10.1), Vector2(1.1, -9.1), Vector2(1.5, -8.1), Vector2(1.0, -7.1), Vector2(1.4, -6.1), Vector2(1.1, -5.2)]
 	for i in pontos.size():
 		var p: Vector2 = pontos[i]
-		var d := (Vector2(6.4, -19.4) - p).normalized()
+		var d: Vector2 = ((pontos[i + 1] if i + 1 < pontos.size() else Vector2(1.1, -3.6)) - p).normalized()
 		var r := PhysicsRayQueryParameters3D.create(Vector3(p.x, 3, p.y), Vector3(p.x, -3, p.y), 1)
 		var h := mundo.get_world_3d().direct_space_state.intersect_ray(r)
 		if not h:
@@ -328,36 +329,10 @@ func _luz_nele(de: Vector3, cor: Color, forca: float) -> SpotLight3D:
 	return l
 
 
-# ------------------------------------------------------------------ a manhã seguinte
-
-func _manha() -> void:
-	mundo.atmosfera.mudar("entardecer")
-	mundo.casa.forca_fogo = 0.5
-	mundo.casa.forca_velas = 1.0
-	mundo.casa.esconderijo(false)
-	mundo.casa.porta(54.0)
-	mundo.arredores.limite_z = -26.3
-	mundo.arredores.acender_velho(false)
-	mundo.arredores.acender_lampiao(true)
-	lio.cajado_visivel(true)
-	lio.teleportar(Vector3(-0.9, 0.02, -0.7), deg_to_rad(-125))
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	_pegadas()
-	await _preambulo()
-	_poe_o_cachimbo()
-	objetivo("rastro")
-	var rastro := coisa("rastro", Vector3(3.8, 0.05, -16.9), 2.0, "abaixar", "Examinar rastro")
-	await rastro.usado
-	rastro.ativo = false
-	Sons.musica("", 0, 5.0)
-	await espera(9.0)
-	pensar("rastro_depois")
-	objetivo("voltar_treino")
-
+# ------------------------------------------------------------------ a volta para casa
 
 ## Na ruína, perto do cavalinho: o primeiro artefato que vai para o diário.
-func _poe_o_cachimbo() -> void:
+func poe_o_cachimbo() -> void:
 	if Progresso.tem("cachimbo") > 0 or _coisas.has("cachimbo"):
 		return
 	var p := no_chao(mundo.arredores.lugares.cavalinho + Vector3(0.85, 0.6, 0.55))
@@ -373,49 +348,17 @@ func _poe_o_cachimbo() -> void:
 		guardar("cachimbo"))
 
 
-## O bosque de dia e o que sobrou da aldeia, na voz do Lio.
-func _preambulo() -> void:
-	var l := mundo.arredores.lugares
-	var t: Array = textos.preambulo
-	tela.escurecer(1.0, 0.0)
-	cena.comeca()
-	Sons.musica("quietude", -11.0, 5.0)
-	var r: Vector3 = l.ruina
-	# a ruína dos vizinhos, tomada pelo mato
-	cena.plano(r + Vector3(-5.8, 1.1, 4.6), r + Vector3(0.6, 1.2, -0.4), r + Vector3(-3.6, 1.3, 5.4), r + Vector3(0.8, 1.2, -0.2), 9.5, 46, 42)
-	await cena.espera(0.8)
-	tela.escurecer(0.0, 3.0)
-	await cena.espera(1.8)
-	await cena.fala(t[0], 1.2)
-	# o poço
-	var p: Vector3 = l.poco
-	cena.plano(p + Vector3(3.4, 0.7, 2.2), p + Vector3(0, 0.9, 0), p + Vector3(2.3, 1.5, 2.6), p + Vector3(0, 0.7, 0), 9.0, 40, 38)
-	await cena.fala(t[1], 1.0)
-	# o cavalinho esquecido no chão
-	var c: Vector3 = l.cavalinho
-	cena.plano(c + Vector3(-0.75, 0.55, 0.9), c + Vector3(0.1, 0.02, 0), c + Vector3(-0.35, 0.36, 0.85), c + Vector3(0.05, 0.03, 0), 9.0, 34, 30)
-	await cena.fala(t[2], 1.0)
-	# a casa, com o Lio lá dentro
-	cena.plano(Vector3(-2.6, 1.5, -12.5), Vector3(0.6, 1.5, -3), Vector3(-1.4, 1.6, -9.8), Vector3(0.7, 1.5, -3), 9.5, 50, 46)
-	await cena.fala(t[3], 0.6)
-	# junto do fogo
-	cena.acompanha(lio, Vector3(0, 1.45, 0), Vector3(-2.0, 1.25, -2.75), Vector3(-1.75, 1.4, -2.55), 7.0, 44, 40)
-	tela.escurecer(0.0, 2.0)
-	await cena.espera(1.6)
-	await cena.fala(textos.pensamentos.manha[0], 0.4)
-	await cena.fala(textos.pensamentos.acordou[0], 0.4)
-	cena.termina()
-
-
 # ------------------------------------------------------------------ o treino
 
 func _treino(retomou: bool) -> void:
 	mundo.arredores.limite_z = -26.3
 	if retomou:
 		lio.cajado_visivel(true)
-		mundo.casa.forca_fogo = 0.5
-		volta_ao_jogo("entardecer", Vector3(-1.2, 0.1, -8.4), Vector3(-1, 0, 0.0))
-		objetivo("voltar_treino")
+		mundo.casa.porta(15.0)
+		mundo.casa.forca_fogo = 0.0
+		mundo.casa.forca_velas = 0.0
+		volta_ao_jogo("tarde", Vector3(-1.2, 0.1, -8.4), Vector3(-1, 0, 0.0))
+	objetivo("voltar_treino")
 	var meio := (_bonecos[0].position + _bonecos[1].position + _bonecos[2].position) / 3.0
 	await ate(func() -> bool: return _perto(meio, 4.4) and lio.estados.livre())
 	_coisas.boneco_pequeno.ativo = false
@@ -430,12 +373,9 @@ func _treino(retomou: bool) -> void:
 	lio.camera.yaw = atan2(b.x - lio.global_position.x, b.z - lio.global_position.z) + PI
 	cena.termina()
 	objetivo("treino")
-	await _licao_de_golpe("golpe", "golpe_3", 2, "golpe_ok")
-	mundo.atmosfera.mudar("crepusculo", 45.0)
-	await _licao_de_golpe("golpe_forte", "golpe_forte", 3, "forte_ok")
+	await _licao_de_golpe("golpe", "golpe_3", 1, "golpe_ok")
+	await _licao_de_golpe("golpe_forte", "golpe_forte", 2, "forte_ok")
 	await _licao_de_esquiva()
-	await _licao_livre()
-	await _licao_do_ritmo()
 	pensar("treino_fim")
 	_coisas.boneco_pequeno.ativo = true
 	await espera(3.0)
@@ -466,43 +406,13 @@ func _licao_de_golpe(qual: String, conta: String, vezes: int, depois: String) ->
 func _licao_de_esquiva() -> void:
 	combate.liberar("esquivar")
 	var texto := _abre_licao("esquivar")
-	for n in 3:
+	for n in 2:
 		await combate.esquivou
-		tela.contar("%s  %d/3" % [texto, n + 1])
+		tela.contar("%s  %d/2" % [texto, n + 1])
 	await espera(0.7)
 	tela.fecha_licao()
 	pensar("esquiva_ok")
 	await espera(3.2)
-
-
-func _licao_livre() -> void:
-	var texto := _abre_licao("livre")
-	var ultima := [-9999]
-	var marca := func() -> void: ultima[0] = Time.get_ticks_msec()
-	combate.esquivou.connect(marca)
-	var n := 0
-	while n < 2:
-		var r: Array = await combate.golpeou
-		if r[1] > 0 and Time.get_ticks_msec() - ultima[0] < 2500:
-			ultima[0] = -9999
-			n += 1
-			tela.contar("%s  %d/2" % [texto, n])
-	combate.esquivou.disconnect(marca)
-	await espera(0.6)
-	tela.fecha_licao()
-
-
-## Acertar sem deixar o braço esfriar: a conta volta quando ele para.
-func _licao_do_ritmo() -> void:
-	pensar("sem_parar")
-	var texto := _abre_licao("ritmo")
-	var melhor := 0
-	while melhor < 10:
-		await combate.golpeou
-		melhor = combate.acertos_seguidos
-		tela.contar("%s  %d/10" % [texto, mini(melhor, 10)])
-	await espera(0.6)
-	tela.fecha_licao()
 
 
 # ------------------------------------------------------------------ o fim deste trecho
@@ -652,30 +562,19 @@ func _a_casa_do_velho() -> void:
 	luz.forca = 0.0
 	Sons.musica("", 0, 6.0)
 	cena.termina()
-	var bater := coisa("entrar", porta + Vector3(0, 1.1, 0.3), 2.0, "", "Entrar")
-	await bater.usado
-	bater.ativo = false
-	cena.comeca()
-	lio.teleportar(Vector3(4.75, a.curva[-1].y + 0.05, -55.3), PI)
-	lio.caminho = [porta + Vector3(0, 0, 0.75)]
-	# silhueta contra a porta
-	cena.plano(Vector3(4.35, 1.35, -52.4), Vector3(4.95, 1.25, -58), Vector3(4.6, 1.45, -53.4), Vector3(4.95, 1.25, -58), 9.0, 40, 34)
+	# ele está na cadeira, de costas para o fogo, desde que a casa acendeu: vê-se da porta. A cena começa quando o Lio passa por ela.
+	a.velho.senhor.volta()
+	a.velho.senhor.alvo = lio
+	objetivo("entrar_velho")
+	await ate(func() -> bool: return _perto(porta, 4.2))
 	_voz("casa", "voz_2")
-	await cena.espera(4.2)
-	# por dentro: fogo alto, a mesa posta para dois e ninguém
-	a.velho.senhor.some(0.0)
-	lio.teleportar(porta + Vector3(-0.05, 0.03, -0.35), PI)
-	lio.caminho = [porta + Vector3(-0.05, 0, -1.15)]
-	cena.plano(Vector3(6.75, 1.70, -61.2), Vector3(4.4, 1.05, -58.6), Vector3(6.55, 1.60, -61.0), Vector3(4.3, 1.05, -58.9), 7.0, 58, 52)
-	await cena.espera(2.2)
-	await cena.fala(textos.pensamentos.chegou[0], 0.8)
-	cena.plano(Vector3(5.85, 1.25, -59.75), Vector3(4.2, 0.62, -61.0), Vector3(5.55, 1.05, -60.0), Vector3(4.15, 0.62, -61.1), 8.0, 46, 40)
-	await cena.espera(1.6)
-	await cena.fala(textos.pensamentos.mesa_posta[0], 0.2)
-	# a cadeira vazia começa a balançar; no corte, tem alguém nela
-	a.velho.senhor.some(2.4)
+	await ate(func() -> bool: return _perto(porta, 2.0))
+	pensar("chegou")
+	await ate(func() -> bool: return a.velho.contem(lio.global_position) and a.velho.to_local(lio.global_position).z < 1.95)
+	calar()
+	objetivo("")
+	cena.comeca()
 	Sons.tocar("rangido", a.velho.to_global(Senhor.LUGAR), -5.0, 0.85)
-	await cena.espera(1.7)
 	await CenaConversa.recebe(self)
 	cena.termina()
 	await _a_sopa_esfria()
@@ -685,7 +584,7 @@ func _a_casa_do_velho() -> void:
 ## O que se olha na casa viva, nas medidas da sala.
 const VIVAS := {
 	"vivo_senhor": [Vector3(-0.84, 1.02, -0.92), 1.35, "Olhar para ele"], "vivo_relogio": [Vector3(-1.70, 1.10, -1.66), 2.1, "Olhar o relógio"],
-	"vivo_mapa": [Vector3(1.98, 0.85, -0.05), 1.6, "Olhar o mapa"], "vivo_roca": [Vector3(1.62, 0.80, 1.38), 1.6, "Tocar a lã"],
+	"vivo_mapa": [Vector3(5.84, 0.85, -0.05), 1.6, "Olhar o mapa"], "vivo_folhas": [Vector3(4.35, 1.75, 0.80), 1.7, "Olhar as folhas"], "vivo_roca": [Vector3(1.62, 0.80, 1.38), 1.6, "Tocar a lã"],
 	"vivo_tigelas": [Vector3(-0.10, 0.62, -0.26), 1.2, "Olhar as tigelas"]}
 
 

@@ -9,13 +9,13 @@ const FUMACA := Color(1.0, 0.52, 0.24)
 const CASAS := {
 	"viuva": {"centro": [21.6, 74.4], "giro": 4.547, "porta": Vector3(-1.26, 0, 2.7), "fogao": Vector3(0.7, 0, -2.25), "gesto": "peito",
 		"area": [[13.0, 78.5, 17.6, 76.35, 1.1], [17.6, 76.35, 20.4, 75.4, 0.9], [20.6, 74.6, 22.6, 74.2, 2.1]],
-		"ondas": [["vulto", "caminhante"], ["caminhante_casca", "vulto"]], "de": [[12.5, 82.0], [12.0, 75.5]], "meio": [12.5, 78.6], "volta": [7.0, 79.5]},
+		"ondas": [["caminhante", "vulto"]], "de": [[12.5, 82.0], [12.0, 75.5]], "meio": [12.5, 78.6], "volta": [7.0, 79.5]},
 	"padeiro": {"centro": [-21.6, 88.4], "giro": 1.241, "porta": Vector3(-0.82, 0, 2.7), "fogao": Vector3(0.6, 0, -2.25), "gesto": "circulo",
 		"area": [[-11.5, 84.0, -17.8, 86.23, 1.3], [-17.8, 86.23, -20.4, 87.5, 0.9], [-21.2, 87.4, -22.0, 89.4, 2.2]],
-		"ondas": [["caminhante_casca", "vulto"], ["caminhante", "vulto", "caminhante_casca"]], "de": [[-12.0, 88.0], [-13.0, 81.0]], "meio": [-12.0, 84.5], "volta": [-6.0, 83.0]},
+		"ondas": [["caminhante_casca", "caminhante"]], "de": [[-12.0, 88.0], [-13.0, 81.0]], "meio": [-12.0, 84.5], "volta": [-6.0, 83.0]},
 	"menina": {"centro": [-36.4, 60.8], "giro": 2.678, "porta": Vector3(0.0, 0, 2.4), "fogao": Vector3(1.0, 0, -1.9), "gesto": "palma",
 		"area": [],
-		"ondas": [["vulto", "vulto"], ["caminhante", "vulto"]], "de": [[-31.0, 72.6], [-25.4, 77.4]], "meio": [-28.2, 74.2], "volta": [-23.6, 76.4]},
+		"ondas": [["vulto", "caminhante"]], "de": [[-31.0, 72.6], [-25.4, 77.4]], "meio": [-28.2, 74.2], "volta": [-23.6, 76.4]},
 }
 
 ## Vãos das janelas, no espaço da casa: centro, giro, tamanho. A do padeiro perdeu as paredes: dela só sai o clarão.

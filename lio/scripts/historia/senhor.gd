@@ -48,7 +48,7 @@ static func sentar_em(sala: CasaVelho, escaneados: MeshInstance3D) -> Senhor:
 		c.mesh = Leveza.simplificar(escaneados.mesh, 0.012 if MateriaisCenario.leve else 0.0, ela)
 		escaneados.mesh = Leveza.simplificar(escaneados.mesh, 0.0, resto)
 		c.layers = Mundo.CAMADA_CASA
-		c.visibility_range_end = 14.0
+		c.visibility_range_end = 30.0
 		c.transform = s.transform.affine_inverse()
 		s._vai.add_child(c)
 		s.set_meta("cadeira", c)
@@ -64,7 +64,7 @@ func _ready() -> void:
 	_vai.add_child(veste)
 	for m: MeshInstance3D in _corpo.find_children("*", "MeshInstance3D", true, false):
 		m.layers = CAMADA
-		m.visibility_range_end = 14.0
+		m.visibility_range_end = 30.0
 		if m.material_override is ShaderMaterial:           # fios brancos
 			var f := m.material_override as ShaderMaterial
 			f.set_shader_parameter("escuro", Color(0.42, 0.40, 0.37))

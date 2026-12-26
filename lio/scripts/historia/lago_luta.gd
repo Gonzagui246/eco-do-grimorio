@@ -5,9 +5,10 @@ class_name LagoLuta
 extends Node
 
 const DX := 1200.0
-const PRAIA := [["afogado"], ["afogado_lama", "afogado"], ["afogado", "afogado_lama", "afogado"]]
-const PESCA := [["afogado_lama", "afogado"], ["afogado", "afogado"]]
-const ULTIMA := [["afogado", "afogado_lama", "afogado"], ["afogado_velho"]]
+## Poucos, e cada luta com um motivo: na praia ele aprende o que são; no pesqueiro guardam a candeia; no fim, o mais velho tenta apagar a última.
+const PRAIA := [["afogado"], ["afogado_lama", "afogado"]]
+const PESCA := [["afogado_lama", "afogado"]]
+const ULTIMA := [["afogado_velho", "afogado"]]
 const VOLTAM := [[19.6, 36.4, "afogado"], [21.6, 40.4, "afogado_lama"], [21.0, 45.6, "afogado"]]     ## onde ficam os que se erguem depois, na beira da luz
 const FECHA := 13.0                     ## segundos até a água cobrir a enseada
 const NO_BAU := {"lago": {"itens": [["erva", 1]], "experiencia": 60}, "cabana": {"itens": [["pocao", 1], ["erva", 2]]}}
@@ -21,6 +22,7 @@ var _travas := {}                       ## o que a água cobre: nome -> corpo qu
 var _disse := {}
 var _voltaram: Array[Caminhante] = []
 var _sobe: Tween                         ## a água mudando de altura
+var _guia: Vagalumes
 var correndo := false                   ## a candeia da praia está apagada e a água sobe
 
 @onready var mundo: Mundo = cap.mundo
@@ -252,7 +254,90 @@ func _candeias(l: Dictionary) -> void:
 	_avisa("enseada_funda", l.enseada, "enseada")
 	if not cap.feito("pesca"):
 		_emboscada(l)
-	await cap.ate(func() -> bool: return _acesas() >= 3 and not cena.ativa)
+	_guia = Vagalumes.new()
+	_guia.lio = lio
+	_mapa.add_child(_guia)
+	var mostra := ""
+	while _acesas() < 3 or cena.ativa:
+		var agora := _proxima() if not cena.ativa and not cap.batalha else mostra
+		if agora != mostra:
+			mostra = agora
+			_mostra_o_caminho(agora)
+		await get_tree().physics_frame
+	# com as três acesas o caminho dele é de volta: a passagem da enseada sai da praia
+	cap.objetivo("voltar_praia")
+	_guia.guiar(_ate_la("praia", l.praia), _pisa)
+
+
+## O que falta agora, numa ordem só: o azeite, a praia, o pesqueiro e, com a água baixa, a ilha.
+func _proxima() -> String:
+	if not cap.feito("azeite"):
+		return "barcos"
+	for n: String in ["praia", "pesca", "ilha"]:
+		if not _mapa.candeias[n].acesa:
+			return n
+	return ""
+
+
+## Os vaga-lumes se juntam no caminho até lá, e o objetivo diz o nome do lugar.
+func _mostra_o_caminho(para: String) -> void:
+	if para == "":
+		return
+	cap.objetivo("candeia_" + para)
+	var fim: Vector3 = _mapa.lugares.azeite if para == "barcos" else _mapa.lugares["candeia_" + para]
+	_guia.guiar(_ate_la(para, fim), _pisa)
+
+
+## Do lugar em que ele está até o fim do ramo `para`, sempre por cima das trilhas: volta pelo ramo dele, segue a trilha e entra no outro.
+func _ate_la(para: String, fim: Vector3) -> PackedVector3Array:
+	var t: PackedVector3Array = _mapa.caminhos.trilha
+	var aqui := lio.global_position
+	var ramo := ""
+	var perto := _no(t, aqui)
+	for n: String in ["pesca", "barcos", "ilha"]:
+		var c: PackedVector3Array = _mapa.caminhos[n]
+		var k := _no(c, aqui)
+		if c[k].distance_to(aqui) < (t[perto].distance_to(aqui) if ramo == "" else _mapa.caminhos[ramo][_no(_mapa.caminhos[ramo], aqui)].distance_to(aqui)):
+			ramo = n
+	var pontos := PackedVector3Array([aqui])
+	if ramo == para:
+		var c: PackedVector3Array = _mapa.caminhos[para]
+		pontos.append_array(c.slice(_no(c, aqui)))
+	else:
+		var de := perto
+		if ramo != "":
+			var c: PackedVector3Array = _mapa.caminhos[ramo].slice(0, _no(_mapa.caminhos[ramo], aqui) + 1)
+			c.reverse()
+			pontos.append_array(c)
+			de = _no(t, c[-1])
+		var ate: int = _no(t, _mapa.caminhos[para][0] if _mapa.caminhos.has(para) else fim)
+		var meio := t.slice(mini(de, ate), maxi(de, ate) + 1)
+		if de > ate:
+			meio.reverse()
+		pontos.append_array(meio)
+		if _mapa.caminhos.has(para):
+			pontos.append_array(_mapa.caminhos[para])
+	pontos.append(fim)
+	return pontos
+
+
+func _no(c: PackedVector3Array, q: Vector3) -> int:
+	var k := 0
+	for i in c.size():
+		if c[i].distance_squared_to(q) < c[k].distance_squared_to(q):
+			k = i
+	return k
+
+
+## Com a primeira acesa, ele procura com os olhos a seguinte: do outro lado da água, o poste do pesqueiro.
+func _olha_a_seguinte() -> void:
+	var de := lio.global_position
+	var c := (_mapa.candeias.pesca as Candeia).global_position
+	var v := ((c - de) * Vector3(1, 0, 1)).normalized()
+	cena.comeca()
+	cena.plano(de - v * 2.4 + v.cross(Vector3.UP) * 0.9 + Vector3(0, 2.1, 0), c, c - v * 13.0 + Vector3(0, 2.0, 0), c - Vector3(0, 0.4, 0), 6.0, 46, 30)
+	await cena.espera(5.0)
+	cena.termina()
 
 
 func _casa_de_barcos(l: Dictionary) -> void:
@@ -305,6 +390,10 @@ func _acende(n: String) -> void:
 	match _acesas():
 		1:
 			cap.pensar("praia_acesa")
+			if n == "praia" and not cap.batalha:
+				await cap.espera(2.6)
+				cap.pensar("falta_pesca")
+				await _olha_a_seguinte()
 		2:
 			await _agua_recua("vau", p(5.0, 47.0, 4.2), p(20.0, 52.0, -0.7), p(8.0, 49.4, 3.4), p(24.0, 49.5, -0.6))
 			cap.pensar("agua_baixou")
@@ -347,6 +436,8 @@ func _emboscada(l: Dictionary) -> void:
 
 func _ultima(l: Dictionary) -> void:
 	await cap.ate(func() -> bool: return lio.global_position.x < p(10.0, 0).x and lio.global_position.distance_to(l.praia) < 14.0 or cap._perto(l.enseada, 5.0))
+	cap.objetivo("")
+	_guia.apagar()
 	mundo.atmosfera.mudar("luar", 3.0)
 	create_tween().tween_property(_mapa.lago, "sombra", 1.0, 3.0)
 	cap.pensar("sem_onde")
@@ -463,6 +554,7 @@ func _porta(l: Dictionary) -> void:
 	_erguem()
 	await cap.espera(1.2)
 	cap.pensar("voltaram")
+	cap.objetivo("apagar_e_correr")
 	_avisa_a_porta(l)
 	var i := cap.coisa("candeia_praia", l.candeia_praia + Vector3(0, 1.3, 0), 1.7, "alcancar", "Apagar")
 	while true:
@@ -472,6 +564,7 @@ func _porta(l: Dictionary) -> void:
 		if await _corre(l, c):
 			break
 		i.ativo = true
+	cap.objetivo("")
 	cap.marcar("travessia")
 	await _fechou(l)
 

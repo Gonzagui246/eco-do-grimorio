@@ -28,12 +28,12 @@ const CENAS := [
 	["A luz na noite", Capitulo1.Etapa.LUZ, []],
 	["A casa vazia do senhor", Capitulo1.Etapa.CASA_VAZIA, []],
 	["O embrulho debaixo do piso", Capitulo1.Etapa.VOLTA, []],
-	["A manhã e o rastro", Capitulo1.Etapa.MANHA, []],
+	["A despedida da casa", Capitulo1.Etapa.MANHA, []],
 	["O treino nos bonecos", Capitulo1.Etapa.TREINO, []],
 	["A partida", Capitulo1.Etapa.PARTIDA, []],
-	["A mata: a caça da lebre", Capitulo1.Etapa.LEBRE, []],
 	["A mata: a trilha e a fogueira", Capitulo1.Etapa.FOGUEIRA, []],
-	["A mata: a vigília", Capitulo1.Etapa.FOGUEIRA, ["fogo"]],
+	["A mata: a caça da lebre", Capitulo1.Etapa.LEBRE, []],
+	["A mata: a vigília", Capitulo1.Etapa.LEBRE, ["cacou", "comeu"]],
 	["O lago: a primeira luta", Capitulo1.Etapa.LAGO, []],
 	["O lago: as três candeias", Capitulo1.Etapa.LAGO, ["praia"]],
 	["A cabana", Capitulo1.Etapa.CABANA, []],
@@ -49,8 +49,7 @@ const CENAS := [
 ## Depois de cada etapa: o que se leu e o que se guardou, para o caderno não abrir vazio no meio do capítulo.
 const ACHADOS := [
 	[Capitulo1.Etapa.CASA_VAZIA, ["nomes", "curral", "criaturas", "carta"], []],
-	[Capitulo1.Etapa.VOLTA, ["diario", "mapa"], ["retrato"]],
-	[Capitulo1.Etapa.MANHA, [], ["cachimbo"]],
+	[Capitulo1.Etapa.VOLTA, ["diario", "mapa"], ["retrato", "cachimbo"]],
 	[Capitulo1.Etapa.FOGUEIRA, ["folha_cacador"], []],
 	[Capitulo1.Etapa.LAGO, ["candeias"], []],
 	[Capitulo1.Etapa.CABANA, ["copia_carta", "manual"], []],
@@ -226,7 +225,7 @@ func _fica_so(qual: Regiao) -> void:
 func _ar_da_casa() -> void:
 	if MateriaisCenario.leve:
 		return
-	for a: Array in [[Vector3(0, 1.6, 0), Vector3(6.6, 4.2, 6.4)], [arredores.velho.position + Vector3(0, 1.6, 0), Vector3(5.2, 4.0, 4.6)]]:
+	for a: Array in [[Vector3(0, 1.6, 0), Vector3(6.6, 4.2, 6.4)], [arredores.velho.position + Vector3(1.93, 1.6, 0), Vector3(9.1, 4.0, 4.6)]]:
 		var v := FogVolume.new()
 		v.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
 		v.position = a[0]

@@ -176,16 +176,16 @@ static func _apaga_o_teatro(cap: Capitulo1, s: float) -> void:
 
 static func _colherada(cap: Capitulo1) -> void:
 	var lio := cap.lio
-	lio.na_mao(PecasLenha.criar("colher"))
+	lio.na_mao(CenaComida.colher())
 	lio.sentar(true)
 	var tigela := PecasLenha.criar("tigela_cheia")
 	tigela.name = "TigelaNaMao"
 	tigela.add_child(Efeitos.vapor(Vector3(0, 0.06, 0), 0.15, 0.30, 0.30))
 	cap.mundo.arredores.velho.add_child(tigela)
-	tigela.position = BANQUINHO + Vector3(-0.02, 0.755, -0.45)       # a mão esquerda chega aqui no gesto de comer
+	tigela.position = BANQUINHO + Vector3(0.04, 0.772, -0.47)       # a mão esquerda chega aqui no gesto de comer
 	var a := lio.animador
-	a.tocar("comer")
-	await cap.espera(0.85)                      # a colher já saiu do caldo e ainda não chegou à boca
+	a.tocar("comer_colher")
+	await cap.espera(1.25)                      # a colher já saiu do caldo e ainda não chegou à boca
 	if tigela.is_inside_tree():
 		cap.create_tween().tween_property(a, "ritmo", 0.012, 0.30)
 

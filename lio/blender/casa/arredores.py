@@ -20,7 +20,9 @@ from saida import RAIZ, assa, diz, grava_cena, junta, prepara, primitivas, receb
 
 base.rng = r = casa.r = np.random.default_rng(77)
 TRILHA = np.array([(1.2, 3.6), (1.5, 8), (2.4, 13.5), (.6, 19.5), (-3.6, 25), (-6.6, 31), (-5.2, 37.5), (-.6, 43), (3.2, 48), (4.6, 53), (5.0, 56)])
-VELHO = np.array([5.0, 60.4])          # centro da casa do velho; porta em y = 58
+VELHO = np.array([5.0, 60.4])          # centro da sala do fogo na casa do velho; porta em y = 58
+VELHO_L = 6.56                         # da sala do fogo até a parede de fora da direita: a casa cresce para o lado dos escritos
+VELHO_C, VELHO_A = VELHO[0] + (VELHO_L - 2.7) / 2, (VELHO_L - 2.7) / 2       # meio da casa inteira e quanto ela passa da antiga para cada lado
 CARVALHO = np.array([7.4, 8.6])
 RUINA = np.array([6.6, 21.5])
 RUINA2 = np.array([-12.0, 30.5])
@@ -77,7 +79,7 @@ def terreno(x, y):
     x, y = np.atleast_1d(np.asarray(x, float)), np.atleast_1d(np.asarray(y, float))
     P = np.column_stack([x, y, x * 0])
     casa_ = np.maximum(np.maximum(np.abs(x) - 3.4, np.abs(y) - 3.4), 0)
-    velho = np.maximum(np.maximum(np.abs(x - VELHO[0]) - 2.9, np.abs(y - VELHO[1]) - 2.6), 0)
+    velho = np.maximum(np.maximum(np.abs(x - VELHO_C) - 2.9 - VELHO_A, np.abs(y - VELHO[1]) - 2.6), 0)
     plano = suave(.2, 3.0, np.minimum(casa_, velho))
     f = fora(x, y)
     t = longe_trilha(x, y)
@@ -86,7 +88,7 @@ def terreno(x, y):
     z += suave(.4, 6, f) * (1.0 + ruido(P, 6, 71, 2) * .9) + suave(8, 26, f) * 2.2 * (1 + ruido(P, 11, 74, 2) * .7)
     z = DET.relevo(x, y, z, t, f)
     # embaixo da casa do velho o chão afunda, para não furar o assoalho
-    d = np.maximum(np.abs(x - VELHO[0]) - 2.35, np.abs(y - VELHO[1]) - 2.05)
+    d = np.maximum(np.abs(x - VELHO_C) - 2.35 - VELHO_A, np.abs(y - VELHO[1]) - 2.05)
     return np.where(d < .28, np.minimum(z, -.40 + .40 * suave(0, .28, d)), z)
 
 
@@ -284,24 +286,25 @@ def ruina2(M):
 
 
 def casa_do_velho(M):
-    """Fachada da casa do velho: pequena, inteira, com telhado de palha e luz na janela."""
+    """Fachada da casa do velho: comprida, inteira, com telhado de palha e luz nas duas janelas."""
     cx, cy = VELHO
-    a, b, h, cume = 2.7, 2.4, 2.25, 4.0
+    a, a2, b, h, cume = 2.7, VELHO_L, 2.4, 2.25, 4.0
     y0 = cy - b
-    muro(M, (cx - a, y0), (cx + a, y0), lambda s: h, furos=((2.15, 3.15, -.5, 2.0), (3.9, 4.65, .95, 1.65)), pedras=False, tinta=.46)
-    muro(M, (cx - a, cy + b), (cx + a, cy + b), lambda s: h, pedras=False)
+    muro(M, (cx - a, y0), (cx + a2, y0), lambda s: h, furos=((2.15, 3.15, -.5, 2.0), (3.9, 4.65, .95, 1.65), (6.8, 7.55, .95, 1.65)), pedras=False, tinta=.46)
+    muro(M, (cx - a, cy + b), (cx + a2, cy + b), lambda s: h, pedras=False)
     emp = lambda s: h + (cume - h) * (1 - abs(s / (2 * b) - .5) * 2) - .05
     muro(M, (cx - a, y0), (cx - a, cy + b), emp, pedras=False)
-    muro(M, (cx + a, y0), (cx + a, cy + b), emp, pedras=False)
+    muro(M, (cx + a2, y0), (cx + a2, cy + b), emp, pedras=False)
     x0 = cx - a
     for x in (x0 + 2.10, x0 + 3.20):
         peca(M, (x, y0 - .12, -.15), (x, y0 - .12, 2.12), .17, .22, chanfro=.02, bruto=.010)
     peca(M, (x0 + 1.9, y0 - .12, 2.10), (x0 + 3.4, y0 - .12, 2.12), .20, .24, chanfro=.02, bruto=.012)
-    for z in (.90, 1.70):
-        peca(M, (x0 + 3.75, y0 - .16, z), (x0 + 4.8, y0 - .16, z), .13, .16, chanfro=.02, bruto=.01)
-    for x in (x0 + 3.84, x0 + 4.275, x0 + 4.71):
-        peca(M, (x, y0 - .10, .93), (x, y0 - .10, 1.68), .06, .06, chanfro=.01)
-    peca(M, (x0 + 3.86, y0 - .10, 1.30), (x0 + 4.70, y0 - .10, 1.30), .05, .05, chanfro=.01)
+    for w in (0, 2.9):
+        for z in (.90, 1.70):
+            peca(M, (x0 + 3.75 + w, y0 - .16, z), (x0 + 4.8 + w, y0 - .16, z), .13, .16, chanfro=.02, bruto=.01)
+        for x in (x0 + 3.84, x0 + 4.275, x0 + 4.71):
+            peca(M, (x + w, y0 - .10, .93), (x + w, y0 - .10, 1.68), .06, .06, chanfro=.01)
+        peca(M, (x0 + 3.86 + w, y0 - .10, 1.30), (x0 + 4.70 + w, y0 - .10, 1.30), .05, .05, chanfro=.01)
     peca(M, (x0 + 2.05, y0 - .1, -.07), (x0 + 3.25, y0 - .1, -.07), .42, .08, chanfro=.02, bruto=.01)
     # folha da porta, aberta para dentro
     ang = np.radians(97)
@@ -315,8 +318,8 @@ def casa_do_velho(M):
         peca(M, o + e * .02 + n * .03 + [0, 0, z], o + e * .95 + n * .03 + [0, 0, z], .13, .03, "madeira", cima=n, chanfro=.006, nx=3, ny=1, tinta=.40, esc=.7)
     # telhado de palha grosso
     for s in (-1, 1):
-        n2, m = 46, 34
-        u, v = np.meshgrid(np.linspace(-a - .45, a + .45, n2), np.linspace(0, 1, m), indexing="ij")
+        n2, m = 76, 34
+        u, v = np.meshgrid(np.linspace(-a - .45, a2 + .45, n2), np.linspace(0, 1, m), indexing="ij")
         u, v = u.ravel(), v.ravel()
         com = b + .62
         beira = com + ruido(np.column_stack([u, u * 0 + s, u * 0]), .25, 9, 2) * .09
@@ -334,15 +337,15 @@ def casa_do_velho(M):
                 F = F[:, ::-1]
             M.junta(P, np.column_stack([u, yy * 1.25]) / .9, F, "palha", .44 + ruido(P, .5, 17, 3) * .13 - .12 * (cam == 1))
         # beira grossa da palha, em feixes
-        for x in np.arange(cx - a - .42, cx + a + .42, .085):
+        for x in np.arange(cx - a - .42, cx + a2 + .42, .085):
             bb = com + ruido(np.array([[x - cx, s, 0]]), .25, 9, 2)[0] * .09
             z1 = cume + .02 - (cume - h) / b * bb
             q = np.array([x + r.uniform(-.02, .02), cy + s * bb, z1 + .08])
             d = np.array([0, s * 1.0, -(cume - h) / b]) / np.hypot(1, (cume - h) / b)
             cano(M, [q - d * .25, q + d * r.uniform(.02, .10)], [.075, .055], "palha", 7, .36 + r.uniform(-.07, .07), metros=.3, liso=1)
     for s in (-1, 1):
-        COL.append(((cx, cy + s * 1.5, 3.3), (2 * a + .9, .30, 3.6), 0.0, s * np.arctan2(b, cume - h)))
-    peca(M, (cx - a - .5, cy, cume + .30), (cx + a + .5, cy, cume + .30), .26, .20, "palha", chanfro=.07, bruto=.03, torto=.02, tinta=.36, esc=.5)
+        COL.append(((cx + (a2 - a) / 2, cy + s * 1.5, 3.3), (a + a2 + .9, .30, 3.6), 0.0, s * np.arctan2(b, cume - h)))
+    peca(M, (cx - a - .5, cy, cume + .30), (cx + a2 + .5, cy, cume + .30), .26, .20, "palha", chanfro=.07, bruto=.03, torto=.02, tinta=.36, esc=.5)
     # chaminé de pedra que sai da palha (a lareira está em velho.py)
     guarda = r.bit_generator.state          # o sorteio do resto do mapa não pode mudar
     z = cume - (cume - h) / b * .95 - .1
@@ -353,7 +356,7 @@ def casa_do_velho(M):
         z += q
     r.bit_generator.state = guarda
     # por dentro quem manda é velho.py; aqui fica só o fundo escuro embaixo do assoalho dele
-    grade(M, (cx - a, y0, -.05), (1, 0, 0), (0, 1, 0), 20, 18, 2 * a, 2 * b, "assoalho", lambda P, U: ruido(P, .3, 5) * .004, 2.0)
+    grade(M, (cx - a, y0, -.05), (1, 0, 0), (0, 1, 0), 34, 18, a + a2, 2 * b, "assoalho", lambda P, U: ruido(P, .3, 5) * .004, 2.0)
     # lenha, banco e lampião na frente
     for k in range(11):
         x = cx - a + .25 + (k % 4) * .17 + .08 * (k // 4 % 2)
@@ -369,6 +372,36 @@ def casa_do_velho(M):
 
 
 # ------------------------------------------------------------------ quintal
+
+def toco(M, x, y, raio, alto):
+    """O cepo de rachar lenha: um pedaço de tronco serrado, com casca, raízes curtas, os anéis no topo e as marcas do machado."""
+    g = Z(x, y)
+    n, m = 72, 14
+    a, h = (k.ravel() for k in np.meshgrid(np.linspace(0, 2 * np.pi, n + 1), np.linspace(-.18, alto, m), indexing="ij"))
+    C_ = np.column_stack([np.cos(a), np.sin(a), h * 1.2])
+    pe = np.exp(-np.maximum(h, 0) / .10)
+    rr = raio * (1 + ruido(C_, .9, 81, 2) * .07) + ruido(C_ * [1, 1, .25], .16, 82, 3) * .026 + pe * .10 * (.4 + .6 * np.maximum(0, np.cos(a * 5 + .7)))
+    rr -= .012 * suave(alto - .03, alto, h)
+    P = np.column_stack([x + rr * np.cos(a), y + rr * np.sin(a), g + h])
+    i, j = np.meshgrid(np.arange(n), np.arange(m - 1), indexing="ij")
+    q = (i * m + j).ravel()
+    M.junta(P, np.column_stack([a * raio, h]) / .9, np.column_stack([q, q + m, q + m + 1, q + 1]), "casca", .40 + ruido(C_, .4, 83, 2) * .10 - .10 * pe)
+    k = 16                                                 # o topo serrado: os anéis saem na tinta; dois cortes fundos do machado
+    a, t = (c.ravel() for c in np.meshgrid(np.linspace(0, 2 * np.pi, n + 1), np.linspace(0, 1, k * 4), indexing="ij"))
+    borda = np.interp(a, np.linspace(0, 2 * np.pi, n + 1), rr.reshape(n + 1, m)[:, -1])
+    X, Y = t * borda * np.cos(a), t * borda * np.sin(a)
+    T = np.column_stack([X, Y, X * 0])
+    corte = np.zeros(len(X))
+    for u, v, w in ((.4, .02, .22), (1.1, -.07, .16), (-.5, .10, .14)):
+        s = X * np.cos(u) + Y * np.sin(u)
+        corte = np.maximum(corte, np.exp(-((-X * np.sin(u) + Y * np.cos(u) - v) / .008) ** 2) * (np.abs(s) < w))
+    zt = g + alto + ruido(T, .12, 84, 2) * .004 - corte * .022
+    aneis = np.sin((t * raio + ruido(T, .16, 85, 2) * .012) / .0105 * np.pi)
+    tinta = .74 + .13 * aneis - .22 * suave(.90, 1.0, t) - .30 * corte - .10 * np.exp(-(t / .08) ** 2)
+    i, j = np.meshgrid(np.arange(n), np.arange(k * 4 - 1), indexing="ij")
+    q = (i * k * 4 + j).ravel()
+    M.junta(np.column_stack([x + X, y + Y, zt]), np.column_stack([X, Y]) / 1.4, np.column_stack([q, q + k * 4, q + k * 4 + 1, q + 1]), "tabuas", tinta)
+
 
 def boneco(M, x, y, k, olha=(1.0, 3.0)):
     """Boneco de treino entalhado num tronco: cabeça lascada, braços de galho, cordas, couro gasto e marcas de golpe."""
@@ -426,11 +459,13 @@ def boneco(M, x, y, k, olha=(1.0, 3.0)):
         cano(M, [p(sx * .03, -.145, .72), p(sx * .05, -.165, .66), p(sx * .06, -.150, .56)], .007 * k, "cordame", 5, .30, trança=.18, liso=2)
 
 
-def carvalho(M):
-    """A árvore oca onde esconderam o Lio quando criança. A abertura olha para a casa."""
-    cx, cy = CARVALHO
-    g = Z(cx, cy)
-    olha = np.arctan2(5.0 - cy, 1.0 - cx)
+def carvalho(M, centro=None, olha=None, chao=None):
+    """A árvore oca onde esconderam o Lio quando criança. A abertura olha para a casa; o sonho (breu.py) põe a dele noutro lugar."""
+    cx, cy = CARVALHO if centro is None else centro
+    altura = chao or Z
+    g = altura(cx, cy)
+    if olha is None:
+        olha = np.arctan2(5.0 - cy, 1.0 - cx)
     na, nz = 96, 90
     a = np.linspace(0, 2 * np.pi, na + 1)
     z = np.linspace(0, 1, nz + 1) ** 1.25 * 7.4 - .35
@@ -468,7 +503,7 @@ def carvalho(M):
         for q in np.linspace(.8, 2.7, 7):
             b = an + .28 * np.sin(q * 2.2 + an * 3)
             X, Y = cx + q * np.cos(b), cy + q * np.sin(b)
-            pts.append((X, Y, Z(X, Y) + .16 * (1 - (q - .8) / 1.9) - .05))
+            pts.append((X, Y, altura(X, Y) + .16 * (1 - (q - .8) / 1.9) - .05))
         cano(M, pts, [.20, .17, .14, .11, .08, .06, .03], "carvalho", 9, .42, metros=.8, trança=.08, liso=3)
 
 
@@ -504,13 +539,13 @@ def quintal(M):
     x, y = -4.0, 13.0
     # lenha rachada junto da casa, cepo e machado
     # o machado é peça solta: o Lio usa (blender/casa/lenha.py)
-    prop("tree_stump_01", (-4.6, 4.9, Z(-4.6, 4.9) - .08), (0, 0, .5), .55, tris=4500, tinta=.42, obj="fora")
+    toco(M, -4.6, 4.9, .36, .44)
     for k in range(9):
         X, Y = -4.4 + r.normal(0, .5), 5.5 + r.normal(0, .4)
         a = r.uniform(0, 3.1)
         z = Z(X, Y) + .05
         lenha(M, (X - .2 * np.cos(a), Y - .2 * np.sin(a), z), (X + .2 * np.cos(a), Y + .2 * np.sin(a), z + .01), r.uniform(.05, .07), .46)
-    col(-4.6, 4.9, -.4, .32, .62, .62)
+    col(-4.6, 4.9, -.4, .34, .66, .66)
     # pedras do caminho da porta
     for x, y, w in ((1.35, 6.35, .52), (1.62, 7.0, .46), (1.35, 7.7, .5)):
         pedra(M, (x, y, Z(x, y) + .02), (w, w * .72, .13), n=9, bruto=.10, lascas=7, mat="entulho", tinta=.36)
@@ -567,7 +602,7 @@ def trilha(M):
             continue
         giro, esc, tom = r.uniform(0, 6.2), r.uniform(.5, 1.25), r.uniform(.36, .46)
         n += 1
-        if abs(x - VELHO[0]) < 3.2 and abs(y - VELHO[1]) < 2.9:      # nenhuma dentro da casa do velho
+        if abs(x - VELHO_C) < 3.2 + VELHO_A and abs(y - VELHO[1]) < 2.9:      # nenhuma dentro da casa do velho
             continue
         prop("rock_moss_set_02", (x, y, Z(x, y) - .22), (0, 0, giro), esc, partes=[pedras_[(n - 1) % 6]], tris=1500, tinta=tom, obj="fora")
     for x, y, g_, e in ((-2.6, 21.6, .9, 1.0), (4.8, 41.6, 2.2, 1.1), (-9.4, 36.6, .2, .9)):
@@ -646,7 +681,7 @@ def espalha():
         tent += 1
         x, y = q.uniform(-33, 37), q.uniform(-14, 80)
         f = fora(np.array([x]), np.array([y]))[0]
-        if f < .7 or (abs(x) < 4.6 and -4.6 < y < 4.2) or (abs(x - VELHO[0]) < 4.2 and abs(y - VELHO[1]) < 3.9) or np.hypot(x - CARVALHO[0], y - CARVALHO[1]) < 3.4 \
+        if f < .7 or (abs(x) < 4.6 and -4.6 < y < 4.2) or (abs(x - VELHO_C) < 4.2 + VELHO_A and abs(y - VELHO[1]) < 3.9) or np.hypot(x - CARVALHO[0], y - CARVALHO[1]) < 3.4 \
                 or DET.livre(x, y, .9) or DET.longe_riacho(np.array([x]), np.array([y]))[0] < 1.5 or any(np.hypot(x - a, y + b) < 1.6 for a, b in CAMERAS):
             continue
         md = 1.7 + min(f, 9) * .10
@@ -671,7 +706,7 @@ def espalha():
             c = CURVA[int(q.integers(len(CURVA)))]
             x, y = c + q.normal(0, 3.6, 2)
         f = fora(np.array([x]), np.array([y]))[0]
-        if f > 5.5 or (abs(x) < 3.6 and y < 3.9) or (-.1 < x < 2.6 and y < 5.9) or (abs(x - VELHO[0]) < 2.9 and y > 57.7) or (n % 9 == 0 and f < -.3) \
+        if f > 5.5 or (abs(x) < 3.6 and y < 3.9) or (-.1 < x < 2.6 and y < 5.9) or (abs(x - VELHO_C) < 2.9 + VELHO_A and y > 57.7) or (n % 9 == 0 and f < -.3) \
                 or DET.livre(x, y, -.45) or DET.longe_riacho(np.array([x]), np.array([y]))[0] < .8:
             continue
         t = float(mistura_trilha(np.array([x]), np.array([y]))[0])
@@ -691,7 +726,7 @@ def espalha():
         plantas.append((x, y, Z(x, y) - .02, s, q.uniform(0, 6.28), tipo * 4 + int(q.integers(4)), q.uniform(.34, .5)))
         n += 1
     plantas += detalhes.espalha_miudezas(DET, CURVA, Z, mistura_trilha)
-    plantas = [p for p in plantas if abs(p[0] - VELHO[0]) > 2.75 or abs(p[1] - VELHO[1]) > 2.45]
+    plantas = [p for p in plantas if abs(p[0] - VELHO_C) > 2.75 + VELHO_A or abs(p[1] - VELHO[1]) > 2.45]
     gx0, gx1, gy0, gy1 = casa_fora.GALPAO
     dentro = lambda p, m: gx0 - m < p[0] < gx1 + m and gy0 - m < p[1] < gy1 + m
     plantas = [p for p in plantas if not dentro(p, .15) and np.hypot(p[0] + 4.6, p[1] - 4.9) > .85]

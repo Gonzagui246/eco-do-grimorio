@@ -19,8 +19,8 @@ const GESTOS := [["ajeita", 0.45, 0.45], ["testa", 0.40, 0.45], ["ombros", 0.40,
 	["voz", 0.20, 0.35], ["voz_luta", 0.08, 0.30], ["mago", 0.20, 0.35], ["mago_luta", 0.10, 0.35],
 	["esquiva", 0.09, 0.22], ["esquiva_tras", 0.07, 0.22], ["esquiva_esq", 0.07, 0.22], ["esquiva_dir", 0.07, 0.22], ["abaixar", 0.25, 0.30], ["alcancar", 0.25, 0.30], ["proteger", 0.20, 0.40], ["conjurar", 0.08, 0.28], ["apanhar", 0.05, 0.22], ["cair", 0.08, 0.40], ["acordar", 0.0, 0.40], ["rachar", 0.10, 0.25], ["acender", 0.30, 0.35],
 	["arremesso", 0.06, 0.28], ["talhar", 0.30, 0.35], ["come_carne", 0.35, 0.35], ["fogo_peito", 0.22, 0.30], ["fogo_circulo", 0.20, 0.30], ["fogo_palma", 0.10, 0.30], ["feitico", 0.25, 0.35], ["queimou", 0.15, 0.35], ["abafa", 0.10, 0.30],
-	["guardar", 0.16, 0.34], ["puxar", 0.22, 0.26], ["cortar", 0.30, 0.30], ["mexer", 0.40, 0.45], ["comer", 0.40, 0.45]]
-const CONJURACOES := ["conjuras_lio"]
+	["guardar", 0.16, 0.34], ["puxar", 0.22, 0.26], ["cortar", 0.30, 0.30], ["mexer", 0.40, 0.45], ["comer", 0.40, 0.45], ["cortar_raiz", 0.30, 0.30], ["mexer_colher", 0.40, 0.45], ["comer_colher", 0.40, 0.45]]
+const CONJURACOES := ["conjuras_lio", "mesa_lio"]
 const DESCANSO := Vector2(6.0, 12.0)    ## parado este tempo, ele olha em volta, ajusta a correia ou testa o peso do cajado
 ## Ossos que mudam quando o Lio não leva o cajado, e quando carrega lenha.
 const BRACO := ["Shoulder", "UpperArm", "LowerArm", "Hand", "Index", "Middle", "Ring", "Little", "Thumb"]

@@ -6,8 +6,8 @@ extends Node
 
 var LIMITE := OS.get_environment("LIMITE").to_float() if OS.has_environment("LIMITE") else 300.0                   ## segundos de jogo numa etapa sem terminar = travou
 ## Por onde se anda entre os móveis do senhor, nas medidas da sala, e de qual desses pontos se alcança cada coisa.
-const SALA := [Vector3(-0.05, 0, 1.2), Vector3(0.75, 0, 0.45), Vector3(1.2, 0, 0.25), Vector3(1.15, 0, -0.8), Vector3(0.0, 0, -1.05)]
-const NA_SALA := {"folha_nomes": 3, "folha_curral": 2, "folha_criaturas": 4, "relogio_carta": 4, "sair": 0, "vivo_relogio": 4, "vivo_mapa": 2, "sentar_senhor": 0}
+const SALA := [Vector3(-0.05, 0, 1.2), Vector3(0.75, 0, 0.45), Vector3(1.2, 0, 0.25), Vector3(2.75, 0, 0.35), Vector3(4.9, 0, 0.0), Vector3(2.75, 0, 0.1), Vector3(1.15, 0, -0.8), Vector3(0.0, 0, -1.05)]
+const NA_SALA := {"folha_nomes": 4, "folha_curral": 3, "folha_criaturas": 7, "relogio_carta": 7, "sair": 0, "vivo_relogio": 7, "vivo_mapa": 4, "sentar_senhor": 0}
 
 var mundo: Mundo
 var cap: Capitulo1
@@ -160,8 +160,8 @@ func _physics_process(dt: float) -> void:
 		Capitulo1.Etapa.LUZ:
 			if c.has("sentar_senhor"):
 				_na_sala(["vivo_relogio", "vivo_mapa"].filter(func(n: String) -> bool: return not _pula and not OS.has_environment("DIRETO") and not c[n].visto) + ["sentar_senhor"])
-			elif c.has("entrar"):
-				_usar(c.entrar)
+			elif lio.global_position.z < -52.5:
+				_ir(Vector3(4.95, 0, -56.4) if lio.global_position.z > -56.0 else Vector3(4.95, 0, -59.6))
 			else:
 				_seguir_curva()
 		Capitulo1.Etapa.CASA_VAZIA:
@@ -172,26 +172,26 @@ func _physics_process(dt: float) -> void:
 			else:
 				_primeira(["machado", "tabuas", "achado_embrulho", "achado_retrato", "achado_diario", "mesa"], Vector3(0.9, 0, -0.9) if c.has("machado") and not c.machado.ativo else lio.global_position)
 		Capitulo1.Etapa.MANHA:
-			_usar(c.get("rastro"))
+			var brasas: Interagivel = c.get("espalhar_brasas")
+			if brasas and brasas.ativo:
+				_usar(brasas)
+			elif not c.has("encostar_porta"):
+				_rota("sai", [Vector3(1.0, 0, -1.4), Vector3(1.2, 0, -4.6)])
+			else:
+				_primeira(["encostar_porta"])
 		Capitulo1.Etapa.TREINO:
 			_treinar()
 		Capitulo1.Etapa.PARTIDA:
 			if mundo.regiao == mundo.mapas.get("mata"):
 				_seguir_curva()
 			else:
-				var brasas: Interagivel = c.get("espalhar_brasas")
-				if brasas and brasas.ativo:
-					if lio.global_position.z < -2.0:
-						_rota("entra", [Vector3(1.2, 0, -5.2), Vector3(1.2, 0, -1.2)])
-					else:
-						_usar(brasas)
-				elif brasas and not c.has("encostar_porta"):
-					_rota("sai", [Vector3(1.0, 0, -1.4), Vector3(1.2, 0, -4.6)])
-				else:
-					_primeira(["encostar_porta", "portao"])
-		Capitulo1.Etapa.LEBRE:
-			_cacar()
+				_primeira(["portao"])
 		Capitulo1.Etapa.FOGUEIRA:
+			if c.has("monte_de_lenha"):
+				_primeira(["monte_de_lenha", "acender_fogueira"])
+			else:
+				_seguir_curva()
+		Capitulo1.Etapa.LEBRE:
 			_na_clareira(c)
 		Capitulo1.Etapa.LAGO:
 			if mundo.regiao != cap.lago_luta._mapa:
@@ -218,25 +218,25 @@ func _aperta(acao: String) -> void:
 		Input.parse_input_event(e)
 
 
-## Junta os galhos, acende, e na vigília vai e volta com lenha antes de o fogo baixar demais.
+## Talha a lança, caça, assa e, na vigília, encara as que investem contra o fogo.
 func _na_clareira(c: Dictionary) -> void:
-	var l: Dictionary = cap.cacada._mapa.lugares
-	if lio.global_position.distance_to(l.fogueira) > 24.0:      # as coisas de casa têm os mesmos nomes: só conta o que está na clareira
-		_seguir_curva()
-	elif c.has("por_lenha") and is_instance_valid(c.por_lenha) and c.por_lenha.global_position.distance_to(l.fogueira) < 6.0:
-		var falta := range(4, 10).filter(func(k: int) -> bool: return c.has("feixe_%d" % k) and c["feixe_%d" % k].ativo)
-		if c.por_lenha.ativo and (falta.is_empty() or cap.cacada._fogo.forca < 0.62):
+	var cz := cap.cacada
+	var l: Dictionary = cz._mapa.lugares
+	if not cz._olhos.is_empty():
+		var vindo := cz._olhos.filter(func(n: Node3D) -> bool: return n.get_meta("vem"))
+		vindo.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.get_meta("d") < b.get_meta("d"))
+		if c.has("por_lenha") and is_instance_valid(c.por_lenha) and c.por_lenha.ativo and (vindo.is_empty() or cz._fogo.forca < 0.35):
 			_usar(c.por_lenha)
-		elif not falta.is_empty() and cap.cacada._fogo.forca > 0.35 and not c.por_lenha.ativo:
-			_usar(c["feixe_%d" % falta[0]])
+		elif not vindo.is_empty() and vindo[0].position.distance_to(lio.global_position) > 2.2:
+			_ir(vindo[0].position)
 		else:
-			_ir(l.fogueira + Vector3(-1.6, 0, 0.8))
-	elif cap.feito("fogo"):
+			_soltar()
+	elif not cap.feito("cacou"):
+		_cacar()
+	elif cap.feito("comeu"):
 		_seguir_curva()
-	elif c.has("graveto_0"):
-		_primeira(["graveto_0", "graveto_1", "graveto_2", "graveto_3", "acender_fogueira"])
 	else:
-		_seguir_curva()
+		_primeira(["assar"])
 
 
 ## Agacha, chega perto, espera a mão firmar e arremessa.
@@ -248,7 +248,7 @@ func _cacar() -> void:
 			_usar(c[n])
 			return
 	if not cz._cacando:
-		_primeira(["rastro_lebre", "galho"])
+		_primeira(["galho"])
 		return
 	if cz._voando or cz._arremessando or not cz.lebre.quieta():
 		_soltar()

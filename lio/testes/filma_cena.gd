@@ -155,7 +155,7 @@ func _sonda(gestos: PackedStringArray) -> void:
 	lio.set_physics_process(false)
 	lio.cajado_visivel(false)
 	for g in gestos:
-		var sentado := g != "mexer"
+		var sentado := not g.begins_with("mexer")
 		var onde: Vector3 = CenaComida.BANCO if sentado else CenaComida.DIANTE_DO_CALDEIRAO
 		lio.teleportar(onde, -PI / 2)
 		lio.sentar(sentado)

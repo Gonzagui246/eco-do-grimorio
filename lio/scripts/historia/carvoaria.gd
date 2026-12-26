@@ -14,10 +14,10 @@ const MEDAS := {
 }
 const VIRA := 330.0                     ## o vento da garganta, depois que a meda grande sossega uma vez
 const LUTAS := {
-	"oeste": {"ondas": [["caminhante"], ["vulto", "caminhante_casca"]], "volta": Vector3(6.0, 0, 3.0), "de": [Vector3(-3.5, 0, 7.0), Vector3(-7.0, 0, -5.0)]},
-	"leste": {"ondas": [["vulto", "vulto"], ["caminhante_casca", "vulto"]], "volta": Vector3(-6.5, 0, 0.0), "de": [Vector3(4.5, 0, 6.5), Vector3(3.0, 0, -8.0)]},
-	"vento": {"ondas": [["caminhante", "vulto"], ["caminhante_casca", "caminhante"]], "volta": Vector3(0.0, 0, 8.0), "de": [Vector3(-9.5, 0, 0.0), Vector3(9.5, 0, 1.0)]},
-	"grande": {"ondas": [["vulto", "vulto", "caminhante"], ["carvoeiro"]], "volta": Vector3(0.0, 0, 8.0), "de": [Vector3(-7.0, 0, -8.0), Vector3(9.5, 0, -2.0), Vector3(-10.0, 0, 3.0)]},
+	"oeste": {"ondas": [["vulto", "caminhante"]], "volta": Vector3(6.0, 0, 3.0), "de": [Vector3(-3.5, 0, 7.0), Vector3(-7.0, 0, -5.0)]},
+	"leste": {"ondas": [["caminhante_casca", "vulto"]], "volta": Vector3(-6.5, 0, 0.0), "de": [Vector3(4.5, 0, 6.5), Vector3(3.0, 0, -8.0)]},
+	"vento": {"ondas": [["caminhante_casca", "caminhante"]], "volta": Vector3(0.0, 0, 8.0), "de": [Vector3(-9.5, 0, 0.0), Vector3(9.5, 0, 1.0)]},
+	"grande": {"ondas": [["vulto", "caminhante"], ["carvoeiro"]], "volta": Vector3(0.0, 0, 8.0), "de": [Vector3(-7.0, 0, -8.0), Vector3(9.5, 0, -2.0), Vector3(-10.0, 0, 3.0)]},
 }
 const NO_BAU := {"choca": {"itens": [["erva", 2]], "experiencia": 40}, "alto": {"itens": [["raiz", 1], ["erva", 1]], "experiencia": 60}}
 const FECHA := -73.0                    ## até onde se anda enquanto a garganta estiver cheia (z do mundo)

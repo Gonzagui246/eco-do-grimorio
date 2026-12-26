@@ -44,7 +44,7 @@ Cada luz desenha o cenário de novo só para a sombra. `blender/sombras/sombras.
 
 ## Capítulo 1
 
-`scenes/environments/Capitulo1.tscn` é a cena principal; `scripts/historia/capitulo1.gd` conduz as etapas (lenha, lareira, descanso, sonho, luz, casa vazia, volta, manhã, treino, partida) e `textos/capitulo1.json` guarda todas as falas, para mudar sem programar.
+`scenes/environments/Capitulo1.tscn` é a cena principal; `scripts/historia/capitulo1.gd` conduz as etapas (lenha, lareira, descanso, sonho, luz, casa vazia, volta com as pegadas, despedida, bonecos, partida, fogueira, lebre, lago…) e `textos/capitulo1.json` guarda todas as falas, para mudar sem programar.
 As três primeiras etapas ficam em `scripts/historia/inverno.gd`; a conversa, a casa vazia, a volta e a partida, em `scripts/historia/volta.gd`. A tora, a braçada, o machado e o lampião são de `blender/casa/lenha.py`; no Godot, `PecasLenha.criar("machado")`. `lio.na_mao(peça)` troca o cajado, `lio.carregar(peça)` enche os braços e `lio.cajado_visivel(false)` solta o braço direito.
 Fotos da história: `FOTO_CADA=2 FOTO_DE=10 FOTO_ATE=30 FOTO_PASTA=pasta ETAPA=1 godot --path . --fixed-fps 20 -- --historia`.
 Cenas ao vivo usam `scripts/historia/cutscene.gd`; Enter pula.

@@ -5,7 +5,7 @@ class_name Aldeia
 extends Node
 
 const DX := 800.0
-const NA_PRACA := [["caminhante", "caminhante_casca"], ["vulto", "caminhante_casca", "caminhante"], ["bruto"]]
+const NA_PRACA := [["caminhante_casca", "vulto"], ["bruto"]]
 const ORDEM := ["peito", "circulo", "palma"]
 const RAIO_PRACA := 13.4
 

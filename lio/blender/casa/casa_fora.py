@@ -358,6 +358,11 @@ def galpao(M, Z, col):
     col(x1 - .32, 2.28, -.4, 1.0, .55, .60)
     col(x0 + .30, -.62, -.4, .90, .60, 2.2)
     col(x0 + .40, .92, -.4, .6, .62, .55)
+    for y in ys:                                    # esteios da frente e do meio
+        col(x1 - .06, y, -.4, 2.3, .18, .18)
+    col(x0 + .06, y1 - .06, -.4, 2.3, .18, .18)
+    col(x1 - .32, 1.30, -.4, .55, .55, .95)         # a vaga da lenha nova
+    col(x0 + .48, y0 + .34, -.4, .9, .70, .70)      # o barril
 
 
 def apetrechos(M, Z):

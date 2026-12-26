@@ -12,6 +12,12 @@ const HORAS := {
 		"astro": Color(0.80, 0.89, 0.96), "energia": 1.1, "ceu": Vector3(5.6, 5.9, 6.2), "longe": Vector3(0.25, 0.28, 0.295),
 		"vivo": Color(0.60, 0.67, 0.74), "vivo_e": 0.75, "saturacao": 0.88, "satur_fora": 0.78, "bancos": Color(0.27, 0.30, 0.32),
 		"fora": Color(0.75, 0.80, 0.85, 0.50), "vivo_fora": 0.50, "ar": 0.015, "ar_cor": Color(0.78, 0.90, 1.0), "ar_astro": 0.9, "contraste": 1.10, "vinheta": 0.50, "luar": 1.6},
+	# a mata depois de um dia de caminhada: ainda se vê longe entre os troncos
+	"tarde": {
+		"topo": Color(0.200, 0.240, 0.275), "horizonte": Color(0.46, 0.46, 0.44), "nevoa": Color(0.300, 0.330, 0.340), "fim": 78.0, "leve": 1.2,
+		"astro": Color(1.0, 0.88, 0.70), "energia": 1.7, "ceu": Vector3(9.0, 9.3, 9.2), "longe": Vector3(0.36, 0.38, 0.38),
+		"vivo": Color(0.70, 0.70, 0.68), "vivo_e": 0.9, "saturacao": 0.94, "satur_fora": 0.84, "bancos": Color(0.36, 0.38, 0.38),
+		"fora": Color(1.05, 1.03, 0.98, 0.55), "vivo_fora": 0.62, "ar": 0.010, "ar_cor": Color(1.0, 0.95, 0.85), "ar_astro": 1.0, "contraste": 1.08, "vinheta": 0.40, "luar": 2.0},
 	"crepusculo": {
 		"topo": Color(0.040, 0.058, 0.080), "horizonte": Color(0.120, 0.155, 0.185), "nevoa": Color(0.100, 0.135, 0.160), "fim": 34.0, "leve": 2.3,
 		"astro": Color(0.74, 0.84, 0.94), "energia": 0.65, "ceu": Vector3(2.5, 2.95, 3.6), "longe": Vector3(0.105, 0.135, 0.160),
