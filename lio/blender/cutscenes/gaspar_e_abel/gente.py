@@ -110,8 +110,65 @@ def palma(A,L):
     """normal da palma e linha dos dedos no descanso"""
     b=A.data.bones; w=b[L+'Hand'].head_local; i=b[L+'IndexProximal'].head_local; m=b[L+'LittleProximal'].head_local; k=b[L+'MiddleProximal'].head_local; d=(k-w).normalized(); n=(i-w).cross(m-w).normalized(); n=n if L=='Right' else -n; return d,(n-d*n.dot(d)).normalized()
 def base3(d,n): d=d.normalized(); n=(n-d*n.dot(d)).normalized(); return M((d,n,d.cross(n))).transposed()
+_PF=[]
+def perfil(z):
+    """centro (x,y) e raio do cajado na altura z, no espaço do modelo"""
+    if not _PF:
+        import json,struct
+        b=open(DD+'cajado.glb','rb').read(); n=struct.unpack('<I',b[12:16])[0]; j=json.loads(b[20:20+n]); a=j['accessors'][j['meshes'][0]['primitives'][0]['attributes']['POSITION']]; w=j['bufferViews'][a['bufferView']]; v=np.frombuffer(b,np.float32,a['count']*3,28+n+w.get('byteOffset',0)+a.get('byteOffset',0)).reshape(-1,3); _PF.append(np.c_[v[:,0],-v[:,2],v[:,1]])
+    v=_PF[0]; s=v[abs(v[:,2]-z)<.03]; c=(np.percentile(s[:,:2],4,0)+np.percentile(s[:,:2],96,0))/2; return c,float(np.median(np.linalg.norm(s[:,:2]-c,axis=1)))
+def onde(P,b,raiz):
+    """posição da cabeça do osso na pose atual"""
+    p=A_par(P.A,b); h=P.A.data.bones[b].head_local
+    return h+raiz if p is None else onde(P,p,raiz)+P.total(p)@(h-P.A.data.bones[p].head_local)
+def braco(P,L,alvo,raiz):
+    """dobra o braço para o pulso chegar no alvo, com o cotovelo para baixo e um pouco para fora"""
+    B=P.A.data.bones; sx=-1 if L=='Right' else 1; o=onde(P,L+'UpperArm',raiz); a=(B[L+'LowerArm'].head_local-B[L+'UpperArm'].head_local).length; b=(B[L+'Hand'].head_local-B[L+'LowerArm'].head_local).length
+    v=alvo-o; d=min(v.length,(a+b)*.995); e=v.normalized(); polo=V((sx*.45,.25,-1)); polo=(polo-e*polo.dot(e)).normalized(); c=(a*a+d*d-b*b)/(2*a*d); cot=o+e*a*c+polo*a*math.sqrt(max(0,1-c*c)); P.aponta(L+'UpperArm',cot-o); P.aponta(L+'LowerArm',o+e*d-cot); return v.length-d
+DEDOS=('Index','Middle','Ring','Little')
+def fecha_mao(A,L,r):
+    """giros dos dedos (no descanso da mão) que envolvem um cabo de raio r: cada junta fecha até encostar. Devolve os giros, a direção dos dedos, a da palma e o centro do cabo em relação ao pulso"""
+    B=A.data.bones; d,n=palma(A,L); w=B[L+'Hand'].head_local; b=d.cross(n); cima=(B[L+'IndexProximal'].head_local-B[L+'LittleProximal'].head_local); cima=(b if cima.dot(b)>0 else -b); c=d*.083+n*(r+.016); G={}
+    dist=lambda p:((p-c)-b*(p-c).dot(b)).length
+    for k,dd in enumerate(DEDOS):
+        q=Q(); p=B[L+dd+'Proximal'].head_local-w
+        for j,lim,g in(('Proximal',88,.0105),('Intermediate',105,.0095),('Distal',75,.0085)):
+            o=B[L+dd+j]; s=o.tail_local-o.head_local; m=None
+            for t in range(-4,lim+1,2):
+                x=Q(b,math.radians(t))@q
+                if min(dist(p+x@s),dist(p+x@s*.6))<=r+g: break
+                m=x
+            q=m or x; G[dd+j]=q.copy(); p=p+q@s
+    for j,v in(('Metacarpal',d*.30+n*.78+cima*.42),('Proximal',d*.55+n*.80+cima*.10),('Distal',d*.96+n*.05-cima*.12)): G['Thumb'+j]=dirq(A,L+'Thumb'+j).rotation_difference(v.normalized())
+    return G,d,n,c
+def atua_cajado(A,quem,f0=1-PRE):
+    """em pé, com uma ou duas mãos no cajado, que fica no centro da roda. pega=[a,b]: a mão sai do lado do corpo e segura"""
+    L,O=('Right','Left') if quem==0 else ('Left','Right'); lado=1 if quem==0 else -1; olhar=GENTE[quem].get('olhar','frente'); at=ATRASO[quem]; g=M.Rotation(math.radians(-90 if quem==0 else 90),3,'Z'); mao={}
+    for i,H in enumerate((L,O)[:MAOS[quem]]):
+        sx=-1 if H=='Right' else 1; z=altura_mao(quem,i); c,r=perfil(z-ALT_CAJADO); alvo=g@V((c[0]-GENTE[quem]['x'],c[1],0)); alvo.z=z; G,d,n,cc=fecha_mao(A,H,r)
+        dh=V((-sx*.38,-.92,.04)); nh=V((-sx*.92,-.38,0)); q=(base3(dh,nh)@base3(d,n).inverted()).to_quaternion(); mao[H]=(sx,G,q,alvo-q@cc,q@n)
+    ph=np.random.default_rng(3+quem).uniform(0,6.28,20); pior=0
+    for f in range(f0,N+1):
+        s=f/24; P=Pose(A); kp=1. if not PEGA[quem] else min(max((f-PEGA[quem][0]-at)/(PEGA[quem][1]-PEGA[quem][0]),0),1); e=smooth(f0+4,f0+40,f); resp=math.sin(s*1.9+quem*1.7); raiz=V((0,0,-.003*resp)); k=smooth(0,.8,kp)
+        olha=smooth(OLHA[0]+at*1.2,OLHA[1]+at,f)*(1-smooth(OLHA[2]+at,OLHA[3]+at,f)); bx={'frente':3,'baixo':19,'longe':7}[olhar]; vira=(24 if olhar=='longe' else 0)+24*olha
+        P.soma('Hips',rot(X,1.*e)); P.soma('Spine',rot(X,2.5*e*k)); P.soma('Chest',rot(X,.6*resp)); P.soma('UpperChest',rot(X,.9*resp+2*e*k)@(rot(Z,-lado*-5*e*k) if MAOS[quem]==1 else Q()))
+        P.soma('Neck',rot(X,(bx*.4)*e)@rot(Z,lado*vira*.35*e)); P.soma('Head',rot(Z,lado*vira*.65*e)@rot(X,bx*.6*e+.5*math.sin(s*.8+ph[1])))
+        for H in(L,O):
+            sx=-1 if H=='Right' else 1; d,n=palma(A,H); B=A.data.bones; r0=dirq(A,H+'UpperArm'); P.aponta(H+'UpperArm',r0.lerp(V((sx*.18,.04,-.8)),e).normalized()); P.aponta(H+'LowerArm',dirq(A,H+'LowerArm').lerp(V((sx*.05,-.28,-.95)),e).normalized())
+            qs=P.total(H+'LowerArm').slerp((base3(V((0,-.12,-.99)),V((-sx,-.1,0)))@base3(d,n).inverted()).to_quaternion(),e); solto=onde(P,H+'Hand',raiz); q=qs; km=0; G=None
+            if H in mao:
+                _,G,qh,alvo,nw=mao[H]; km=min(e,k); q=qs.slerp(qh,smooth(.15,.95,km)); p=solto.lerp(alvo,km)-nw*.09*math.sin(math.pi*km)*(1 if PEGA[quem] else 0)+V((0,-.05,0))*math.sin(math.pi*km); P.soma(H+'Shoulder',rot(Z,-sx*-4*km)@rot(X,-3*km)); falta=braco(P,H,p,raiz); pior=max(pior,falta if km==1 else 0)
+            P.poe(H+'LowerArmTwist',P.total(H+'LowerArm').slerp(q,.5)); P.poe(H+'Hand',q); kd=smooth(.72,1,kp)*e if H in mao else 0; b=d.cross(n); abre=math.sin(math.pi*km)*(1 if H in mao else 0)
+            for i,dd in enumerate(DEDOS):
+                t=0
+                for j,z in(('Proximal',.9),('Intermediate',1.2),('Distal',.7)): t+=(24+4*i)*e*z*(1-.8*abre)+1.5*math.sin(s*1.3+ph[i+4])*(1-kd); x=Q(b,math.radians(t)); x=x.slerp(G[dd+j],kd) if G else x; P.poe(H+dd+j,q@x)
+            if G:
+                for j in('Metacarpal','Proximal','Distal'): P.poe(H+'Thumb'+j,q@Q().slerp(G['Thumb'+j],kd))
+        P.grava(f,raiz)
+    if pior>.004: print(f'AVISO: a mão não alcança o cajado por {pior*100:.1f} cm; aproxime a pessoa',flush=True)
 def atua(A,quem,f0=1-PRE):
     """quem=0 Gaspar (levanta a direita), 1 Abel (levanta a esquerda). L é o braço da magia"""
+    if MAOS[quem]: return atua_cajado(A,quem,f0)
     L,O=('Right','Left') if quem==0 else ('Left','Right'); sx=-1 if L=='Right' else 1; r=np.random.default_rng(3+quem); ph=r.uniform(0,6.28,60)
     dr,nr=palma(A,L); B0=base3(dr,nr); do,no=palma(A,O); Bo=base3(do,no)
     for f in range(f0,N+1):

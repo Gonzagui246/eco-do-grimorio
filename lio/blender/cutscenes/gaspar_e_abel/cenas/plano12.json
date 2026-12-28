@@ -1,0 +1,15 @@
+{
+  "plano": 12,
+  "nome": "A rachadura",
+  "segundos": 7,
+  "pessoas": {
+    "gaspar": {"x": -0.5, "magia": false, "grisalho": true, "maos": 1, "olhar": "baixo"},
+    "abel": {"x": 0.5, "magia": false, "grisalho": true, "maos": 1, "olhar": "longe"}
+  },
+  "cajado": {"racha": [2.2, 5]},
+  "camera": [
+    {"t": 0.2, "de": [0.1, -1.6, 1.25], "para": [0, 0, 1.23], "lente": 70},
+    {"t": 7, "de": [0.04, -1.25, 1.24], "para": [0, 0, 1.22], "lente": 85}
+  ],
+  "fala": "Os dois mentiram."
+}

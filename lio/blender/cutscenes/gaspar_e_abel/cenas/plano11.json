@@ -1,0 +1,15 @@
+{
+  "plano": 11,
+  "nome": "A pergunta",
+  "segundos": 13,
+  "pessoas": {
+    "gaspar": {"x": -0.5, "magia": false, "grisalho": true, "maos": 1, "olhar": "baixo"},
+    "abel": {"x": 0.5, "magia": false, "grisalho": true, "maos": 1, "olhar": "longe"}
+  },
+  "cajado": {},
+  "camera": [
+    {"t": 0.2, "de": [0, -5.2, 1.25], "para": [0, 0, 1.35], "lente": 50},
+    {"t": 13, "de": [0, -3.4, 1.4], "para": [0, 0, 1.45], "lente": 52}
+  ],
+  "fala": "Abel: Tem alguma coisa para me dizer? Gaspar: Não. E você? Abel: Não."
+}
