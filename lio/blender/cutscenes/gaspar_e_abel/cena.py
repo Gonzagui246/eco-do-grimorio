@@ -140,12 +140,68 @@ def magia(f):
         t=(f-t0)/vi
         if not 0<t<1: o.scale=(1e-5,)*3; continue
         c,nr,_=centro(0,t0); d=V(d); p=c+d*.035+V((.10*d.x*t+.05*math.sin(fs+t*7)*t+.10*t,.12*d.y*t,.05*t+.42*t*t)); o.location=p; o.scale=(tm*math.sin(math.pi*min(t*1.02,1))**.5*(max(forca(0,t0),.25))**.4+1e-6,)*3
+# ------------------------------------------------ o cajado, inteiro (dois braços) até rachar
+CJ=None
+def faz_cajado():
+    """o cajado do jogo, com o braço partido refeito: aqui ele ainda está inteiro. Com racha, a madeira entre as mãos ganha malha fina"""
+    global CJ
+    bpy.ops.import_scene.gltf(filepath=DD+'cajado.glb'); o=bpy.context.selected_objects[0]; o.name='Cajado'; o.rotation_mode='XYZ'; o.location=(0,0,ALT_CAJADO); me=o.data
+    if 'custom_normal' in me.attributes: me.attributes.remove(me.attributes['custom_normal'])
+    bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-5); vis=set(); eixo=V((.020,-.002,.56))
+    for v in list(bm.verts):                                # tira as lascas soltas da quebra
+        if v in vis: continue
+        ilha=[v]; vis.add(v)
+        for u in ilha:
+            for e in u.link_edges:
+                w=e.other_vert(u)
+                if w not in vis: vis.add(w); ilha.append(w)
+        if len(ilha)<400 and min(u.co.z for u in ilha)>.58: bmesh.ops.delete(bm,geom=ilha,context='VERTS')
+    fs=[f for f in bm.faces if f.calc_center_median().z>.59 and (f.calc_center_median().x-eixo.x)>.15*(f.calc_center_median().z-.60)-.004]; toco=[f for f in bm.faces if f.calc_center_median().z>.615 and f.calc_center_median().x<eixo.x-.014]; d=bmesh.ops.duplicate(bm,geom=fs)['geom']
+    for v in [x for x in d if isinstance(x,bmesh.types.BMVert)]: r=v.co-eixo; v.co=eixo+V((-r.x*1.06,-r.y*.8,r.z*.93-.004))
+    from mathutils.bvhtree import BVHTree
+    novo=[x for x in d if isinstance(x,bmesh.types.BMFace)]; iv={v:i for i,v in enumerate({v for f in novo for v in f.verts})}; T_=BVHTree.FromPolygons([v.co.copy() for v in iv],[[iv[v] for v in f.verts] for f in novo])
+    for v in {v for f in toco for v in f.verts}:             # o toco some dentro do braço refeito
+        c,nn,_,_=T_.find_nearest(v.co)
+        if (v.co-c).dot(nn)>-.0015: v.co=v.co.lerp(c-nn*.0015,smooth(.605,.635,v.co.z))
+    if RACHA:
+        za,zb=altura_mao(0,0)-ALT_CAJADO-.035,max(altura_mao(1,0)-ALT_CAJADO+.035,.112); meio=lambda c:perfil(c.z)[0]
+        for lim,larg in((.004,.03),(.002,.022),(.0011,.015),(.0007,.010)):
+            E=[]
+            for e in bm.edges:
+                c=(e.verts[0].co+e.verts[1].co)/2
+                if e.calc_length()>lim and zb-.02<c.z<za+.02:
+                    m=meio(c)
+                    if c.y<m[1] and abs(c.x-m[0]-desvio(c.z))<larg: E.append(e)
+            bmesh.ops.subdivide_edges(bm,edges=E,cuts=1); bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>3])
+    bm.to_mesh(me); bm.free(); me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool)); me.attributes.new('racha','FLOAT','POINT')
+    m=me.materials[0]; n,L=m.node_tree.nodes,m.node_tree.links.new; b=n['Principled BSDF']; k=b.inputs['Base Color'].links[0].from_socket; a=n.new('ShaderNodeAttribute'); a.attribute_name='racha'; L(rampa_racha(n,L,k,a.outputs['Fac']),b.inputs['Base Color'])
+    v=np.empty(len(me.vertices)*3,np.float32); me.vertices.foreach_get('co',v); CJ=dict(o=o,v=v.reshape(-1,3).copy())
+    if RACHA:
+        x,y,z=CJ['v'].T; i=np.nonzero((z>zb-.02)&(z<za+.02))[0]; c=np.array([perfil(t)[0] for t in np.linspace(zb-.02,za+.02,60)]); t=np.linspace(zb-.02,za+.02,60); cx,cy=np.interp(z[i],t,c[:,0]),np.interp(z[i],t,c[:,1]); i_=y[i]<cy; CJ.update(i=i[i_],cx=cx[i_],cy=cy[i_],za=za,zb=zb)
+def desvio(z): return .0050*noise.noise(V((z*22,1.7,0)))+.0032*noise.noise(V((z*70,5.1,0)))+.0012*noise.noise(V((z*210,9.,0)))
+def rampa_racha(n,L,cor,fac):
+    """borda de madeira clara, fundo quase preto"""
+    a=n.new('ShaderNodeMix'); a.data_type='RGBA'; e=n.new('ShaderNodeMapRange'); L(fac,e.inputs[0]); e.inputs[1].default_value=.02; e.inputs[2].default_value=.22; L(e.outputs[0],a.inputs[0]); L(cor,a.inputs[6]); a.inputs[7].default_value=(.36,.23,.12,1); b=n.new('ShaderNodeMix'); b.data_type='RGBA'; e=n.new('ShaderNodeMapRange'); L(fac,e.inputs[0]); e.inputs[1].default_value=.25; e.inputs[2].default_value=.55; L(e.outputs[0],b.inputs[0]); L(a.outputs[2],b.inputs[6]); b.inputs[7].default_value=(.004,.003,.002,1); return b.outputs[2]
+def racha(f):
+    """a linha desce da mão de Gaspar até a de Abel, aos trancos; no fim a madeira abre"""
+    if not(CJ and RACHA): return
+    u=min(max((f-RACHA[0])/(RACHA[1]-RACHA[0]),0),1); pr=sum(p*smooth(a,b,u) for a,b,p in((0,.16,.24),(.26,.42,.27),(.50,.78,.49))); abre=1+1.1*smooth(.80,.93,u); v=CJ['v'].copy(); fac=np.zeros(len(v),np.float32); i=CJ['i']; x,y,z=v[i].T; za,zb=CJ['za'],CJ['zb']; L_=za-zb; frente=za+.012-(L_+.024)*pr
+    if pr>0:
+        zs=np.linspace(zb-.03,za+.03,500); X_=x-CJ['cx']
+        def corte(cam,w):
+            q=np.abs(X_-cam)/np.maximum(w,1e-6); return np.where(w>1e-5,np.clip(1-q,0,1),0),np.where(w>1e-5,np.sign(X_-cam)*np.clip(2.2-q,0,1)*w*.35,0)
+        w=.0021*abre*np.clip((z-frente)/.045,0,1)**.6*(.75+.45*np.interp(z,zs,[noise.noise(V((t*60,3,3))) for t in zs])); c0=np.interp(z,zs,[desvio(t) for t in zs]); pf,ab=corte(c0,w)
+        for zr,sg,co in((za-.35*L_,1,.030),(za-.60*L_,-1,.036),(za-.80*L_,1,.024)):        # farpas que saem da linha
+            t=(zr-z)/co; vivo=np.clip((zr-frente)/.05-.3,0,1); p2,_=corte(c0+sg*(zr-z)*.20,np.where((t>0)&(t<1),.0011*(1-t)*vivo*abre,0)); pf=np.maximum(pf,p2)
+        v[i,1]+=(.0085*np.sqrt(pf)*min(1,.6+.4*abre)).astype(np.float32); v[i,0]+=ab.astype(np.float32); fac[i]=pf
+    CJ['o'].data.vertices.foreach_set('co',v.ravel()); CJ['o'].data.attributes['racha'].data.foreach_set('value',fac); CJ['o'].data.update()
+if CAJADO is not None: faz_cajado(); diz('cajado',len(CJ['v']))
 # ------------------------------------------------ câmera: abre das mãos para o vazio
 cd=bpy.data.cameras.new('Cam'); C=link('Cam',cd); S.camera=C; cd.sensor_width=36; cd.clip_end=500; cd.dof.use_dof=True; cd.dof.aperture_fstop=2.; cd.dof.aperture_blades=7
 def camera(f):
-    s=f/24; de,al,le=camera_em(f); de,al=V(de),V(al); m=V((math.sin(s*1.3)+.4*math.sin(s*2.9),0,math.sin(s*1.7+1)+.4*math.sin(s*3.3)))*.0035; de+=m; al+=m*.6; C.location=de; C.rotation_mode='QUATERNION'; C.rotation_quaternion=(al-de).to_track_quat('-Z','Y'); cd.lens=le; cd.dof.focus_distance=(V((0,-.15,1.5))-de).length
+    s=f/24; de,al,le=camera_em(f); de,al=V(de),V(al); m=V((math.sin(s*1.3)+.4*math.sin(s*2.9),0,math.sin(s*1.7+1)+.4*math.sin(s*3.3)))*.0035; de+=m; al+=m*.6; C.location=de; C.rotation_mode='QUATERNION'; C.rotation_quaternion=(al-de).to_track_quat('-Z','Y'); cd.lens=le; cd.dof.focus_distance=(V((0,-.15,1.5))-de).length if CAJADO is None else (al-de).length*min(1,abs((de.y+.02)/((al-de).y or 1)))
 def quadro(f):
-    poe_gente(f); magia(f); camera(f)
+    poe_gente(f); magia(f); racha(f); camera(f)
 W,H=map(int,op.get('res','1920x854').split('x')); S.render.engine='CYCLES'; y=S.cycles; y.samples=int(op.get('am',48)); y.use_adaptive_sampling=True; y.adaptive_threshold=.03; y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.max_bounces=5; y.volume_bounces=0; y.volume_step_rate=2. if hasattr(y,'volume_step_rate') else 0; y.diffuse_bounces=2; y.glossy_bounces=2; y.transmission_bounces=1; y.transparent_max_bounces=4; y.caustics_reflective=y.caustics_refractive=False; y.sample_clamp_indirect=2.; y.sample_clamp_direct=10; y.use_light_tree=True; S.render.resolution_x,S.render.resolution_y=W,H; S.render.fps=24; S.render.use_motion_blur=True; S.render.motion_blur_shutter=.5; S.render.motion_blur_position='START'; S.render.use_persistent_data=False
 if op.get('gpu')=='1':
     pf=bpy.context.preferences.addons['cycles'].preferences; 
@@ -169,7 +225,7 @@ if CM=='base':
 if CM=='magia':
     for o in S.objects:
         if o in MAG or o.type in('CAMERA','LIGHT'): continue
-        if o.name.startswith(('P0_','P1_')): o.is_holdout=True
+        if o.name.startswith(('P0_','P1_','Cajado')): o.is_holdout=True
         else: o.hide_render=True
     S.render.film_transparent=True; bg.inputs[1].default_value=0; y.max_bounces=0; y.use_denoising=False; y.use_adaptive_sampling=False; y.samples=int(op.get('am',96))
 for f in Fs:

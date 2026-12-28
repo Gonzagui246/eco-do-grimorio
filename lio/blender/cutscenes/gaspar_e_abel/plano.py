@@ -24,7 +24,7 @@ def confere(d):
         if seg and 'cajado' not in d: e.append(f'pessoas.{n}.maos: falta o campo cajado na cena (use "cajado": {{}})')
         if seg and x.get('magia',True): e.append(f'pessoas.{n}: quem segura o cajado precisa de "magia": false')
         if seg and not x.get('aparece',True): e.append(f'pessoas.{n}: quem segura o cajado precisa aparecer')
-        a,b=(.46,.54) if seg else (.6,4); faixa(x.get('x'),*((-b,-a) if n=='gaspar' else (a,b)),f'pessoas.{n}.x'+(' (segurando o cajado)' if seg else '')); faixa(x.get('atraso',0),0,2,f'pessoas.{n}.atraso')
+        a,b=(.42,.48) if seg else (.6,4); faixa(x.get('x'),*((-b,-a) if n=='gaspar' else (a,b)),f'pessoas.{n}.x'+(' (segurando o cajado)' if seg else '')); faixa(x.get('atraso',0),0,2,f'pessoas.{n}.atraso')
         for k in('magia','grisalho','aparece'):
             if not isinstance(x.get(k,True),bool): e.append(f'pessoas.{n}.{k}: precisa ser true ou false')
         if x.get('olhar','frente') not in OLHARES: e.append(f'pessoas.{n}.olhar: precisa ser frente, baixo ou longe')
@@ -76,7 +76,7 @@ CAJADO=PL.get('cajado'); MAOS=[p.get('maos',0) for p in GENTE]; PEGA=[q(p['pega'
 ALT_CAJADO=1.08                                            # altura do ponto da pegada (origem do modelo): a base encosta no chão
 def altura_mao(quem,qual):
     """altura de cada mão no cajado. qual=0 é a mão do lado da câmera, 1 a outra"""
-    return ((1.40,1.17),(1.285,1.055))[quem][qual] if max(MAOS)==2 else (1.36,1.08)[quem]
+    return ((1.42,1.21),(1.315,1.105))[quem][qual] if max(MAOS)==2 else (1.38,1.14)[quem]
 def camera_em(f):
     """posição, alvo e lente da câmera no quadro f"""
     K=PL['camera']; t=f/FPS

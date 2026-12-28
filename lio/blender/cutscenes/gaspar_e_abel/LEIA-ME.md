@@ -27,6 +27,12 @@ Metade dos quadros: `camada=base passo=2` (cenário e gente) e `camada=magia` (t
 - A névoa também é do `acaba.py`, pela distância. As distâncias saem sozinhas da câmera de cada cena (`LONJURA` em `plano.py`).
 - Dois rostos diferentes saem do mesmo corpo (`cena.py`, trecho "traços de cada um").
 
+## Cajado (28/12)
+
+- Modelo: `dados/cajado.glb`, cópia do cajado do Lio (ramo 7kzhe8). Em `cena.py`, `faz_cajado` refaz o braço partido: aqui ele ainda está inteiro, com dois braços.
+- Mãos: `atua_cajado` em `gente.py`. Os dedos fecham sozinhos até encostar na madeira, pelo raio do cajado em cada altura. Alturas das mãos em `altura_mao` (`plano.py`). Se o braço não alcança, a simulação escreve AVISO.
+- Rachadura: `racha` em `cena.py`, corte de verdade na malha, só do lado da câmera (y negativo).
+
 ## Falta
 
 | Plano | Segundos | Reaproveita | Peças novas |
@@ -35,14 +41,14 @@ Metade dos quadros: `camada=base passo=2` (cenário e gente) e `camada=magia` (t
 | 2 porta | 6 | porta e casa do jogo | um homem de costas, a tranca |
 | 3 frente a frente | 9 | tudo | andar até o lugar (erguer a mão já existe) |
 | 4 a mão desce | 8 | pronto em `cenas/plano04.json` | render final |
-| 5 o cajado | 9 | tudo | cajado (`assets/characters/lio/cajado.glb`), quatro mãos |
+| 5 o cajado | 9 | pronto em `cenas/plano05.json` | foto e render final |
 | 6 cinco luzes | 8 | vale, porta | cinco luzes, janelas que acendem |
 | 7 o tio | 9 | os dois | sala com três cadeiras, Inês (`base_menino.npz` como ponto de partida) |
 | 8 o aprendiz | 9 | Abel, magia | rapaz deitado, luz que sai do peito |
 | 9 quem viu | 6 | os dois, sala | sombra maior que Abel |
 | 10 presentes | 8 | fumaça | cinco caixas, carroça, só mãos |
-| 11 a pergunta | 13 | roda, os dois, cajado | os dois grisalhos |
-| 12 a rachadura | 7 | cajado, mãos | linha que corre pela madeira |
+| 11 a pergunta | 13 | pronto em `cenas/plano11.json` | foto e render final |
+| 12 a rachadura | 7 | pronto em `cenas/plano12.json` | foto e render final |
 | 13 cada um para um lado | 6 | roda | câmera de cima, andar, noite que cobre |
 
 Ordem sugerida: 4, 3, 5, 11, 12 e 13 (mesmo cenário), depois 1 e 6, depois 2, 7, 8, 9 e 10. Antes do render final, uma prévia pequena do vídeo inteiro para ele aprovar o ritmo. Texto sem nomes na Parte 1: os rostos ficam de perfil, contra a luz ou virados.

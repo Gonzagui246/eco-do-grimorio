@@ -3,8 +3,8 @@
   "nome": "A rachadura",
   "segundos": 7,
   "pessoas": {
-    "gaspar": {"x": -0.5, "magia": false, "grisalho": true, "maos": 1, "olhar": "baixo"},
-    "abel": {"x": 0.5, "magia": false, "grisalho": true, "maos": 1, "olhar": "longe"}
+    "gaspar": {"x": -0.44, "magia": false, "grisalho": true, "maos": 1, "olhar": "baixo"},
+    "abel": {"x": 0.44, "magia": false, "grisalho": true, "maos": 1, "olhar": "longe"}
   },
   "cajado": {"racha": [2.2, 5]},
   "camera": [

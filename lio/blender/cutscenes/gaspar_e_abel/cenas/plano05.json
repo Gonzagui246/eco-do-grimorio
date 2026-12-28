@@ -3,8 +3,8 @@
   "nome": "O cajado",
   "segundos": 9,
   "pessoas": {
-    "gaspar": {"x": -0.5, "magia": false, "maos": 2},
-    "abel": {"x": 0.5, "magia": false, "maos": 2, "pega": [1.2, 3.4]}
+    "gaspar": {"x": -0.44, "magia": false, "maos": 2},
+    "abel": {"x": 0.44, "magia": false, "maos": 2, "pega": [1.2, 3.4]}
   },
   "cajado": {},
   "camera": [
