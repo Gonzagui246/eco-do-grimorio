@@ -128,16 +128,17 @@ def braco(P,L,alvo,raiz):
 DEDOS=('Index','Middle','Ring','Little')
 def fecha_mao(A,L,r):
     """giros dos dedos (no descanso da mão) que envolvem um cabo de raio r: cada junta fecha até encostar. Devolve os giros, a direção dos dedos, a da palma e o centro do cabo em relação ao pulso"""
-    B=A.data.bones; d,n=palma(A,L); w=B[L+'Hand'].head_local; b=d.cross(n); cima=(B[L+'IndexProximal'].head_local-B[L+'LittleProximal'].head_local); cima=(b if cima.dot(b)>0 else -b); c=d*.083+n*(r+.016); G={}
+    B=A.data.bones; d,n=palma(A,L); w=B[L+'Hand'].head_local; b=d.cross(n); cima=(B[L+'IndexProximal'].head_local-B[L+'LittleProximal'].head_local); cima=(b if cima.dot(b)>0 else -b); c=d*.083+n*(r+.016); G={}; ang={}
     dist=lambda p:((p-c)-b*(p-c).dot(b)).length
     for k,dd in enumerate(DEDOS):
-        q=Q(); p=B[L+dd+'Proximal'].head_local-w
+        s=dirq(A,L+dd+'Proximal'); q=s.rotation_difference(s-b*s.dot(b)*.8); p=B[L+dd+'Proximal'].head_local-w      # tira o leque: os dedos fecham juntos
         for j,lim,g in(('Proximal',88,.0105),('Intermediate',105,.0095),('Distal',75,.0085)):
             o=B[L+dd+j]; s=o.tail_local-o.head_local; m=None
             for t in range(-4,lim+1,2):
                 x=Q(b,math.radians(t))@q
+                if dd=='Little' and t>ang[j]+6: break     # o mínimo acompanha o anelar, senão passa por baixo do cabo
                 if min(dist(p+x@s),dist(p+x@s*.6))<=r+g: break
-                m=x
+                m=x; ang[j]=t
             q=m or x; G[dd+j]=q.copy(); p=p+q@s
     for j,v in(('Metacarpal',d*.30+n*.78+cima*.42),('Proximal',d*.55+n*.80+cima*.10),('Distal',d*.96+n*.05-cima*.12)): G['Thumb'+j]=dirq(A,L+'Thumb'+j).rotation_difference(v.normalized())
     return G,d,n,c

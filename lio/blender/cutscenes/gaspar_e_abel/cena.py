@@ -121,6 +121,8 @@ a1=n.new('ShaderNodeMath'); a1.operation='MULTIPLY_ADD'; L(ln.outputs['Value'],a
 def bola(nome,m): bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=4,radius=1); me=bpy.data.meshes.new(nome); bm.to_mesh(me); bm.free(); me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool)); me.materials.append(m); return link(nome,me)
 BO=bola('NucleoOuro',MC); BS=bola('NucleoBreu',mk); FU=bola('Fumaca',mf); FA=[bola('f',MO) for _ in range(100)]
 rf=np.random.default_rng(11); fa=[(rf.uniform(ERGUE[1]-20,min(CAI[1]+1,N)),rf.uniform(22,60),rf.normal(0,1,3),rf.uniform(0,6.28),rf.uniform(.0009,.0024)) for _ in FA]
+for q,L_ in((0,[FO,BO]+FA),(1,[FS,FR,BS])):
+    for o in L_: o.hide_render=not MAGIA[q]
 def forca(q,f): at=ATRASO[q]; s=f/24; return MAGIA[q]*smooth(ERGUE[1]-16+at*(ERGUE[0]>0),ERGUE[1]+6+at*(ERGUE[0]>0),f)*(1-smooth(CAI[0]-8+at,CAI[1]-5+at,f))*(1+.13*math.sin(s*31+q)+.09*math.sin(s*47+2*q)+.07*math.sin(s*13))
 def centro(q,f): p=P[q]; f=int(min(max(f,1),N)); c=V(p['mao'][f-1]); e=V(p['eixo'][f-1]); s=1 if q==0 else -1; nrm=V((s,0,0)); nrm=(nrm-e*nrm.dot(e)); nrm=nrm.normalized() if nrm.length>.2 else V((s*.5,0,-.8)); return c+nrm*.085+e*.035,nrm,e
 def magia(f):
@@ -138,7 +140,7 @@ def magia(f):
     kg,ks=max(forca(0,f),0),max(forca(1,f),0); c,_,_=centro(0,f); BO.location=c; BO.scale=(.0165*kg**.6+1e-5,)*3; LG.location=c; LG.data.energy=2.3*kg; c,_,_=centro(1,f); BS.location=c; BS.scale=(.030*ks**.6+1e-5,)*3; LS.location=c+V((-.03,-.05,0)); LS.data.energy=3.*ks; FU.location=c+V((-.02,0,-.03)); FU.scale=(.20,.17,.21); mv.inputs['Location'].default_value=(.35*s,.1*s,.75*s); FU.hide_render=True
     for o,(t0,vi,d,fs,tm) in zip(FA,fa):
         t=(f-t0)/vi
-        if not 0<t<1: o.scale=(1e-5,)*3; continue
+        if not 0<t<1 or not MAGIA[0]: o.scale=(1e-5,)*3; continue
         c,nr,_=centro(0,t0); d=V(d); p=c+d*.035+V((.10*d.x*t+.05*math.sin(fs+t*7)*t+.10*t,.12*d.y*t,.05*t+.42*t*t)); o.location=p; o.scale=(tm*math.sin(math.pi*min(t*1.02,1))**.5*(max(forca(0,t0),.25))**.4+1e-6,)*3
 # ------------------------------------------------ o cajado, inteiro (dois braços) até rachar
 CJ=None
@@ -195,7 +197,7 @@ def racha(f):
             t=(zr-z)/co; vivo=np.clip((zr-frente)/.05-.3,0,1); p2,_=corte(c0+sg*(zr-z)*.20,np.where((t>0)&(t<1),.0011*(1-t)*vivo*abre,0)); pf=np.maximum(pf,p2)
         v[i,1]+=(.0085*np.sqrt(pf)*min(1,.6+.4*abre)).astype(np.float32); v[i,0]+=ab.astype(np.float32); fac[i]=pf
     CJ['o'].data.vertices.foreach_set('co',v.ravel()); CJ['o'].data.attributes['racha'].data.foreach_set('value',fac); CJ['o'].data.update()
-if CAJADO is not None: faz_cajado(); diz('cajado',len(CJ['v']))
+if CAJADO is not None: faz_cajado(); luz('LuzCajado',(-.55,-1.5,1.95),(0,0,1.25),(1.,.80,.58),14 if RACHA else 5.5,.4); diz('cajado',len(CJ['v']))
 # ------------------------------------------------ câmera: abre das mãos para o vazio
 cd=bpy.data.cameras.new('Cam'); C=link('Cam',cd); S.camera=C; cd.sensor_width=36; cd.clip_end=500; cd.dof.use_dof=True; cd.dof.aperture_fstop=2.; cd.dof.aperture_blades=7
 def camera(f):

@@ -112,3 +112,4 @@
 - 24/12/2026, cutscene de Gaspar e Abel (Guilherme): passa inteira na apresentação e também no jogo, dividida: o pacto no Capítulo 1 e a mentira a partir do Capítulo 6.
 - 25/12/2026, cutscene de Gaspar e Abel (Guilherme): visual da prova do plano 4 aprovado ("Pode ser assim"). Render final na placa do PC de casa. Guia em `lio/blender/cutscenes/gaspar_e_abel/LEIA-ME.md`.
 - 25/12/2026, cutscenes (pedido do Guilherme, forma escolhida pelo Claude): cada cena é um arquivo curto que um modelo gratuito escreve; a fábrica confere, fotografa, espera o ok e renderiza no PC. Cenário e gente saem em metade dos quadros; a magia, em todos. Peças 3D novas continuam com o Claude.
+- 28/12/2026, cajado da cutscene (escolha do Claude, espera o ok do Guilherme): no pacto o cajado ainda está inteiro, com dois braços na ponta, um de cada amigo. O do Lio é o mesmo, com um braço partido.
